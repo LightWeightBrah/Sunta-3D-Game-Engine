@@ -38,9 +38,13 @@ def arguments():
     parser.add_argument("--skeleton", required=True, help="a rigged model whose armature and clips are used")
     parser.add_argument("--parts", required=True, help="the model in parts (GLB)")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--smooth", type=int, default=2, help="rounds of smoothing of the body's weights")
+    parser.add_argument("--smooth", type=int, default=0, help="rounds of smoothing of the body's weights")
     parser.add_argument("--neighbours", type=int, default=1, help="1: body weights only from the main bone's neighbours")
     parser.add_argument("--voxel", type=float, default=0.02, help="size of the closed copy's voxels (m)")
+    parser.add_argument("--spine-band", type=float, default=0.12, help="0: off; blend width between spine bones (m)")
+    parser.add_argument("--limb-band", type=float, default=0.0, help="0: off; scale of the joint blend widths")
+    parser.add_argument("--near-ratio", type=float, default=0.0, help="0: off; weights only from bones this close")
+    parser.add_argument("--near-margin", type=float, default=0.03)
     parser.add_argument("--recenter", type=float, default=1.0, help="how far the joints move to the limbs' middle (0..1)")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 
@@ -224,6 +228,158 @@ def rigid_weights(mesh, armature, zones, piece):
     print("[rig_parts] rigid pieces:", result, flush=True)
 
 
+LIMB_CHAINS = [
+    # (bones from the body outwards, blend width at each joint in meters: between chain[k-1] and chain[k])
+    (("Shoulder_L", "UpperArm_L", "LowerArm_L", "Hand_L"), (0.10, 0.10, 0.06)),
+    (("Shoulder_R", "UpperArm_R", "LowerArm_R", "Hand_R"), (0.10, 0.10, 0.06)),
+    (("Hips", "Thigh_L", "Shin_L", "Foot_L", "Toe_L"), (0.12, 0.10, 0.07, 0.04)),
+    (("Hips", "Thigh_R", "Shin_R", "Foot_R", "Toe_R"), (0.12, 0.10, 0.07, 0.04)),
+]
+
+
+def smoothstep(x):
+    x = min(max(x, 0.0), 1.0)
+    return x * x * (3.0 - 2.0 * x)
+
+
+def limb_weights(mesh, armature, zones, scale_width=1.0):
+    """Arms and legs weighted like a tube: each vertex of a limb (its main bone one of the chain's, past the first)
+    belongs to its bone, and two bones blend only in an even band around their joint (smoothstep over 'width' along
+    the limb). Bone heat spreads unevenly over lumpy armor and wrinkles it in the bends; a band keeps the plates whole
+    and bends the joint evenly. Fingers keep their heat weights"""
+    matrix = armature.matrix_world
+    names = {g.index: g.name for g in mesh.vertex_groups}
+    points = world_points(mesh)
+    changed = 0
+    for chain, widths in LIMB_CHAINS:
+        if any(b not in armature.data.bones for b in chain):
+            continue
+        heads = [numpy.array(tuple(matrix @ armature.data.bones[b].head_local)) for b in chain]
+        tails = [numpy.array(tuple(matrix @ armature.data.bones[b].tail_local)) for b in chain]
+        members = set(chain[1:])
+        for vertex in mesh.data.vertices:
+            if zones[vertex.index] != BODY or not vertex.groups:
+                continue
+            main = names[max(vertex.groups, key=lambda slot: slot.weight).group]
+            if main not in members:
+                continue
+            k = chain.index(main)
+            p = points[vertex.index]
+            # where along its bone: t < 0 before the head (towards the parent), > length past the tail
+            axis = tails[k] - heads[k]
+            length = float(numpy.linalg.norm(axis))
+            t = float((p - heads[k]) @ axis) / max(length, 1e-6)
+            weights = {}
+            w_in = widths[k - 1] * scale_width
+            # blend with the parent around the head
+            share_parent = 1.0 - smoothstep((t + w_in / 2) / max(w_in, 1e-6))
+            # blend with the child around the tail
+            share_child = 0.0
+            if k + 1 < len(chain):
+                w_out = widths[k] * scale_width
+                share_child = smoothstep((t - length + w_out / 2) / max(w_out, 1e-6))
+            weights[chain[k - 1]] = share_parent
+            if k + 1 < len(chain):
+                weights[chain[k + 1]] = share_child
+            weights[main] = max(0.0, 1.0 - share_parent - share_child)
+            # fingers of a hand keep theirs: only the hand's own skin is reshaped
+            for slot in list(vertex.groups):
+                if names[slot.group].startswith("Finger"):
+                    weights = None
+                    break
+            if weights is None:
+                continue
+            for slot in list(vertex.groups):
+                mesh.vertex_groups[slot.group].remove([vertex.index])
+            for name, weight in weights.items():
+                if weight > 0.001:
+                    group = mesh.vertex_groups.get(name) or mesh.vertex_groups.new(name=name)
+                    group.add([vertex.index], weight, "REPLACE")
+            changed += 1
+    print(f"[rig_parts] limb band weights on {changed} vertices", flush=True)
+
+
+SPINE = ("Hips", "Spine_Low", "Spine", "Chest")
+
+
+def spine_weights(mesh, armature, zones, width=0.15):
+    """The trunk weighted in even horizontal bands: a vertex whose main bone is one of the spine's takes it and the
+    next one up or down blended by height (smoothstep over 'width' around each joint). The torso then twists evenly
+    from the hips to the chest instead of in the lumps bone heat leaves on the armor"""
+    matrix = armature.matrix_world
+    if any(b not in armature.data.bones for b in SPINE):
+        return
+    joints = [float((matrix @ armature.data.bones[b].head_local).z) for b in SPINE[1:]]
+    names = {g.index: g.name for g in mesh.vertex_groups}
+    points = world_points(mesh)
+    changed = 0
+    for vertex in mesh.data.vertices:
+        if zones[vertex.index] != BODY or not vertex.groups:
+            continue
+        main = names[max(vertex.groups, key=lambda slot: slot.weight).group]
+        if main not in SPINE:
+            continue
+        z = points[vertex.index, 2]
+        # how far up the spine: 0 = Hips ... 3 = Chest, blended over 'width' at each joint
+        weights = {SPINE[0]: 1.0}
+        for k, joint in enumerate(joints):
+            share = smoothstep((z - joint + width / 2) / width)
+            if share <= 0.0:
+                break
+            below = SPINE[k]
+            above = SPINE[k + 1]
+            carried = weights.pop(below)
+            weights[below] = carried * (1.0 - share)
+            weights[above] = carried * share
+        others = [(names[slot.group], slot.weight) for slot in vertex.groups if names[slot.group] not in SPINE]
+        kept = sum(w for _, w in others)
+        for slot in list(vertex.groups):
+            mesh.vertex_groups[slot.group].remove([vertex.index])
+        for name, weight in list(weights.items()) + others:
+            scale = 1.0 if name not in SPINE else (1.0 - kept)
+            if weight * scale > 0.001:
+                group = mesh.vertex_groups.get(name) or mesh.vertex_groups.new(name=name)
+                group.add([vertex.index], weight * scale, "REPLACE")
+        changed += 1
+    print(f"[rig_parts] spine band weights on {changed} vertices", flush=True)
+
+
+def keep_to_near_bones(mesh, armature, zones, ratio=1.5, margin=0.03):
+    """Body vertices drop the weights of bones much farther from them than their nearest bone (farther than
+    'ratio' times its distance plus 'margin' meters): bone heat lets a collarbone pull the side of the chest below the
+    armpit, which then stretches with every swing of the arm. The rest is normalised again"""
+    names = [g.name for g in mesh.vertex_groups]
+    matrix = armature.matrix_world
+    segments = {}
+    for name in names:
+        if name in armature.data.bones:
+            bone = armature.data.bones[name]
+            segments[name] = (numpy.array(tuple(matrix @ bone.head_local)), numpy.array(tuple(matrix @ bone.tail_local)))
+    points = world_points(mesh)
+    dropped = 0
+    for vertex in mesh.data.vertices:
+        if zones[vertex.index] != BODY or len(vertex.groups) < 2:
+            continue
+        p = points[vertex.index]
+        distances = {}
+        for slot in vertex.groups:
+            name = names[slot.group]
+            if name not in segments:
+                continue
+            head, tail = segments[name]
+            along = tail - head
+            t = min(max(float((p - head) @ along) / max(float(along @ along), 1e-12), 0.0), 1.0)
+            distances[slot.group] = float(numpy.linalg.norm(p - (head + along * t)))
+        if not distances:
+            continue
+        nearest = min(distances.values())
+        for slot in list(vertex.groups):
+            if slot.group in distances and distances[slot.group] > nearest * ratio + margin:
+                mesh.vertex_groups[slot.group].remove([vertex.index])
+                dropped += 1
+    print(f"[rig_parts] dropped {dropped} weights of far bones", flush=True)
+
+
 def keep_to_neighbours(mesh, armature, zones, smooth_rounds=2, restrict=True):
     """Body vertices keep only the weights of their main bone, its parent and its children: bone heat leaks across
     the armpits and the neck (an arm's plate on the spine, a collarbone on the neck), and those pairs tear when the
@@ -333,6 +489,12 @@ def main():
     cape = rerig.rig_cape(armature, parts, points, zones, scale)
     loin = rerig.rig_loin(armature, parts, points, zones, scale)
     keep_to_neighbours(parts, armature, zones, options.smooth, options.neighbours)
+    if options.spine_band > 0:
+        spine_weights(parts, armature, zones, options.spine_band)
+    if options.limb_band > 0:
+        limb_weights(parts, armature, zones, options.limb_band)
+    if options.near_ratio > 0:
+        keep_to_near_bones(parts, armature, zones, options.near_ratio, options.near_margin)
     rigid_weights(parts, armature, zones, piece)
     rerig.finish(parts)
     unweighted = sum(1 for v in parts.data.vertices if not any(s.weight > 0 for s in v.groups))

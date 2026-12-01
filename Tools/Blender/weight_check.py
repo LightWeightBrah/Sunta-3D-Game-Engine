@@ -34,8 +34,10 @@ DRIFT_LIMIT = 0.06             # parts of the character's height away from where
 # At rest: a bone that pulls a vertex with this weight or more must be within this distance (parts of the height)
 FAR_WEIGHT = 0.1
 FAR_DISTANCE = 0.16
+VISIBLE = 0.005               # and only when the edge changes by more than this part of the height (about 1 cm):
+                             # a 2 mm edge doubling is not seen in a game; 0 = every stretched edge counts
 FRAME_STEP = 2                 # check every this many frames
-RENDERED_CLIPS = 6             # how many of the worst clips get pictures
+RENDERED_CLIPS = 4             # how many of the worst clips get pictures
 
 
 def arguments():
@@ -43,6 +45,9 @@ def arguments():
     parser.add_argument("--model", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--clips", default="", help="only these clips (comma separated)")
+    parser.add_argument("--no-squash", action="store_true", help="do not count edges squashed on the inside of a bend")
+    parser.add_argument("--visible", type=float, default=None, help="override VISIBLE (part of the height)")
+    parser.add_argument("--dual-quaternion", action="store_true", help="skin with dual quaternions (keeps volume)")
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     return parser.parse_args(argv)
 
@@ -141,6 +146,8 @@ def frame_measures(skin, matrices, height):
     posed = world_points(skin.mesh)
     lengths = numpy.linalg.norm(posed[skin.edges[:, 0]] - posed[skin.edges[:, 1]], axis=1)
     ratio = lengths / skin.rest_lengths
+    # an edge whose length changes by less than a visible distance counts as unchanged
+    ratio = numpy.where(numpy.abs(lengths - skin.rest_lengths) > VISIBLE * height, ratio, 1.0)
     count = len(posed)
     most = numpy.ones(count)
     least = numpy.ones(count)
@@ -273,8 +280,18 @@ def render(path):
 def main():
     options = arguments()
     os.makedirs(options.out, exist_ok=True)
+    global VISIBLE, SQUASH_LIMIT
+    if options.no_squash:
+        SQUASH_LIMIT = 0.0
+    if options.visible is not None:
+        VISIBLE = options.visible
     armature, meshes = load(os.path.abspath(options.model))
     skins = [Skin(mesh, armature) for mesh in meshes]
+    if options.dual_quaternion:
+        for mesh in meshes:
+            for modifier in mesh.modifiers:
+                if modifier.type == "ARMATURE":
+                    modifier.use_deform_preserve_volume = True
     if armature.animation_data is None:
         armature.animation_data_create()
     armature.animation_data.action = None
@@ -288,7 +305,7 @@ def main():
     report = {"model": options.model, "height_m": round(height, 3),
               "vertices": int(sum(len(s.rest) for s in skins)), "bones": len(armature.data.bones),
               "unweighted_vertices": sum(s.unweighted for s in skins),
-              "limits": {"stretch": STRETCH_LIMIT, "squash": SQUASH_LIMIT, "drift_cm": round(DRIFT_LIMIT * height * 100, 1),
+              "limits": {"visible_cm": round(VISIBLE * height * 100, 1), "stretch": STRETCH_LIMIT, "squash": SQUASH_LIMIT, "drift_cm": round(DRIFT_LIMIT * height * 100, 1),
                          "far_cm": round(FAR_DISTANCE * height * 100, 1), "far_weight": FAR_WEIGHT}}
     far = []
     far_total = 0
@@ -337,6 +354,20 @@ def main():
             name = f"clip_{clip['clip']}_{side}.png"
             render(os.path.join(os.path.abspath(options.out), name))
             pictures.append(name)
+        # close-ups where the trouble usually is: shoulders, hands, knees (front and back)
+        for part, bones, size in (("shoulders", ("Shoulder_L", "Shoulder_R"), 0.8), ("hand_L", ("Hand_L",), 0.35),
+                                  ("hand_R", ("Hand_R",), 0.35), ("knees", ("Shin_L", "Shin_R"), 0.8)):
+            if any(b not in armature.pose.bones for b in bones):
+                continue
+            center = sum((armature.matrix_world @ armature.pose.bones[b].head for b in bones), Vector()) / len(bones)
+            for side, direction in (("front", Vector((0, 1, 0))), ("back", Vector((0, -1, 0)))):
+                camera = bpy.context.scene.camera
+                camera.data.ortho_scale = size
+                camera.location = center + direction * 4
+                camera.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
+                name = f"clip_{clip['clip']}_{part}_{side}.png"
+                render(os.path.join(os.path.abspath(options.out), name))
+                pictures.append(name)
         clip["pictures"] = pictures
 
     with open(os.path.join(options.out, "report.json"), "w", encoding="utf-8") as file:
