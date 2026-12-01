@@ -332,7 +332,134 @@ def keep_body_weights(mesh, zones, previous, below, least=0.5):
     return kept
 
 
-def rerig(mesh, armature, voxel_size=0.02, keep_old_body=True):
+# ---------- body as rigid segments ----------
+
+def segment_weights(mesh, armature, zones, band=0.035, sure_ratio=1.6, cut=False):
+    """Body weights for armor: every vertex belongs whole to one bone (the plates stay plates) and only a band of
+    'band' meters (along the surface) around each border between two bones blends them, the way a joint bends.
+    Which bone: the nearest bone segment where it is clearly the nearest ('sure_ratio' times closer than the next),
+    elsewhere the bone reached first along the surface from those sure vertices - an arm's armor touching the chest
+    stays with the arm. Returns the number of body vertices weighted"""
+    import heapq
+    bm, mapping = skin_zones.welded_copy(mesh)
+    count = len(bm.verts)
+    points = numpy.array([tuple(v.co) for v in bm.verts])
+    first = numpy.full(count, -1)
+    for original, welded in enumerate(mapping.tolist()):
+        if first[welded] < 0:
+            first[welded] = original
+    body = zones[first] == BODY
+    matrix = armature.matrix_world
+    names = [b.name for b in armature.data.bones if not b.name.startswith(CLOTH_PREFIXES + NOT_SKINNED)]
+    heads = numpy.array([tuple(matrix @ armature.data.bones[n].head_local) for n in names])
+    tails = numpy.array([tuple(matrix @ armature.data.bones[n].tail_local) for n in names])
+    distances = numpy.empty((count, len(names)))
+    for k, (head, tail) in enumerate(zip(heads, tails)):
+        along = tail - head
+        t = numpy.clip(((points - head) @ along) / max(float(along @ along), 1e-12), 0.0, 1.0)
+        distances[:, k] = numpy.linalg.norm(points - (head + numpy.outer(t, along)), axis=1)
+    order = numpy.argsort(distances, axis=1)
+    nearest = order[:, 0]
+    best = distances[numpy.arange(count), nearest]
+    second = distances[numpy.arange(count), order[:, 1]]
+    sure = body & (second > best * sure_ratio)
+    # grow the bones over the body from the sure vertices
+    owner = numpy.where(sure, nearest, -1)
+    reached = numpy.where(sure, 0.0, numpy.inf)
+    queue = [(0.0, int(i)) for i in numpy.nonzero(sure)[0]]
+    heapq.heapify(queue)
+    neighbours = [[(e.other_vert(v).index, e.calc_length()) for e in v.link_edges] for v in bm.verts]
+    bm.free()
+    while queue:
+        d, i = heapq.heappop(queue)
+        if d > reached[i]:
+            continue
+        for j, length in neighbours[i]:
+            if not body[j]:
+                continue
+            if d + length < reached[j]:
+                reached[j] = d + length
+                owner[j] = owner[i]
+                heapq.heappush(queue, (d + length, j))
+    owner[body & (owner < 0)] = nearest[body & (owner < 0)]
+    # blend across borders: average over the neighbours, only within 'band' of a border
+    weights = numpy.zeros((count, len(names)))
+    weights[numpy.nonzero(body)[0], owner[body]] = 1.0
+    edges = numpy.array([(i, j) for i, near in enumerate(neighbours) for j, _ in near if i < j and body[i] and body[j]])
+    lengths = numpy.linalg.norm(points[edges[:, 0]] - points[edges[:, 1]], axis=1)
+    border = numpy.zeros(count, dtype=bool)
+    across = owner[edges[:, 0]] != owner[edges[:, 1]]
+    border[edges[across].ravel()] = True
+    # distance to the nearest border along the surface
+    to_border = numpy.where(border, 0.0, numpy.inf)
+    queue = [(0.0, int(i)) for i in numpy.nonzero(border)[0]]
+    heapq.heapify(queue)
+    while queue:
+        d, i = heapq.heappop(queue)
+        if d > to_border[i] or d > band:
+            continue
+        for j, length in neighbours[i]:
+            if body[j] and d + length < to_border[j]:
+                to_border[j] = d + length
+                heapq.heappush(queue, (d + length, j))
+    inside = (to_border <= band) if band > 0 else numpy.zeros(count, dtype=bool)
+    degree = numpy.bincount(edges.ravel(), minlength=count).astype(float) + 1.0
+    mean_edge = float(lengths.mean()) if len(lengths) else 0.01
+    rounds = max(4, int((band / max(mean_edge, 1e-4)) ** 2))
+    rounds = min(rounds, 400)
+    for _ in range(rounds):
+        total = weights.copy()
+        numpy.add.at(total, edges[:, 0], weights[edges[:, 1]])
+        numpy.add.at(total, edges[:, 1], weights[edges[:, 0]])
+        weights[inside] = (total / degree[:, None])[inside]
+    # write to the body vertices of the mesh
+    for k, name in enumerate(names):
+        if name not in mesh.vertex_groups:
+            mesh.vertex_groups.new(name=name)
+    groups = [mesh.vertex_groups[n] for n in names]
+    written = 0
+    for original, welded in enumerate(mapping.tolist()):
+        if not body[welded]:
+            continue
+        vertex = mesh.data.vertices[original]
+        for slot in list(vertex.groups):
+            mesh.vertex_groups[slot.group].remove([original])
+        row = weights[welded]
+        for k in numpy.nonzero(row > 0.01)[0].tolist():
+            groups[k].add([original], float(row[k]), "REPLACE")
+        written += 1
+    if cut:
+        written = cut_between_bones(mesh, zones)
+    print(f"[rerig] segments: {int(sure.sum())} sure, band {band} m, {rounds} rounds, {written} body vertices", flush=True)
+    return written
+
+
+def cut_between_bones(mesh, zones):
+    """Splits the body along the borders between bones: each plate becomes its own piece on one bone, so nothing is
+    stretched between two bones (a crack may open in a joint instead)"""
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    layer = bm.verts.layers.deform.verify()
+    bm.verts.ensure_lookup_table()
+
+    def owner(v):
+        d = v[layer]
+        return max(d.items(), key=lambda item: item[1])[0] if len(d) else -1
+
+    edges = [e for e in bm.edges if zones[e.verts[0].index] == BODY and zones[e.verts[1].index] == BODY
+             and owner(e.verts[0]) != owner(e.verts[1])]
+    bmesh.ops.split_edges(bm, edges=edges)
+    bm.to_mesh(mesh.data)
+    bm.free()
+    return len(edges)
+
+
+def rerig(mesh, armature, voxel_size=0.02, keep_old_body=True, body_method="old", band=0.035, cut=False):
+    """body_method: "old" - the earlier weights on the torso and arms, bone heat on the legs (the best so far, 14.5% bad
+    in the worst clip of Grave Crown's king); "heat" - bone heat everywhere (plates crumple); "segments" - rigid
+    plates with a blend band at the borders ('band' meters; 16.8%, the shoulders bulge), 'cut' splits the body along
+    the borders (16.7%, cracks). Measured with weight_check: a professionally rigged Mixamo X Bot scores under 1% in
+    the same clips, so none of these is good enough on a fused generated shell"""
     """The whole step on a loaded character in its rest pose. Returns the zones and a short summary"""
     zones, measures = skin_zones.find_zones(mesh, armature)
     scale = measures["scale"]
@@ -348,6 +475,8 @@ def rerig(mesh, armature, voxel_size=0.02, keep_old_body=True):
     bpy.data.objects.remove(proxy)
     hips_z = (armature.matrix_world @ armature.data.bones["Hips"].head_local).z
     kept = keep_body_weights(mesh, zones, previous, below=hips_z) if keep_old_body else 0
+    if body_method == "segments":
+        segment_weights(mesh, armature, zones, band=band)
     remove_cloth_bones(armature)
     count = len(mesh.data.vertices)
     co = numpy.empty(count * 3)
@@ -358,6 +487,8 @@ def rerig(mesh, armature, voxel_size=0.02, keep_old_body=True):
     loin = rig_loin(armature, mesh, points, zones, scale)
     chest_z = (armature.matrix_world @ armature.data.bones["Chest"].head_local).z
     seam = smooth_seams(mesh, zones, lowest=chest_z - 0.1 * scale)
+    if cut:
+        print(f"[rerig] cut {cut_between_bones(mesh, zones)} edges between bones", flush=True)
     finish(mesh)
     unweighted = sum(1 for v in mesh.data.vertices if not any(s.weight > 0 for s in v.groups))
     summary = {"zones": numpy.bincount(zones, minlength=3).tolist(), "body_heat_cover": round(covered, 4),
@@ -378,6 +509,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--body", default="old", help="old | heat | segments")
+    parser.add_argument("--band", type=float, default=0.035)
+    parser.add_argument("--cut", action="store_true")
     options = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     os.makedirs(options.out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -390,7 +524,8 @@ def main():
         pose.matrix_basis.identity()
     bpy.context.scene.frame_set(0)
     for mesh in meshes:
-        zones, _ = rerig(mesh, armature)
+        zones, _ = rerig(mesh, armature, keep_old_body=options.body == "old",
+                         body_method=options.body, band=options.band, cut=options.cut)
         numpy.save(os.path.join(options.out, f"zones_{mesh.name}.npy"), zones)
     export(armature, meshes, os.path.join(os.path.abspath(options.out), os.path.basename(options.model)))
     print("[rerig] done", flush=True)
