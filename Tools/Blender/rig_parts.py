@@ -41,6 +41,9 @@ def arguments():
     parser.add_argument("--smooth", type=int, default=0, help="rounds of smoothing of the body's weights")
     parser.add_argument("--neighbours", type=int, default=1, help="1: body weights only from the main bone's neighbours")
     parser.add_argument("--voxel", type=float, default=0.02, help="size of the closed copy's voxels (m)")
+    parser.add_argument("--collar", type=float, default=0.0, help="0: none; share of the collarbone's turn for the trunk")
+    parser.add_argument("--armpit", type=float, default=0.0, help="0: no helpers; share of the arm's turn they take")
+    parser.add_argument("--armpit-band", type=float, default=0.1)
     parser.add_argument("--spine-band", type=float, default=0.12, help="0: off; blend width between spine bones (m)")
     parser.add_argument("--limb-band", type=float, default=0.0, help="0: off; scale of the joint blend widths")
     parser.add_argument("--near-ratio", type=float, default=0.0, help="0: off; weights only from bones this close")
@@ -344,6 +347,88 @@ def spine_weights(mesh, armature, zones, width=0.15):
     print(f"[rig_parts] spine band weights on {changed} vertices", flush=True)
 
 
+def add_armpit_helpers(mesh, armature, zones, share=0.5, band=0.1, bone_prefix="UpperArm", helper_prefix="Armpit"):
+    """Armpit helper bones (as game rigs have them): 'Armpit_L/R' sits on the upper arm's joint, child of the
+    collarbone, and in every clip turns 'share' of the upper arm's turn (baked as keys, so the engine just plays
+    them). The flank and armpit - body vertices pulled by the upper arm but belonging to the trunk, and the top
+    'band' meters of the arm - hand their upper-arm weight (all of it on the trunk, fading out down the arm) to the
+    helper: a swing across the chest then drags the side of the chest half as far, without a fold"""
+    names = {}
+    rerig.select_only([armature])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = armature.data.edit_bones
+    for side in ("L", "R"):
+        arm = bones.get(f"{bone_prefix}_{side}")
+        if arm is None or arm.parent is None:
+            continue
+        helper = bones.new(f"{helper_prefix}_{side}")
+        helper.head = arm.head.copy()
+        helper.tail = arm.head + (arm.tail - arm.head) * 0.5
+        helper.roll = arm.roll
+        helper.parent = arm.parent
+        helper.use_connect = False
+        names[side] = (arm.name, helper.name)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if not names:
+        return
+
+    # the keys: in every clip, half the upper arm's turn
+    from mathutils import Quaternion
+    poses = armature.pose.bones
+    for side, (arm_name, helper_name) in names.items():
+        poses[helper_name].rotation_mode = "QUATERNION"
+    keyed = 0
+    for action in bpy.data.actions:
+        armature.animation_data.action = action
+        start, end = (int(round(v)) for v in action.frame_range)
+        for frame in range(start, end + 1):
+            bpy.context.scene.frame_set(frame)
+            for side, (arm_name, helper_name) in names.items():
+                arm_pose = poses[arm_name]
+                turn = arm_pose.rotation_quaternion.copy() if arm_pose.rotation_mode == "QUATERNION"                     else arm_pose.rotation_euler.to_quaternion()
+                poses[helper_name].rotation_quaternion = Quaternion().slerp(turn, share)
+                poses[helper_name].keyframe_insert("rotation_quaternion", frame=frame)
+                keyed += 1
+    armature.animation_data.action = None
+    for pose in poses:
+        pose.matrix_basis.identity()
+    bpy.context.scene.frame_set(0)
+
+    # the weights
+    groups = {g.index: g.name for g in mesh.vertex_groups}
+    matrix = armature.matrix_world
+    points = world_points(mesh)
+    moved = 0
+    for side, (arm_name, helper_name) in names.items():
+        helper_group = mesh.vertex_groups.get(helper_name) or mesh.vertex_groups.new(name=helper_name)
+        arm_group = mesh.vertex_groups.get(arm_name)
+        if arm_group is None:
+            continue
+        head = numpy.array(tuple(matrix @ armature.data.bones[arm_name].head_local))
+        tail = numpy.array(tuple(matrix @ armature.data.bones[arm_name].tail_local))
+        axis = (tail - head) / max(float(numpy.linalg.norm(tail - head)), 1e-6)
+        arm_chain = {arm_name, f"UpperArm_{side}", f"LowerArm_{side}", f"Hand_{side}", f"Armpit_{side}"}
+        for vertex in mesh.data.vertices:
+            if zones[vertex.index] != BODY:
+                continue
+            slot = next((g for g in vertex.groups if g.group == arm_group.index), None)
+            if slot is None or slot.weight <= 0.0:
+                continue
+            main = groups[max(vertex.groups, key=lambda g: g.weight).group]
+            if main in arm_chain:
+                along = float((points[vertex.index] - head) @ axis)
+                part = 1.0 - smoothstep(along / band) if band > 0 else 0.0
+            else:
+                part = 1.0
+            if part <= 0.0:
+                continue
+            taken = slot.weight * part
+            arm_group.add([vertex.index], slot.weight - taken, "REPLACE")
+            helper_group.add([vertex.index], taken, "ADD")
+            moved += 1
+    print(f"[rig_parts] {helper_prefix} helpers {list(names)}: {keyed} keys, {moved} vertices", flush=True)
+
+
 def keep_to_near_bones(mesh, armature, zones, ratio=1.5, margin=0.03):
     """Body vertices drop the weights of bones much farther from them than their nearest bone (farther than
     'ratio' times its distance plus 'margin' meters): bone heat lets a collarbone pull the side of the chest below the
@@ -496,6 +581,11 @@ def main():
     if options.near_ratio > 0:
         keep_to_near_bones(parts, armature, zones, options.near_ratio, options.near_margin)
     rigid_weights(parts, armature, zones, piece)
+    if options.armpit > 0:
+        add_armpit_helpers(parts, armature, zones, options.armpit, options.armpit_band)
+    if options.collar > 0:
+        # the trunk's share of the collarbone: the side of the chest follows half its swing
+        add_armpit_helpers(parts, armature, zones, options.collar, 0.0, "Shoulder", "Collar")
     rerig.finish(parts)
     unweighted = sum(1 for v in parts.data.vertices if not any(s.weight > 0 for s in v.groups))
     print("[rig_parts]", {"cape": len(cape), "loin": len(loin), "unweighted": unweighted}, flush=True)
