@@ -1,0 +1,345 @@
+"""
+Rigs a character generated in separate parts (Meshy Smart Topology: the body with its armor, the cape, the tabard and
+small plates each a loose piece) on an existing skeleton with its clips.
+
+    blender --background --factory-startup --python Tools/Blender/rig_parts.py -- \
+        --skeleton Projects/GraveCrown/res/Models/Characters/GraveKing/grave_king.gltf \
+        --parts Tools/Blender/Generated/GraveCrown/grave_king_smart.glb --out out/rig_parts/GraveKing
+
+Steps:
+    1. the parts model is scaled to the skeleton's character (height), stood on the ground, centred on the hips
+    2. its pieces are told apart: the biggest is the body; a big piece hanging behind it is the cape; a piece hanging
+       in front of the hips between the legs is the tabard; every other piece is a rigid plate
+    3. the skeleton's joints are moved into the middle of the body's limbs and trunk (only across the bone, so the
+       bones keep their direction and the clips their look)
+    4. weights: the body - bone heat on a closed copy of the body piece alone; the cape - a grid of chains (rerig);
+       the tabard - a chain from the hips; a rigid plate - all of it on the one bone nearest to its middle
+The result (one mesh, the clips kept) is written as glTF for weight_check and rig_compare
+"""
+
+import argparse
+import os
+import sys
+
+import bmesh
+import bpy
+import numpy
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rerig  # noqa: E402
+from skin_zones import BODY, CAPE, LOIN  # noqa: E402
+
+RIGID = 3
+
+
+def arguments():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--skeleton", required=True, help="a rigged model whose armature and clips are used")
+    parser.add_argument("--parts", required=True, help="the model in parts (GLB)")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--smooth", type=int, default=2, help="rounds of smoothing of the body's weights")
+    parser.add_argument("--neighbours", type=int, default=1, help="1: body weights only from the main bone's neighbours")
+    parser.add_argument("--voxel", type=float, default=0.02, help="size of the closed copy's voxels (m)")
+    parser.add_argument("--recenter", type=float, default=1.0, help="how far the joints move to the limbs' middle (0..1)")
+    return parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+
+
+def world_points(mesh):
+    co = numpy.empty(len(mesh.data.vertices) * 3)
+    mesh.data.vertices.foreach_get("co", co)
+    matrix = numpy.array(mesh.matrix_world)
+    return co.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3, 3]
+
+
+def apply_transform(obj):
+    rerig.select_only([obj])
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+
+def pieces_of(mesh):
+    """Index of the loose piece (after welding the UV seams) of every vertex, and the pieces' sizes"""
+    rerig.select_only([mesh])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.remove_doubles(threshold=0.0005)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    bm.verts.ensure_lookup_table()
+    piece = numpy.full(len(bm.verts), -1)
+    count = 0
+    for v in bm.verts:
+        if piece[v.index] >= 0:
+            continue
+        stack = [v]
+        piece[v.index] = count
+        while stack:
+            a = stack.pop()
+            for e in a.link_edges:
+                b = e.other_vert(a)
+                if piece[b.index] < 0:
+                    piece[b.index] = count
+                    stack.append(b)
+        count += 1
+    bm.free()
+    return piece
+
+
+def classify(points, piece, armature):
+    """Zone per vertex: BODY (the biggest piece), CAPE, LOIN or RIGID"""
+    sizes = numpy.bincount(piece)
+    body = int(numpy.argmax(sizes))
+    bones = armature.data.bones
+    matrix = armature.matrix_world
+    hips = numpy.array(tuple(matrix @ bones["Hips"].head_local))
+    chest = numpy.array(tuple(matrix @ bones["Chest"].head_local))
+    knees = numpy.array(tuple(matrix @ bones["Shin_L"].head_local))
+    body_points = points[piece == body]
+    body_y = float(numpy.median(body_points[:, 1]))
+    zones = numpy.full(len(points), RIGID)
+    zones[piece == body] = BODY
+    named = {}
+    for p in range(len(sizes)):
+        if p == body:
+            continue
+        own = points[piece == p]
+        low, high = own.min(axis=0), own.max(axis=0)
+        middle = own.mean(axis=0)
+        tall = high[2] - low[2]
+        # a cape: big, tall (from the shoulders far down) and wide
+        wide = high[0] - low[0]
+        # (it may wrap round the shoulders and hang at the sides, so its middle is not always behind the body)
+        if sizes[p] > 0.1 * sizes[body] and tall > 0.4 * chest[2] and wide > 0.3:
+            zones[piece == p] = CAPE
+            named[p] = "cape"
+        # a tabard: in the middle, in front, hanging from the belt towards the knees
+        elif (abs(middle[0] - hips[0]) < 0.08 and middle[1] > body_y and high[2] > knees[2] and low[2] < hips[2]
+              and tall > 0.25 * (hips[2] - knees[2])):
+            zones[piece == p] = LOIN
+            named[p] = "tabard"
+    print("[rig_parts] pieces", len(sizes), "body", int(sizes[body]), {k: int(sizes[k]) for k in named}, named, flush=True)
+    return zones
+
+
+def face_of(points, zones):
+    """Which way the body faces along Y (+1 or -1): its cape hangs behind"""
+    cape = points[zones == CAPE]
+    body = points[zones == BODY]
+    if len(cape) == 0:
+        return 1.0
+    return 1.0 if cape[:, 1].mean() < body[:, 1].mean() else -1.0
+
+
+def place(parts, armature, height_of_skeleton_model):
+    """Scale to the height, stand on the ground, centre on x"""
+    points = world_points(parts)
+    scale = height_of_skeleton_model / float(points[:, 2].max() - points[:, 2].min())
+    parts.scale = parts.scale * scale
+    apply_transform(parts)
+    points = world_points(parts)
+    parts.location = Vector((-(points[:, 0].max() + points[:, 0].min()) / 2, 0.0, -points[:, 2].min()))
+    apply_transform(parts)
+
+
+def align_depth(parts, armature, zones):
+    """Moves the model along Y so the body's middle at the hips and the chest is where those bones are"""
+    points = world_points(parts)
+    body = points[zones == BODY]
+    shifts = []
+    for name in ("Hips", "Spine", "Chest"):
+        joint = armature.matrix_world @ armature.data.bones[name].head_local
+        slab = body[numpy.abs(body[:, 2] - joint.z) < 0.04]
+        slab = slab[numpy.abs(slab[:, 0] - joint.x) < 0.2]
+        if len(slab):
+            shifts.append(joint.y - 0.5 * (slab[:, 1].min() + slab[:, 1].max()))
+    parts.location.y += float(numpy.median(shifts))
+    apply_transform(parts)
+
+
+def recenter_joints(armature, body_points, amount):
+    """Each joint of the limbs and trunk moves (across its bone only) to the middle of the body around it"""
+    chains = ["Hips", "Spine_Low", "Spine", "Chest", "Neck", "Head",
+              "Shoulder_L", "UpperArm_L", "LowerArm_L", "Hand_L", "Shoulder_R", "UpperArm_R", "LowerArm_R", "Hand_R",
+              "Thigh_L", "Shin_L", "Foot_L", "Thigh_R", "Shin_R", "Foot_R"]
+    rerig.select_only([armature])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = armature.data.edit_bones
+    inverse = armature.matrix_world.inverted()
+    moved = {}
+    for name in chains:
+        if name not in bones:
+            continue
+        bone = bones[name]
+        head = armature.matrix_world @ bone.head
+        tail = armature.matrix_world @ bone.tail
+        axis = (tail - head).normalized()
+        offsets = body_points - numpy.array(tuple(head))
+        along = offsets @ numpy.array(tuple(axis))
+        across = offsets - numpy.outer(along, numpy.array(tuple(axis)))
+        distance = numpy.linalg.norm(across, axis=1)
+        radius = 0.12 if name.startswith(("Hips", "Spine", "Chest", "Neck", "Head")) else 0.09
+        near = (numpy.abs(along) < 0.025) & (distance < radius)
+        if near.sum() < 12:
+            continue
+        ring = body_points[near]
+        middle = 0.5 * (ring.min(axis=0) + ring.max(axis=0))
+        shift = Vector(middle.tolist()) - head
+        shift -= axis * shift.dot(axis)
+        # the trunk only moves forward/back (y): its x is the body's middle line
+        if name.startswith(("Hips", "Spine", "Chest", "Neck", "Head")):
+            shift.x = 0.0
+        shift *= amount
+        if shift.length > 0.08:
+            continue
+        new_head = inverse @ (head + shift)
+        bone.head = new_head
+        if bone.parent and bone.use_connect:
+            bone.parent.tail = new_head
+        moved[name] = round(shift.length * 100, 1)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    print("[rig_parts] joints moved (cm)", moved, flush=True)
+
+
+def rigid_weights(mesh, armature, zones, piece):
+    """Every rigid piece on the bone nearest to its middle"""
+    names = [b.name for b in armature.data.bones if not b.name.startswith(rerig.CLOTH_PREFIXES + rerig.NOT_SKINNED)]
+    matrix = armature.matrix_world
+    heads = numpy.array([tuple(matrix @ armature.data.bones[n].head_local) for n in names])
+    tails = numpy.array([tuple(matrix @ armature.data.bones[n].tail_local) for n in names])
+    points = world_points(mesh)
+    result = {}
+    for p in numpy.unique(piece[zones == RIGID]).tolist():
+        members = numpy.nonzero((piece == p) & (zones == RIGID))[0]
+        middle = points[members].mean(axis=0)
+        along = tails - heads
+        t = numpy.clip(((middle - heads) * along).sum(axis=1) / numpy.maximum((along * along).sum(axis=1), 1e-12), 0, 1)
+        nearest = names[int(numpy.argmin(numpy.linalg.norm(middle - (heads + along * t[:, None]), axis=1)))]
+        group = mesh.vertex_groups.get(nearest) or mesh.vertex_groups.new(name=nearest)
+        for index in members.tolist():
+            for slot in list(mesh.data.vertices[index].groups):
+                mesh.vertex_groups[slot.group].remove([index])
+            group.add([index], 1.0, "REPLACE")
+        result[p] = nearest
+    print("[rig_parts] rigid pieces:", result, flush=True)
+
+
+def keep_to_neighbours(mesh, armature, zones, smooth_rounds=2, restrict=True):
+    """Body vertices keep only the weights of their main bone, its parent and its children: bone heat leaks across
+    the armpits and the neck (an arm's plate on the spine, a collarbone on the neck), and those pairs tear when the
+    bones move apart. Then a light smoothing of the body's weights"""
+    bones = armature.data.bones
+    allowed = {}
+    for bone in bones:
+        near = {bone.name}
+        if bone.parent:
+            near.add(bone.parent.name)
+        near.update(child.name for child in bone.children)
+        allowed[bone.name] = near
+    names = {g.index: g.name for g in mesh.vertex_groups}
+    cut = 0
+    for vertex in (mesh.data.vertices if restrict else []):
+        if zones[vertex.index] != BODY or not vertex.groups:
+            continue
+        main = max(vertex.groups, key=lambda slot: slot.weight)
+        keep = allowed.get(names[main.group], {names[main.group]})
+        for slot in list(vertex.groups):
+            if names[slot.group] not in keep:
+                mesh.vertex_groups[slot.group].remove([vertex.index])
+                cut += 1
+    if smooth_rounds:
+        rerig.select_only([mesh])
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="DESELECT")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        for vertex in mesh.data.vertices:
+            vertex.select = bool(zones[vertex.index] == BODY)
+        bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
+        mesh.data.use_paint_mask_vertex = True
+        bpy.ops.object.vertex_group_smooth(group_select_mode="ALL", factor=0.5, repeat=smooth_rounds)
+        mesh.data.use_paint_mask_vertex = False
+        bpy.ops.object.mode_set(mode="OBJECT")
+    print(f"[rig_parts] removed {cut} weights to bones not next to the main one", flush=True)
+
+
+def main():
+    options = arguments()
+    os.makedirs(options.out, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=os.path.abspath(options.skeleton))
+    armature = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    old = [o for o in bpy.data.objects if o.type == "MESH"]
+    height = float(max(world_points(m)[:, 2].max() for m in old))
+    for m in old:
+        bpy.data.objects.remove(m)
+    if armature.animation_data:
+        armature.animation_data.action = None
+    for pose in armature.pose.bones:
+        pose.matrix_basis.identity()
+    bpy.context.scene.frame_set(0)
+
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.abspath(options.parts))
+    new = [o for o in bpy.data.objects if o not in before]
+    parts = [o for o in new if o.type == "MESH"]
+    for obj in new:
+        if obj.type == "MESH":
+            world = obj.matrix_world.copy()
+            obj.parent = None
+            obj.matrix_world = world
+    if len(parts) > 1:
+        rerig.select_only(parts)
+        bpy.ops.object.join()
+    parts = parts[0]
+    for obj in new:
+        if obj.name in bpy.data.objects and obj != parts:
+            bpy.data.objects.remove(obj)
+    apply_transform(parts)
+    place(parts, armature, height)
+    piece = pieces_of(parts)
+    # the skeleton faces +Y: turn the model round if its toes point to -Y (the feet reach further forward than the
+    # shins; the cape is no guide - it wraps round to the front at the sides)
+    sizes = numpy.bincount(piece)
+    points = world_points(parts)
+    body = points[piece == int(numpy.argmax(sizes))]
+    feet = body[body[:, 2] < 0.06 * height]
+    shins = body[(body[:, 2] > 0.15 * height) & (body[:, 2] < 0.25 * height)]
+    print("[rig_parts] facing check: feet y", round(float(feet[:, 1].mean()), 3), "shins y", round(float(shins[:, 1].mean()), 3), flush=True)
+    if feet[:, 1].mean() < shins[:, 1].mean():
+        # (glTF objects turn by quaternions: the euler angles would be ignored)
+        parts.matrix_world = Matrix.Rotation(3.14159265, 4, "Z") @ parts.matrix_world
+        apply_transform(parts)
+        print("[rig_parts] turned round to face +Y", flush=True)
+    zones = classify(world_points(parts), piece, armature)
+    align_depth(parts, armature, zones)
+    points = world_points(parts)
+    recenter_joints(armature, points[zones == BODY], options.recenter)
+
+    # bind and weight
+    parts.parent = armature
+    modifier = parts.modifiers.new("Armature", "ARMATURE")
+    modifier.object = armature
+    scale = 2.0 * float((armature.matrix_world @ armature.data.bones["Chest"].head_local).z
+                        - (armature.matrix_world @ armature.data.bones["Hips"].head_local).z)
+    proxy = rerig.body_proxy(parts, zones, options.voxel)
+    rig = rerig.body_rig_copy(armature)
+    covered = rerig.heat_on_proxy(proxy, rig)
+    bpy.data.objects.remove(rig)
+    print(f"[rig_parts] body heat covers {covered:.1%}", flush=True)
+    parts.vertex_groups.clear()
+    rerig.transfer_weights(parts, proxy)
+    bpy.data.objects.remove(proxy)
+    rerig.remove_cloth_bones(armature)
+    cape = rerig.rig_cape(armature, parts, points, zones, scale)
+    loin = rerig.rig_loin(armature, parts, points, zones, scale)
+    keep_to_neighbours(parts, armature, zones, options.smooth, options.neighbours)
+    rigid_weights(parts, armature, zones, piece)
+    rerig.finish(parts)
+    unweighted = sum(1 for v in parts.data.vertices if not any(s.weight > 0 for s in v.groups))
+    print("[rig_parts]", {"cape": len(cape), "loin": len(loin), "unweighted": unweighted}, flush=True)
+    numpy.save(os.path.join(options.out, "zones.npy"), zones)
+    rerig.export(armature, [parts], os.path.join(os.path.abspath(options.out), "model.gltf"))
+    print("[rig_parts] done", flush=True)
+
+
+main()

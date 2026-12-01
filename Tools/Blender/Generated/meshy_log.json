@@ -2983,5 +2983,24 @@
     },
     "output": "Generated/GraveCrown/court_lich_rigged.glb",
     "date": "2026-11-26T05:24:58"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a232dd-a98f-72b4-8202-fd1594629ab4",
+    "input": "Concepts/ThirdGame/Variants/player_a.png",
+    "settings": {
+      "model_type": "smart-topology",
+      "ai_model": "meshy-t2.5",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 30000,
+      "pose_mode": "a-pose"
+    },
+    "output": "Generated/GraveCrown/grave_king_smart.glb",
+    "date": "2026-12-01T19:30:29"
   }
 ]

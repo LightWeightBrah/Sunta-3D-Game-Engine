@@ -52,6 +52,17 @@ MODEL_SETTINGS = {
     "target_formats": ["glb"],
 }
 
+# Smart Topology: a clean low-poly mesh made of separate parts (helmet, plates, cape apart) - pieces that can each hang
+# on their own bone instead of one fused shell that every weighting stretches somewhere
+SMART_SETTINGS = {
+    "model_type": "smart-topology",
+    "ai_model": "meshy-t2.5",
+    "should_texture": True,
+    "enable_pbr": True,
+    "texture_resolution": "2k",
+    "target_formats": ["glb"],
+}
+
 
 # ========== Requests ==========
 
@@ -153,9 +164,9 @@ def edit_image(image_path, prompt, out_path):
     return task_id
 
 
-def make_model(image_path, out_path, pose_mode=None, faces=30000):
-    """A textured 3D model (GLB) from a picture"""
-    body = dict(MODEL_SETTINGS, image_url=as_data_uri(image_path), target_polycount=faces)
+def make_model(image_path, out_path, pose_mode=None, faces=30000, smart=False):
+    """A textured 3D model (GLB) from a picture ('smart': Smart Topology, separate low-poly parts)"""
+    body = dict(SMART_SETTINGS if smart else MODEL_SETTINGS, image_url=as_data_uri(image_path), target_polycount=faces)
     if pose_mode:
         body["pose_mode"] = pose_mode
 
@@ -262,6 +273,7 @@ def main():
     model.add_argument("--out", required=True)
     model.add_argument("--pose", default=None)
     model.add_argument("--faces", type=int, default=30000)
+    model.add_argument("--smart", action="store_true", help="Smart Topology (separate low-poly parts, up to 30000 faces)")
 
     motion = commands.add_parser("motion")
     motion.add_argument("prompt")
@@ -284,7 +296,7 @@ def main():
     if arguments.command == "image":
         print(make_image(arguments.prompt, arguments.out, arguments.pose, arguments.aspect))
     elif arguments.command == "model":
-        print(make_model(arguments.image, arguments.out, arguments.pose, arguments.faces))
+        print(make_model(arguments.image, arguments.out, arguments.pose, arguments.faces, arguments.smart))
     elif arguments.command == "edit":
         print(edit_image(arguments.image, arguments.prompt, arguments.out))
     elif arguments.command == "views":
