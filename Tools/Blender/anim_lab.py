@@ -23,6 +23,7 @@ import numpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mocap_retarget  # noqa: E402
 import motion_retarget  # noqa: E402
 
 RIGS = {"soma": motion_retarget.SOMA, "mixamo": motion_retarget.MIXAMO, "smpl": motion_retarget.SMPL,
@@ -38,6 +39,7 @@ def arguments():
     parser.add_argument("--sources", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--size", type=int, default=480)
+    parser.add_argument("--grip", default="", help="a model of the same skeleton whose Idle clip gives the fingers' grip")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 
 
@@ -175,8 +177,13 @@ def main():
         name = candidate_name(path)
         action = bpy.data.actions.new(name)
         action.use_fake_user = True
-        clip = motion_retarget.MotionClip(path, rig=RIGS[rig or "soma"], keeps_facing=True)
-        last = motion_retarget.retarget(armature, clip, action)
+        if rig == "mediapipe":
+            # landmarks from a video (Tools/Video/video_pose.py), a path from the repository's root
+            last = mocap_retarget.retarget_landmarks(armature, os.path.abspath(path), action,
+                                                     grip_from=os.path.abspath(options.grip) if options.grip else None)
+        else:
+            clip = motion_retarget.MotionClip(path, rig=RIGS[rig or "soma"], keeps_facing=True)
+            last = motion_retarget.retarget(armature, clip, action)
         made.append((name, last))
         render_video(os.path.join(os.path.abspath(options.out), name + ".mp4"),
                      meshes + ([weapon] if weapon else []), last, options.size)

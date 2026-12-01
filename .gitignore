@@ -82,3 +82,6 @@ AIContext/
 Projects/StrongestInHistoryVsToday/Tools/.film_cache/
 Thesis/
 Tools/Blender/MPFB/
+Tools/Video/.mocap_venv/
+Tools/Video/models/
+Tools/Video/Recordings/
