@@ -23,6 +23,7 @@ import numpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import anim_polish  # noqa: E402
 import mocap_retarget  # noqa: E402
 import motion_retarget  # noqa: E402
 
@@ -39,6 +40,7 @@ def arguments():
     parser.add_argument("--sources", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--size", type=int, default=480)
+    parser.add_argument("--polish", action="store_true", help="also a Sekiro-timed version of each (anim_polish)")
     parser.add_argument("--grip", default="", help="a model of the same skeleton whose Idle clip gives the fingers' grip")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 
@@ -162,8 +164,11 @@ def main():
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(options.character))
     armature = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and o.find_armature() == armature]
+    # the character's own clips stay only for sources named '<clip>:action'
+    wanted_own = {s.strip().partition(":")[0] for s in options.sources.split(",") if s.strip().endswith(":action")}
     for action in list(bpy.data.actions):
-        bpy.data.actions.remove(action)
+        if action.name not in wanted_own:
+            bpy.data.actions.remove(action)
     if armature.animation_data is None:
         armature.animation_data_create()
     for pose in armature.pose.bones:
@@ -175,9 +180,16 @@ def main():
     for item in [s.strip() for s in options.sources.split(",") if s.strip()]:
         path, _, rig = item.partition(":")
         name = candidate_name(path)
-        action = bpy.data.actions.new(name)
-        action.use_fake_user = True
-        if rig == "mediapipe":
+        if rig == "action":
+            action = bpy.data.actions[path]
+            action.use_fake_user = True
+            last = int(action.frame_range[1] - action.frame_range[0])
+        else:
+            action = bpy.data.actions.new(name)
+            action.use_fake_user = True
+        if rig == "action":
+            pass
+        elif rig == "mediapipe":
             # landmarks from a video (Tools/Video/video_pose.py), a path from the repository's root
             last = mocap_retarget.retarget_landmarks(armature, os.path.abspath(path), action,
                                                      grip_from=os.path.abspath(options.grip) if options.grip else None)
@@ -188,6 +200,11 @@ def main():
         render_video(os.path.join(os.path.abspath(options.out), name + ".mp4"),
                      meshes + ([weapon] if weapon else []), last, options.size)
         print(f"[anim_lab] {name}: {last + 1} frames ({(last + 1) / FPS:.2f} s)", flush=True)
+        if options.polish:
+            polished, last_polished, _ = anim_polish.polish(armature, action, FPS)
+            made.append((polished.name, last_polished))
+            render_video(os.path.join(os.path.abspath(options.out), polished.name + ".mp4"),
+                         meshes + ([weapon] if weapon else []), last_polished, options.size)
 
     armature.animation_data.action = None
     for pose in armature.pose.bones:
