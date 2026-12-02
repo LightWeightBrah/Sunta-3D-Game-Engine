@@ -106,7 +106,7 @@ def make(character, out_root):
         if action.name in character.unspin:
             report[action.name]["unspin"] = clip_finish.unspin(armature, action)
         if action.name in character.lean:
-            report[action.name]["lean"] = clip_finish.lean_into_strike(armature, action, 30.0, 0.1)
+            report[action.name]["lean"] = clip_finish.lean_into_strike(armature, action, 12.0, 0.05)
         if action.name in character.in_guard:
             clip_finish.carry_in_guard(armature, action, character.reference)
         if action.name in character.across:

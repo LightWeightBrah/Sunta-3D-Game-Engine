@@ -48,13 +48,15 @@ KING = {
     "Walk_Back":      king("GS_Walk_Back"),
     "Strafe_Left":    king("GS_Strafe_Left"),
     "Strafe_Right":   king("GS_Strafe_Right"),
-    "Attack_Light_1": king("GS_Downward_Slash", speed=0.95),
+    "Attack_Light_1": king("GS_Power_Slash", speed=1.0),
     "Attack_Light_2": king("GS_Low_Slash", speed=0.95),
     "Attack_Light_3": king("GS_Combo_Slash", speed=0.9),
-    "Attack_Heavy":   king("GS_Power_Slash", speed=0.85),
+    # (the fourth review: the power slash "ends raised, a pose, not an impact" - the heavy and the riposte chop down
+    # into the ground in front of him)
+    "Attack_Heavy":   king("GS_Downward_Slash", speed=0.8),
     "Attack_Heavy_2": king("GS_High_Spin"),
     "Attack_Running": king("GS_Jump_Attack", speed=1.1),
-    "Riposte":        king("GS_Power_Slash", speed=0.9),
+    "Riposte":        king("GS_Downward_Slash", speed=0.85),
     "Roll":           king("Roll", 4, 36, speed=1.1),
     "Backstep":       king("Dodge_Back", speed=1.2),
     "Block":          king("GS_Block_Idle"),
