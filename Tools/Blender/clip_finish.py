@@ -237,6 +237,43 @@ def face_ahead(armature, action, reference="Idle", ease_in=0.25, ease_out=SETTLE
     return hips, shoulders
 
 
+def turn_ahead(armature, action, least=25.0, root="Hips", travels=False):
+    """A clip whose whole body stands turned from ahead (Mixamo's fighting stances stand side-on: in the game the
+    character faced its foe with a shoulder, and turned on the spot into every blow) turned back by that constant
+    turn - the mean of the hips' and the shoulders' heading over the clip against the rest pose's - so its own motion
+    stays as it is. Only when it is more than 'least' degrees. A clip that travels (a walk, a strafe) keeps its legs as
+    they step (turned, they would step across the way the engine moves it): only the shoulders are turned onto the
+    hips, over the spine. Returns the turn taken out (degrees)"""
+    scene = bpy.context.scene
+    armature.animation_data.action = None
+    for pose in armature.pose.bones:
+        pose.matrix_basis.identity()
+    scene.frame_set(0)
+    bpy.context.view_layer.update()
+    ahead = body_heading(armature, "Thigh_L", "Thigh_R")
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    sines, cosines = 0.0, 0.0
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        shoulders = body_heading(armature, "UpperArm_L", "UpperArm_R")
+        hips = body_heading(armature, "Thigh_L", "Thigh_R")
+        for off in ((shoulders - hips,) if travels else (hips - ahead, shoulders - ahead)):
+            sines += math.sin(math.radians(off))
+            cosines += math.cos(math.radians(off))
+    mean = math.degrees(math.atan2(sines, cosines))
+    if abs(mean) <= least:
+        return 0.0
+    up = tuple(armature.matrix_world.to_3x3().inverted() @ Vector((0.0, 0.0, 1.0)))
+    if travels:
+        spine = [b for b in SPINE if b in armature.pose.bones]
+        for name in spine:
+            hand_pinning.add_turn(armature, action, name, up, lambda progress, n=len(spine): -mean / n)
+    else:
+        hand_pinning.add_turn(armature, action, root, up, lambda progress: -mean)
+    return round(mean)
+
+
 def ease_part(armature, action, bones, across, ahead, ease_in, ease_out):
     scene = bpy.context.scene
     armature.animation_data.action = action

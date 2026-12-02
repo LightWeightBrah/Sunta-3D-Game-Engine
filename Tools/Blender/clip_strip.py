@@ -2,7 +2,7 @@
 the hand's weapon bone), and for each clip renders 8 evenly spaced frames from the side and from the front, the whole
 body in view, into one PNG per clip (<clip>_side.png, <clip>_front.png).
 
-    blender --background --factory-startup --python Tools/Blender/clip_strip.py -- <character.gltf> <weapon.gltf or -> <out folder> Clip,Clip,...
+    blender --background --factory-startup --python Tools/Blender/clip_strip.py -- <character.gltf> <weapon.gltf or -> <out folder> [Clip,Clip,... | all]
 """
 import bpy
 import math
@@ -10,9 +10,12 @@ import os
 import sys
 from mathutils import Vector, Matrix
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import anim_lab  # noqa: E402
+
 arguments = sys.argv[sys.argv.index("--") + 1:]
 character_path, weapon_path, out = arguments[0], arguments[1], os.path.abspath(arguments[2])
-clips = arguments[3].split(",")
+clips = arguments[3].split(",") if len(arguments) > 3 and arguments[3] != "all" else None
 os.makedirs(out, exist_ok=True)
 FRAMES = 8
 
@@ -20,16 +23,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=character_path)
 armature = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 if weapon_path != "-":
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=weapon_path)
-    weapon = next(o for o in bpy.data.objects if o not in before and o.type == "MESH")
     bone = next(b.name for b in armature.data.bones if b.name.startswith("Weapon") and b.parent and b.parent.name.startswith("Hand"))
-    for o in list(bpy.data.objects):
-        if o not in before and o is not weapon:
-            bpy.data.objects.remove(o)
-    weapon.parent, weapon.parent_type, weapon.parent_bone = armature, "BONE", bone
-    weapon.matrix_parent_inverse = Matrix.Translation((0.0, -armature.data.bones[bone].length, 0.0))
-    weapon.location, weapon.rotation_euler = (0, 0, 0), (-math.pi / 2, 0, 0)
+    # (hung as the engine hangs it: the item's frame is the bone's times Blender->glTF, at the bone's head)
+    weapon = anim_lab.attach_weapon(weapon_path, armature, bone)
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_WORKBENCH"
@@ -44,6 +40,8 @@ scene.camera = camera
 bpy.ops.mesh.primitive_plane_add(size=40)
 
 
+if clips is None:
+    clips = sorted(a.name for a in bpy.data.actions)
 for clip in clips:
     action = bpy.data.actions.get(clip)
     if action is None:
@@ -58,7 +56,8 @@ for clip in clips:
             scene.frame_set(frame)
             hips = (armature.matrix_world @ armature.pose.bones["Hips"].matrix).translation
             at = Vector((hips.x, hips.y, 1.0))
-            direction = Vector((1, 0, 0.1)) if view == "side" else Vector((0, -1, 0.1))
+            # (the characters face +Y here: glTF's forward -Z... the engine's models look along +Z, imported as Blender +Y)
+            direction = Vector((1, 0, 0.1)) if view == "side" else Vector((0, 1, 0.1))
             camera.location = at + direction.normalized() * 6.0
             camera.rotation_euler = (at - camera.location).to_track_quat("-Z", "Y").to_euler()
             path = os.path.join(out, f"_{clip}_{view}_{k}.png")

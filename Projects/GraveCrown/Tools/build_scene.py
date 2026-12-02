@@ -73,9 +73,9 @@ MOONLIGHT = {"ambient": [0.28, 0.25, 0.29], "diffuse": [0.9, 0.82, 0.8], "specul
 KING_MOVES = [
     # (the king made again from his model in parts, every clip finished by clip_finish.py, 2026-12-02: STRIKE lines of
     # characters_generator.py's log; gently retimed, no blow whirls round)
-    {"animation": "Attack_Light_1", "hit_from": 0.48, "hit_to": 0.78, "damage_multiplier": 1.0},
-    {"animation": "Attack_Light_2", "hit_from": 0.31, "hit_to": 0.69, "damage_multiplier": 1.0},
-    # (the third cut of the two-handed combo)
+    {"animation": "Attack_Light_1", "hit_from": 0.46, "hit_to": 0.61, "damage_multiplier": 1.0},
+    {"animation": "Attack_Light_2", "hit_from": 0.29, "hit_to": 0.57, "damage_multiplier": 1.0},
+    # (the low sweeping cut)
     {"animation": "Attack_Light_3", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.15},
     {"animation": "Attack_Heavy", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
     {"animation": "Attack_Heavy_2", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.0},
@@ -520,9 +520,11 @@ def add_boss(builder):
     entity["currency_reward"]["amount"] = 6000
     # The STRIKE lines of characters_generator.py's log (the blade's sweep through the space before him)
     entity["character_actions"].update({"attack_moves": [
-        {"animation": "Attack_Light_1", "hit_from": 0.4, "hit_to": 0.57, "damage_multiplier": 1.0},
-        {"animation": "Attack_Light_2", "hit_from": 0.21, "hit_to": 0.4, "damage_multiplier": 1.0},
-        {"animation": "Attack_Light_3", "hit_from": 0.4, "hit_to": 0.57, "damage_multiplier": 1.1},
+        # (the diagonal cut, the level sweep - its strike read from the frames: the window measure catches the wind-up
+        # - and the cut from the other side)
+        {"animation": "Attack_Light_1", "hit_from": 0.3, "hit_to": 0.56, "damage_multiplier": 1.0},
+        {"animation": "Attack_Light_2", "hit_from": 0.29, "hit_to": 0.57, "damage_multiplier": 1.0},
+        {"animation": "Attack_Light_3", "hit_from": 0.39, "hit_to": 0.59, "damage_multiplier": 1.1},
         {"animation": "Attack_Heavy", "hit_from": 0.41, "hit_to": 0.57, "damage_multiplier": 1.0},
         {"animation": "Attack_Heavy_2", "hit_from": 0.15, "hit_to": 0.29, "damage_multiplier": 1.0}],
         "heavy_attack_2_animation": "Attack_Heavy_2", "block_impact_animation": "Block_Impact"})

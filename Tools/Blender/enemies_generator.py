@@ -139,6 +139,7 @@ class Enemy:
     # own for this skeleton (rig=MIXAMO_NATIVE), the fingers close around the grip with the finger bones
     mixamo_skin: str = ""
     skirt: bool = False  # a loincloth between the legs hangs from the hips (see skirt_between_legs)
+    turn_ahead: tuple = ()  # clips standing side-on turned to face ahead (clip_finish.turn_ahead)
     cloth_bones: bool = False  # bones for the cape and the loincloth the engine swings (see add_cloth_bones)
     brightness: float = 1.3
     weapons: list = field(default_factory=list)
@@ -338,6 +339,12 @@ def make_enemy(enemy, arguments):
     # The fists turn as the clips' hands do (the weapons lie in them as the motion capture held its props)
     grips = {"_R": None if enemy.is_staff_in_left else right, "_L": staff_fist if enemy.is_staff_in_left else left}
     actions = knight_generator.create_animations(armature, enemy.animations, character_from_mesh.hand_frames(armature, grips))
+    if enemy.turn_ahead:
+        import clip_finish
+        for action in actions:
+            if action.name in enemy.turn_ahead:
+                travels = action.name in ("Walk", "Walk_Back", "Run", "Strafe_Left", "Strafe_Right", "Backstep", "Roll")
+                print("TURNED AHEAD {} {}".format(action.name, clip_finish.turn_ahead(armature, action, travels=travels)), flush=True)
     if rig:
         # Every clip closes both hands around the hafts (the clips' own fingers hold props of other sizes)
         for action in actions:

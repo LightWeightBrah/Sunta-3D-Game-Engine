@@ -11,6 +11,9 @@ import os
 import sys
 from mathutils import Vector, Matrix
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import anim_lab  # noqa: E402
+
 arguments = sys.argv[sys.argv.index("--") + 1:]
 character_path, weapon_path, out = arguments[0], arguments[1], arguments[2]
 clips = (arguments[3] if len(arguments) > 3 else "Idle,Walk,Attack_Light_1,Attack_Light_2,Attack_Heavy,Block").split(",")
@@ -20,21 +23,9 @@ os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=character_path)
 armature = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-before = set(bpy.data.objects)
-bpy.ops.import_scene.gltf(filepath=weapon_path)
-weapon = next(o for o in bpy.data.objects if o not in before and o.type == "MESH")
-weapon_bone = next(b.name for b in armature.data.bones if b.name.startswith("Weapon") and b.parent and b.parent.name == "Hand_R")
-for o in list(bpy.data.objects):
-    if o not in before and o is not weapon:
-        bpy.data.objects.remove(o)
-weapon.parent = armature
-weapon.parent_type = "BONE"
-weapon.parent_bone = weapon_bone
-# glTF's item frame on the bone: the item's +Y up the blade is the bone's +Y (the bone's tail end holds the head)
-weapon.matrix_parent_inverse = Matrix.Translation((0.0, -armature.data.bones[weapon_bone].length, 0.0))
-weapon.location = (0, 0, 0)
-# (the weapon's blade is Blender's +Z after the import, the bone's axis its +Y)
-weapon.rotation_euler = (-math.pi / 2, 0, 0)
+bone = next(b.name for b in armature.data.bones if b.name.startswith("Weapon") and b.parent and b.parent.name.startswith("Hand"))
+# (hung as the engine hangs it: the item's frame is the bone's times Blender->glTF, at the bone's head)
+weapon = anim_lab.attach_weapon(weapon_path, armature, bone)
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_WORKBENCH"

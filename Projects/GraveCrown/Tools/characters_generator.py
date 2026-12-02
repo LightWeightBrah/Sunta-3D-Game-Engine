@@ -52,15 +52,20 @@ KING = {
     # degrees: taken out by clip_finish.unspin, the arms swung through motions nobody made and the user found every
     # blow "strange"). The light combo opens with the first two cuts of one two-handed combo (blade speed peaks at
     # its frames ~18 and ~40), each its own clip
-    "Attack_Light_1": king("new/TwoHandCombo", 1, 31),
-    "Attack_Light_2": king("new/TwoHandCombo", 29, 59),
+    # (an independent review: the combo's cuts, cut out of one long combo, ended with both arms over the head and
+    # the trunk turned 90 degrees away - each now a whole cut of the great sword pack that ends back in guard, facing
+    # the enemy: the diagonal cut from above, then the level sweep; moveset_lab: no blade in the body, the left fist
+    # on the grip)
+    "Attack_Light_1": MotionClip(GREAT_SWORD + "slash (4).fbx"),
+    "Attack_Light_2": MotionClip(GREAT_SWORD + "attack.fbx"),
     # (the combo's third cut swings his shoulders round ~240 degrees, the pack's GS_Hilt is a pommel jab, not a
     # cut: the low sweeping cut, quicker than the heavy follow-up that also uses it)
     "Attack_Light_3": king("GS_Low_Slash", speed=1.1),
     # (the fourth review: the power slash "ends raised, a pose, not an impact" - the heavy and the riposte chop down
     # into the ground in front of him)
     "Attack_Heavy":   king("GS_Downward_Slash", speed=0.8),
-    "Attack_Heavy_2": king("GS_Low_Slash", speed=0.9),
+    # (the review: it was the third light cut again - the great sword pack's diagonal cut from the right shoulder)
+    "Attack_Heavy_2": MotionClip(GREAT_SWORD + "slash (3).fbx", speed=0.9),
     "Attack_Running": king("GS_Downward_Slash", speed=1.1),
     "Riposte":        king("GS_Downward_Slash", speed=0.85),
     "Roll":           king("Roll", 4, 36, speed=1.1),
@@ -91,12 +96,17 @@ RIDING = ("Ride_Idle", "Ride_Walk", "Ride_Gallop")
 # head taller than the king, with the boss's great sword cuts; he guards (Sekiro) and answers with a great spinning blow
 WARDEN = dict(TWO_HANDED)
 WARDEN.update({
-    "Block":          MotionClip(GREAT_SWORD + "blocking.fbx"),
+    # (an independent review, 2026-12-02: his block turned side-on with bowed legs, his hit was a still crouch - the
+    # pack's "impact" barely moves -, his light cuts and heavy were one and the same slash, the second light cut a squat
+    # held to the end: the steady high guard, a real flinch, and four different cuts)
+    "Block":          MotionClip(GREAT_SWORD + "blocking (2).fbx"),
     "Block_Impact":   MotionClip(GREAT_SWORD + "impact (2).fbx"),
+    "Hit":            MotionClip(GREAT_SWORD + "impact (2).fbx", speed=1.15),
+    "Attack_Light_1": MotionClip(GREAT_SWORD + "slash (4).fbx"),
+    "Attack_Light_3": MotionClip(GREAT_SWORD + "slash (3).fbx", speed=0.9),
     "Attack_Heavy_2": MotionClip(GREAT_SWORD + "high spin attack.fbx", speed=0.9),
     "Taunt":          MotionClip(GREAT_SWORD + "power up.fbx"),
-    # (the pack's "slash (3)" bends the right wrist 92 degrees, as it did the king's)
-    "Attack_Light_2": MotionClip(GREAT_SWORD + "slash (5).fbx", speed=0.9),
+    "Attack_Light_2": MotionClip(GREAT_SWORD + "attack.fbx"),
     # (the pack's "slash (2)" whirls him round 363 degrees: a heavy chop that stays facing the player)
     "Attack_Heavy":   MotionClip(GREAT_SWORD + "slash.fbx", speed=0.7),
 })
@@ -115,7 +125,8 @@ GOLEM = {
     "Attack_Light_2": MotionClip(MUTANT + "Swiping.fbx"),
     "Attack_Heavy":   MotionClip(MUTANT + "Jump Attack.fbx"),
     "Taunt":          MotionClip(MUTANT + "Roaring.fbx"),
-    "Hit":            MotionClip(GREAT_SWORD + "impact.fbx"),
+    # (the great sword pack's "impact" is a still crouch: its flinch)
+    "Hit":            MotionClip(GREAT_SWORD + "impact (2).fbx"),
     "Parried":        MotionClip(GREAT_SWORD + "impact (3).fbx", speed=0.6),
     "Death":          MotionClip(MUTANT + "Dying.fbx"),
 }
@@ -140,7 +151,7 @@ HOLLOW.update({
     # great sword pack's guard: the blade held high across, taking the blow, dropping back from it as the parry)
     "Attack_Light_3": MotionClip("Mixamo/ProSwordShield/sword and shield attack (4).fbx"),
     "Block":          MotionClip(GREAT_SWORD + "blocking (2).fbx"),
-    "Block_Impact":   MotionClip(GREAT_SWORD + "impact.fbx"),
+    "Block_Impact":   MotionClip(GREAT_SWORD + "impact (2).fbx"),
     "Parry":          MotionClip(GREAT_SWORD + "blocking (3).fbx", speed=1.3),
     "Hit":            grave_enemy("HK_Hit"),
     "Parried":        grave_enemy("HK_Stumble", speed=0.8),
@@ -161,8 +172,11 @@ GODS_CULTIST.update({
     "Attack_Light_1": grave_enemy("GC_Sweep"),
     "Attack_Light_2": grave_enemy("GC_Upward"),
     "Attack_Light_3": grave_enemy("GC_Sweep", speed=1.2),
-    "Attack_Heavy":   grave_enemy("GC_Ground"),
-    "Cast_Spell":     grave_enemy("GC_Forwards"),
+    # (an independent review, 2026-12-02: its slam folded it onto one knee, head down - "a death, not an attack" - and
+    # its spell was a copy of the staff sweep: the magic pack's arms raised and brought down into a lunge, and both
+    # hands thrown forward)
+    "Attack_Heavy":   MotionClip(enemies_generator.MAGIC + "Standing 2H Magic Area Attack 02.fbx"),
+    "Cast_Spell":     MotionClip(enemies_generator.MAGIC + "Standing 2H Magic Attack 03.fbx"),
     "Hit":            grave_enemy("GC_Hit"),
     "Parried":        grave_enemy("GC_Hit_Large", speed=0.8),
     "Death":          grave_enemy("GC_Death"),
@@ -206,6 +220,13 @@ CHARACTERS = [
 
 # Every Meshy rig of this game: its head end lies a centimeter from the head (the head tipped forward in every clip),
 # and some spines start just above the hips - straightened before the animations go on
+# (an independent review, 2026-12-02: the cultist, the lich and the hollow knight stood, walked and took hits side-on -
+# Mixamo's fighting stances - facing their foe with a shoulder and snapping round into every blow)
+# (not the guard: the block, the blow taken on it and the parry follow one another and must stand alike)
+SIDE_ON = ("Idle", "Walk", "Walk_Back", "Run", "Strafe_Left", "Strafe_Right", "Hit", "Parried", "Backstep")
+for _character in CHARACTERS:
+    if _character.name in ("gods_cultist", "court_lich", "court_butler", "hollow_knight", "court_knight"):
+        _character.turn_ahead = SIDE_ON
 for _character in CHARACTERS:
     _character.straight_spine = True
     # (brighter textures went pink and pale under the game's violet light and painted grade)
@@ -239,7 +260,10 @@ KING_FINISHED = finish_character.FinishedCharacter(
     # (no clip whirls round any more: nothing is unspun; the weapon wrist only kept from its worst bends)
     wrist_most=115.0,
     # (the combo's cuts turn him 75 and 160 degrees: each cut starts and ends facing the enemy, the swing between stays)
-    face_ahead=("Attack_Light_1", "Attack_Light_2"),
+    # (the diagonal cut's wind-up turns his back to the enemy: it starts and ends facing ahead)
+    face_ahead=("Attack_Light_1",),
+    # (and its turn held within ~75 degrees in the middle: no whole turns to take out, the arms keep their swing)
+    unspin=("Attack_Light_1",),
     lean=("Attack_Heavy", "Riposte"),
     across=("Block", "Block_Impact", "Parry"),
     across_keys={"Parry": [(0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)]},
