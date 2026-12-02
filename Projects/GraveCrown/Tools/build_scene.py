@@ -83,9 +83,10 @@ KING_MOVES = [
     # the finisher: the downward chop, slower
     {"animation": "Riposte", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
 ]
-KING_SWORD_HITBOX = {"local_offset": [0.0, 0.79, 0.0], "half_extents": [0.17, 0.8, 0.07]}
-KNIGHT_SWORD_HITBOX = {"local_offset": [0.0, 0.52, 0.0], "half_extents": [0.12, 0.53, 0.05]}
-COURT_SWORD_HITBOX = {"local_offset": [0.0, 0.54, 0.0], "half_extents": [0.12, 0.55, 0.05]}
+# (from the fist to the tip, WEAPON_HITBOX lines of characters_generator: the fists hold the grip's middle now)
+KING_SWORD_HITBOX = {"local_offset": [0.0, 0.72, 0.0], "half_extents": [0.17, 0.72, 0.07]}
+KNIGHT_SWORD_HITBOX = {"local_offset": [0.0, 0.49, 0.0], "half_extents": [0.12, 0.49, 0.05]}
+COURT_SWORD_HITBOX = {"local_offset": [0.0, 0.51, 0.0], "half_extents": [0.12, 0.51, 0.05]}
 STAFF_HITBOX = {"local_offset": [0.0, 0.54, 0.0], "half_extents": [0.16, 0.54, 0.09]}
 # The knight pack's clips (one-handed): light 0.33-0.56, heavy 0.46-0.80
 KNIGHT_WINDOWS = {"light_hit_from": 0.33, "light_hit_to": 0.56, "heavy_hit_from": 0.46, "heavy_hit_to": 0.78}
@@ -317,7 +318,7 @@ def add_player(builder):
                            show_gizmos=False, hit_stop_seconds=0.09, camera_shake=0.25)
     # A thin violet streak along the edge only (from the middle of the blade out): the whole length of a great sword
     # left a pale sheet over half the screen in the wide cleaves
-    sword["weapon_trail"] = {"base_offset": [0.0, 0.95, 0.0], "tip_offset": [0.0, 1.6, 0.0], "color": [0.5, 0.22, 0.9],
+    sword["weapon_trail"] = {"base_offset": [0.0, 0.85, 0.0], "tip_offset": [0.0, 1.42, 0.0], "color": [0.5, 0.22, 0.9],
                              "intensity": 0.75, "lifetime_seconds": 0.1, "only_while_striking": True}
     builder.add(sword, parent=player, bone="Weapon_R")
     builder.add(named("Blade Guard", shield={"damage_through": 0.15, "guard_angle_degrees": 120.0, "stamina_per_damage": 1.2,
@@ -357,9 +358,9 @@ def hollow_knight(builder, position, yaw, name="Hollow Knight"):
                        ("hollow_knight_sword", KNIGHT_SWORD_HITBOX, 22.0, 22.0))
     entity = builder.get(index)
     entity["character_actions"].update(HOLLOW_WINDOWS)
-    # (it limps: the clip's stride is 1.39 m/s walking, 2.50 running; it moves ~1.1x as fast)
-    entity["character_animation"].update({"walk_animation_speed": 1.39, "run_animation_speed": 2.5})
-    entity["character_controller"].update({"walk_speed": 1.45, "run_speed": 2.8})
+    # (the knight's walk and run: strides 1.44 and 3.14 m/s, measure_strides.py; it moves ~1.1x as fast)
+    entity["character_animation"].update({"walk_animation_speed": 1.44, "run_animation_speed": 3.14})
+    entity["character_controller"].update({"walk_speed": 1.55, "run_speed": 3.5})
     # A Sekiro swordsman: it guards about one blow in three and answers at once; blocked blows wear its posture down
     entity["melee_enemy"].update({"guard_chance": 0.35, "guard_seconds": 0.8})
     unseen_guard(builder, index, name)
@@ -545,7 +546,7 @@ def add_boss(builder):
                          "broken_seconds": 3.0, "finisher_damage": 0.34, "finisher_slow_motion": 0.25,
                          "finisher_slow_seconds": 0.7, "break_effect": "Posture Break", "finisher_effect": "Finisher Burst"}
     blade = named("Warden Blade", model={"is_visible": True, "model_name": "chain_warden_blade"})
-    blade["hitbox"] = dict({"local_offset": [0.0, 0.9, 0.0], "half_extents": [0.18, 0.9, 0.07]}, damage=34.0, poise_damage=40.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
+    blade["hitbox"] = dict({"local_offset": [0.0, 0.82, 0.0], "half_extents": [0.18, 0.82, 0.07]}, damage=34.0, poise_damage=40.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
                            hit_stop_seconds=0.1, camera_shake=0.45)
     builder.add(blade, parent=boss, bone="Weapon_R")
     return boss

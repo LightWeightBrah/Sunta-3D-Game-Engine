@@ -57,7 +57,19 @@ def weapon_geometry(weapon, armature, bone=WEAPON_BONE):
     slices = numpy.linspace(low, high, 80)
     widest = max(range(len(slices) - 1), key=lambda k: width[(y >= slices[k]) & (y < slices[k + 1])].max(initial=0.0))
     guard = float(slices[widest + 1])
-    return SimpleNamespace(pommel=low, guard=guard, tip=high, blade_from=guard + 0.04)
+    # where the grip starts: above the pommel's knob (a hand on the knob holds the sword by its end, not its grip) -
+    # the top of the highest slice in the haft's lower half wider than the grip's own width (its median between the
+    # pommel and the guard)
+    haft = [k for k in range(len(slices) - 1) if slices[k + 1] <= guard]
+    widths = [width[(y >= slices[k]) & (y < slices[k + 1])].max(initial=0.0) for k in haft]
+    grip_from = low
+    if widths:
+        grip_width = float(numpy.median([w for w in widths if w > 0.0] or [0.0]))
+        middle = (low + guard) * 0.5
+        for k, w in zip(haft, widths):
+            if slices[k + 1] <= middle and w > grip_width * 1.35:
+                grip_from = float(slices[k + 1])
+    return SimpleNamespace(pommel=low, grip_from=grip_from, guard=guard, tip=high, blade_from=guard + 0.04)
 
 
 def blade_points(armature, geometry, bone=WEAPON_BONE, step=0.03):
@@ -387,11 +399,12 @@ def body_frame(armature):
 
 
 def guard_across(armature, action, reference="Idle", anchor="Chest", ahead=0.36, aside=0.06, rise=-0.05,
-                 blade=(-0.8, 0.25, 0.55), side="_R", bone=WEAPON_BONE):
+                 blade=(-0.7, 0.3, 0.75), side="_R", bone=WEAPON_BONE, keys=None):
     """A block held across the front of the chest: the grip in front of the chest (a little to the right), the blade
     across the body towards the left shoulder and up ('blade': right, forward, up). The weapon hand is turned from
     how the reference pose holds the weapon by the smallest turn onto that direction, so the fist keeps the grip; it is
-    then held against the chest as the clip moves (the left fist is pinned to the haft afterwards)"""
+    then held against the chest as the clip moves (the left fist is pinned to the haft afterwards). 'keys':
+    (progress, share) of the clip that is held across (a parry: the blade snapped across and back), all of it if None"""
     scene = bpy.context.scene
     armature.animation_data.action = bpy.data.actions[reference]
     scene.frame_set(0)
@@ -409,7 +422,24 @@ def guard_across(armature, action, reference="Idle", anchor="Chest", ahead=0.36,
 
     def across(armature, progress):
         return hand_pinning.world_matrix(armature, anchor) @ held
-    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin(side, across)])
+    weight = hand_pinning.curve(keys) if keys else (lambda progress: 1.0)
+    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin(side, across, weight)])
+
+
+def recoil(armature, action, degrees=-10.0, drop=0.05, keys=((0.0, 0.0), (0.2, 1.0), (1.0, 0.0)),
+           bones=("Spine_Low", "Chest")):
+    """A blow taken on the guard: the trunk is knocked back ('degrees' < 0 bends it backwards) and the knees give
+    ('drop' m), by 'keys' (progress, share) over the clip. Pin the hands afterwards"""
+    amount = hand_pinning.curve(list(keys))
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    scene.frame_set(int(action.frame_range[0]))
+    right, forward, up = body_frame(armature)
+    axis = tuple(armature.matrix_world.to_3x3().inverted() @ up.cross(forward))
+    for k, bone in enumerate(bones):
+        share = 1.0 / len(bones)
+        hand_pinning.add_turn(armature, action, bone, axis, lambda p, share=share: degrees * share * amount(p))
+    hand_pinning.add_hips_drop(armature, action, lambda p: drop * amount(p))
 
 
 def lean_into_strike(armature, action, degrees=22.0, drop=0.07, bones=("Spine_Low", "Chest")):
@@ -472,9 +502,10 @@ def slide_positions(armature, action, relative, geometry, spacing, center_in_han
     reach = (upper.length + lower.length) * 0.97
     held = relative @ center_in_hand
     rest_y = held.y
-    lowest, highest = geometry.pommel + FIST_HALF, geometry.guard - FIST_HALF
+    lowest, highest = geometry.grip_from + FIST_HALF, geometry.guard - FIST_HALF
     # the right fist (the bone's head, y = 0) keeps a fist's width from the left one
-    options = [y for y in numpy.arange(lowest, highest + 1e-6, SLIDE_STEP) if abs(y) >= spacing * 0.85]
+    # and stays on its own side of it (passing over it, the hands swapped places on the grip in the middle of a swing)
+    options = [y for y in numpy.arange(lowest, highest + 1e-6, SLIDE_STEP) if abs(y) >= spacing * 0.85 and y * rest_y > 0.0]
     if not options:
         return {frame: 0.0 for frame in range(first, last + 1)}
     gaps = []

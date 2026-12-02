@@ -33,7 +33,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Mesh_0.002",
+			"name":"Mesh_0",
 			"primitives":[
 				{
 					"attributes":{
@@ -64,15 +64,15 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":10509,
+			"count":10510,
 			"max":[
 				0.15775515139102936,
-				1.5750000476837158,
+				1.4350000619888306,
 				0.04626743867993355
 			],
 			"min":[
 				-0.15775515139102936,
-				-0.17500001192092896,
+				-0.3149999976158142,
 				-0.04626743495464325
 			],
 			"type":"VEC3"
@@ -80,13 +80,13 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":10509,
+			"count":10510,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":10509,
+			"count":10510,
 			"type":"VEC2"
 		},
 		{
@@ -99,26 +99,26 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":126108,
+			"byteLength":126120,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":126108,
-			"byteOffset":126108,
+			"byteLength":126120,
+			"byteOffset":126120,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":84072,
-			"byteOffset":252216,
+			"byteLength":84080,
+			"byteOffset":252240,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":48006,
-			"byteOffset":336288,
+			"byteOffset":336320,
 			"target":34963
 		}
 	],
@@ -130,7 +130,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":384296,
+			"byteLength":384328,
 			"uri":"grave_greatsword.bin"
 		}
 	]

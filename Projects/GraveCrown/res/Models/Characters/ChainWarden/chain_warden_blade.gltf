@@ -64,15 +64,15 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":10507,
+			"count":10508,
 			"max":[
 				0.18029159307479858,
-				1.8000000715255737,
+				1.6400001049041748,
 				0.052877072244882584
 			],
 			"min":[
 				-0.18029160797595978,
-				-0.19999998807907104,
+				-0.36000001430511475,
 				-0.052877072244882584
 			],
 			"type":"VEC3"
@@ -80,13 +80,13 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":10507,
+			"count":10508,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":10507,
+			"count":10508,
 			"type":"VEC2"
 		},
 		{
@@ -99,26 +99,26 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":126084,
+			"byteLength":126096,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":126084,
-			"byteOffset":126084,
+			"byteLength":126096,
+			"byteOffset":126096,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":84056,
-			"byteOffset":252168,
+			"byteLength":84064,
+			"byteOffset":252192,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":48006,
-			"byteOffset":336224,
+			"byteOffset":336256,
 			"target":34963
 		}
 	],
@@ -130,7 +130,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":384232,
+			"byteLength":384264,
 			"uri":"chain_warden_blade.bin"
 		}
 	]

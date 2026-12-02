@@ -65,9 +65,13 @@ KING = {
     "Riposte":        king("GS_Downward_Slash", speed=0.85),
     "Roll":           king("Roll", 4, 36, speed=1.1),
     "Backstep":       king("Dodge_Back", speed=1.2),
-    "Block":          king("GS_Block_Idle"),
-    "Block_Impact":   king("GS_Blocked_Impact"),
-    "Parry":          king("GS_To_Block", speed=1.4),
+    # The guard is his own stance with the blade brought across the front of the chest (the pack's block crouched
+    # deep and side-on with the blade over the head: in the game he turned his back to the enemy, and the parry,
+    # the first frames of raising that guard, showed nothing - the user found both "very strange", 2026-12-02): the
+    # block holds it, a blow taken on it knocks the trunk back, the parry snaps the blade across and back
+    "Block":          king("GS_Idle", 0, 30),
+    "Block_Impact":   king("GS_Idle", 0, 20),
+    "Parry":          king("GS_Idle", 0, 12),
     "Hit":            king("GS_Unblocked_Impact"),
     "Parried":        king("GS_Head_Impact", speed=0.6),
     "Death":          king("Death_Forward"),
@@ -126,13 +130,18 @@ def grave_enemy(name, first_frame=None, last_frame=None, **settings):
 # Scary Zombie Pack), his blows wild swipes of the sword and a one-handed combo; the knight's block and parry stay
 HOLLOW = dict(ONE_HANDED)
 HOLLOW.update({
-    "Idle":           grave_enemy("HK_Idle"),
-    # (the zombie's own walk reached forward with both arms: a limp keeps the sword down)
-    "Walk":           grave_enemy("HK_Limp"),
-    "Walk_Back":      grave_enemy("HK_Limp_Back"),
-    "Run":            grave_enemy("HK_Limp_Run"),
+    # (it walks, runs and stands as the knight does: the zombie pack's limp hunched it over, swung the sword about
+    # and raised it over the head halfway through a step - the user found the first enemies "walk strangely",
+    # 2026-12-02)
     # (its blows are the knight's sword cuts again: the zombie's claw swipes, made with a sword in the hand, read as
     # strange to the user, 2026-12-02)
+    # (an independent review, 2026-12-02: the knight's third cut never swung the blade, and its block and parry are
+    # the shield's - without a shield the sword hung behind the hip and the parry did not move. A lunging cut, and the
+    # great sword pack's guard: the blade held high across, taking the blow, dropping back from it as the parry)
+    "Attack_Light_3": MotionClip("Mixamo/ProSwordShield/sword and shield attack (4).fbx"),
+    "Block":          MotionClip(GREAT_SWORD + "blocking (2).fbx"),
+    "Block_Impact":   MotionClip(GREAT_SWORD + "impact.fbx"),
+    "Parry":          MotionClip(GREAT_SWORD + "blocking (3).fbx", speed=1.3),
     "Hit":            grave_enemy("HK_Hit"),
     "Parried":        grave_enemy("HK_Stumble", speed=0.8),
     "Death":          grave_enemy("HK_Death"),
@@ -159,15 +168,22 @@ GODS_CULTIST.update({
     "Death":          grave_enemy("GC_Death"),
 })
 
+# Where the fist holds the great sword's model (a part of its length from the pommel's end; measured on
+# weapon_greatsword_upright.glb: the pommel's knob 0-0.057, the grip 0.057-0.24, the guard 0.245-0.3). Before 0.1: the
+# right fist low on the grip and the left one on the knob, the sword held by its end. Two hands: the right fist under
+# the guard, the left one a fist lower, both on the grip's middle; one hand: the fist on the grip's middle
+TWO_HAND_GRIP = 0.18
+ONE_HAND_GRIP = 0.15
+
 CHARACTERS = [
     Enemy("player.glb", "GraveKing", "grave_king", 2.05, KING,
-          Weapon("weapon_greatsword_upright.glb", "grave_greatsword", 1.75, 0.1),
+          Weapon("weapon_greatsword_upright.glb", "grave_greatsword", 1.75, TWO_HAND_GRIP),
           is_left_fist=True, is_two_handed=True, brightness=0.9, one_hand_actions=RIDING, cape=True, skirt=True, cloth_bones=True,
           mixamo_skin="Mixamo/GraveKing/King_Skin_Idle.fbx"),
 
     # The hollow knight of the gods: a long sword of the same forge as the king's (the great sword's model, shorter)
     Enemy("enemy_knight_rigged.glb", "HollowKnight", "hollow_knight", 1.95, HOLLOW,
-          Weapon("weapon_greatsword_upright.glb", "hollow_knight_sword", 1.15, 0.1), brightness=1.5),
+          Weapon("weapon_greatsword_upright.glb", "hollow_knight_sword", 1.15, ONE_HAND_GRIP), brightness=1.5),
     # The masked cultist of the gods: a staff upright in the left hand (Scrap Souls' ash cultist staff), spells from the right
     Enemy("enemy_cultist_b_rigged.glb", "GodsCultist", "gods_cultist", 1.85, GODS_CULTIST,
           Weapon("../Enemies/cultist_staff.glb", "gods_cultist_staff", 1.85, 0.42), is_staff_in_left=True, brightness=1.7),
@@ -178,13 +194,13 @@ CHARACTERS = [
     Enemy("court_butler_rigged.glb", "CourtButler", "court_butler", 1.85, enemies_generator.CULTIST,
           Weapon("../Enemies/cultist_staff.glb", "court_butler_cane", 1.0, 0.5), is_staff_in_left=True, brightness=1.5),
     Enemy("enemy_rider_rigged.glb", "ChainWarden", "chain_warden", 2.55, WARDEN,
-          Weapon("weapon_greatsword_upright.glb", "chain_warden_blade", 2.0, 0.1), is_left_fist=True, is_two_handed=True),
+          Weapon("weapon_greatsword_upright.glb", "chain_warden_blade", 2.0, TWO_HAND_GRIP), is_left_fist=True, is_two_handed=True),
     # (no weapon: a sliver in the fist stands for it - the scene hangs only a hitbox on the hand)
     Enemy("enemy_golem_rigged.glb", "ObsidianGolem", "obsidian_golem", 3.3, GOLEM,
           Weapon("weapon_greatsword_upright.glb", "golem_fist", 0.2, 0.5), brightness=1.0),
     # A knight of the dead king's court, violet flame in the helm: fights at his side when called
     Enemy("court_knight_rigged.glb", "CourtKnight", "court_knight", 1.95, ONE_HANDED,
-          Weapon("weapon_greatsword_upright.glb", "court_knight_sword", 1.2, 0.1), brightness=1.5),
+          Weapon("weapon_greatsword_upright.glb", "court_knight_sword", 1.2, ONE_HAND_GRIP), brightness=1.5),
 ]
 
 
@@ -218,12 +234,17 @@ KING_FINISHED = finish_character.FinishedCharacter(
     one_hand=RIDING + ("Drink", "Death"), in_guard=("Roll", "Backstep"), brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
+    # (the fists side by side on the grip: a hand's width apart, as a long sword is held)
+    spacing=0.10,
     # (no clip whirls round any more: nothing is unspun; the weapon wrist only kept from its worst bends)
     wrist_most=115.0,
     # (the combo's cuts turn him 75 and 160 degrees: each cut starts and ends facing the enemy, the swing between stays)
     face_ahead=("Attack_Light_1", "Attack_Light_2"),
     lean=("Attack_Heavy", "Riposte"),
-    across=("Block", "Block_Impact"))
+    across=("Block", "Block_Impact", "Parry"),
+    across_keys={"Parry": [(0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)]},
+    recoil={"Block_Impact": (-16.0, 0.07, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0))),
+            "Parry": (6.0, 0.04, ((0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)))})
 
 
 def main():
@@ -231,6 +252,12 @@ def main():
     for character in CHARACTERS:
         if not arguments.only or arguments.only == character.name:
             if character.name == KING_FINISHED.name:
+                # the sword exported again with its grip where the fist holds it (before, only the body was made
+                # again, and the sword kept the grip it was first exported with: held just above the pommel)
+                enemies_generator.clear_scene()
+                enemies_generator.load_weapon(character.right_hand, os.path.join(os.path.abspath(arguments.out), KING_FINISHED.folder),
+                                              KING_FINISHED.brightness)
+                enemies_generator.clear_scene()
                 finish_character.make(KING_FINISHED, os.path.abspath(arguments.out))
                 continue
             enemies_generator.make_enemy(character, arguments)

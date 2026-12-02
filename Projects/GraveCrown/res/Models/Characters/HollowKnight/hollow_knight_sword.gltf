@@ -64,15 +64,15 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":10512,
+			"count":10511,
 			"max":[
 				0.10366766899824142,
-				1.0350000858306885,
+				0.9775000214576721,
 				0.030404314398765564
 			],
 			"min":[
 				-0.10366766899824142,
-				-0.11500000953674316,
+				-0.17250001430511475,
 				-0.030404314398765564
 			],
 			"type":"VEC3"
@@ -80,13 +80,13 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":10512,
+			"count":10511,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":10512,
+			"count":10511,
 			"type":"VEC2"
 		},
 		{
@@ -99,26 +99,26 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":126144,
+			"byteLength":126132,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":126144,
-			"byteOffset":126144,
+			"byteLength":126132,
+			"byteOffset":126132,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":84096,
-			"byteOffset":252288,
+			"byteLength":84088,
+			"byteOffset":252264,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":48006,
-			"byteOffset":336384,
+			"byteOffset":336352,
 			"target":34963
 		}
 	],
@@ -130,7 +130,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":384392,
+			"byteLength":384360,
 			"uri":"hollow_knight_sword.bin"
 		}
 	]

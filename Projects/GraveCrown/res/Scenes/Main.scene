@@ -634,12 +634,12 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.79,
+     0.72,
      0.0
     ],
     "half_extents": [
      0.17,
-     0.8,
+     0.72,
      0.07
     ],
     "damage": 34.0,
@@ -652,12 +652,12 @@
    "weapon_trail": {
     "base_offset": [
      0.0,
-     0.95,
+     0.85,
      0.0
     ],
     "tip_offset": [
      0.0,
-     1.6,
+     1.42,
      0.0
     ],
     "color": [
@@ -8452,12 +8452,12 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.52,
+     0.49,
      0.0
     ],
     "half_extents": [
      0.12,
-     0.53,
+     0.49,
      0.05
     ],
     "damage": 18.0,
@@ -18826,16 +18826,16 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.39,
-    "run_animation_speed": 2.5
+    "walk_animation_speed": 1.44,
+    "run_animation_speed": 3.14
    },
    "character_controller": {
     "acceleration": 30.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": false,
-    "run_speed": 2.8,
+    "run_speed": 3.5,
     "turn_speed": 720.0,
-    "walk_speed": 1.45
+    "walk_speed": 1.55
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -18997,12 +18997,12 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.52,
+     0.49,
      0.0
     ],
     "half_extents": [
      0.12,
-     0.53,
+     0.49,
      0.05
     ],
     "damage": 22.0,
@@ -19117,16 +19117,16 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.39,
-    "run_animation_speed": 2.5
+    "walk_animation_speed": 1.44,
+    "run_animation_speed": 3.14
    },
    "character_controller": {
     "acceleration": 30.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": false,
-    "run_speed": 2.8,
+    "run_speed": 3.5,
     "turn_speed": 720.0,
-    "walk_speed": 1.45
+    "walk_speed": 1.55
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -19288,12 +19288,12 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.52,
+     0.49,
      0.0
     ],
     "half_extents": [
      0.12,
-     0.53,
+     0.49,
      0.05
     ],
     "damage": 22.0,
@@ -19672,16 +19672,16 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.39,
-    "run_animation_speed": 2.5
+    "walk_animation_speed": 1.44,
+    "run_animation_speed": 3.14
    },
    "character_controller": {
     "acceleration": 30.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": false,
-    "run_speed": 2.8,
+    "run_speed": 3.5,
     "turn_speed": 720.0,
-    "walk_speed": 1.45
+    "walk_speed": 1.55
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -19843,12 +19843,12 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.52,
+     0.49,
      0.0
     ],
     "half_extents": [
      0.12,
-     0.53,
+     0.49,
      0.05
     ],
     "damage": 22.0,
@@ -20222,16 +20222,16 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.39,
-    "run_animation_speed": 2.5
+    "walk_animation_speed": 1.44,
+    "run_animation_speed": 3.14
    },
    "character_controller": {
     "acceleration": 30.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": false,
-    "run_speed": 2.8,
+    "run_speed": 3.5,
     "turn_speed": 720.0,
-    "walk_speed": 1.45
+    "walk_speed": 1.55
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -20398,12 +20398,12 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.52,
+     0.49,
      0.0
     ],
     "half_extents": [
      0.12,
-     0.53,
+     0.49,
      0.05
     ],
     "damage": 22.0,
@@ -20518,16 +20518,16 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.39,
-    "run_animation_speed": 2.5
+    "walk_animation_speed": 1.44,
+    "run_animation_speed": 3.14
    },
    "character_controller": {
     "acceleration": 30.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": false,
-    "run_speed": 2.8,
+    "run_speed": 3.5,
     "turn_speed": 720.0,
-    "walk_speed": 1.45
+    "walk_speed": 1.55
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -20689,12 +20689,12 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.52,
+     0.49,
      0.0
     ],
     "half_extents": [
      0.12,
-     0.53,
+     0.49,
      0.05
     ],
     "damage": 22.0,
@@ -25378,12 +25378,12 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.9,
+     0.82,
      0.0
     ],
     "half_extents": [
      0.18,
-     0.9,
+     0.82,
      0.07
     ],
     "damage": 34.0,
