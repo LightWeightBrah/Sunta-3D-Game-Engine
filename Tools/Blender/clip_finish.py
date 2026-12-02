@@ -179,7 +179,9 @@ def unspin_part(armature, action, most, bones, across):
             left = turn - whole * 360.0 * share
         else:
             left = turn
-        wanted.append(most * math.tanh(left / most))
+        # most=None: only the whole turns are taken out, a blow's own swing of the body (a sweep turning it 100+
+        # degrees) stays - held back, the arms had to swing through the body instead
+        wanted.append(left if most is None else most * math.tanh(left / most))
     # the recovery comes back to facing ahead: the blow ends in front of him, not trailing behind (the last share of
     # the clip eases what is left of the turn out)
     count = len(wanted)
@@ -188,8 +190,8 @@ def unspin_part(armature, action, most, bones, across):
         t = (k - settle_from + 1) / max(count - settle_from, 1)
         wanted[k] *= 1.0 - t * t * (3.0 - 2.0 * t)
     before = max(abs(t) for t in turns)
-    if before <= most * 0.3 and not whole:
-        return before, before
+    if not whole and (most is None or before <= most * 0.3):
+        return round(before), round(before)
     for k, frame in enumerate(range(first, last + 1)):
         change = wanted[k] - turns[k]
         if abs(change) < 0.05:
@@ -203,6 +205,61 @@ def unspin_part(armature, action, most, bones, across):
             rotations[name] = Quaternion((0.0, 0.0, 1.0), share) @ hand_pinning.world_matrix(armature, name).to_quaternion()
         hand_pinning.key_rotations(armature, rotations, frame)
     return round(before), round(max(abs(w) for w in wanted))
+
+
+def face_ahead(armature, action, reference="Idle", ease_in=0.25, ease_out=SETTLE_SHARE, root="Hips"):
+    """A cut taken out of a longer combo starts and ends with the body turned the way the combo had it (a sweep turns
+    a swordsman 100-200 degrees): the engine then turned him back in a blend of a few frames. The body is eased from
+    facing ahead (as in the reference clip's first frame) into the clip's own turn over its first 'ease_in' share,
+    and back to facing ahead over its last 'ease_out' share; the swing in the middle stays as it was taken. The hips
+    first, then the shoulders (spread over the spine). Returns the largest turn from ahead at the start and the end
+    before (degrees)"""
+    scene = bpy.context.scene
+    armature.animation_data.action = bpy.data.actions[reference]
+    scene.frame_set(0)
+    ahead_hips = body_heading(armature, "Thigh_L", "Thigh_R")
+    ahead_shoulders = body_heading(armature, "UpperArm_L", "UpperArm_R")
+    hips = ease_part(armature, action, (root,), ("Thigh_L", "Thigh_R"), ahead_hips, ease_in, ease_out)
+    shoulders = ease_part(armature, action, tuple(b for b in SPINE if b in armature.pose.bones),
+                          ("UpperArm_L", "UpperArm_R"), ahead_shoulders, ease_in, ease_out)
+    return hips, shoulders
+
+
+def ease_part(armature, action, bones, across, ahead, ease_in, ease_out):
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    turns, previous, total = [], None, None
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        heading = body_heading(armature, *across)
+        if total is None:
+            total = (heading - ahead + 180.0) % 360.0 - 180.0
+        else:
+            total += (heading - previous + 180.0) % 360.0 - 180.0
+        previous = heading
+        turns.append(total)
+    count = len(turns)
+    into = max(int(count * ease_in), 1)
+    out_from = int(count * (1.0 - ease_out))
+    for k, frame in enumerate(range(first, last + 1)):
+        weight = 1.0
+        if k < into:
+            t = k / into
+            weight = t * t * (3.0 - 2.0 * t)
+        if k >= out_from:
+            t = (k - out_from + 1) / max(count - out_from, 1)
+            weight = min(weight, 1.0 - t * t * (3.0 - 2.0 * t))
+        change = turns[k] * weight - turns[k]
+        if abs(change) < 0.05:
+            continue
+        scene.frame_set(frame)
+        rotations = {}
+        for k_bone, name in enumerate(bones):
+            share = math.radians(change) * (k_bone + 1) / len(bones)
+            rotations[name] = Quaternion((0.0, 0.0, 1.0), share) @ hand_pinning.world_matrix(armature, name).to_quaternion()
+        hand_pinning.key_rotations(armature, rotations, frame)
+    return round(turns[0]), round(turns[-1])
 
 
 # ========== 1. The blade out of the body ==========

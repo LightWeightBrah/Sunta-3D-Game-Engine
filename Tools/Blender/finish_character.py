@@ -46,6 +46,8 @@ class FinishedCharacter:
     mirror_hand: str = ""          # "_R": the left hand's weights copied, mirrored, from the right one
     lean: tuple = ()               # heavy blows that chop: the trunk bends into the strike (clip_finish.lean_into_strike)
     across: tuple = ()             # blocks held across the front of the chest (clip_finish.guard_across)
+    wrist_most: float = clip_finish.WEAPON_WRIST_MOST_BEND   # the weapon wrist bent at most this (degrees)
+    face_ahead: tuple = ()         # cuts out of a combo: they start and end facing ahead (clip_finish.face_ahead)
 
 
 def remove_actions():
@@ -105,13 +107,15 @@ def make(character, out_root):
         report[action.name] = {"before": clip_finish.measure(armature, action, capsules, geometry)}
         if action.name in character.unspin:
             report[action.name]["unspin"] = clip_finish.unspin(armature, action)
+        if action.name in character.face_ahead:
+            report[action.name]["face_ahead"] = clip_finish.face_ahead(armature, action, character.reference)
         if action.name in character.lean:
             report[action.name]["lean"] = clip_finish.lean_into_strike(armature, action, 12.0, 0.05)
         if action.name in character.in_guard:
             clip_finish.carry_in_guard(armature, action, character.reference)
         if action.name in character.across:
             clip_finish.guard_across(armature, action, character.reference)
-        clip_finish.straighten_weapon_wrist(armature, action)
+        clip_finish.straighten_weapon_wrist(armature, action, most=character.wrist_most)
         report[action.name]["stuck"] = clip_finish.keep_blade_out(armature, action, capsules, geometry)
     # the reference clip first (every other clip's left hand copies how it holds the haft): pinned last
     ordered = [a for a in two_handed if a.name != character.reference]

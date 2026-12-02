@@ -72,16 +72,16 @@ MOONLIGHT = {"ambient": [0.28, 0.25, 0.29], "diffuse": [0.9, 0.82, 0.8], "specul
 
 KING_MOVES = [
     # (the king made again from his model in parts, every clip finished by clip_finish.py, 2026-12-02: STRIKE lines of
-    # characters_generator.py's log; the attacks retimed like Sekiro's, their spins taken out)
-    {"animation": "Attack_Light_1", "hit_from": 0.32, "hit_to": 0.53, "damage_multiplier": 1.0},
-    {"animation": "Attack_Light_2", "hit_from": 0.44, "hit_to": 0.64, "damage_multiplier": 1.0},
-    # (the combo cuts three times: the window covers all of them)
-    {"animation": "Attack_Light_3", "hit_from": 0.2, "hit_to": 0.62, "damage_multiplier": 1.15},
-    {"animation": "Attack_Heavy", "hit_from": 0.42, "hit_to": 0.58, "damage_multiplier": 1.0},
-    {"animation": "Attack_Heavy_2", "hit_from": 0.6, "hit_to": 0.69, "damage_multiplier": 1.0},
-    {"animation": "Attack_Running", "hit_from": 0.52, "hit_to": 0.67, "damage_multiplier": 1.2},
+    # characters_generator.py's log; gently retimed, no blow whirls round)
+    {"animation": "Attack_Light_1", "hit_from": 0.48, "hit_to": 0.78, "damage_multiplier": 1.0},
+    {"animation": "Attack_Light_2", "hit_from": 0.31, "hit_to": 0.69, "damage_multiplier": 1.0},
+    # (the third cut of the two-handed combo)
+    {"animation": "Attack_Light_3", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.15},
+    {"animation": "Attack_Heavy", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
+    {"animation": "Attack_Heavy_2", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.0},
+    {"animation": "Attack_Running", "hit_from": 0.38, "hit_to": 0.59, "damage_multiplier": 1.2},
     # the finisher: the downward chop, slower
-    {"animation": "Riposte", "hit_from": 0.42, "hit_to": 0.58, "damage_multiplier": 1.0},
+    {"animation": "Riposte", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
 ]
 KING_SWORD_HITBOX = {"local_offset": [0.0, 0.79, 0.0], "half_extents": [0.17, 0.8, 0.07]}
 KNIGHT_SWORD_HITBOX = {"local_offset": [0.0, 0.52, 0.0], "half_extents": [0.12, 0.53, 0.05]}
@@ -91,8 +91,8 @@ STAFF_HITBOX = {"local_offset": [0.0, 0.54, 0.0], "half_extents": [0.16, 0.54, 0
 KNIGHT_WINDOWS = {"light_hit_from": 0.33, "light_hit_to": 0.56, "heavy_hit_from": 0.46, "heavy_hit_to": 0.78}
 # (the gods' cultist's own clips, 2026-11-27: sweeps strike at 0.52-0.71, the slam at 0.25-0.45)
 CULTIST_WINDOWS = {"light_hit_from": 0.5, "light_hit_to": 0.72, "heavy_hit_from": 0.24, "heavy_hit_to": 0.46}
-# The hollow knight's zombie swipes (0.28-0.51) and its one-handed combo (several cuts from 0.18)
-HOLLOW_WINDOWS = {"light_hit_from": 0.26, "light_hit_to": 0.52, "heavy_hit_from": 0.16, "heavy_hit_to": 0.62}
+# The hollow knight's sword cuts (the knight's, 2026-12-02: STRIKE 0.33-0.56, the heavy 0.46-0.80)
+HOLLOW_WINDOWS = {"light_hit_from": 0.33, "light_hit_to": 0.56, "heavy_hit_from": 0.46, "heavy_hit_to": 0.8}
 
 IDENTITY = [1.0, 0.0, 0.0, 0.0]
 
@@ -519,11 +519,11 @@ def add_boss(builder):
     entity["currency_reward"]["amount"] = 6000
     # The STRIKE lines of characters_generator.py's log (the blade's sweep through the space before him)
     entity["character_actions"].update({"attack_moves": [
-        {"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.58, "damage_multiplier": 1.0},
-        {"animation": "Attack_Light_2", "hit_from": 0.2, "hit_to": 0.42, "damage_multiplier": 1.0},
-        {"animation": "Attack_Light_3", "hit_from": 0.38, "hit_to": 0.58, "damage_multiplier": 1.1},
-        {"animation": "Attack_Heavy", "hit_from": 0.42, "hit_to": 0.57, "damage_multiplier": 1.0},
-        {"animation": "Attack_Heavy_2", "hit_from": 0.13, "hit_to": 0.31, "damage_multiplier": 1.0}],
+        {"animation": "Attack_Light_1", "hit_from": 0.4, "hit_to": 0.57, "damage_multiplier": 1.0},
+        {"animation": "Attack_Light_2", "hit_from": 0.21, "hit_to": 0.4, "damage_multiplier": 1.0},
+        {"animation": "Attack_Light_3", "hit_from": 0.4, "hit_to": 0.57, "damage_multiplier": 1.1},
+        {"animation": "Attack_Heavy", "hit_from": 0.41, "hit_to": 0.57, "damage_multiplier": 1.0},
+        {"animation": "Attack_Heavy_2", "hit_from": 0.15, "hit_to": 0.29, "damage_multiplier": 1.0}],
         "heavy_attack_2_animation": "Attack_Heavy_2", "block_impact_animation": "Block_Impact"})
     # His heavy blows can't be blocked or parried: a red glint warns of them, only a dodge is safe
     entity["character_actions"].update({"heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint", "block_animation": "Block",
@@ -537,7 +537,7 @@ def add_boss(builder):
                            "phase_two_light_attack_3_animation": "Attack_Light_3",
                            "phase_two_heavy_attack_animation": "Attack_Heavy_2", "defeat_cutscene": "",
                            "phase_two_light_hit_from": 0.33, "phase_two_light_hit_to": 0.56,
-                           "phase_two_heavy_hit_from": 0.13, "phase_two_heavy_hit_to": 0.31})
+                           "phase_two_heavy_hit_from": 0.15, "phase_two_heavy_hit_to": 0.29})
     entity["character_animation"].update({"walk_animation_speed": 1.29, "run_animation_speed": 4.15})
     entity["character_controller"].update({"walk_speed": 1.5, "run_speed": 4.7})
     entity["posture"] = {"max_posture": 260.0, "from_hits": 1.0, "from_blocks": 0.5, "from_being_parried": 45.0,

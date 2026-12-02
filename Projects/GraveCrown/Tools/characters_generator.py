@@ -48,14 +48,20 @@ KING = {
     "Walk_Back":      king("GS_Walk_Back"),
     "Strafe_Left":    king("GS_Strafe_Left"),
     "Strafe_Right":   king("GS_Strafe_Right"),
-    "Attack_Light_1": king("GS_Power_Slash", speed=1.0),
-    "Attack_Light_2": king("GS_Low_Slash", speed=0.95),
-    "Attack_Light_3": king("GS_Combo_Slash", speed=0.9),
+    # Only blows that never whirl round (the pack's power slash, combo, high spin and jump attack turn the body 360-730
+    # degrees: taken out by clip_finish.unspin, the arms swung through motions nobody made and the user found every
+    # blow "strange"). The light combo opens with the first two cuts of one two-handed combo (blade speed peaks at
+    # its frames ~18 and ~40), each its own clip
+    "Attack_Light_1": king("new/TwoHandCombo", 1, 31),
+    "Attack_Light_2": king("new/TwoHandCombo", 29, 59),
+    # (the combo's third cut swings his shoulders round ~240 degrees, the pack's GS_Hilt is a pommel jab, not a
+    # cut: the low sweeping cut, quicker than the heavy follow-up that also uses it)
+    "Attack_Light_3": king("GS_Low_Slash", speed=1.1),
     # (the fourth review: the power slash "ends raised, a pose, not an impact" - the heavy and the riposte chop down
     # into the ground in front of him)
     "Attack_Heavy":   king("GS_Downward_Slash", speed=0.8),
-    "Attack_Heavy_2": king("GS_High_Spin"),
-    "Attack_Running": king("GS_Jump_Attack", speed=1.1),
+    "Attack_Heavy_2": king("GS_Low_Slash", speed=0.9),
+    "Attack_Running": king("GS_Downward_Slash", speed=1.1),
     "Riposte":        king("GS_Downward_Slash", speed=0.85),
     "Roll":           king("Roll", 4, 36, speed=1.1),
     "Backstep":       king("Dodge_Back", speed=1.2),
@@ -87,6 +93,8 @@ WARDEN.update({
     "Taunt":          MotionClip(GREAT_SWORD + "power up.fbx"),
     # (the pack's "slash (3)" bends the right wrist 92 degrees, as it did the king's)
     "Attack_Light_2": MotionClip(GREAT_SWORD + "slash (5).fbx", speed=0.9),
+    # (the pack's "slash (2)" whirls him round 363 degrees: a heavy chop that stays facing the player)
+    "Attack_Heavy":   MotionClip(GREAT_SWORD + "slash.fbx", speed=0.7),
 })
 
 # The obsidian golem (an optional giant on the plains): Mixamo's mutant moves - a heavy breathing idle, a lumbering walk,
@@ -123,10 +131,8 @@ HOLLOW.update({
     "Walk":           grave_enemy("HK_Limp"),
     "Walk_Back":      grave_enemy("HK_Limp_Back"),
     "Run":            grave_enemy("HK_Limp_Run"),
-    "Attack_Light_1": grave_enemy("HK_Swipe", speed=1.1),
-    "Attack_Light_2": grave_enemy("HK_Right_Hand", speed=1.1),
-    "Attack_Light_3": grave_enemy("HK_Swipe", speed=1.25),
-    "Attack_Heavy":   grave_enemy("HK_Combo"),
+    # (its blows are the knight's sword cuts again: the zombie's claw swipes, made with a sword in the hand, read as
+    # strange to the user, 2026-12-02)
     "Hit":            grave_enemy("HK_Hit"),
     "Parried":        grave_enemy("HK_Stumble", speed=0.8),
     "Death":          grave_enemy("HK_Death"),
@@ -198,22 +204,24 @@ for _character in CHARACTERS:
 # out of the body (in every clip), the spins of the blows taken out, the left fist on the haft (sliding along it, the shoulder coming forward where the arm is short).
 # The measures of every clip go into GraveKing/grave_king_clips.json
 # (a quicker return to guard: an independent review found the recoveries "a slow, upright return to idle")
-ATTACK_TIMING = {"recovery_scale": 0.5}
+# (gentler than anim_polish's defaults: a long hit-stop froze the pose, a compressed strike jerked)
+ATTACK_TIMING = {"wind_scale": 0.9, "strike_scale": 0.85, "hold": 1, "recovery_scale": 0.75}
 # (the third review: the heavy's wind-up read twice over, its strike "held at mid-height" - a shorter wind-up, a faster
 # strike, and the trunk bending into it: lean; the block "a plank held sideways" - now across the front of the chest)
-HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.7, "strike_scale": 0.5}}
+HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.75, "strike_scale": 0.7, "hold": 2}}
 KING_FINISHED = finish_character.FinishedCharacter(
     model="Tools/Blender/Generated/GraveCrown/grave_king_parts_rigged.glb",
     folder="GraveKing", name="grave_king", clips=KING,
     weapon="Projects/GraveCrown/res/Models/Characters/GraveKing/grave_greatsword.gltf",
     # (not the combo: retiming finds one strike, and the combo has three)
-    polished={name: dict(ATTACK_TIMING, **HEAVY_TIMING.get(name, {})) for name in KING if (name.startswith("Attack") or name == "Riposte") and name != "Attack_Light_3"},
+    polished={name: dict(ATTACK_TIMING, **HEAVY_TIMING.get(name, {})) for name in KING if name.startswith("Attack") or name == "Riposte"},
     one_hand=RIDING + ("Drink", "Death"), in_guard=("Roll", "Backstep"), brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
-    # the pack's blows whirl the king round once or twice (an independent review of the game: "a pirouette, not a
-    # cut", his back to the enemy): the whole turns taken out, the body turned at most ~55 degrees
-    unspin=tuple(name for name in KING if name.startswith("Attack") or name == "Riposte"),
+    # (no clip whirls round any more: nothing is unspun; the weapon wrist only kept from its worst bends)
+    wrist_most=115.0,
+    # (the combo's cuts turn him 75 and 160 degrees: each cut starts and ends facing the enemy, the swing between stays)
+    face_ahead=("Attack_Light_1", "Attack_Light_2"),
     lean=("Attack_Heavy", "Riposte"),
     across=("Block", "Block_Impact"))
 
