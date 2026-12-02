@@ -42,6 +42,8 @@ class FinishedCharacter:
     spacing: float = 0.13          # the left fist this far from the right one on the haft (m)
     brightness: float = 1.0
     reference: str = "Idle"        # the clip whose first frame gives the fists and how the left one holds the haft
+    unspin: tuple = ()             # clips whose whirls are taken out (clip_finish.unspin: the body keeps facing ahead)
+    mirror_hand: str = ""          # "_R": the left hand's weights copied, mirrored, from the right one
 
 
 def remove_actions():
@@ -58,6 +60,8 @@ def make(character, out_root):
     for obj in [o for o in bpy.data.objects if o.type == "MESH" and o not in meshes]:
         bpy.data.objects.remove(obj)
     body = max(meshes, key=lambda m: len(m.data.vertices))
+    if character.mirror_hand:
+        print("MIRRORED HAND", mirror_hand_weights(body, character.mirror_hand), flush=True)
     if armature.animation_data is None:
         armature.animation_data_create()
     for pose in armature.pose.bones:
@@ -97,6 +101,8 @@ def make(character, out_root):
     report = {}
     for action in actions:
         report[action.name] = {"before": clip_finish.measure(armature, action, capsules, geometry)}
+        if action.name in character.unspin:
+            report[action.name]["unspin"] = clip_finish.unspin(armature, action)
         if action.name in character.in_guard:
             clip_finish.carry_in_guard(armature, action, character.reference)
         clip_finish.straighten_weapon_wrist(armature, action)
@@ -142,3 +148,43 @@ def key_fists(armature, action, fists):
             bone = armature.pose.bones[name]
             bone.rotation_quaternion = rotation
             bone.keyframe_insert("rotation_quaternion", frame=frame)
+
+
+HAND_BONES = ("Hand", "Finger")
+
+
+def mirror_hand_weights(mesh, source="_R"):
+    """The other hand's skin weights copied from this one, mirrored across the body's middle: the weights of a
+    generated model's fist come out different on each side (bone heat on a mitten), and one side then tears at the
+    fingers in every clip. Each vertex of the other hand takes the weights of the nearest mirrored vertex of this one
+    (only vertices on the hand or its fingers; the forearm is left as it is)"""
+    from mathutils.kdtree import KDTree
+    target = "_L" if source == "_R" else "_R"
+    names = {g.index: g.name for g in mesh.vertex_groups}
+
+    def hand_share(vertex, side):
+        return sum(s.weight for s in vertex.groups
+                   if names[s.group].startswith(HAND_BONES) and names[s.group].endswith(side))
+    sources = [v for v in mesh.data.vertices if hand_share(v, source) > 0.5]
+    tree = KDTree(len(sources))
+    for k, v in enumerate(sources):
+        world = mesh.matrix_world @ v.co
+        tree.insert((-world.x, world.y, world.z), k)
+    tree.balance()
+    changed = 0
+    for vertex in mesh.data.vertices:
+        if hand_share(vertex, target) <= 0.5:
+            continue
+        _, index, distance = tree.find(mesh.matrix_world @ vertex.co)
+        if index is None or distance > 0.025:
+            continue
+        weights = {names[s.group][:-len(source)] + target: s.weight for s in sources[index].groups
+                   if names[s.group].endswith(source)}
+        weights.update({names[s.group]: s.weight for s in sources[index].groups if not names[s.group].endswith(source)})
+        for slot in list(vertex.groups):
+            mesh.vertex_groups[slot.group].remove([vertex.index])
+        for name, weight in weights.items():
+            group = mesh.vertex_groups.get(name) or mesh.vertex_groups.new(name=name)
+            group.add([vertex.index], weight, "REPLACE")
+        changed += 1
+    return changed

@@ -125,6 +125,77 @@ def blade_depth(armature, capsules, geometry):
     return deepest, where
 
 
+# ========== 0. No pirouettes ==========
+
+# The body turns at most about this far from where it faced at the start (degrees, a soft limit)
+MOST_BODY_TURN = 75.0
+
+
+def body_heading(armature, left="Thigh_L", right="Thigh_R"):
+    """Where the body faces (degrees around the up axis): across two joints (the thighs: the hips, the upper arms:
+    the shoulders)"""
+    left = armature.matrix_world @ armature.pose.bones[left].head
+    right = armature.matrix_world @ armature.pose.bones[right].head
+    across = right - left
+    return math.degrees(math.atan2(across.y, across.x))
+
+
+SPINE = ("Spine_Low", "Spine", "Chest")
+
+
+def unspin(armature, action, most=MOST_BODY_TURN, root="Hips"):
+    """The hips' spin taken out (unspin_part), then the shoulders' (the trunk twists round on the hips in a spinning
+    blow too): spread over the spine's bones"""
+    hips = unspin_part(armature, action, most, (root,), ("Thigh_L", "Thigh_R"))
+    shoulders = unspin_part(armature, action, most, tuple(b for b in SPINE if b in armature.pose.bones),
+                            ("UpperArm_L", "UpperArm_R"))
+    return hips, shoulders
+
+
+def unspin_part(armature, action, most, bones, across):
+    """A spinning blow (motion capture of a great sword whirls round once or twice) turned into one that keeps facing
+    the enemy (one part: 'bones' turned, the heading measured 'across' two joints): the whole turns are taken out as
+    the clip goes through them, what is left of the turn is softly held within 'most' degrees (the arms' swing against
+    the body stays). Returns the clip's largest turn before and after (degrees)"""
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    turns, previous, total = [], None, 0.0
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        heading = body_heading(armature, *across)
+        if previous is not None:
+            total += (heading - previous + 180.0) % 360.0 - 180.0
+        previous = heading
+        turns.append(total)
+    whole = round(turns[-1] / 360.0)
+    wanted, progress = [], 0.0
+    for turn in turns:
+        if whole:
+            progress = max(progress, turn * math.copysign(1.0, whole))
+            share = min(max(progress / (360.0 * abs(whole)), 0.0), 1.0)
+            left = turn - whole * 360.0 * share
+        else:
+            left = turn
+        wanted.append(most * math.tanh(left / most))
+    before = max(abs(t) for t in turns)
+    if before <= most * 0.8 and not whole:
+        return before, before
+    for k, frame in enumerate(range(first, last + 1)):
+        change = wanted[k] - turns[k]
+        if abs(change) < 0.05:
+            continue
+        scene.frame_set(frame)
+        # each bone takes its share, as the bones above it are carried along: the world rotations are set from the
+        # lowest up, each turned by its share more than the one below
+        rotations = {}
+        for k_bone, name in enumerate(bones):
+            share = math.radians(change) * (k_bone + 1) / len(bones)
+            rotations[name] = Quaternion((0.0, 0.0, 1.0), share) @ hand_pinning.world_matrix(armature, name).to_quaternion()
+        hand_pinning.key_rotations(armature, rotations, frame)
+    return round(before), round(max(abs(w) for w in wanted))
+
+
 # ========== 1. The blade out of the body ==========
 
 

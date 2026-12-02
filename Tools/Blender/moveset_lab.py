@@ -43,6 +43,7 @@ def arguments():
     parser.add_argument("--spacing", type=float, default=0.13, help="left fist this far from the right on the haft (m)")
     parser.add_argument("--size", type=int, default=420)
     parser.add_argument("--no-render", action="store_true")
+    parser.add_argument("--unspin", default="", help="clips (name prefixes, ;) whose spins are taken out")
     parser.add_argument("--in-guard", default="", help="clips (names, ;) whose weapon is carried as the Idle holds it")
     parser.add_argument("--as-is", action="store_true", help="the clips already finished (a game's model): only measured and rendered")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
@@ -133,6 +134,8 @@ def main():
         if options.polish and name.startswith(tuple(p for p in options.polish.split(";") if p)):
             work, _, info = anim_polish.polish(armature, raw, FPS)
         result = copy_action(work, name + "_finished")
+        if options.unspin and name.startswith(tuple(p for p in options.unspin.split(";") if p)):
+            print("[moveset] unspin", name, clip_finish.unspin(armature, result), flush=True)
         before = clip_finish.measure(armature, result, capsules, geometry, left_grip)
         stuck = []
         if not options.as_is:

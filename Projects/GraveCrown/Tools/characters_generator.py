@@ -193,7 +193,7 @@ for _character in CHARACTERS:
 # the cape on three chains, the plates rigid, the weapon bone fitted into the fist), saved with its Idle as
 # Generated/GraveCrown/grave_king_parts_rigged.glb. Every clip is finished by clip_finish.py: attacks retimed like
 # Sekiro's (a kept wind-up, a short strike, a quick recovery), the weapon wrist bent at most 72 degrees, the blade kept
-# out of the body (in every clip), the left fist on the haft (sliding along it, the shoulder coming forward where the arm is short).
+# out of the body (in every clip), the spins of the blows taken out, the left fist on the haft (sliding along it, the shoulder coming forward where the arm is short).
 # The measures of every clip go into GraveKing/grave_king_clips.json
 ATTACK_TIMING = {}
 KING_FINISHED = finish_character.FinishedCharacter(
@@ -202,7 +202,12 @@ KING_FINISHED = finish_character.FinishedCharacter(
     weapon="Projects/GraveCrown/res/Models/Characters/GraveKing/grave_greatsword.gltf",
     # (not the combo: retiming finds one strike, and the combo has three)
     polished={name: ATTACK_TIMING for name in KING if (name.startswith("Attack") or name == "Riposte") and name != "Attack_Light_3"},
-    one_hand=RIDING + ("Drink", "Death"), in_guard=("Roll", "Backstep"), brightness=0.9)
+    one_hand=RIDING + ("Drink", "Death"), in_guard=("Roll", "Backstep"), brightness=0.9,
+    # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
+    mirror_hand="_R",
+    # the pack's blows whirl the king round once or twice (an independent review of the game: "a pirouette, not a
+    # cut", his back to the enemy): the whole turns taken out, the body turned at most ~75 degrees
+    unspin=tuple(name for name in KING if name.startswith("Attack") or name == "Riposte"))
 
 
 def main():
