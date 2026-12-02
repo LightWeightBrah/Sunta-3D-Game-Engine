@@ -270,7 +270,10 @@ def add_player(builder):
                     # the deflect: the block raised just before a blow turns it away (Sekiro's main defence)
                     "deflect_seconds": 0.22, "riposte_animation": "Riposte",
                     "swing_effect": "", "heavy_swing_effect": ""})
-    entity["character_animation"].update({"walk_animation_speed": 0.95, "run_animation_speed": 3.3})
+    # (the clips' strides, measure_strides.py: walk 1.36, run 4.20 m/s; the moves only a little faster, so the clips play
+    # at ~1.2x - at 0.95 the walk ran at the engine's 1.6x cap, a hurried shuffle with sliding feet)
+    entity["character_animation"].update({"walk_animation_speed": 1.36, "run_animation_speed": 4.2})
+    entity["character_controller"].update({"walk_speed": 1.55, "run_speed": 4.8, "turn_speed": 720.0})
     # The cape and the loincloth swing on their own bones (characters_generator: cloth_bones), kept off the legs
     entity.setdefault("animator", {}).update({
         "spring_bones": "Cape_,Loin_", "spring_stiffness": 0.2, "spring_damping": 0.25, "spring_gravity": 5.0,
@@ -354,13 +357,13 @@ def hollow_knight(builder, position, yaw, name="Hollow Knight"):
                        ("hollow_knight_sword", KNIGHT_SWORD_HITBOX, 22.0, 22.0))
     entity = builder.get(index)
     entity["character_actions"].update(HOLLOW_WINDOWS)
-    # (it limps: the clip's stride is 1.29 m walking, 2.39 running)
-    entity["character_animation"].update({"walk_animation_speed": 1.0, "run_animation_speed": 1.8})
+    # (it limps: the clip's stride is 1.39 m/s walking, 2.50 running; it moves ~1.1x as fast)
+    entity["character_animation"].update({"walk_animation_speed": 1.39, "run_animation_speed": 2.5})
+    entity["character_controller"].update({"walk_speed": 1.45, "run_speed": 2.8})
     # A Sekiro swordsman: it guards about one blow in three and answers at once; blocked blows wear its posture down
     entity["melee_enemy"].update({"guard_chance": 0.35, "guard_seconds": 0.8})
     unseen_guard(builder, index, name)
     entity["health"]["hit_effect"] = "Hit Sparks"  # (hollow armor: metal sparks, no blood)
-    entity["character_animation"].update({"walk_animation_speed": 1.37, "run_animation_speed": 3.2})
     entity["box_collider"].update({"half_extents": [0.32, 0.97, 0.32], "local_offset": [0.0, 0.97, 0.0]})
     entity["posture"] = {"max_posture": 70.0, "from_hits": 1.0, "from_being_parried": 25.0, "recover_per_second": 10.0,
                          "broken_seconds": 2.5, "finisher_damage": 1.0, "break_effect": "Posture Break",
@@ -385,7 +388,8 @@ def obsidian_golem(builder, position, yaw):
         "heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint",
         "light_attack_3_animation": "", "block_animation": "", "parry_animation": "", "roll_animation": "",
         "backstep_animation": "", "attack_reach": 1.6})
-    entity["character_controller"].update({"walk_speed": 1.6, "run_speed": 3.4})
+    entity["character_animation"].update({"walk_animation_speed": 2.3, "run_animation_speed": 3.08})
+    entity["character_controller"].update({"walk_speed": 2.0, "run_speed": 3.4})
     entity["melee_enemy"].update({"attack_distance": 3.0, "run_distance": 10.0, "max_light_combo": 2, "heavy_attack_chance": 0.35,
                                   "attack_cooldown_seconds": 1.8, "recover_seconds": 1.4, "give_up_distance": 26.0})
     entity["box_collider"].update({"half_extents": [0.8, 1.6, 0.8], "local_offset": [0.0, 1.6, 0.0]})
@@ -424,7 +428,8 @@ def court_knight_ally(builder):
     entity["model"]["emissive_strength"] = 1.0
     # (a knight's clips, not the hollow one's limp: the knight's windows and strides)
     entity["character_actions"].update(KNIGHT_WINDOWS)
-    entity["character_animation"].update({"walk_animation_speed": 1.37, "run_animation_speed": 3.2})
+    entity["character_animation"].update({"walk_animation_speed": 1.35, "run_animation_speed": 3.16})
+    entity["character_controller"].update({"walk_speed": 1.55, "run_speed": 3.6})
     entity["enemy"].update({"starts_dormant": True, "is_ally": True, "sight_distance": 18.0, "sight_angle_degrees": 120.0})
     entity["enemy_health_bar"]["display_name"] = "Knight of the Court"
     entity["box_collider"]["layer"] = 2  # the player's layer (a bit mask: Player = 1 << 1)
@@ -456,7 +461,7 @@ def ash_wolf(builder, position, yaw, name="Ash Wolf"):
                                           "walk_back_animation": "Walk", "strafe_left_animation": "Walk",
                                           "strafe_right_animation": "Walk", "walk_animation_speed": 1.2,
                                           "run_animation_speed": 6.5})
-    entity["character_controller"].update({"run_speed": 7.5, "walk_speed": 2.2})
+    entity["character_controller"].update({"run_speed": 7.5, "walk_speed": 1.4})
     entity["melee_enemy"].update({"attack_distance": 1.7, "run_distance": 12.0, "max_light_combo": 1,
                                   "heavy_attack_chance": 0.35, "attack_cooldown_seconds": 1.2})
     entity["box_collider"].update({"half_extents": [0.3, 0.55, 0.75], "local_offset": [0.0, 0.55, 0.0]})
@@ -480,7 +485,8 @@ def gods_cultist(builder, position, yaw):
     entity["enemy_health_bar"]["display_name"] = "Masked Cultist"
     entity["health"]["hit_effect"] = "Hit Blood"
     entity["character_actions"].update(CULTIST_WINDOWS)
-    entity["character_animation"].update({"walk_animation_speed": 1.38, "run_animation_speed": 2.56})
+    entity["character_animation"].update({"walk_animation_speed": 1.59, "run_animation_speed": 3.1})
+    entity["character_controller"].update({"walk_speed": 1.6, "run_speed": 3.4})
     staff = named("Cultist Staff", model={"is_visible": True, "model_name": "gods_cultist_staff"})
     staff["hitbox"] = dict(STAFF_HITBOX, damage=18.0, poise_damage=15.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
                            hit_stop_seconds=0.06, camera_shake=0.2)
@@ -532,7 +538,8 @@ def add_boss(builder):
                            "phase_two_heavy_attack_animation": "Attack_Heavy_2", "defeat_cutscene": "",
                            "phase_two_light_hit_from": 0.33, "phase_two_light_hit_to": 0.56,
                            "phase_two_heavy_hit_from": 0.13, "phase_two_heavy_hit_to": 0.31})
-    entity["character_animation"].update({"walk_animation_speed": 0.8, "run_animation_speed": 2.7})
+    entity["character_animation"].update({"walk_animation_speed": 1.29, "run_animation_speed": 4.15})
+    entity["character_controller"].update({"walk_speed": 1.5, "run_speed": 4.7})
     entity["posture"] = {"max_posture": 260.0, "from_hits": 1.0, "from_blocks": 0.5, "from_being_parried": 45.0,
                          "recover_per_second": 14.0, "recover_delay_seconds": 1.8, "low_health_recover_factor": 0.35,
                          "broken_seconds": 3.0, "finisher_damage": 0.34, "finisher_slow_motion": 0.25,

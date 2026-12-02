@@ -272,6 +272,10 @@ class MotionClip:
     # Every frame moved up or down so the lowest foot is on the ground (not only the clip's lowest step): for jumps,
     # whose height the engine's physics gives - a landing crouch or a tucked leg then never leaves the feet hanging
     feet_on_ground: bool = False
+    # The hips keep their own sway along the ground (a walk's weight going from foot to foot, a blow's step into it and
+    # back), without the clip's travel: the drift from the first frame to the last is taken out evenly, so the clip
+    # starts and ends over the character's place (the engine moves the character). False: the hips only rise and sink
+    hips_sway: bool = True
 
 
 # ========== Rotations and directions of the bones (world space, the armature objects included) ==========
@@ -450,8 +454,40 @@ def lowest_rest_point(armature):
     return min((armature.matrix_world @ bone.head_local).z for bone in armature.data.bones)
 
 
+def hips_sway_now(source, rig, character):
+    """How far the hips are from their rest place along the ground, scaled to our character's size"""
+    their_hips = rig.bone_of[ROOT_BONE]
+    rest = world_rest_head(source, their_hips)
+    now = source.matrix_world @ source.pose.bones[their_hips].head
+    their_hips_height = rest.z - lowest_rest_point(source)
+    our_hips_height = world_rest_head(character, ROOT_BONE).z - lowest_rest_point(character)
+    scale = our_hips_height / their_hips_height
+    return Vector(((now.x - rest.x) * scale, (now.y - rest.y) * scale, 0.0))
+
+
+def add_hips_sway(character, action, sways):
+    """The hips' sway along the ground (hips_sway_now, per frame) added to their keys, the drift from the first frame
+    to the last taken out evenly (the clip neither travels nor jumps back at its end)"""
+    last = len(sways) - 1
+    if last < 1:
+        return
+    drift = sways[-1] - sways[0]
+    to_local = world_rest_rotation(character, ROOT_BONE).inverted()
+    local = {frame: to_local @ (sway - sways[0] - drift * (frame / last)) for frame, sway in enumerate(sways)}
+    data_path = 'pose.bones["{}"].location'.format(ROOT_BONE)
+    for curve in [curve for curve in action_curves(action) if curve.data_path == data_path]:
+        for point in curve.keyframe_points:
+            shift = local.get(int(round(point.co[0])))
+            if shift is None:
+                continue
+            for coordinates in (point.co, point.handle_left, point.handle_right):
+                coordinates[1] += shift[curve.array_index]
+        curve.update()
+
+
 def hips_offset(source, rig, character):
-    """How far the hips are above or below their rest height, scaled to our character's size (never along the ground)"""
+    """How far the hips are above or below their rest height, scaled to our character's size (never along the ground:
+    see hips_sway_now)"""
     their_hips = rig.bone_of[ROOT_BONE]
     rest = world_rest_head(source, their_hips)
     now = source.matrix_world @ source.pose.bones[their_hips].head
@@ -614,6 +650,7 @@ def retarget(character, clip, action, hand_frames=None):
     character.animation_data.action = action
     previous_rotations = {}
     first_heading = None
+    sways = []
 
     for frame in range(frames + 1):
         source_frame = first + frame * source_frames_per_frame
@@ -628,11 +665,14 @@ def retarget(character, clip, action, hand_frames=None):
             first_heading = now if first_heading is None else first_heading
             rotations = turned_back(rotations, first_heading - now)
         offset = hips_offset(source, clip.rig, character)
+        sways.append(hips_sway_now(source, clip.rig, character))
         if clip.hips_rise_limit is not None:
             offset.z = min(offset.z, clip.hips_rise_limit)
         key_frame(character, rotations, offset, frame, previous_rotations)
 
     remove_source_armature(source, actions_before | {action})
+    if clip.hips_sway and not clip.keeps_facing:
+        add_hips_sway(character, action, sways)
     put_on_ground(character, action, frames)
     if clip.feet_on_ground:
         put_every_frame_on_ground(character, action, frames)
