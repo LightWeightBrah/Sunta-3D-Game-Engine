@@ -51,7 +51,7 @@ def candidate_name(path):
 
 
 def attach_weapon(path, armature, bone_name):
-    """The weapon hangs on its bone: the model's up (glTF +Y, the blade from the grip) along the bone"""
+    """The weapon hangs on its bone the way the engine hangs it"""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.abspath(path))
     weapon = [o for o in bpy.data.objects if o not in before and o.type == "MESH"][0]
@@ -64,10 +64,53 @@ def attach_weapon(path, armature, bone_name):
     weapon.parent = armature
     weapon.parent_type = "BONE"
     weapon.parent_bone = bone_name
-    # a bone child sits at the bone's tail, with the bone's axes; the model's Z (its up after import) turned onto Y
+    # as the generators hang it (knight_generator.hang_on_bone): the bone's frame is the item's rest frame times
+    # (Blender->glTF)^-1 (get_held_item_bone_matrix), so the item is the bone's frame times Blender->glTF; at the bone's
+    # head - a bone child sits at the tail, so it is moved back by the bone's length
     weapon.matrix_parent_inverse = Matrix.Identity(4)
-    weapon.matrix_basis = Matrix.Translation((0.0, -bone.bone.length, 0.0)) @ Matrix.Rotation(math.radians(-90), 4, "X")
+    blender_to_gltf = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+    weapon.matrix_basis = Matrix.Translation((0.0, -bone.bone.length, 0.0)) @ blender_to_gltf
     return weapon
+
+
+def body_faces(mesh):
+    """The faces of the body and armor: no vertex mostly on a cloth bone (the cape and the tabard swing in the game
+    and are stiff here, a blade through them is no fault of the motion)"""
+    names = {g.index: g.name for g in mesh.vertex_groups}
+    cloth = set()
+    for vertex in mesh.data.vertices:
+        on_cloth = sum(slot.weight for slot in vertex.groups if names[slot.group].startswith(("Cape", "Loin")))
+        if on_cloth > 0.5:
+            cloth.add(vertex.index)
+    return [tuple(polygon.vertices) for polygon in mesh.data.polygons if not cloth.intersection(polygon.vertices)]
+
+
+def blade_through_body(weapon, meshes, last_frame, blade_from=0.3, blade_to=1.5, step=2, depth=0.02, points=3):
+    """In how many of the frames (every 'step') the blade - the weapon's own +Z from 'blade_from' to 'blade_to'
+    meters, past the hilt - is sunk into the body or armor: at least 'points' of its sample points (every 3 cm) more
+    than 'depth' meters inside. A blade resting on a pauldron or grazing a plate is not counted"""
+    from mathutils.bvhtree import BVHTree
+    faces = {mesh.name: body_faces(mesh) for mesh in meshes}
+    samples = [blade_from + k * 0.03 for k in range(int((blade_to - blade_from) / 0.03) + 1)]
+    hits = []
+    frames = list(range(0, last_frame + 1, step))
+    for frame in frames:
+        bpy.context.scene.frame_set(frame)
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        matrix = weapon.matrix_world
+        inside = 0
+        for mesh in meshes:
+            evaluated = mesh.evaluated_get(depsgraph)
+            verts = [mesh.matrix_world @ v.co for v in evaluated.data.vertices]
+            tree = BVHTree.FromPolygons(verts, faces[mesh.name])
+            for z in samples:
+                point = matrix @ Vector((0.0, 0.0, z))
+                location, normal, _, distance = tree.find_nearest(point)
+                if location is not None and distance > depth and (point - location).dot(normal) < 0:
+                    inside += 1
+        if inside >= points:
+            hits.append(frame)
+    return len(hits) / max(len(frames), 1), hits
 
 
 def frame_bounds(objects, frames):
@@ -83,6 +126,46 @@ def frame_bounds(objects, frames):
                 low = numpy.minimum(low, world)
                 high = numpy.maximum(high, world)
     return low, high
+
+
+def hand_strip(path, armature, last_frame, bone="Hand_R", moments=6, scale=0.55):
+    """Close-ups of the weapon hand at a few moments, side by side (is the hilt in the fist?)"""
+    scene = bpy.context.scene
+    camera = scene.camera
+    settings = scene.render.image_settings
+    media = getattr(settings, "media_type", None)
+    if media is not None:
+        settings.media_type = "IMAGE"
+    settings.file_format = "PNG"
+    saved = (camera.location.copy(), camera.rotation_euler.copy(), camera.data.ortho_scale)
+    stills = []
+    for k in range(moments):
+        scene.frame_set(int(round(last_frame * k / max(moments - 1, 1))))
+        center = armature.matrix_world @ armature.pose.bones[bone].head
+        direction = Vector((0.75, 1.0, 0.35)).normalized()
+        camera.data.ortho_scale = scale
+        camera.location = center + direction * 3
+        camera.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
+        still = path[:-4] + f"_h{k}.png"
+        scene.render.filepath = still
+        bpy.ops.render.render(write_still=True)
+        stills.append(still)
+    images = [bpy.data.images.load(still) for still in stills]
+    width, height = images[0].size
+    strip = numpy.concatenate([numpy.array(img.pixels[:]).reshape(height, width, 4) for img in images], axis=1)
+    out = bpy.data.images.new("hand_strip", strip.shape[1], height)
+    out.pixels.foreach_set(strip.astype(numpy.float32).ravel())
+    out.filepath_raw = path[:-4] + "_hand.png"
+    out.file_format = "PNG"
+    out.save()
+    for img in images + [out]:
+        bpy.data.images.remove(img)
+    for still in stills:
+        os.remove(still)
+    camera.location, camera.rotation_euler, camera.data.ortho_scale = saved
+    if media is not None:
+        settings.media_type = "VIDEO"
+    settings.file_format = "FFMPEG"
 
 
 def render_video(path, objects, last_frame, size):
@@ -177,6 +260,7 @@ def main():
     weapon = attach_weapon(options.weapon, armature, options.weapon_bone) if options.weapon else None
 
     made = []
+    report = {}
     for item in [s.strip() for s in options.sources.split(",") if s.strip()]:
         path, _, rig = item.partition(":")
         name = candidate_name(path)
@@ -188,7 +272,7 @@ def main():
             action = bpy.data.actions.new(name)
             action.use_fake_user = True
         if rig == "action":
-            pass
+            armature.animation_data.action = action
         elif rig == "mediapipe":
             # landmarks from a video (Tools/Video/video_pose.py), a path from the repository's root
             last = mocap_retarget.retarget_landmarks(armature, os.path.abspath(path), action,
@@ -199,10 +283,16 @@ def main():
         made.append((name, last))
         render_video(os.path.join(os.path.abspath(options.out), name + ".mp4"),
                      meshes + ([weapon] if weapon else []), last, options.size)
-        print(f"[anim_lab] {name}: {last + 1} frames ({(last + 1) / FPS:.2f} s)", flush=True)
+        hand_strip(os.path.join(os.path.abspath(options.out), name + ".mp4"), armature, last)
+        through = blade_through_body(weapon, meshes, last) if weapon else (0.0, [])
+        report[name] = {"frames": last + 1, "blade_through_body": round(through[0] * 100, 1)}
+        print(f"[anim_lab] {name}: {last + 1} frames ({(last + 1) / FPS:.2f} s), "
+              f"blade through the body in {through[0] * 100:.0f}% of frames", flush=True)
         if options.polish:
             polished, last_polished, _ = anim_polish.polish(armature, action, FPS)
             made.append((polished.name, last_polished))
+            through = blade_through_body(weapon, meshes, last_polished) if weapon else (0.0, [])
+            report[polished.name] = {"frames": last_polished + 1, "blade_through_body": round(through[0] * 100, 1)}
             render_video(os.path.join(os.path.abspath(options.out), polished.name + ".mp4"),
                          meshes + ([weapon] if weapon else []), last_polished, options.size)
 
@@ -217,6 +307,9 @@ def main():
     bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.abspath(options.out), "candidates.gltf"),
                               export_format="GLTF_SEPARATE", use_selection=True, export_skins=True,
                               export_animations=True, export_animation_mode="ACTIONS")
+    import json
+    with open(os.path.join(options.out, "lab_report.json"), "w", encoding="utf-8") as file:
+        json.dump(report, file, indent=2)
     print("[anim_lab] done", made, flush=True)
 
 

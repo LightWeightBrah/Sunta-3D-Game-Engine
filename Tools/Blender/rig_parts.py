@@ -174,6 +174,10 @@ def recenter_joints(armature, body_points, amount):
     bones = armature.data.edit_bones
     inverse = armature.matrix_world.inverted()
     moved = {}
+    # the hands carry their fingers and held items (the weapon bone): those keep their place in the hand
+    hands_before = {name: bones[name].matrix.copy() for name in ("Hand_L", "Hand_R") if name in bones}
+    carried_before = {child.name: child.matrix.copy()
+                      for name in hands_before for child in bones[name].children_recursive}
     for name in chains:
         if name not in bones:
             continue
@@ -204,6 +208,11 @@ def recenter_joints(armature, body_points, amount):
         if bone.parent and bone.use_connect:
             bone.parent.tail = new_head
         moved[name] = round(shift.length * 100, 1)
+    # (a moved hand would leave its weapon hanging beside it, off the fist)
+    for hand, before in hands_before.items():
+        change = bones[hand].matrix @ before.inverted()
+        for child in bones[hand].children_recursive:
+            child.matrix = change @ carried_before[child.name]
     bpy.ops.object.mode_set(mode="OBJECT")
     print("[rig_parts] joints moved (cm)", moved, flush=True)
 
@@ -429,6 +438,133 @@ def add_armpit_helpers(mesh, armature, zones, share=0.5, band=0.1, bone_prefix="
     print(f"[rig_parts] {helper_prefix} helpers {list(names)}: {keyed} keys, {moved} vertices", flush=True)
 
 
+def finger_weights(mesh, armature, zones, reach=0.16, thumb_reach=0.035, blend=0.025):
+    """Fingers that close round a hilt. The skeleton's hand is a mitten: an index chain (Finger_Index_1..4) for all
+    four fingers and a thumb chain. Bone heat on the closed copy melts the fingers into the palm, so they would stay
+    open and a held sword would float beside the hand. Here every vertex of the hand past the knuckles goes to the
+    index chain by how far along the hand it is (all four fingers bend together), the thumb's vertices (close to the
+    thumb chain) to the thumb chain by the nearest of its bones; joints blend over 'blend' meters"""
+    matrix = armature.matrix_world
+    names = {g.index: g.name for g in mesh.vertex_groups}
+    points = world_points(mesh)
+    changed = 0
+    for side in ("L", "R"):
+        hand = f"Hand_{side}"
+        index = [f"Finger_Index_{k}_{side}" for k in range(1, 5)]
+        thumb = [f"Finger_Thumb_{k}_{side}" for k in range(1, 5)]
+        if any(b not in armature.data.bones for b in [hand] + index):
+            continue
+        def head(b):
+            return numpy.array(tuple(matrix @ armature.data.bones[b].head_local))
+        def tail(b):
+            return numpy.array(tuple(matrix @ armature.data.bones[b].tail_local))
+        knuckle = head(index[0])
+        wrist = head(hand)
+        axis = (knuckle - wrist) / max(float(numpy.linalg.norm(knuckle - wrist)), 1e-6)
+        # the index chain's joints, measured along the hand from the knuckle
+        joints = [float((head(b) - knuckle) @ axis) for b in index] + [float((tail(index[-1]) - knuckle) @ axis)]
+        thumb_heads = [head(b) for b in thumb if b in armature.data.bones]
+        thumb_tails = [tail(b) for b in thumb if b in armature.data.bones]
+        hand_family = {hand} | set(index) | set(thumb)
+        for vertex in mesh.data.vertices:
+            if zones[vertex.index] != BODY or not vertex.groups:
+                continue
+            main = names[max(vertex.groups, key=lambda g: g.weight).group]
+            if main not in hand_family:
+                continue
+            p = points[vertex.index]
+            if float(numpy.linalg.norm(p - wrist)) > reach:
+                continue
+            weights = {}
+            # thumb: near its chain
+            if thumb_heads:
+                distances = []
+                for h, t in zip(thumb_heads, thumb_tails):
+                    a = t - h
+                    u = min(max(float((p - h) @ a) / max(float(a @ a), 1e-12), 0.0), 1.0)
+                    distances.append(float(numpy.linalg.norm(p - (h + a * u))))
+                k = int(numpy.argmin(distances))
+                if distances[k] < thumb_reach:
+                    weights[thumb[k]] = 1.0
+            if not weights:
+                along = float((p - knuckle) @ axis)
+                if along < -blend:
+                    continue
+                # which index bone by how far along; blended at each joint
+                weights = {}
+                for k, bone in enumerate(index):
+                    start, end = joints[k], joints[k + 1]
+                    inside = min(max((along - (start - blend)) / (2 * blend), 0.0), 1.0) *                         (1.0 - min(max((along - (end - blend)) / (2 * blend), 0.0), 1.0) if k < 3 else 1.0)
+                    if inside > 0.0:
+                        weights[bone] = inside
+                behind = 1.0 - min(max((along + blend) / (2 * blend), 0.0), 1.0)
+                if behind > 0.0:
+                    weights[hand] = behind
+            total = sum(weights.values())
+            if total <= 0.0:
+                continue
+            for slot in list(vertex.groups):
+                mesh.vertex_groups[slot.group].remove([vertex.index])
+            for name, weight in weights.items():
+                group = mesh.vertex_groups.get(name) or mesh.vertex_groups.new(name=name)
+                group.add([vertex.index], weight / total, "REPLACE")
+            changed += 1
+    print(f"[rig_parts] finger weights on {changed} vertices", flush=True)
+
+
+def fit_grip(mesh, armature, side="R", clip="Idle", frame=0, weapon_prefix="Weapon"):
+    """The held item's bone moved so the hilt runs through the fist: in a frame where the hand is closed (the clip's),
+    the middle of the curled fingers (the hole of the fist) is found and the weapon bone shifted across the blade's
+    axis onto it (along the axis it stays). A weapon bone fitted to another model's hand would hold the hilt beside
+    the fist"""
+    hand = f"Hand_{side}"
+    weapons = [b.name for b in armature.data.bones if b.name.startswith(weapon_prefix) and b.parent and b.parent.name == hand]
+    action = bpy.data.actions.get(clip)
+    if not weapons or action is None:
+        return
+    names = {g.index: g.name for g in mesh.vertex_groups}
+    fingers = [v.index for v in mesh.data.vertices
+               if any(names[s.group].startswith("Finger_Index_") and names[s.group].endswith(side) and s.weight > 0.5
+                      for s in v.groups)]
+    if len(fingers) < 20:
+        return
+    armature.animation_data.action = action
+    bpy.context.scene.frame_set(frame)
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = mesh.evaluated_get(depsgraph)
+    hole = Vector(numpy.array([tuple(mesh.matrix_world @ evaluated.data.vertices[i].co) for i in fingers]).mean(axis=0))
+    pose_hand = armature.matrix_world @ armature.pose.bones[hand].matrix
+    for weapon in weapons:
+        pose_weapon = armature.matrix_world @ armature.pose.bones[weapon].matrix
+        # the blade's axis: the item's up (glTF +Y) is the bone's -Z... measured directly: the item frame is the bone
+        # frame times Blender->glTF, whose third column (the item's +Z, the blade in Blender) is the bone's +Y
+        origin = pose_weapon.translation
+        axis = (pose_weapon.to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized()
+        offset = hole - origin
+        across = offset - axis * offset.dot(axis)
+        # in the hand's own frame, so it can be applied to the rest pose
+        across_in_hand = pose_hand.to_3x3().inverted() @ across
+        armature.animation_data.action = None
+        for pose in armature.pose.bones:
+            pose.matrix_basis.identity()
+        bpy.context.scene.frame_set(0)
+        rerig.select_only([armature])
+        bpy.ops.object.mode_set(mode="EDIT")
+        bone = armature.data.edit_bones[weapon]
+        hand_rest = armature.data.edit_bones[hand].matrix.to_3x3()
+        shift = armature.matrix_world.inverted().to_3x3() @ (armature.matrix_world.to_3x3() @ (hand_rest @ across_in_hand))
+        bone.head += shift
+        bone.tail += shift
+        bpy.ops.object.mode_set(mode="OBJECT")
+        print(f"[rig_parts] {weapon} moved {across.length * 100:.1f} cm across the hilt into the fist", flush=True)
+        armature.animation_data.action = action
+        bpy.context.scene.frame_set(frame)
+    armature.animation_data.action = None
+    for pose in armature.pose.bones:
+        pose.matrix_basis.identity()
+    bpy.context.scene.frame_set(0)
+
+
 def keep_to_near_bones(mesh, armature, zones, ratio=1.5, margin=0.03):
     """Body vertices drop the weights of bones much farther from them than their nearest bone (farther than
     'ratio' times its distance plus 'margin' meters): bone heat lets a collarbone pull the side of the chest below the
@@ -580,7 +716,9 @@ def main():
         limb_weights(parts, armature, zones, options.limb_band)
     if options.near_ratio > 0:
         keep_to_near_bones(parts, armature, zones, options.near_ratio, options.near_margin)
+    finger_weights(parts, armature, zones)
     rigid_weights(parts, armature, zones, piece)
+    fit_grip(parts, armature, "R")
     if options.armpit > 0:
         add_armpit_helpers(parts, armature, zones, options.armpit, options.armpit_band)
     if options.collar > 0:
