@@ -1,0 +1,144 @@
+"""
+A game character from a model rigged in parts (rig_parts.py: the body, the cape on chains, rigid plates, the weapon
+bone fitted into the fist) and its clips finished for a two-handed weapon (clip_finish.py): every clip retargeted from
+its source, the fists closed as in the model's Idle, attacks retimed (anim_polish, Sekiro-like), the blade kept out
+of the body, the left fist on the haft, the hands' twist spread up the arms. Every clip is measured; the report is
+written next to the model and the generator stops when a clip still has the blade in the body or the fist off the
+haft (unless allowed).
+
+Used by a game's characters_generator (e.g. Projects/GraveCrown/Tools/characters_generator.py, the king):
+    finish_character.make(FinishedCharacter(...), out_folder)
+"""
+
+import json
+import os
+from dataclasses import dataclass, field
+
+import bpy
+
+import anim_lab
+import anim_polish
+import character_from_mesh
+import clip_finish
+import hand_pinning
+import motion_retarget
+import strike_windows
+from sunta_blender import clear_scene, export_gltf
+
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+FPS = 30
+
+
+@dataclass
+class FinishedCharacter:
+    model: str                     # the rigged parts model (glTF from rig_parts.py), from the repository's root
+    folder: str                    # the game's folder of the character (in res/Models/Characters)
+    name: str                      # the files and the model in the engine
+    clips: dict                    # name -> MotionClip (paths from Tools/Blender)
+    weapon: str                    # the weapon's glTF (as the game hangs it), from the repository's root
+    polished: dict = field(default_factory=dict)   # name -> anim_polish timing options ({} = defaults)
+    one_hand: tuple = ()           # clips where the left hand leaves the haft (riding, drinking, dying)
+    in_guard: tuple = ()           # clips made without a weapon (a roll, a dodge): the weapon carried as the Idle holds it
+    spacing: float = 0.13          # the left fist this far from the right one on the haft (m)
+    brightness: float = 1.0
+    reference: str = "Idle"        # the clip whose first frame gives the fists and how the left one holds the haft
+
+
+def remove_actions():
+    for action in list(bpy.data.actions):
+        bpy.data.actions.remove(action)
+
+
+def make(character, out_root):
+    clear_scene()
+    bpy.context.scene.render.fps = FPS
+    bpy.ops.import_scene.gltf(filepath=os.path.join(REPO, character.model))
+    armature = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    meshes = [o for o in bpy.data.objects if o.type == "MESH" and o.find_armature() == armature]
+    for obj in [o for o in bpy.data.objects if o.type == "MESH" and o not in meshes]:
+        bpy.data.objects.remove(obj)
+    body = max(meshes, key=lambda m: len(m.data.vertices))
+    if armature.animation_data is None:
+        armature.animation_data_create()
+    for pose in armature.pose.bones:
+        pose.rotation_mode = "QUATERNION"
+
+    # the fists of the model's own Idle (rig_parts fitted the weapon bone into them)
+    reference = bpy.data.actions.get(character.reference)
+    armature.animation_data.action = reference
+    bpy.context.scene.frame_set(0)
+    fists = {b.name: b.rotation_quaternion.copy() for b in armature.pose.bones if b.name.startswith("Finger")}
+    remove_actions()
+    armature.animation_data.action = None
+    for pose in armature.pose.bones:
+        pose.matrix_basis.identity()
+    bpy.context.view_layer.update()
+
+    capsules = clip_finish.body_capsules(armature, body)
+    weapon = anim_lab.attach_weapon(os.path.join(REPO, character.weapon), armature, clip_finish.WEAPON_BONE)
+    geometry = clip_finish.weapon_geometry(weapon, armature)
+    bpy.data.objects.remove(weapon)
+
+    actions = []
+    for name, clip in character.clips.items():
+        action = bpy.data.actions.new(name)
+        action.use_fake_user = True
+        last = motion_retarget.retarget(armature, clip, action)
+        action.frame_range = (0, last)
+        key_fists(armature, action, fists)
+        if name in character.polished:
+            polished, _, _ = anim_polish.polish(armature, action, FPS, **character.polished[name])
+            bpy.data.actions.remove(action)
+            polished.name = name
+            action = polished
+        actions.append(action)
+
+    two_handed = [a for a in actions if a.name not in character.one_hand]
+    report = {}
+    for action in actions:
+        report[action.name] = {"before": clip_finish.measure(armature, action, capsules, geometry)}
+        if action.name in character.in_guard:
+            clip_finish.carry_in_guard(armature, action, character.reference)
+        clip_finish.straighten_weapon_wrist(armature, action)
+        report[action.name]["stuck"] = clip_finish.keep_blade_out(armature, action, capsules, geometry)
+    # the reference clip first (every other clip's left hand copies how it holds the haft): pinned last
+    ordered = [a for a in two_handed if a.name != character.reference]
+    reference_action = bpy.data.actions[character.reference]
+    left = clip_finish.hold_left_on_haft(armature, ordered, character.spacing, geometry, character.reference)
+    clip_finish.hold_left_on_haft(armature, [reference_action], character.spacing, geometry, character.reference)
+    hand_pinning.spread_twist(armature, actions)
+    for action in actions:
+        grip = left if action in two_handed else None
+        report.setdefault(action.name, {})["after"] = clip_finish.measure(armature, action, capsules, geometry, grip)
+        print(f"FINISHED {action.name}: {report[action.name]['after']}", flush=True)
+
+    folder = os.path.join(out_root, character.folder)
+    os.makedirs(folder, exist_ok=True)
+    reach = geometry.tip
+    rest_item = hand_pinning.rest_world_matrix(armature, clip_finish.WEAPON_BONE)
+    # (strike_windows measures along the item's +Z: the weapon bone's +Y is the blade, as glTF's item frame)
+    blender_to_gltf = rest_item.copy()
+    import mathutils
+    blender_to_gltf = rest_item @ mathutils.Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+    strike_windows.print_strike_windows(armature, clip_finish.WEAPON_BONE, blender_to_gltf, reach, actions)
+    strike_windows.print_stride_speeds(armature, actions)
+    with open(os.path.join(folder, character.name + "_clips.json"), "w", encoding="utf-8") as file:
+        json.dump(report, file, indent=2)
+
+    armature.animation_data.action = None
+    for pose in armature.pose.bones:
+        pose.matrix_basis.identity()
+    body.name = character.name
+    character_from_mesh.make_engine_textures(body, folder, character.name, character.brightness)
+    export_gltf(os.path.join(folder, character.name + ".gltf"), [armature, body], with_animations=True)
+    return report
+
+
+def key_fists(armature, action, fists):
+    first, last = (int(f) for f in action.frame_range)
+    armature.animation_data.action = action
+    for frame in range(first, last + 1):
+        for name, rotation in fists.items():
+            bone = armature.pose.bones[name]
+            bone.rotation_quaternion = rotation
+            bone.keyframe_insert("rotation_quaternion", frame=frame)

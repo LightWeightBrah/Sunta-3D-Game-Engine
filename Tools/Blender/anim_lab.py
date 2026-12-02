@@ -168,7 +168,9 @@ def hand_strip(path, armature, last_frame, bone="Hand_R", moments=6, scale=0.55)
     settings.file_format = "FFMPEG"
 
 
-def render_video(path, objects, last_frame, size):
+def render_video(path, objects, last_frame, size, direction=(0.75, 1.0, 0.35), video=True, strip_suffix="_strip"):
+    """The clip as a video and a strip of six stills, seen from 'direction' (from the character, which faces +Y);
+    video=False: only the strip (another side)"""
     scene = bpy.context.scene
     scene.frame_start, scene.frame_end = 0, last_frame
     low, high = frame_bounds(objects, range(0, last_frame + 1, 3))
@@ -176,13 +178,14 @@ def render_video(path, objects, last_frame, size):
     extent = float(max(high[0] - low[0], high[1] - low[1], high[2] - low[2])) * 1.15
     camera = scene.camera
     # three quarters from the front-right, a little from above (the character faces +Y)
-    direction = Vector((0.75, 1.0, 0.35)).normalized()
+    direction = Vector(direction).normalized()
     camera.data.ortho_scale = extent
     camera.location = center + direction * extent * 4
     camera.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
     camera.data.clip_end = extent * 20
     scene.render.filepath = path
-    bpy.ops.render.render(animation=True)
+    if video:
+        bpy.ops.render.render(animation=True)
     # a strip of stills (for checking without a video player): six moments side by side
     settings = scene.render.image_settings
     media = getattr(settings, "media_type", None)
@@ -201,7 +204,7 @@ def render_video(path, objects, last_frame, size):
     strip = numpy.concatenate([numpy.array(img.pixels[:]).reshape(height, width, 4) for img in images], axis=1)
     out = bpy.data.images.new("strip", strip.shape[1], height)
     out.pixels.foreach_set(strip.astype(numpy.float32).ravel())
-    out.filepath_raw = path[:-4] + "_strip.png"
+    out.filepath_raw = path[:-4] + strip_suffix + ".png"
     out.file_format = "PNG"
     out.save()
     for img in images + [out]:
@@ -313,4 +316,5 @@ def main():
     print("[anim_lab] done", made, flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

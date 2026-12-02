@@ -61,6 +61,15 @@ def arm_bones(side):
     return "UpperArm" + side, "LowerArm" + side, "Hand" + side
 
 
+def toward_child(armature, bone_name, child_name):
+    """Which way the child's joint lies from the bone's head, in the bone's own frame: its +Y on most rigs, but a rig
+    whose joints were moved into the limbs' middle (rig_parts.recenter_joints) has the child a few centimeters off it,
+    and turning or twisting around +Y would then move the child's joint"""
+    bone, child = armature.data.bones[bone_name], armature.data.bones[child_name]
+    offset = bone.matrix_local.inverted() @ child.head_local
+    return offset.normalized() if offset.length > 1e-6 else Vector((0.0, 1.0, 0.0))
+
+
 # ========== Two bone IK ==========
 
 
@@ -132,14 +141,15 @@ def solve_arm(armature, side, hand_target, previous_bend=None, bend_out=None):
     # is the wrist's, spread_twist shares it with the forearm afterwards)
     rest_upper_to_lower = rest_world_matrix(armature, upper).to_quaternion().inverted() @ rest_world_matrix(armature, lower).to_quaternion()
     hinged = upper_rotation @ rest_upper_to_lower
-    lower_rotation = (hinged @ Vector((0.0, 1.0, 0.0))).rotation_difference(new_wrist - new_elbow) @ hinged
+    to_wrist = toward_child(armature, lower, hand)
+    lower_rotation = (hinged @ to_wrist).rotation_difference(new_wrist - new_elbow) @ hinged
 
     # The forearm also rolls with the hand (a wrist can't twist, the forearm turns the hand): its roll as the hand
     # has it at rest, shared with the elbow, so the skin twists over the whole forearm instead of at the wrist
     hand_rotation = hand_target.to_quaternion()
     rest_hand_to_lower = rest_world_matrix(armature, hand).to_quaternion().inverted() @ rest_world_matrix(armature, lower).to_quaternion()
     rolled = hand_rotation @ rest_hand_to_lower
-    rolled_direction = rolled @ Vector((0.0, 1.0, 0.0))
+    rolled_direction = rolled @ to_wrist
     rolled = rolled_direction.rotation_difference(new_wrist - new_elbow) @ rolled
     lower_rotation = lower_rotation.slerp(rolled, FOREARM_ROLL_SHARE)
 
@@ -568,14 +578,14 @@ def spread_twist(armature, actions):
                 lower_rotation = world_matrix(armature, lower).to_quaternion()
                 hand_rotation = world_matrix(armature, hand).to_quaternion()
 
-                forearm_axis = (lower_rotation @ Vector((0.0, 1.0, 0.0))).normalized()
+                forearm_axis = (lower_rotation @ toward_child(armature, lower, hand)).normalized()
                 hand_twist = unwrapped(signed_twist(armature, hand), previous.get(hand))
                 previous[hand] = hand_twist
                 lower_rotation = Quaternion(forearm_axis, hand_twist * HAND_TWIST_TO_FOREARM) @ lower_rotation
                 key_rotations(armature, {lower: lower_rotation, hand: hand_rotation}, frame)
 
                 scene.frame_set(frame)
-                upper_axis = (upper_rotation @ Vector((0.0, 1.0, 0.0))).normalized()
+                upper_axis = (upper_rotation @ toward_child(armature, upper, lower)).normalized()
                 forearm_twist = unwrapped(signed_twist(armature, lower), previous.get(lower))
                 previous[lower] = forearm_twist
                 upper_rotation = Quaternion(upper_axis, forearm_twist * FOREARM_TWIST_TO_UPPER_ARM) @ upper_rotation

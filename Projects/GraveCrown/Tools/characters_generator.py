@@ -20,6 +20,7 @@ BLENDER = os.path.normpath(os.path.join(HERE, "..", "..", "..", "Tools", "Blende
 sys.path.insert(0, BLENDER)
 
 import enemies_generator  # noqa: E402
+import finish_character  # noqa: E402
 from enemies_generator import Enemy, Weapon, TWO_HANDED, ONE_HANDED  # noqa: E402
 import motion_retarget  # noqa: E402
 from motion_retarget import MotionClip  # noqa: E402
@@ -187,10 +188,30 @@ for _character in CHARACTERS:
     _character.brightness = min(_character.brightness, 1.2)
 
 
+# The king made again (2026-12-02): his model generated in parts (Meshy Smart Topology: the body, the cape, the
+# tabard and the plates apart) and rigged by rig_parts.py on his Mixamo skeleton (the joints in the limbs' middle,
+# the cape on three chains, the plates rigid, the weapon bone fitted into the fist), saved with its Idle as
+# Generated/GraveCrown/grave_king_parts_rigged.glb. Every clip is finished by clip_finish.py: attacks retimed like
+# Sekiro's (a kept wind-up, a short strike, a quick recovery), the weapon wrist bent at most 72 degrees, the blade kept
+# out of the body (in every clip), the left fist on the haft (sliding along it, the shoulder coming forward where the arm is short).
+# The measures of every clip go into GraveKing/grave_king_clips.json
+ATTACK_TIMING = {}
+KING_FINISHED = finish_character.FinishedCharacter(
+    model="Tools/Blender/Generated/GraveCrown/grave_king_parts_rigged.glb",
+    folder="GraveKing", name="grave_king", clips=KING,
+    weapon="Projects/GraveCrown/res/Models/Characters/GraveKing/grave_greatsword.gltf",
+    # (not the combo: retiming finds one strike, and the combo has three)
+    polished={name: ATTACK_TIMING for name in KING if (name.startswith("Attack") or name == "Riposte") and name != "Attack_Light_3"},
+    one_hand=RIDING + ("Drink", "Death"), in_guard=("Roll", "Backstep"), brightness=0.9)
+
+
 def main():
     arguments = enemies_generator.parse_arguments()
     for character in CHARACTERS:
         if not arguments.only or arguments.only == character.name:
+            if character.name == KING_FINISHED.name:
+                finish_character.make(KING_FINISHED, os.path.abspath(arguments.out))
+                continue
             enemies_generator.make_enemy(character, arguments)
     print("GRAVE_CROWN_CHARACTERS_DONE")
 
