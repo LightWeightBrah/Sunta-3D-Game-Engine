@@ -124,7 +124,43 @@ def grip_pose(path, clip="Idle", frame=0):
     return pose
 
 
-def retarget_landmarks(character, npz_path, action, grip_from=None, smooth_frames=1.0, keep_steps=True):
+def hand_middle(points, side):
+    ids = [L_WRIST, L_INDEX, L_PINKY] if side == "L" else [R_WRIST, R_INDEX, R_PINKY]
+    return points[ids].mean(axis=0)
+
+
+def blade_on_hilt(character, hand_rotation, hand, weapon_bone, points, previous_blade, upper="R", closest=0.3):
+    """A two-handed weapon lies on the line from the lower hand (at the pommel) to the upper one (at the guard): the
+    hand holding the weapon bone turns so the bone points along that line, when the hands are close enough to share
+    a hilt ('closest' meters in the take). The turn of the blade's edge stays as the arm gave it"""
+    if weapon_bone not in character.data.bones:
+        return hand_rotation
+    lower = "L" if upper == "R" else "R"
+    line = v(hand_middle(points, upper) - hand_middle(points, lower))
+    if line.length > closest:
+        return hand_rotation
+    # a fist round a hilt: the hilt runs across the palm, from the little finger's side to the index's (towards the
+    # guard) - both hands say so; the line between the hands adds to it when they are apart (when they lie one on the
+    # other it is too short to trust)
+    across = v(points[R_INDEX] - points[R_PINKY]) + v(points[L_INDEX] - points[L_PINKY])
+    trust = min(line.length / 0.12, 1.0)
+    blade = across.normalized() * (1.0 - 0.5 * trust) + (line.normalized() * trust if line.length > 1e-4 else Vector())
+    if blade.length < 1e-4:
+        return hand_rotation
+    blade_wanted = blade.normalized()
+    # where the weapon bone points with the hand as it is
+    hand_delta = hand_rotation @ rest_rot(character, hand).inverted()
+    blade_now = (hand_delta @ rest_rot(character, weapon_bone)) @ Vector((0.0, 1.0, 0.0))
+    # (a weapon flips when the hands pass each other: keep it from turning more than a half turn a frame)
+    if previous_blade and previous_blade[0] is not None and blade_wanted.dot(previous_blade[0]) < -0.2:
+        blade_wanted = -blade_wanted
+    if previous_blade is not None:
+        previous_blade[:] = [blade_wanted]
+    return blade_now.rotation_difference(blade_wanted) @ hand_rotation
+
+
+def retarget_landmarks(character, npz_path, action, grip_from=None, smooth_frames=1.0, keep_steps=True,
+                       weapon_hand="Hand_R", weapon_bone="Weapon_R", blade_along_hands=True):
     """Keys 'action' on the character from the landmarks file. Returns the last frame"""
     points, fps = load_points(npz_path, smooth_frames)
     turn = heading_turn(points)
@@ -155,6 +191,10 @@ def retarget_landmarks(character, npz_path, action, grip_from=None, smooth_frame
 
     character.animation_data.action = action
     previous = {}
+    previous_blade = [None]
+    # which hand holds the hilt at the guard: the higher one in the first frame (a take starts in a guard stance, the
+    # blade up) - the other one is at the pommel
+    upper_hand = "R" if hand_middle(points[0], "R")[2] >= hand_middle(points[0], "L")[2] else "L"
     translation = Vector()
     planted = None
     last_feet = None
@@ -193,6 +233,9 @@ def retarget_landmarks(character, npz_path, action, grip_from=None, smooth_frame
                 carried = parent_delta @ bone_rest_direction(character, name)
                 swing = carried.rotation_difference(wanted)
                 rotations[name] = swing @ parent_delta @ rest_rot(character, name)
+                if name == weapon_hand and blade_along_hands:
+                    rotations[name] = blade_on_hilt(character, rotations[name], name, weapon_bone, p, previous_blade,
+                                                    upper_hand)
             else:
                 rotations[name] = parent_delta @ rest_rot(character, name)
 
