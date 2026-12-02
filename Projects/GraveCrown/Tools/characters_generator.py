@@ -195,7 +195,8 @@ for _character in CHARACTERS:
 # Sekiro's (a kept wind-up, a short strike, a quick recovery), the weapon wrist bent at most 72 degrees, the blade kept
 # out of the body (in every clip), the spins of the blows taken out, the left fist on the haft (sliding along it, the shoulder coming forward where the arm is short).
 # The measures of every clip go into GraveKing/grave_king_clips.json
-ATTACK_TIMING = {}
+# (a quicker return to guard: an independent review found the recoveries "a slow, upright return to idle")
+ATTACK_TIMING = {"recovery_scale": 0.5}
 KING_FINISHED = finish_character.FinishedCharacter(
     model="Tools/Blender/Generated/GraveCrown/grave_king_parts_rigged.glb",
     folder="GraveKing", name="grave_king", clips=KING,
@@ -206,7 +207,7 @@ KING_FINISHED = finish_character.FinishedCharacter(
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
     # the pack's blows whirl the king round once or twice (an independent review of the game: "a pirouette, not a
-    # cut", his back to the enemy): the whole turns taken out, the body turned at most ~75 degrees
+    # cut", his back to the enemy): the whole turns taken out, the body turned at most ~55 degrees
     unspin=tuple(name for name in KING if name.startswith("Attack") or name == "Riposte"))
 
 

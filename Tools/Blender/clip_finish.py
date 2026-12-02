@@ -127,8 +127,9 @@ def blade_depth(armature, capsules, geometry):
 
 # ========== 0. No pirouettes ==========
 
-# The body turns at most about this far from where it faced at the start (degrees, a soft limit)
-MOST_BODY_TURN = 75.0
+# The body turns at most about this far from where it faced at the start (degrees, a soft limit; 75 still turned
+# the king's back to the camera at the end of the light blows)
+MOST_BODY_TURN = 55.0
 
 
 def body_heading(armature, left="Thigh_L", right="Thigh_R"):
