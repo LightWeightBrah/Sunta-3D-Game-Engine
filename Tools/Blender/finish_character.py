@@ -44,6 +44,8 @@ class FinishedCharacter:
     reference: str = "Idle"        # the clip whose first frame gives the fists and how the left one holds the haft
     unspin: tuple = ()             # clips whose whirls are taken out (clip_finish.unspin: the body keeps facing ahead)
     mirror_hand: str = ""          # "_R": the left hand's weights copied, mirrored, from the right one
+    lean: tuple = ()               # heavy blows that chop: the trunk bends into the strike (clip_finish.lean_into_strike)
+    across: tuple = ()             # blocks held across the front of the chest (clip_finish.guard_across)
 
 
 def remove_actions():
@@ -103,8 +105,12 @@ def make(character, out_root):
         report[action.name] = {"before": clip_finish.measure(armature, action, capsules, geometry)}
         if action.name in character.unspin:
             report[action.name]["unspin"] = clip_finish.unspin(armature, action)
+        if action.name in character.lean:
+            report[action.name]["lean"] = clip_finish.lean_into_strike(armature, action, 30.0, 0.1)
         if action.name in character.in_guard:
             clip_finish.carry_in_guard(armature, action, character.reference)
+        if action.name in character.across:
+            clip_finish.guard_across(armature, action, character.reference)
         clip_finish.straighten_weapon_wrist(armature, action)
         report[action.name]["stuck"] = clip_finish.keep_blade_out(armature, action, capsules, geometry)
     # the reference clip first (every other clip's left hand copies how it holds the haft): pinned last

@@ -73,15 +73,15 @@ MOONLIGHT = {"ambient": [0.28, 0.25, 0.29], "diffuse": [0.9, 0.82, 0.8], "specul
 KING_MOVES = [
     # (the king made again from his model in parts, every clip finished by clip_finish.py, 2026-12-02: STRIKE lines of
     # characters_generator.py's log; the attacks retimed like Sekiro's, their spins taken out)
-    {"animation": "Attack_Light_1", "hit_from": 0.41, "hit_to": 0.57, "damage_multiplier": 1.0},
-    {"animation": "Attack_Light_2", "hit_from": 0.44, "hit_to": 0.65, "damage_multiplier": 1.0},
+    {"animation": "Attack_Light_1", "hit_from": 0.41, "hit_to": 0.56, "damage_multiplier": 1.0},
+    {"animation": "Attack_Light_2", "hit_from": 0.44, "hit_to": 0.64, "damage_multiplier": 1.0},
     # (the combo cuts three times: the window covers all of them)
     {"animation": "Attack_Light_3", "hit_from": 0.2, "hit_to": 0.62, "damage_multiplier": 1.15},
-    {"animation": "Attack_Heavy", "hit_from": 0.29, "hit_to": 0.54, "damage_multiplier": 1.0},
-    {"animation": "Attack_Heavy_2", "hit_from": 0.59, "hit_to": 0.7, "damage_multiplier": 1.0},
-    {"animation": "Attack_Running", "hit_from": 0.51, "hit_to": 0.68, "damage_multiplier": 1.2},
+    {"animation": "Attack_Heavy", "hit_from": 0.29, "hit_to": 0.51, "damage_multiplier": 1.0},
+    {"animation": "Attack_Heavy_2", "hit_from": 0.6, "hit_to": 0.69, "damage_multiplier": 1.0},
+    {"animation": "Attack_Running", "hit_from": 0.52, "hit_to": 0.67, "damage_multiplier": 1.2},
     # the finisher: the power slash, slower
-    {"animation": "Riposte", "hit_from": 0.29, "hit_to": 0.54, "damage_multiplier": 1.0},
+    {"animation": "Riposte", "hit_from": 0.29, "hit_to": 0.51, "damage_multiplier": 1.0},
 ]
 KING_SWORD_HITBOX = {"local_offset": [0.0, 0.79, 0.0], "half_extents": [0.17, 0.8, 0.07]}
 KNIGHT_SWORD_HITBOX = {"local_offset": [0.0, 0.52, 0.0], "half_extents": [0.12, 0.53, 0.05]}

@@ -45,6 +45,8 @@ def arguments():
     parser.add_argument("--no-render", action="store_true")
     parser.add_argument("--unspin", default="", help="clips (name prefixes, ;) whose spins are taken out")
     parser.add_argument("--in-guard", default="", help="clips (names, ;) whose weapon is carried as the Idle holds it")
+    parser.add_argument("--across", default="", help="clips (names, ;) held as a block across the chest")
+    parser.add_argument("--lean", default="", help="clips (name prefixes, ;) whose strike chops down (lean_into_strike)")
     parser.add_argument("--as-is", action="store_true", help="the clips already finished (a game's model): only measured and rendered")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 
@@ -136,11 +138,15 @@ def main():
         result = copy_action(work, name + "_finished")
         if options.unspin and name.startswith(tuple(p for p in options.unspin.split(";") if p)):
             print("[moveset] unspin", name, clip_finish.unspin(armature, result), flush=True)
+        if options.lean and name.startswith(tuple(p for p in options.lean.split(";") if p)):
+            print("[moveset] lean", name, clip_finish.lean_into_strike(armature, result), flush=True)
         before = clip_finish.measure(armature, result, capsules, geometry, left_grip)
         stuck = []
         if not options.as_is:
             if name in options.in_guard.split(";"):
                 clip_finish.carry_in_guard(armature, result)
+            if name in options.across.split(";"):
+                clip_finish.guard_across(armature, result)
             clip_finish.straighten_weapon_wrist(armature, result)
             stuck = clip_finish.keep_blade_out(armature, result, capsules, geometry)
             clip_finish.hold_left_on_haft(armature, [result], options.spacing, geometry)

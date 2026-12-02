@@ -246,16 +246,16 @@
   },
   "Attack_Heavy": {
     "before": {
-      "frames": 39,
+      "frames": 36,
       "blade_in_body_frames": 3,
-      "blade_in_body_share": 0.077,
-      "blade_deepest_cm": 7.1,
+      "blade_in_body_share": 0.083,
+      "blade_deepest_cm": 5.7,
       "blade_in": {
         "Head": 3
       },
       "left_fist_off_haft_cm": 0.0,
       "wrist_bend_left_deg": 85,
-      "wrist_bend_right_deg": 64
+      "wrist_bend_right_deg": 66
     },
     "unspin": [
       [
@@ -263,20 +263,24 @@
         24
       ],
       [
-        73,
+        74,
         48
       ]
     ],
+    "lean": [
+      10,
+      17
+    ],
     "stuck": [],
     "after": {
-      "frames": 39,
+      "frames": 36,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 1.4,
       "blade_in": {},
       "left_fist_off_haft_cm": 2.1,
-      "wrist_bend_left_deg": 49,
-      "wrist_bend_right_deg": 65
+      "wrist_bend_left_deg": 58,
+      "wrist_bend_right_deg": 66
     }
   },
   "Attack_Heavy_2": {
@@ -296,11 +300,11 @@
     "unspin": [
       [
         416,
-        42
+        36
       ],
       [
-        78,
-        49
+        72,
+        47
       ]
     ],
     "stuck": [],
@@ -329,11 +333,11 @@
     "unspin": [
       [
         727,
-        7
+        0
       ],
       [
-        22.986906418973973,
-        22.986906418973973
+        23,
+        22
       ]
     ],
     "stuck": [],
@@ -364,12 +368,16 @@
     "unspin": [
       [
         386,
-        24
+        23
       ],
       [
         74,
         48
       ]
+    ],
+    "lean": [
+      27,
+      33
     ],
     "stuck": [],
     "after": {
@@ -454,11 +462,11 @@
       "frames": 30,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 0.1,
+      "blade_deepest_cm": 0.0,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 10,
-      "wrist_bend_right_deg": 53
+      "wrist_bend_left_deg": 5,
+      "wrist_bend_right_deg": 46
     }
   },
   "Block_Impact": {
@@ -479,11 +487,11 @@
       "frames": 27,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 1.3,
+      "blade_deepest_cm": 0.0,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 19,
-      "wrist_bend_right_deg": 72
+      "wrist_bend_left_deg": 12,
+      "wrist_bend_right_deg": 61
     }
   },
   "Parry": {

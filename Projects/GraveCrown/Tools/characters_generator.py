@@ -197,18 +197,23 @@ for _character in CHARACTERS:
 # The measures of every clip go into GraveKing/grave_king_clips.json
 # (a quicker return to guard: an independent review found the recoveries "a slow, upright return to idle")
 ATTACK_TIMING = {"recovery_scale": 0.5}
+# (the third review: the heavy's wind-up read twice over, its strike "held at mid-height" - a shorter wind-up, a faster
+# strike, and the trunk bending into it: lean; the block "a plank held sideways" - now across the front of the chest)
+HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.7, "strike_scale": 0.5}}
 KING_FINISHED = finish_character.FinishedCharacter(
     model="Tools/Blender/Generated/GraveCrown/grave_king_parts_rigged.glb",
     folder="GraveKing", name="grave_king", clips=KING,
     weapon="Projects/GraveCrown/res/Models/Characters/GraveKing/grave_greatsword.gltf",
     # (not the combo: retiming finds one strike, and the combo has three)
-    polished={name: ATTACK_TIMING for name in KING if (name.startswith("Attack") or name == "Riposte") and name != "Attack_Light_3"},
+    polished={name: dict(ATTACK_TIMING, **HEAVY_TIMING.get(name, {})) for name in KING if (name.startswith("Attack") or name == "Riposte") and name != "Attack_Light_3"},
     one_hand=RIDING + ("Drink", "Death"), in_guard=("Roll", "Backstep"), brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
     # the pack's blows whirl the king round once or twice (an independent review of the game: "a pirouette, not a
     # cut", his back to the enemy): the whole turns taken out, the body turned at most ~55 degrees
-    unspin=tuple(name for name in KING if name.startswith("Attack") or name == "Riposte"))
+    unspin=tuple(name for name in KING if name.startswith("Attack") or name == "Riposte"),
+    lean=("Attack_Heavy", "Riposte"),
+    across=("Block", "Block_Impact"))
 
 
 def main():

@@ -130,6 +130,7 @@ def blade_depth(armature, capsules, geometry):
 # The body turns at most about this far from where it faced at the start (degrees, a soft limit; 75 still turned
 # the king's back to the camera at the end of the light blows)
 MOST_BODY_TURN = 55.0
+SETTLE_SHARE = 0.3         # the clip's last share in which the body turns back to facing ahead
 
 
 def body_heading(armature, left="Thigh_L", right="Thigh_R"):
@@ -179,8 +180,15 @@ def unspin_part(armature, action, most, bones, across):
         else:
             left = turn
         wanted.append(most * math.tanh(left / most))
+    # the recovery comes back to facing ahead: the blow ends in front of him, not trailing behind (the last share of
+    # the clip eases what is left of the turn out)
+    count = len(wanted)
+    settle_from = int(count * (1.0 - SETTLE_SHARE))
+    for k in range(settle_from, count):
+        t = (k - settle_from + 1) / max(count - settle_from, 1)
+        wanted[k] *= 1.0 - t * t * (3.0 - 2.0 * t)
     before = max(abs(t) for t in turns)
-    if before <= most * 0.8 and not whole:
+    if before <= most * 0.3 and not whole:
         return before, before
     for k, frame in enumerate(range(first, last + 1)):
         change = wanted[k] - turns[k]
@@ -310,6 +318,67 @@ def carry_in_guard(armature, action, reference="Idle", anchor="Chest", side="_R"
     def in_guard(armature, progress):
         return hand_pinning.world_matrix(armature, anchor) @ held
     hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin(side, in_guard)])
+
+
+def body_frame(armature):
+    """The body's right, forward and up (world): right across the thighs, level; up the world's up"""
+    right = hand_pinning.world_matrix(armature, "Thigh_R").translation - hand_pinning.world_matrix(armature, "Thigh_L").translation
+    right.z = 0.0
+    right.normalize()
+    up = Vector((0.0, 0.0, 1.0))
+    return right, up.cross(right), up
+
+
+def guard_across(armature, action, reference="Idle", anchor="Chest", ahead=0.36, aside=0.06, rise=-0.05,
+                 blade=(-0.8, 0.25, 0.55), side="_R", bone=WEAPON_BONE):
+    """A block held across the front of the chest: the grip in front of the chest (a little to the right), the blade
+    across the body towards the left shoulder and up ('blade': right, forward, up). The weapon hand is turned from
+    how the reference pose holds the weapon by the smallest turn onto that direction, so the fist keeps the grip; it is
+    then held against the chest as the clip moves (the left fist is pinned to the haft afterwards)"""
+    scene = bpy.context.scene
+    armature.animation_data.action = bpy.data.actions[reference]
+    scene.frame_set(0)
+    hand = hand_pinning.world_matrix(armature, "Hand" + side)
+    item = hand_pinning.world_matrix(armature, bone)
+    right, forward, up = body_frame(armature)
+    wanted = (right * blade[0] + forward * blade[1] + up * blade[2]).normalized()
+    turn = item.to_quaternion().to_matrix().col[1].rotation_difference(wanted)
+    chest = hand_pinning.world_matrix(armature, anchor)
+    grip = chest.translation + forward * ahead + right * aside + up * rise
+    rotation = turn @ hand.to_quaternion()
+    offset = turn @ (item.translation - hand.translation)
+    target = Matrix.Translation(grip - offset) @ rotation.to_matrix().to_4x4()
+    held = chest.inverted() @ target
+
+    def across(armature, progress):
+        return hand_pinning.world_matrix(armature, anchor) @ held
+    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin(side, across)])
+
+
+def lean_into_strike(armature, action, degrees=22.0, drop=0.07, bones=("Spine_Low", "Chest")):
+    """A heavy blow that chops: the trunk bends forward and the hips sink as the strike lands (the blade driven down
+    in front of him instead of a swing held at mid-height), eased in over the strike, held through the hit-stop and
+    eased out over the recovery. The strike is found from the weapon tip's speed (anim_polish.phases)"""
+    import anim_polish
+    fps = bpy.context.scene.render.fps
+    _, _, tips = anim_polish.sample(armature, action)
+    start, end, _ = anim_polish.phases(tips, fps)
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    begin = max(start - 3, 0) / span
+    landed = min(end + 1, last) / span
+    keys = [(0.0, 0.0), (max(begin, 0.001), 0.0), (landed, 1.0), (min(landed + 4 / span, 0.98), 1.0), (1.0, 0.0)]
+    amount = hand_pinning.curve(keys)
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    scene.frame_set(first)
+    right, forward, up = body_frame(armature)
+    axis = tuple(armature.matrix_world.to_3x3().inverted() @ up.cross(forward))
+    for k, bone in enumerate(bones):
+        share = (k + 1) / len(bones) - k / len(bones)
+        hand_pinning.add_turn(armature, action, bone, axis, lambda p, share=share: degrees * share * amount(p))
+    hand_pinning.add_hips_drop(armature, action, lambda p: drop * amount(p))
+    return start, end
 
 
 # ========== 2. The left fist on the haft ==========
