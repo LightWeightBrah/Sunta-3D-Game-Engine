@@ -101,6 +101,8 @@ namespace SceneKeys
 	constexpr const char* LootChance                = "chance";
 	constexpr const char* OnlyOnce                  = "only_once";
 	constexpr const char* SeatOffset                = "seat_offset";
+	constexpr const char* SeatBone                  = "seat_bone";
+	constexpr const char* SeatBoneFollow            = "seat_bone_follow";
 	constexpr const char* MountDistance             = "mount_distance";
 	constexpr const char* MountPrompt               = "mount_prompt";
 	constexpr const char* DismountPrompt            = "dismount_prompt";
@@ -1626,6 +1628,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		entityJson[SceneKeys::MountComponent] =
 		{
 			{ SceneKeys::SeatOffset,            { mount->seatOffset.x, mount->seatOffset.y, mount->seatOffset.z } },
+			{ SceneKeys::SeatBone,              mount->seatBone              },
+			{ SceneKeys::SeatBoneFollow,        mount->seatBoneFollow        },
 			{ SceneKeys::MountDistance,         mount->mountDistance         },
 			{ SceneKeys::MountPrompt,           mount->mountPrompt           },
 			{ SceneKeys::DismountPrompt,        mount->dismountPrompt        },
@@ -2735,6 +2739,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		if (data.contains(SceneKeys::SeatOffset) && data[SceneKeys::SeatOffset].is_array() && data[SceneKeys::SeatOffset].size() == 3)
 			mount.seatOffset = glm::vec3(data[SceneKeys::SeatOffset][0].get<float>(), data[SceneKeys::SeatOffset][1].get<float>(),
 			                             data[SceneKeys::SeatOffset][2].get<float>());
+		mount.seatBone              = data.value(SceneKeys::SeatBone,              mount.seatBone);
+		mount.seatBoneFollow        = data.value(SceneKeys::SeatBoneFollow,        mount.seatBoneFollow);
 		mount.mountDistance         = data.value(SceneKeys::MountDistance,         mount.mountDistance);
 		mount.mountPrompt           = data.value(SceneKeys::MountPrompt,           mount.mountPrompt);
 		mount.dismountPrompt        = data.value(SceneKeys::DismountPrompt,        mount.dismountPrompt);

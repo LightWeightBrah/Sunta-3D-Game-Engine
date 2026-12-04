@@ -18,7 +18,7 @@ public:
 	static void Update(EntityManager& entityManager, float deltaTime, const glm::vec3& cameraForward);
 
 	// After the physics, before the animations: the rider sits in the saddle where the mount is now
-	static void PlaceRiders(EntityManager& entityManager);
+	static void PlaceRiders(EntityManager& entityManager, float deltaTime);
 
 	// The player rides something now (scripts, the HUD)
 	static bool IsRiding(EntityManager& entityManager, unsigned int riderID);

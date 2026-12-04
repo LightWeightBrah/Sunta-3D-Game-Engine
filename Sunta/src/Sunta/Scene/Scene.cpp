@@ -376,7 +376,7 @@ void Scene::Update()
 		// The ground of open worlds holds up whatever the physics let sink into it
 		TerrainSystem::KeepBodiesOnGround(entityManager);
 		// After the physics moved the mounts: their riders sit in the saddles
-		MountSystem::PlaceRiders(entityManager);
+		MountSystem::PlaceRiders(entityManager, gameDeltaTime);
 	}
 
 	Systems::SyncMeshComponents(entityManager);

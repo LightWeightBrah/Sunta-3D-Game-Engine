@@ -11,6 +11,7 @@
 #include "MountComponent.h"
 #include "Core/InputManager.h"
 #include "Core/KeyCodes.h"
+#include "Scene/EntityHierarchy.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
@@ -27,6 +28,10 @@ constexpr int MountKey = SUNTA_KEY_E;
 constexpr int GallopKey = SUNTA_KEY_LEFT_SHIFT;
 // The rider gets off this far to the mount's side
 constexpr float DismountSideMeters = 1.3f;
+// The seat bone's average place follows it over about this long (a stride is shorter: its bob stays)
+constexpr float SeatAverageSeconds = 0.8f;
+// The bob carried over is never more than this (a mount's clip that moves its whole body)
+constexpr float MostSeatBobMeters = 0.25f;
 
 float KeyAxis(int positiveKey, int negativeKey)
 {
@@ -65,6 +70,7 @@ void Mount(EntityManager& entityManager, MountComponent& mount, unsigned int mou
 	CharacterAnimationComponent*  animation  = entityManager.GetComponent<CharacterAnimationComponent>(riderID);
 
 	mount.isRidden = true;
+	mount.hasSeatBoneAverage = false;
 	mount.riderID  = riderID;
 	if (body)
 	{
@@ -205,7 +211,7 @@ void MountSystem::Update(EntityManager& entityManager, float deltaTime, const gl
 	}
 }
 
-void MountSystem::PlaceRiders(EntityManager& entityManager)
+void MountSystem::PlaceRiders(EntityManager& entityManager, float deltaTime)
 {
 	for (MountComponent& mount : entityManager.GetAllComponents<MountComponent>())
 	{
@@ -220,6 +226,20 @@ void MountSystem::PlaceRiders(EntityManager& entityManager)
 			continue;
 
 		rider->position           = beast->position + beast->rotationQuaternion * (mount.seatOffset * beast->scale);
+
+		// The rider rises and falls with the mount's back (its bone in the mount's own space, less its average place)
+		glm::mat4 seat;
+		if (!mount.seatBone.empty() && EntityHierarchy::TryGetBoneWorldTransform(entityManager, mountID, mount.seatBone, seat))
+		{
+			const glm::vec3 local = glm::inverse(beast->rotationQuaternion) * (glm::vec3(seat[3]) - beast->position);
+			const float follow = 1.0f - std::exp(-std::max(deltaTime, 0.0f) / SeatAverageSeconds);
+			mount.seatBoneAverage    = mount.hasSeatBoneAverage ? glm::mix(mount.seatBoneAverage, local, follow) : local;
+			mount.hasSeatBoneAverage = true;
+			glm::vec3 bob = (local - mount.seatBoneAverage) * mount.seatBoneFollow;
+			if (glm::length(bob) > MostSeatBobMeters)
+				bob = glm::normalize(bob) * MostSeatBobMeters;
+			rider->position += beast->rotationQuaternion * bob;
+		}
 		rider->rotationQuaternion = beast->rotationQuaternion;
 		rider->SyncEulerFromQuaternion();
 		rider->isDirty = true;

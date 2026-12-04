@@ -20,6 +20,8 @@ namespace Sunta
 // with it, and plays 'riderIdleAnimation' / 'riderWalkAnimation' / 'riderRunAnimation' by the mount's speed. Its own
 // keys and attacks wait until it dismounts. The camera pivot rises by 'cameraRise' and the camera stands
 // 'cameraPullBack' meters farther while riding
+// 'seatBone' (a bone of the mount's back, e.g. "spine_3"): the rider rides its motion - the back rising and falling
+// with each stride, 'seatBoneFollow' of it (its slow drift is left out: only the bob of the gait carries over)
 struct MountComponent
 {
 	// Limits of the sliders in the Inspector
@@ -27,6 +29,8 @@ struct MountComponent
 	static constexpr float MaxRise     = 5.0f;
 
 	glm::vec3 seatOffset = glm::vec3(0.0f, 1.2f, 0.1f);
+	std::string seatBone;
+	float seatBoneFollow = 1.0f;
 
 	float mountDistance = 2.6f;
 
@@ -49,6 +53,10 @@ struct MountComponent
 	bool         isRidden = false;
 	unsigned int riderID  = 0;
 
+	// The seat bone's average place (in the mount's own space): what its bob is measured from
+	glm::vec3 seatBoneAverage = glm::vec3(0.0f);
+	bool      hasSeatBoneAverage = false;
+
 	// What the rider had before it mounted, given back when it dismounts
 	std::string savedIdleAnimation;
 	std::string savedLockedOnIdleAnimation;
@@ -60,6 +68,8 @@ struct MountComponent
 		InspectorComponentRegistry::RegisterComponent<MountComponent>("Mount", EngineAssets::Icons::Skeleton,
 			{
 				ADD_PROPERTY(MountComponent, seatOffset, PropertyDataType::Float3),
+				ADD_PROPERTY(MountComponent, seatBone,   PropertyDataType::String),
+				ADD_PROPERTY_RANGED(MountComponent, seatBoneFollow, PropertyDataType::Float, 0.0f, 2.0f),
 				ADD_PROPERTY_RANGED(MountComponent, mountDistance, PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY(MountComponent, mountPrompt,        PropertyDataType::String),
 				ADD_PROPERTY(MountComponent, dismountPrompt,     PropertyDataType::String),
