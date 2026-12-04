@@ -167,10 +167,15 @@ class SceneBuilder:
 
 # ========== Pieces of the level ==========
 
-def piece(builder, name, model, position, yaw=0.0, half=None, offset=None, scale=1.0):
+def piece(builder, name, model, position, yaw=0.0, half=None, offset=None, scale=1.0, blocks_camera=True):
     entity = named(name, position, yaw, scale, model={"is_visible": True, "model_name": model})
     if half:
         entity["box_collider"] = collider(half, offset)
+        # (thin or low things the camera looks past: in the crypt every column, brazier and the dais behind the
+        # player pulled the camera in at once and let it slide out - the user, 2026-12-04: by the throne and the court
+        # "the camera glitches and changes quickly and strangely")
+        if not blocks_camera:
+            entity["box_collider"]["blocks_camera"] = False
     return builder.add(entity)
 
 
@@ -215,7 +220,7 @@ def violet_flame(builder, position, name="Violet Flame"):
     builder.add(named(name + " Light", (position[0], 2.0, position[2]), point_light={
         "attenuation": {"attenuation_constant": 1.0, "attenuation_linear": 0.09, "attenuation_quadratic": 0.032},
         "color": {"ambient": [0.02, 0.01, 0.03], "diffuse": [0.62, 0.35, 1.0], "specular": [0.5, 0.3, 0.8]}}))
-    piece(builder, "Brazier", "arena_brazier", position, half=(0.4, 0.85, 0.4))
+    piece(builder, "Brazier", "arena_brazier", position, half=(0.4, 0.85, 0.4), blocks_camera=False)
 
 
 def add_sky_and_camera(builder):
@@ -722,7 +727,8 @@ def add_crypt(builder):
     # The nave: clustered columns and the ribbed vault over the nave and the aisles
     for z in BAY_ROWS:
         for side in (-1.0, 1.0):
-            piece(builder, "Crypt Column", "gc_crypt_column", (side * COLUMN_X, 0.0, z), 0.0, (0.55, 4.0, 0.55), (0.0, 4.0, 0.0))
+            piece(builder, "Crypt Column", "gc_crypt_column", (side * COLUMN_X, 0.0, z), 0.0, (0.55, 4.0, 0.55), (0.0, 4.0, 0.0),
+                  blocks_camera=False)
     bays = list(zip(BAY_ROWS, BAY_ROWS[1:])) + [(BAY_ROWS[-1], z1)]
     for z_from, z_to in bays:
         depth = (z_to - z_from) / 8.0
@@ -737,19 +743,22 @@ def add_crypt(builder):
     # The aisles: the king's fallen knights in their sarcophagi, candles at their heads
     for side in (-1.0, 1.0):
         for z in (6.0, 14.0, 22.0, 30.0):
-            piece(builder, "Sarcophagus", "gc_sarcophagus", (side * 6.9, 0.0, z), 90.0, (0.55, 0.6, 1.25), (0.0, 0.6, 0.0))
+            piece(builder, "Sarcophagus", "gc_sarcophagus", (side * 6.9, 0.0, z), 90.0, (0.55, 0.6, 1.25), (0.0, 0.6, 0.0),
+                  blocks_camera=False)
             candles(builder, (side * 6.9, 0.0, z + 1.75))
     # Iron candelabras in the nave between the columns, urns of the court at the aisles' ends, bones by the walls
     for z in (6.0, 22.0):
         for side in (-1.0, 1.0):
-            piece(builder, "Candelabra", "gc_candelabra", (side * 2.6, 0.0, z), rng_crypt.uniform(0, 360), (0.2, 1.0, 0.2), (0.0, 1.0, 0.0))
+            piece(builder, "Candelabra", "gc_candelabra", (side * 2.6, 0.0, z), rng_crypt.uniform(0, 360), (0.2, 1.0, 0.2), (0.0, 1.0, 0.0),
+                  blocks_camera=False)
     for side in (-1.0, 1.0):
         piece(builder, "Urns", "gc_urns", (side * 7.8, 0.0, 36.5), 90.0 * side, (0.3, 0.5, 0.9), (0.0, 0.5, 0.0))
         piece(builder, "Urns", "gc_urns", (side * 7.8, 0.0, 2.2), 90.0 * side, (0.3, 0.5, 0.9), (0.0, 0.5, 0.0))
         for z in (10.0, 26.0):
             piece(builder, "Bones", "gc_bones", (side * 8.2, 0.0, z), rng_crypt.uniform(0, 360))
     # The throne on its dais, candles and violet fire at its sides
-    piece(builder, "Throne Dais", "gc_throne_dais", (0.0, 0.0, THRONE_Z), 180.0, (2.4, 0.3, 1.9), (0.0, 0.3, 0.0))
+    piece(builder, "Throne Dais", "gc_throne_dais", (0.0, 0.0, THRONE_Z), 180.0, (2.4, 0.3, 1.9), (0.0, 0.3, 0.0),
+          blocks_camera=False)
     piece(builder, "Throne of the Dead King", "arena_throne", (0.0, 0.6, THRONE_Z + 0.4), 180.0, (1.55, 1.7, 1.53))
     for side in (-1.0, 1.0):
         violet_flame(builder, (side * 3.6, 0.0, THRONE_Z - 1.5))
@@ -1011,7 +1020,7 @@ def add_arena(builder):
             piece(builder, "Arena Chain", "gc_chain_anchor", (cx + sx * (h - 3.0), 0.0, cz + sz * (h - 3.0)), yaw,
                   (0.6, 1.0, 0.6), (0.0, 1.0, 0.0), scale=1.6)
             piece(builder, "Arena Column", "gc_crypt_column", (cx + sx * 9.0, 0.0, cz + sz * 9.0), 0.0, (0.55, 4.0, 0.55), (0.0, 4.0, 0.0),
-                  scale=0.9)
+                  scale=0.9, blocks_camera=False)
         brazier(builder, (cx + sx * 12.0, 0.0, cz - 12.0))
         brazier(builder, (cx + sx * 12.0, 0.0, cz + 12.0))
     for x, z in ((-15.0, -12.0), (14.0, 6.0), (-6.0, 15.0), (17.0, -16.0)):

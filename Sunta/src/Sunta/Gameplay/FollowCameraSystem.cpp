@@ -39,7 +39,16 @@ constexpr float StartsInsideDistance = 0.05f;
 constexpr int   MostPassedThrough    = 8;
 
 // How quickly the camera moves back out after a wall stopped pushing it
-constexpr float DistanceReturnSharpness = 6.0f;
+constexpr float DistanceReturnSharpness = 4.0f; // (6: after a wall it shot back out at 0.4 m a frame)
+// (in the crypt, 2026-12-04, the user: by the throne and the court the camera "glitched, changing quickly and strangely" -
+// every frame a thin edge was hit or missed, the camera jumped in and slid out, and the rise tilted the view by the
+// jumped-in distance: 13 to 75 degrees in a frame)
+constexpr float SnapInBelow            = 0.8f;  // pushed in to less than this part of where it is: in at once (never hidden)
+constexpr float DistanceInSharpness    = 25.0f; // ...otherwise it glides in quickly
+constexpr float FreeBeforeMovingOut    = 0.15f; // seconds the view must stay free before the camera moves back out
+constexpr float PitchDistanceSharpness = 8.0f;
+constexpr float RayRadius              = 0.2f;  // the view is tested along 5 lines this far apart: a thin edge is no flicker
+constexpr float RiseLetGoFrom          = 0.9f;  // a rise is kept until the view is this free without it
 constexpr float PunchInSharpness        = 9.0f; // how quickly the camera glides in for a finisher
 
 // Something low behind the player (a heap of rubble, a low wall) would push the camera into the player's head: it rises
@@ -131,7 +140,8 @@ glm::vec3 GetCameraOffset(const FollowCameraComponent& follow, const glm::vec3& 
 
 // How far from the pivot the camera can be without a wall in between, as a part of 'follow.distance'
 // (the camera moves along the line from the pivot to 'cameraOffset', and the offset shrinks with it)
-float GetFreeDistance(const FrameInfo& frame, const FollowCameraComponent& follow, const glm::vec3& cameraOffset)
+float GetFreeDistanceAlong(const FrameInfo& frame, const FollowCameraComponent& follow, const glm::vec3& cameraOffset,
+	const glm::vec3& originOffset)
 {
 	const float wantedLength = glm::length(cameraOffset);
 
@@ -139,7 +149,7 @@ float GetFreeDistance(const FrameInfo& frame, const FollowCameraComponent& follo
 		return follow.distance;
 
 	Ray ray;
-	ray.origin    = follow.pivot;
+	ray.origin    = follow.pivot + originOffset;
 	ray.direction = cameraOffset / wantedLength;
 
 	// The player is ignored: the pivot is inside its collider. So is the fog of a boss arena: it is a wall for the
@@ -148,7 +158,8 @@ float GetFreeDistance(const FrameInfo& frame, const FollowCameraComponent& follo
 	auto isSeeThrough = [&frame](unsigned int entityID)
 	{
 		const BoxColliderComponent* collider = frame.entityManager.GetComponent<BoxColliderComponent>(entityID);
-		return frame.entityManager.GetComponent<FogGateComponent>(entityID) || (collider && !collider->blocksCamera);
+		// (and a trigger is nothing to see past)
+		return frame.entityManager.GetComponent<FogGateComponent>(entityID) || (collider && (!collider->blocksCamera || collider->isTrigger));
 	};
 	const float reach = wantedLength + WallMargin;
 	// (and so is what the pivot itself is inside: the player standing on a heap of rubble has its collider around his
@@ -171,12 +182,33 @@ float GetFreeDistance(const FrameInfo& frame, const FollowCameraComponent& follo
 	return follow.distance * freeLength / wantedLength;
 }
 
+// The same along five parallel lines (the middle one and four around it): the nearest wall of them - a thick line, so
+// the corner of a throne or a thin column is either in the way or not, not every other frame
+float GetFreeDistance(const FrameInfo& frame, const FollowCameraComponent& follow, const glm::vec3& cameraOffset)
+{
+	float freeDistance = GetFreeDistanceAlong(frame, follow, cameraOffset, glm::vec3(0.0f));
+	const float length = glm::length(cameraOffset);
+	if (length < SmallestUsableLength)
+		return freeDistance;
+
+	const glm::vec3 along = cameraOffset / length;
+	glm::vec3 side = glm::cross(along, WorldUp);
+	side = glm::length(side) > SmallestUsableLength ? glm::normalize(side) : glm::vec3(1.0f, 0.0f, 0.0f);
+	const glm::vec3 up = glm::normalize(glm::cross(side, along));
+	for (const glm::vec3& offset : { side, -side, up, -up })
+		freeDistance = glm::min(freeDistance, GetFreeDistanceAlong(frame, follow, cameraOffset, offset * RayRadius));
+
+	return freeDistance;
+}
+
 // How high the camera should rise over something low behind the player (0: not at all), and how far it may be then
 float ChooseRise(const FrameInfo& frame, const FollowCameraComponent& follow, const glm::vec3& cameraOffset, float freeDistance,
 	float& outFreeDistance)
 {
 	outFreeDistance = freeDistance;
-	if (follow.distance < SmallestUsableLength || freeDistance >= follow.distance * RiseIsWorthFrom)
+	// (once risen it stays up until the view is clearly free: at the edge it pumped up and down every few frames)
+	const float worthFrom = follow.wantedRise > 0.0f ? RiseLetGoFrom : RiseIsWorthFrom;
+	if (follow.distance < SmallestUsableLength || freeDistance >= follow.distance * worthFrom)
 		return 0.0f;
 
 	// (when no height clears the view, the one that frees it most - backed into a corner between heaps of rubble the
@@ -233,8 +265,18 @@ void UpdateDistance(FollowCameraComponent& follow, float freeDistance, float del
 	}
 
 	if (freeDistance < follow.currentDistance)
-		follow.currentDistance = freeDistance;
-	else
+	{
+		follow.freeSeconds = 0.0f;
+		// (far in at once: the player is never hidden; a little in, a quick glide)
+		if (freeDistance < follow.currentDistance * SnapInBelow)
+			follow.currentDistance = freeDistance;
+		else
+			follow.currentDistance = SmoothValue(follow.currentDistance, freeDistance, DistanceInSharpness, deltaTime);
+		return;
+	}
+	// Out only when the view has stayed free for a moment (a thin edge passing by doesn't pull it back and forth)
+	follow.freeSeconds += deltaTime;
+	if (follow.freeSeconds >= FreeBeforeMovingOut)
 		follow.currentDistance = SmoothValue(follow.currentDistance, freeDistance, DistanceReturnSharpness, deltaTime);
 }
 
@@ -294,7 +336,8 @@ void PlaceCamera(TransformComponent& cameraTransform, const FollowCameraComponen
 	const float shrink = follow.distance > SmallestUsableLength ? follow.currentDistance / follow.distance : 1.0f;
 
 	// (risen over something, it looks down at the pivot as much more as it rose)
-	const float riseDegrees = glm::degrees(std::atan2(follow.currentRise, glm::max(follow.currentDistance, SmallestUsableLength)));
+	// (by the smoothed distance: pushed in at once, it tilted 13 to 75 degrees in a frame)
+	const float riseDegrees = glm::degrees(std::atan2(follow.currentRise, glm::max(follow.pitchDistance, SmallestUsableLength)));
 	const glm::vec3 viewDirection = GetViewDirection(follow, glm::vec2(shakeDegrees.x, shakeDegrees.y + riseDegrees));
 
 	cameraTransform.position           = follow.pivot + cameraOffset * shrink + WorldUp * follow.currentRise;
@@ -325,12 +368,15 @@ void UpdateCamera(const FrameInfo& frame, FollowCameraComponent& follow, Transfo
 
 	float freeDistance = GetFreeDistance(frame, follow, cameraOffset);
 	const float rise = ChooseRise(frame, follow, cameraOffset, freeDistance, freeDistance);
+	follow.wantedRise = rise;
 	UpdateRise(follow, rise, frame.deltaTime);
 	// (while it rises the old pushed-in distance holds, so it doesn't swing out before it is up)
 	if (follow.currentRise > rise * 0.6f || rise <= 0.0f)
 		UpdateDistance(follow, freeDistance, frame.deltaTime);
 	else
 		UpdateDistance(follow, glm::min(freeDistance, GetFreeDistance(frame, follow, cameraOffset + WorldUp * follow.currentRise)), frame.deltaTime);
+	follow.pitchDistance = follow.pitchDistance > 0.0f
+		? SmoothValue(follow.pitchDistance, follow.currentDistance, PitchDistanceSharpness, frame.deltaTime) : follow.currentDistance;
 	PlaceCamera(cameraTransform, follow, cameraOffset, UpdateShake(follow, frame.deltaTime));
 
 	// Over the hills of a terrain the camera stays above the ground (walls push it in, ground lifts it up) and

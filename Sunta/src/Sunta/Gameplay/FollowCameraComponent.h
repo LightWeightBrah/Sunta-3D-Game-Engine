@@ -85,6 +85,9 @@ struct FollowCameraComponent
 	float     pitchDegrees    = 0.0f;
 	float     currentDistance = 0.0f; // 'distance', or less while a wall pushes the camera
 	float     currentRise     = 0.0f; // meters the camera rose over something low behind the player (a heap of rubble)
+	float     wantedRise      = 0.0f; // the rise chosen last frame (it lets go of it only once the view is clearly free)
+	float     freeSeconds     = 0.0f; // how long the view out to a farther distance has been free (it moves out only after a moment)
+	float     pitchDistance   = 0.0f; // 'currentDistance' smoothed: how much a rise tilts the view down (no jump when pushed in)
 	glm::vec3 pivot           = glm::vec3(0.0f);
 	float     shakeTrauma     = 0.0f; // 0..1, the shake is its square (small shakes stay subtle, big ones are wild)
 	float     shakeSeconds    = 0.0f; // runs on while shaking, the noise of the shake follows it
