@@ -1,4 +1,5 @@
 #include "Core/SuntaPreCompiled.h"
+#include <unordered_map>
 #include "CharacterControllerSystem.h"
 
 #include <glm/glm.hpp>
@@ -138,6 +139,25 @@ void MoveBody(PhysicsBodyComponent& body, const CharacterControllerComponent& co
 }
 
 // The character stays upright and only turns around the up axis
+// Just after an action lets go of the character (a roll, a dodge, a blow), it turns back the way it wants to face no
+// faster than this share of its turn speed, growing to all of it over ReleaseTurnSeconds: the king whipped 100 degrees
+// back to his locked-on foe in 3 frames at the end of a roll (the second review of the moves in a fight)
+constexpr float ReleaseTurnSeconds = 0.3f;
+constexpr float ReleaseTurnShare   = 0.25f;
+std::unordered_map<unsigned int, float>& SecondsSinceAction()
+{
+	static std::unordered_map<unsigned int, float> seconds;
+	return seconds;
+}
+
+float GetTurnShare(unsigned int entityID)
+{
+	auto found = SecondsSinceAction().find(entityID);
+	if (found == SecondsSinceAction().end() || found->second >= ReleaseTurnSeconds)
+		return 1.0f;
+	return glm::mix(ReleaseTurnShare, 1.0f, glm::smoothstep(0.0f, ReleaseTurnSeconds, found->second));
+}
+
 void TurnTowards(TransformComponent& transform, const CharacterControllerComponent& controller, const glm::vec3& direction, float deltaTime)
 {
 	const float currentYaw = transform.rotation.y;
@@ -318,15 +338,21 @@ void CharacterControllerSystem::Update(EntityManager& entityManager, float delta
 		SlideOffCharacters(entityManager, entityID, *transform, deltaTime);
 
 		if (controller.isDrivenByAction)
+		{
+			SecondsSinceAction()[entityID] = 0.0f;
 			continue;
+		}
+		if (auto since = SecondsSinceAction().find(entityID); since != SecondsSinceAction().end())
+			since->second += deltaTime;
 
 		MoveBody(*body, controller, deltaTime);
 
+		const float turnSeconds = deltaTime * GetTurnShare(entityID);
 		glm::vec3 pointToFace;
 		if (TryGetPointToFace(entityManager, entityID, controller, pointToFace))
-			TurnTowardsPoint(*transform, controller, pointToFace, deltaTime);
+			TurnTowardsPoint(*transform, controller, pointToFace, turnSeconds);
 		else
-			TurnTowardsMoveDirection(*transform, controller, deltaTime);
+			TurnTowardsMoveDirection(*transform, controller, turnSeconds);
 	}
 }
 

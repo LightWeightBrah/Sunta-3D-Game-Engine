@@ -387,8 +387,9 @@ float GetMoveSeconds(const Animation& animation, const MoveWindow& window);
 float FrameSeconds = 1.0f / 60.0f;
 EntityManager* FrameEntities = nullptr;
 
-// A blow's step stops this far from another fighter's box (meters)
-constexpr float StepStopsShortOf = 0.15f;
+// A blow's step stops this far from another fighter's box (meters): a body in a lunge reaches well past its box - at
+// 0.15 the king's torso and cape sank into the hollow knight and the warden (the second review in a fight)
+constexpr float StepStopsShortOf = 0.45f;
 
 float GetBoxRadius(const BoxColliderComponent& box, const TransformComponent& transform)
 {
@@ -480,15 +481,17 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	const glm::vec3 forward = actions.currentAction == CharacterAction::Roll ? actions.actionDirection : GetFacingDirection(character);
 	const glm::vec3 right   = glm::normalize(glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f)));
 	const float size = character.transform->scale.y;
+	// (a blow's step - the clip's and the lunge at a locked-on enemy alike - stops at a fighter in its way, where it would
+	// push into it)
+	const bool isBlocked = actions.currentAction != CharacterAction::Roll && GetRoomAhead(character, forward) < StepStopsShortOf;
 	float ahead = step.x * scale * size;
-	// (a blow's step stops at a fighter in its way, where it would push into it)
-	if (ahead > 0.0f && actions.currentAction != CharacterAction::Roll && GetRoomAhead(character, forward) < StepStopsShortOf)
+	if (ahead > 0.0f && isBlocked)
 		ahead = 0.0f;
 	outVelocity = (forward * ahead + right * (step.y * scale * size)) / glm::max(FrameSeconds, 1e-4f);
 
 	// A blow at a locked-on enemy further away still closes in (the lunge: what it adds over the usual step)
 	if ((actions.currentAction == CharacterAction::LightAttack || actions.currentAction == CharacterAction::HeavyAttack)
-	    && !actions.isRunningAttack && actions.currentAttackStepSpeed > actions.attackStepSpeed)
+	    && !actions.isRunningAttack && actions.currentAttackStepSpeed > actions.attackStepSpeed && !isBlocked)
 		outVelocity += actions.actionDirection * ((actions.currentAttackStepSpeed - actions.attackStepSpeed) * GetMoveFactor(AttackStepMove, progress));
 	return true;
 }

@@ -353,11 +353,15 @@ def make_enemy(enemy, arguments):
         import clip_finish
         by_name = {action.name: action for action in actions}
         for name, extra in enemy.append.items():
-            root_motion.append(by_name[name], by_name[extra])
-            join = int(by_name[name].frame_range[1]) + 1
-            clip_finish.append_clip(by_name[name], by_name[extra])
-            clip_finish.smooth_join(armature, by_name[name], join)
-            print("APPENDED {} to {}".format(extra, name), flush=True)
+            # (the cut's own end read first: root_motion.append lengthens the root curves, and so the action's range -
+            # done before append_clip it put the recovery that much later, a hold and a pop at the seam: the second
+            # review of the moves in a fight)
+            last = int(by_name[name].frame_range[1])
+            join = clip_finish.append_clip(by_name[name], by_name[extra])
+            root_motion.append(by_name[name], by_name[extra], last=last)
+            seam = clip_finish.smooth_join(armature, by_name[name], join)
+            print("APPENDED {} to {} (from frame {}; the seam bridged over frames {}-{}, its step {} m)".format(
+                extra, name, join, *seam), flush=True)
         for extra in set(enemy.append.values()):
             actions.remove(by_name[extra])
             bpy.data.actions.remove(by_name[extra])

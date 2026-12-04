@@ -809,40 +809,52 @@ def settle_into(armature, action, reference="Idle", share=0.3, root="Hips", at_s
                 bone.keyframe_insert("location", frame=frame)
 
 
-def smooth_join(armature, action, join, span=6):
-    """The seam where a clip was played on after another (append_clip: 'join' is its first frame) eased: the pose's
-    jump there - the difference between the frame before and the join - is carried into the joined clip and faded out
-    over 'span' frames (the hollow knight's cut popped up to standing for a frame where its recovery began: the review
-    of the moves in a fight, 2026-12-04)"""
+def smooth_join(armature, action, join, look_back=3, root="Hips"):
+    """The seam where a clip was played on after another (append_clip: 'join' is its first frame) eased (the hollow
+    knight's cut popped up to standing where its recovery began: the reviews of the moves in a fight, 2026-12-04).
+    Mesh2Motion's cuts end with a snap of their own - a frame or two before the join the hips leap 0.3-0.45 m and the
+    recovery starts back near where they were: the frames from 'look_back' before the join to just after it where the
+    hips move far more than the cut otherwise does are bridged, every bone eased from the pose before them to the one
+    after them (smoothstep). Returns the first and last frame bridged and the largest step of the hips found"""
     scene = bpy.context.scene
     bones = armature.pose.bones
     armature.animation_data.action = action
-    scene.frame_set(join - 1)
-    before = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}
-    scene.frame_set(join)
-    after = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}
-    jumps = {}
-    for bone in bones:
-        (rotation_before, location_before), (rotation_after, location_after) = before[bone.name], after[bone.name]
-        if rotation_before.dot(rotation_after) < 0.0:
-            rotation_before = -rotation_before
-        jumps[bone.name] = (rotation_before @ rotation_after.inverted(), location_before - location_after)
-    frames = []
-    for k in range(span + 1):
-        scene.frame_set(join + k)
-        frames.append((join + k, k, {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}))
-    for frame, k, pose in frames:
-        t = k / span
-        weight = 1.0 - t * t * (3.0 - 2.0 * t)
+    first, last = (int(f) for f in action.frame_range)
+
+    def hips_at(frame):
+        scene.frame_set(frame)
+        return bones[root].head.copy()
+
+    start = max(first + 2, join - look_back)
+    places = {frame: hips_at(frame) for frame in range(start - 3, min(join + 2, last) + 1)}
+    steps = {frame: (places[frame] - places[frame - 1]).length for frame in range(start - 2, min(join + 2, last) + 1)}
+    usual = sorted(steps.values())[len(steps) // 2]
+    biggest = max(steps.values())
+    jumping = [frame for frame, step in steps.items() if frame >= start and step > max(usual * 2.0, biggest * 0.3)]
+    if not jumping:
+        return join, join, round(biggest, 3)
+    # (the bridge runs from the last good frame before the jump to the first after it, a frame more on each side)
+    bridge_from, bridge_to = min(jumping) - 2, min(max(jumping) + 1, last)
+
+    def pose_at(frame):
+        scene.frame_set(frame)
+        return {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}
+
+    before, after = pose_at(bridge_from), pose_at(bridge_to)
+    for frame in range(bridge_from + 1, bridge_to):
+        t = (frame - bridge_from) / (bridge_to - bridge_from)
+        weight = t * t * (3.0 - 2.0 * t)
         for bone in bones:
-            rotation, location = pose[bone.name]
-            turn, shift = jumps[bone.name]
+            (rotation_before, location_before), (rotation_after, location_after) = before[bone.name], after[bone.name]
+            if rotation_before.dot(rotation_after) < 0.0:
+                rotation_after = -rotation_after
             bone.rotation_mode = "QUATERNION"
-            bone.rotation_quaternion = Quaternion().slerp(turn, weight) @ rotation
+            bone.rotation_quaternion = rotation_before.slerp(rotation_after, weight)
             bone.keyframe_insert("rotation_quaternion", frame=frame)
-            if shift.length > 1e-6:
-                bone.location = location + shift * weight
+            if location_before.length > 1e-6 or location_after.length > 1e-6:
+                bone.location = location_before.lerp(location_after, weight)
                 bone.keyframe_insert("location", frame=frame)
+    return bridge_from + 1, bridge_to - 1, round(biggest, 3)
 
 
 def append_clip(action, extra):
@@ -852,6 +864,7 @@ def append_clip(action, extra):
     offset = last + 1 - extra.frame_range[0]
     curves = {(c.data_path, c.array_index): c for c in channel_curves(action)}
     bag = action.layers[0].strips[0].channelbags[0]
+    first_put = None
     for curve in channel_curves(extra):
         # (the root curves go on from where the action's end: root_motion.append, called before)
         if curve.data_path.startswith('["root_'):
@@ -861,5 +874,9 @@ def append_clip(action, extra):
             target = bag.fcurves.new(curve.data_path, index=curve.array_index)
         for key in curve.keyframe_points:
             target.keyframe_points.insert(key.co.x + offset, key.co.y, options={"FAST"})
+            first_put = key.co.x + offset if first_put is None else min(first_put, key.co.x + offset)
         target.update()
     action.frame_range = (first, last + 1 + extra.frame_range[1] - extra.frame_range[0])
+    # The frame the extra begins on: its keys can start before its range (Mesh2Motion's recoveries have a key a frame
+    # early, which landed on the action's last frame - the seam smooth_join must ease, a frame before last + 1)
+    return int(round(first_put)) if first_put is not None else int(last) + 1

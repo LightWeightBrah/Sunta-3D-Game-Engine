@@ -117,7 +117,8 @@ WARDEN.update({
     "Block":          dataclasses.replace(TWO_HANDED["Idle"], first_frame=0, last_frame=30),
     "Block_Impact":   dataclasses.replace(TWO_HANDED["Idle"], first_frame=0, last_frame=20),
     "Hit":            MotionClip(GREAT_SWORD + "impact (2).fbx", speed=1.15),
-    "Attack_Light_1": MotionClip(GREAT_SWORD + "slash (4).fbx"),
+    # (1.8 s, a long walk on after the cut - the second review in a fight: quicker)
+    "Attack_Light_1": MotionClip(GREAT_SWORD + "slash (4).fbx", speed=1.3),
     "Attack_Light_3": MotionClip(GREAT_SWORD + "slash (3).fbx", speed=0.9),
     "Attack_Heavy_2": MotionClip(GREAT_SWORD + "high spin attack.fbx", speed=0.9),
     "Taunt":          MotionClip(GREAT_SWORD + "power up.fbx"),

@@ -31,7 +31,8 @@
 //   enemyattack NAME ACTION [HOLD]   make the enemy NAME do ACTION now (light, heavy, leap, roll, backstep, parry,
 //                                    block, jump: as the Lua enemy:attack); asked every frame until it starts, or
 //                                    for HOLD seconds (a block lasts only while asked)
-//   calm NAME|all [off]              the enemy stays awake (watches, circles, blocks) but never attacks on its own
+//   calm NAME|all [off]              the enemy stays awake (watches, circles, blocks) but never attacks on its own;
+//                                    its health is kept full (a sparring dummy)
 //   timescale S                      the whole game (and the script's time) runs S times as fast (0.01..10)
 //   state on / state off             one "frame" row per frame per character near the player in combat_log.csv
 //                                    (position, yaw, action, enemy state, clip, clip time, cross-fade, Hips bone)

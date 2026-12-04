@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "TestBot.h"
+#include "HealthComponent.h"
 #include "TerrainSystem.h"
 
 #include "CombatLog.h"
@@ -384,6 +385,8 @@ void KeepAskingForAttacks(EntityManager& entityManager)
 		[](const AttackRequest& request) { return request.until >= 0.0f && now >= request.until; }), attackRequests.end());
 }
 
+constexpr float CalmHealth = 2000.0f;
+
 // "calm": awake, but never attacking on its own (its attack cooldown kept long). A forced "enemyattack" still works
 void KeepCalm(EntityManager& entityManager)
 {
@@ -410,9 +413,21 @@ void KeepCalm(EntityManager& entityManager)
 	}
 	calmRequests.clear();
 
+	// (a calm enemy is a sparring dummy: its health is kept full, so a review's later scenes still have it standing -
+	// the king's combo and heavy killed the hollow knight before its blows on his guard were to be filmed)
 	for (EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
-		if (isEveryEnemyCalm || calmEnemies.count(entityManager.GetEntityIDForComponent(enemy)))
-			enemy.attackCooldownLeft = glm::max(enemy.attackCooldownLeft, CalmCooldownSeconds);
+	{
+		const unsigned int enemyID = entityManager.GetEntityIDForComponent(enemy);
+		if (!isEveryEnemyCalm && !calmEnemies.count(enemyID))
+			continue;
+		enemy.attackCooldownLeft = glm::max(enemy.attackCooldownLeft, CalmCooldownSeconds);
+		// (and deep enough that one blow can't end it either: a riposte of the king's took the knight's 120 at once)
+		if (HealthComponent* health = entityManager.GetComponent<HealthComponent>(enemyID); health && !health->isDead)
+		{
+			health->maxHealth     = glm::max(health->maxHealth, CalmHealth);
+			health->currentHealth = health->maxHealth;
+		}
+	}
 }
 
 // "camera ...": read once the entities are known. The side of "camera side" is chosen now and kept

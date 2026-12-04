@@ -142,12 +142,14 @@ def carry_over(source, target, timeline):
         key_curve(target, name, [curve.evaluate(t) for t in timeline])
 
 
-def append(action, extra):
-    """'extra' played on after 'action' (clip_finish.append_clip): its root curves go on from where the action's end"""
+def append(action, extra, last=None):
+    """'extra' played on after 'action' (clip_finish.append_clip): its root curves go on from where the action's end
+    ('last': the action's own last frame, when its range already holds the extra)"""
     ours, theirs = curves_of(action), curves_of(extra)
     if not ours and not theirs:
         return
-    first, last = (int(f) for f in action.frame_range)
+    first, own_last = (int(f) for f in action.frame_range)
+    last = own_last if last is None else last
     extra_first, extra_last = (int(f) for f in extra.frame_range)
     for name in CURVES:
         mine = ours.get(name)

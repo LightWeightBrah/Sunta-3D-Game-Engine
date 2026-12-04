@@ -412,7 +412,9 @@ def obsidian_golem(builder, position, yaw):
         "backstep_animation": "", "attack_reach": 1.6})
     entity["character_animation"].update({"walk_animation_speed": 2.3, "run_animation_speed": 3.08})
     entity["character_controller"].update({"walk_speed": 2.0, "run_speed": 3.4})
-    entity["melee_enemy"].update({"attack_distance": 3.0, "run_distance": 10.0, "max_light_combo": 2, "heavy_attack_chance": 0.35,
+    # (it punched from 3.5 m and its fist stopped a meter short - the second review in a fight: from 2.4 m between centres
+    # its 0.8 m wide body and the fist's reach meet the king)
+    entity["melee_enemy"].update({"attack_distance": 2.4, "run_distance": 10.0, "max_light_combo": 2, "heavy_attack_chance": 0.35,
                                   # (it has no steps aside - the mutant pack has none: it circles only briefly, 2026-12-04)
                                   "attack_cooldown_seconds": 1.8, "recover_seconds": 0.4, "give_up_distance": 26.0})
     entity["box_collider"].update({"half_extents": [0.8, 1.6, 0.8], "local_offset": [0.0, 1.6, 0.0]})
@@ -555,7 +557,8 @@ def add_boss(builder):
     # His heavy blows can't be blocked or parried: a red glint warns of them, only a dodge is safe
     entity["character_actions"].update({"heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint", "block_animation": "Block",
                                         "leap_attack_animation": ""})
-    entity["melee_enemy"].update({"leap_attack_distance": 0.0, "attack_distance": 3.2, "guard_chance": 0.3, "guard_seconds": 0.9})
+    # (its light cut struck at the air from 3.2 m and stepped in only after the blow - the second review in a fight)
+    entity["melee_enemy"].update({"leap_attack_distance": 0.0, "attack_distance": 2.5, "guard_chance": 0.3, "guard_seconds": 0.9})
     unseen_guard(builder, boss, "Chain Warden")
     entity["health"]["hit_effect"] = "Hit Sparks"
     # Phase two: he raises the great sword (the power-up) and fights with the spinning cleave as his heavy blow
