@@ -73,16 +73,17 @@ MOONLIGHT = {"ambient": [0.28, 0.25, 0.29], "diffuse": [0.9, 0.82, 0.8], "specul
 KING_MOVES = [
     # (the king made again from his model in parts, every clip finished by clip_finish.py, 2026-12-02: STRIKE lines of
     # characters_generator.py's log; gently retimed, no blow whirls round)
-    {"animation": "Attack_Light_1", "hit_from": 0.46, "hit_to": 0.61, "damage_multiplier": 1.0},
-    {"animation": "Attack_Light_2", "hit_from": 0.29, "hit_to": 0.57, "damage_multiplier": 1.0},
-    # (the low sweeping cut)
+    # (2026-12-04 evening: the light combo made like the heavy - the diagonal cut down across the body, the chop
+    # quicker than the heavy's, the low sweeping cut)
+    {"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.58, "damage_multiplier": 1.0},
+    {"animation": "Attack_Light_2", "hit_from": 0.38, "hit_to": 0.58, "damage_multiplier": 1.0},
     {"animation": "Attack_Light_3", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.15},
     {"animation": "Attack_Heavy", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
     # (2026-12-04: the raised cut down across the body, and the leap into a chop - STRIKE lines)
     {"animation": "Attack_Heavy_2", "hit_from": 0.42, "hit_to": 0.61, "damage_multiplier": 1.0},
     {"animation": "Attack_Running", "hit_from": 0.47, "hit_to": 0.63, "damage_multiplier": 1.2},
-    # the finisher: the downward chop, slower
-    {"animation": "Riposte", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
+    # the finisher: a thrust through the staggered foe (anim_polish: strike frames 18-24 of 91, retimed to 73)
+    {"animation": "Riposte", "hit_from": 0.18, "hit_to": 0.32, "damage_multiplier": 1.0},
 ]
 # (from the fist to the tip, WEAPON_HITBOX lines of characters_generator: the fists hold the grip's middle now)
 KING_SWORD_HITBOX = {"local_offset": [0.0, 0.72, 0.0], "half_extents": [0.17, 0.72, 0.07]}
@@ -285,7 +286,9 @@ def add_player(builder):
     # (the clips' strides, measure_strides.py: walk 1.36, run 4.20 m/s; the moves only a little faster, so the clips play
     # at ~1.2x - at 0.95 the walk ran at the engine's 1.6x cap, a hurried shuffle with sliding feet)
     entity["character_animation"].update({"walk_animation_speed": 1.36, "run_animation_speed": 4.2})
-    entity["character_controller"].update({"walk_speed": 1.55, "run_speed": 4.8, "turn_speed": 720.0})
+    # (the user, 2026-12-04: since the walk was slowed to 1.55 and the turn to 720 degrees/s he "moves differently" -
+    # back nearer to how it was: walk 1.9 (the clip at 1.4x, under the engine's 1.6x cap), run 5.0, turn 1000)
+    entity["character_controller"].update({"walk_speed": 1.9, "run_speed": 5.0, "turn_speed": 1000.0})
     # The cape and the loincloth swing on their own bones (characters_generator: cloth_bones), kept off the legs
     entity.setdefault("animator", {}).update({
         "spring_bones": "Cape_,Loin_", "spring_stiffness": 0.2, "spring_damping": 0.25, "spring_gravity": 5.0,
@@ -405,7 +408,8 @@ def obsidian_golem(builder, position, yaw):
     entity["character_animation"].update({"walk_animation_speed": 2.3, "run_animation_speed": 3.08})
     entity["character_controller"].update({"walk_speed": 2.0, "run_speed": 3.4})
     entity["melee_enemy"].update({"attack_distance": 3.0, "run_distance": 10.0, "max_light_combo": 2, "heavy_attack_chance": 0.35,
-                                  "attack_cooldown_seconds": 1.8, "recover_seconds": 1.4, "give_up_distance": 26.0})
+                                  # (it has no steps aside - the mutant pack has none: it circles only briefly, 2026-12-04)
+                                  "attack_cooldown_seconds": 1.8, "recover_seconds": 0.4, "give_up_distance": 26.0})
     entity["box_collider"].update({"half_extents": [0.8, 1.6, 0.8], "local_offset": [0.0, 1.6, 0.0]})
     entity["lock_on_target"]["aim_height"] = 2.2
     entity["enemy"]["eye_height"] = 2.8
@@ -517,7 +521,8 @@ def add_court(builder):
         for z in (10.0 - 4.0, 26.0 + 4.0):
             builder.add(named("Court Knight", (side * 3.2, 0.0, z), -90.0 * side,
                               model={"is_visible": True, "model_name": "court_knight", "emissive_strength": 1.0},
-                              animator={"current_animation_name": "Idle"}))
+                              # (calmly upright: the fighting Idle is a wide hunched crouch - characters_generator)
+                              animator={"current_animation_name": "Stand_Guard"}))
 
 
 def add_boss(builder):

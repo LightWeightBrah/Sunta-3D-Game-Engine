@@ -203,14 +203,14 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.46,
-      "hit_to": 0.61,
+      "hit_from": 0.38,
+      "hit_to": 0.58,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.29,
-      "hit_to": 0.57,
+      "hit_from": 0.38,
+      "hit_to": 0.58,
       "damage_multiplier": 1.0
      },
      {
@@ -239,8 +239,8 @@
      },
      {
       "animation": "Riposte",
-      "hit_from": 0.38,
-      "hit_to": 0.54,
+      "hit_from": 0.18,
+      "hit_to": 0.32,
       "damage_multiplier": 1.0
      }
     ],
@@ -268,9 +268,9 @@
     "acceleration": 55.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": true,
-    "run_speed": 4.8,
-    "turn_speed": 720.0,
-    "walk_speed": 1.55
+    "run_speed": 5.0,
+    "turn_speed": 1000.0,
+    "walk_speed": 1.9
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -8108,7 +8108,7 @@
     "emissive_strength": 1.0
    },
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Stand_Guard"
    }
   },
   {
@@ -8144,7 +8144,7 @@
     "emissive_strength": 1.0
    },
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Stand_Guard"
    }
   },
   {
@@ -8180,7 +8180,7 @@
     "emissive_strength": 1.0
    },
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Stand_Guard"
    }
   },
   {
@@ -8216,7 +8216,7 @@
     "emissive_strength": 1.0
    },
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Stand_Guard"
    }
   },
   {
@@ -22126,7 +22126,7 @@
     "give_up_distance": 26.0,
     "heavy_attack_chance": 0.35,
     "max_light_combo": 2,
-    "recover_seconds": 1.4,
+    "recover_seconds": 0.4,
     "run_distance": 10.0,
     "finisher_chance": 0.0
    },

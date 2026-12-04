@@ -57,8 +57,12 @@ KING = {
     # the trunk turned 90 degrees away - each now a whole cut of the great sword pack that ends back in guard, facing
     # the enemy: the diagonal cut from above, then the level sweep; moveset_lab: no blade in the body, the left fist
     # on the grip)
-    "Attack_Light_1": MotionClip(GREAT_SWORD + "slash (4).fbx"),
-    "Attack_Light_2": MotionClip(GREAT_SWORD + "attack.fbx"),
+    # (the user, 2026-12-04: the heavy chop reads well, every light cut "very strange" - slash (4) hid its cut and
+    # ended with the blade behind the shoulder, "attack" never cut in front of him: the light combo is made like the
+    # heavy, short clean cuts in front of him from guard back to guard - the diagonal cut down across the body, then
+    # the chop, quicker than the heavy's)
+    "Attack_Light_1": MotionClip(GREAT_SWORD + "slash.fbx", speed=1.2),
+    "Attack_Light_2": king("GS_Downward_Slash", speed=1.3),
     # (the combo's third cut swings his shoulders round ~240 degrees, the pack's GS_Hilt is a pommel jab, not a
     # cut: the low sweeping cut, quicker than the heavy follow-up that also uses it)
     "Attack_Light_3": king("GS_Low_Slash", speed=1.1),
@@ -69,7 +73,9 @@ KING = {
     # third cut again: the pack's raised cut down across the body; the running blow a leap into a chop, not the heavy)
     "Attack_Heavy_2": MotionClip(GREAT_SWORD + "slash.fbx", speed=0.85),
     "Attack_Running": MotionClip(GREAT_SWORD + "jump attack.fbx", speed=1.1),
-    "Riposte":        king("GS_Downward_Slash", speed=0.85),
+    # (the fourth review: the riposte was the heavy chop again - a thrust through the staggered foe, the left hand
+    # off the grip as it drives the blade in)
+    "Riposte":        king("new/ThrustSlash"),
     "Roll":           king("Roll", 4, 36, speed=1.1),
     "Backstep":       king("Dodge_Back", speed=1.2),
     # The guard is his own stance with the blade brought across the front of the chest (the pack's block crouched
@@ -206,6 +212,11 @@ CASTER_MOVES = {
 COURT_CASTER = dict(enemies_generator.CULTIST)
 COURT_CASTER.update(CASTER_MOVES)
 
+# The court knights standing guard along the crypt's hall (the user, 2026-12-04: they "stand strangely" - the sword
+# set's guard stance is a wide hunched crouch, for a fight): standing calmly upright, the sword lowered in the hand
+COURT_KNIGHT = dict(HOLLOW)
+COURT_KNIGHT["Stand_Guard"] = base_motion("Idle_A")
+
 GODS_CULTIST = dict(enemies_generator.CULTIST)
 GODS_CULTIST.update({
     "Idle":           grave_enemy("GC_Idle"),
@@ -255,7 +266,7 @@ CHARACTERS = [
     Enemy("enemy_golem_rigged.glb", "ObsidianGolem", "obsidian_golem", 3.3, GOLEM,
           Weapon("weapon_greatsword_upright.glb", "golem_fist", 0.2, 0.5), brightness=1.0),
     # A knight of the dead king's court, violet flame in the helm: fights at his side when called
-    Enemy("court_knight_rigged.glb", "CourtKnight", "court_knight", 1.95, HOLLOW,
+    Enemy("court_knight_rigged.glb", "CourtKnight", "court_knight", 1.95, COURT_KNIGHT,
           Weapon("weapon_greatsword_upright.glb", "court_knight_sword", 1.2, ONE_HAND_GRIP), brightness=1.5),
     # (made here, it is found before the older Models/Enemies/CourtKnight: the hollow knight's moves - the review
     # found the old one standing turned 90 degrees from its walk, and a parry that never moved)
@@ -285,8 +296,9 @@ for _character in CHARACTERS:
         # (the fourth review: the lunging third cut stood side-on throughout)
         _character.turn_ahead = SIDE_ON + ("Attack_Light_3",)
         _character.append = {"Attack_Light_1": "Recover_1", "Attack_Light_2": "Recover_2"}
+        # (the fourth review: the flinch and the stagger started with the sword held out sideways, off the stance)
         _character.settle = {"Attack_Light_1": (0.15, 0.2), "Attack_Light_2": (0.15, 0.2), "Attack_Light_3": (0.2, 0.25),
-                             "Parry": (0.0, 0.4)}
+                             "Parry": (0.0, 0.4), "Hit": (0.2, 0.25), "Parried": (0.15, 0.25)}
     if _character.name == "chain_warden":
         _character.across = GUARD
         _character.across_keys = {"Parry": [(0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)]}
@@ -307,6 +319,8 @@ for _character in CHARACTERS:
         _character.unspin = ("Attack_Light_1", "Attack_Light_2")
         # (the third review: its walk back was the walk forward - the mutant pack has no other: played backwards)
         _character.reverse = ("Walk_Back",)
+        # (the fourth review: its flinch and stagger start upright, arms crossed, off its hunched stance)
+        _character.settle = {"Hit": (0.2, 0.25), "Parried": (0.2, 0.25)}
 for _character in CHARACTERS:
     _character.straight_spine = True
     # (brighter textures went pink and pale under the game's violet light and painted grade)
@@ -332,7 +346,7 @@ KING_FINISHED = finish_character.FinishedCharacter(
     weapon="Projects/GraveCrown/res/Models/Characters/GraveKing/grave_greatsword.gltf",
     # (not the combo: retiming finds one strike, and the combo has three)
     polished={name: dict(ATTACK_TIMING, **HEAVY_TIMING.get(name, {})) for name in KING if name.startswith("Attack") or name == "Riposte"},
-    one_hand=RIDING + ("Drink", "Death"), in_guard=("Roll", "Backstep"), brightness=0.9,
+    one_hand=RIDING + ("Drink", "Death", "Riposte"), in_guard=("Roll", "Backstep"), brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
     # (the fists side by side on the grip: a hand's width apart, as a long sword is held)
@@ -341,19 +355,26 @@ KING_FINISHED = finish_character.FinishedCharacter(
     wrist_most=115.0,
     # (the combo's cuts turn him 75 and 160 degrees: each cut starts and ends facing the enemy, the swing between stays)
     # (the diagonal cut's wind-up turns his back to the enemy: it starts and ends facing ahead)
-    face_ahead=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running"),
+    face_ahead=("Attack_Light_1", "Attack_Light_3", "Attack_Heavy_2", "Attack_Running"),
     # (and its turn held within ~75 degrees in the middle: no whole turns to take out, the arms keep their swing)
     # (the fourth review: the dodge back turned him side-on mid-hop - held within ~55 degrees of ahead)
-    unspin=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running", "Backstep"),
+    unspin=("Attack_Light_1", "Attack_Light_3", "Attack_Heavy_2", "Attack_Running", "Backstep"),
     # (the third review: rising from the grave shrine ended with the sword in one fist across his hips - eased into
     # his guard over the last 40%)
     # (the fourth review: the light cuts ended cocked, the blade level behind his shoulder, and snapped into guard -
     # their recoveries eased into it over the last 30%)
-    settle={"Stand_Up": 0.4, "Attack_Light_1": 0.3, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3},
-    lean=("Attack_Heavy", "Riposte"),
-    across=("Block", "Block_Impact", "Parry"),
+    settle={"Stand_Up": 0.5, "Attack_Light_1": 0.3, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3},
+    lean=("Attack_Heavy",),
+    across=("Block", "Block_Impact", "Parry", "Rest", "Stand_Up"),
+    # (the fourth review: kneeling at the grave shrine the blade lay across his knees, through the thigh - planted
+    # point down before him, both fists on the grip; rising, he pulls it up out of the ground into his own motion)
+    across_settings={"Rest": dict(ahead=0.32, aside=0.0, rise=-0.22, blade=(0.0, 0.25, -1.0)),
+                     "Stand_Up": dict(ahead=0.32, aside=0.0, rise=-0.22, blade=(0.0, 0.25, -1.0))},
     # (the fourth review: the parry held the block's pose for half the clip - a snap across and back)
-    across_keys={"Parry": [(0.0, 0.0), (0.25, 1.0), (0.4, 1.0), (0.75, 0.0), (1.0, 0.0)]},
+    across_keys={"Parry": [(0.0, 0.0), (0.25, 1.0), (0.4, 1.0), (0.75, 0.0), (1.0, 0.0)],
+                 # (the user: rising, the sword arm swung oddly - the clip's one-handed sweep of the blade through
+                 # the legs: the grip stays planted until he is half up, then eases straight into his guard)
+                 "Stand_Up": [(0.0, 1.0), (0.5, 1.0), (0.75, 0.0), (1.0, 0.0)]},
     recoil={"Block_Impact": (-16.0, 0.07, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0))),
             "Parry": (6.0, 0.04, ((0.0, 0.0), (0.25, 1.0), (0.4, 1.0), (0.75, 0.0), (1.0, 0.0)))})
 

@@ -51,6 +51,7 @@ class FinishedCharacter:
     across_keys: dict = field(default_factory=dict)  # name -> (progress, share) keys: a parry snaps the guard across and back
     recoil: dict = field(default_factory=dict)       # name -> (degrees, drop, keys): a blow taken on the guard (clip_finish.recoil)
     settle: dict = field(default_factory=dict)       # name -> share: the clip's end eased into the reference pose (clip_finish.settle_into)
+    across_settings: dict = field(default_factory=dict)  # name -> guard_across's settings (where the grip is, where the blade points)
 
 
 def remove_actions():
@@ -122,7 +123,8 @@ def make(character, out_root):
             degrees, drop, keys = character.recoil[action.name]
             clip_finish.recoil(armature, action, degrees, drop, keys)
         if action.name in character.across:
-            clip_finish.guard_across(armature, action, character.reference, keys=character.across_keys.get(action.name))
+            clip_finish.guard_across(armature, action, character.reference, keys=character.across_keys.get(action.name),
+                                     **character.across_settings.get(action.name, {}))
         clip_finish.straighten_weapon_wrist(armature, action, most=character.wrist_most)
         report[action.name]["stuck"] = clip_finish.keep_blade_out(armature, action, capsules, geometry)
     # the reference clip first (every other clip's left hand copies how it holds the haft): pinned last
