@@ -266,33 +266,7 @@
   },
   "Attack_Heavy_2": {
     "before": {
-      "frames": 53,
-      "blade_in_body_frames": 6,
-      "blade_in_body_share": 0.113,
-      "blade_deepest_cm": 8.8,
-      "blade_in": {
-        "Head": 5,
-        "Chest": 1
-      },
-      "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 87,
-      "wrist_bend_right_deg": 82
-    },
-    "stuck": [],
-    "after": {
-      "frames": 53,
-      "blade_in_body_frames": 0,
-      "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 0.8,
-      "blade_in": {},
-      "left_fist_off_haft_cm": 2.7,
-      "wrist_bend_left_deg": 60,
-      "wrist_bend_right_deg": 82
-    }
-  },
-  "Attack_Running": {
-    "before": {
-      "frames": 30,
+      "frames": 39,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
@@ -301,16 +275,79 @@
       "wrist_bend_left_deg": 83,
       "wrist_bend_right_deg": 112
     },
+    "unspin": [
+      [
+        47,
+        38
+      ],
+      [
+        88,
+        51
+      ]
+    ],
+    "face_ahead": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
     "stuck": [],
     "after": {
-      "frames": 30,
+      "frames": 39,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 56,
+      "wrist_bend_left_deg": 59,
       "wrist_bend_right_deg": 112
+    }
+  },
+  "Attack_Running": {
+    "before": {
+      "frames": 50,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 90,
+      "wrist_bend_right_deg": 86
+    },
+    "unspin": [
+      [
+        725,
+        0
+      ],
+      [
+        22,
+        21
+      ]
+    ],
+    "face_ahead": [
+      [
+        -5,
+        -5
+      ],
+      [
+        -10,
+        -10
+      ]
+    ],
+    "stuck": [],
+    "after": {
+      "frames": 50,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 2.1,
+      "wrist_bend_left_deg": 73,
+      "wrist_bend_right_deg": 86
     }
   },
   "Riposte": {

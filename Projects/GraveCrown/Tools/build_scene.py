@@ -78,8 +78,9 @@ KING_MOVES = [
     # (the low sweeping cut)
     {"animation": "Attack_Light_3", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.15},
     {"animation": "Attack_Heavy", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
-    {"animation": "Attack_Heavy_2", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.0},
-    {"animation": "Attack_Running", "hit_from": 0.38, "hit_to": 0.59, "damage_multiplier": 1.2},
+    # (2026-12-04: the raised cut down across the body, and the leap into a chop - STRIKE lines)
+    {"animation": "Attack_Heavy_2", "hit_from": 0.42, "hit_to": 0.61, "damage_multiplier": 1.0},
+    {"animation": "Attack_Running", "hit_from": 0.47, "hit_to": 0.63, "damage_multiplier": 1.2},
     # the finisher: the downward chop, slower
     {"animation": "Riposte", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
 ]
@@ -88,12 +89,21 @@ KING_SWORD_HITBOX = {"local_offset": [0.0, 0.72, 0.0], "half_extents": [0.17, 0.
 KNIGHT_SWORD_HITBOX = {"local_offset": [0.0, 0.49, 0.0], "half_extents": [0.12, 0.49, 0.05]}
 COURT_SWORD_HITBOX = {"local_offset": [0.0, 0.51, 0.0], "half_extents": [0.12, 0.51, 0.05]}
 STAFF_HITBOX = {"local_offset": [0.0, 0.54, 0.0], "half_extents": [0.16, 0.54, 0.09]}
-# The knight pack's clips (one-handed): light 0.33-0.56, heavy 0.46-0.80
-KNIGHT_WINDOWS = {"light_hit_from": 0.33, "light_hit_to": 0.56, "heavy_hit_from": 0.46, "heavy_hit_to": 0.78}
 # (the gods' cultist's own clips, 2026-11-27: sweeps strike at 0.52-0.71, the slam at 0.25-0.45)
 CULTIST_WINDOWS = {"light_hit_from": 0.5, "light_hit_to": 0.72, "heavy_hit_from": 0.24, "heavy_hit_to": 0.46}
+# (2026-12-04: the third blow the two-handed spell thrown forward, the slam an area spell)
+CULTIST_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.5, "hit_to": 0.72, "damage_multiplier": 1.0},
+                 {"animation": "Attack_Light_2", "hit_from": 0.22, "hit_to": 0.46, "damage_multiplier": 1.0},
+                 {"animation": "Attack_Light_3", "hit_from": 0.1, "hit_to": 0.24, "damage_multiplier": 1.1},
+                 {"animation": "Attack_Heavy", "hit_from": 0.48, "hit_to": 0.63, "damage_multiplier": 1.0}]
 # The hollow knight's sword cuts (the knight's, 2026-12-02: STRIKE 0.33-0.56, the heavy 0.46-0.80)
 HOLLOW_WINDOWS = {"light_hit_from": 0.33, "light_hit_to": 0.56, "heavy_hit_from": 0.46, "heavy_hit_to": 0.8}
+# (2026-12-04: Mesh2Motion's one-handed sword cuts and thrust, the third a lunging cut - STRIKE lines of
+# characters_generator.py, narrowed to the cut seen in the frames: the measure caught the wind-up and the follow-through)
+HOLLOW_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.33, "hit_to": 0.6, "damage_multiplier": 1.0},
+                {"animation": "Attack_Light_2", "hit_from": 0.35, "hit_to": 0.6, "damage_multiplier": 1.0},
+                {"animation": "Attack_Light_3", "hit_from": 0.25, "hit_to": 0.5, "damage_multiplier": 1.1},
+                {"animation": "Attack_Heavy", "hit_from": 0.22, "hit_to": 0.36, "damage_multiplier": 1.0}]
 
 IDENTITY = [1.0, 0.0, 0.0, 0.0]
 
@@ -358,6 +368,7 @@ def hollow_knight(builder, position, yaw, name="Hollow Knight"):
                        ("hollow_knight_sword", KNIGHT_SWORD_HITBOX, 22.0, 22.0))
     entity = builder.get(index)
     entity["character_actions"].update(HOLLOW_WINDOWS)
+    entity["character_actions"]["attack_moves"] = HOLLOW_MOVES
     # (the knight's walk and run: strides 1.44 and 3.14 m/s, measure_strides.py; it moves ~1.1x as fast)
     entity["character_animation"].update({"walk_animation_speed": 1.44, "run_animation_speed": 3.14})
     entity["character_controller"].update({"walk_speed": 1.55, "run_speed": 3.5})
@@ -383,8 +394,9 @@ def obsidian_golem(builder, position, yaw):
     entity = builder.get(index)
     entity["model"]["emissive_strength"] = 2.2
     entity["character_actions"].update({
-        "attack_moves": [{"animation": "Attack_Light_1", "hit_from": 0.16, "hit_to": 0.38, "damage_multiplier": 1.0},
-                         {"animation": "Attack_Light_2", "hit_from": 0.38, "hit_to": 0.55, "damage_multiplier": 1.1},
+        # (STRIKE lines after the punches were unspun, 2026-12-04)
+        "attack_moves": [{"animation": "Attack_Light_1", "hit_from": 0.17, "hit_to": 0.35, "damage_multiplier": 1.0},
+                         {"animation": "Attack_Light_2", "hit_from": 0.41, "hit_to": 0.53, "damage_multiplier": 1.1},
                          {"animation": "Attack_Heavy", "hit_from": 0.33, "hit_to": 0.47, "damage_multiplier": 1.0}],
         "heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint",
         "light_attack_3_animation": "", "block_animation": "", "parry_animation": "", "roll_animation": "",
@@ -427,9 +439,8 @@ def court_knight_ally(builder):
     entity = builder.get(index)
     entity["model"]["model_name"] = "court_knight"
     entity["model"]["emissive_strength"] = 1.0
-    # (a knight's clips, not the hollow one's limp: the knight's windows and strides)
-    entity["character_actions"].update(KNIGHT_WINDOWS)
-    entity["character_animation"].update({"walk_animation_speed": 1.35, "run_animation_speed": 3.16})
+    # (the hollow knight's clips on the court knight's body, 2026-12-04: its windows, the court knight's strides)
+    entity["character_animation"].update({"walk_animation_speed": 1.41, "run_animation_speed": 3.06})
     entity["character_controller"].update({"walk_speed": 1.55, "run_speed": 3.6})
     entity["enemy"].update({"starts_dormant": True, "is_ally": True, "sight_distance": 18.0, "sight_angle_degrees": 120.0})
     entity["enemy_health_bar"]["display_name"] = "Knight of the Court"
@@ -486,8 +497,10 @@ def gods_cultist(builder, position, yaw):
     entity["enemy_health_bar"]["display_name"] = "Masked Cultist"
     entity["health"]["hit_effect"] = "Hit Blood"
     entity["character_actions"].update(CULTIST_WINDOWS)
-    entity["character_animation"].update({"walk_animation_speed": 1.59, "run_animation_speed": 3.1})
-    entity["character_controller"].update({"walk_speed": 1.6, "run_speed": 3.4})
+    entity["character_actions"]["attack_moves"] = CULTIST_MOVES
+    # (Mesh2Motion's formal walk and jog, 2026-12-04: STRIDE 0.67 / 1.55 m/s - a priest's slow pace)
+    entity["character_animation"].update({"walk_animation_speed": 0.67, "run_animation_speed": 1.55})
+    entity["character_controller"].update({"walk_speed": 0.75, "run_speed": 1.75})
     staff = named("Cultist Staff", model={"is_visible": True, "model_name": "gods_cultist_staff"})
     staff["hitbox"] = dict(STAFF_HITBOX, damage=18.0, poise_damage=15.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
                            hit_stop_seconds=0.06, camera_shake=0.2)
@@ -522,7 +535,7 @@ def add_boss(builder):
     entity["character_actions"].update({"attack_moves": [
         # (the diagonal cut, the level sweep - its strike read from the frames: the window measure catches the wind-up
         # - and the cut from the other side)
-        {"animation": "Attack_Light_1", "hit_from": 0.3, "hit_to": 0.56, "damage_multiplier": 1.0},
+        {"animation": "Attack_Light_1", "hit_from": 0.36, "hit_to": 0.56, "damage_multiplier": 1.0},
         {"animation": "Attack_Light_2", "hit_from": 0.29, "hit_to": 0.57, "damage_multiplier": 1.0},
         {"animation": "Attack_Light_3", "hit_from": 0.39, "hit_to": 0.59, "damage_multiplier": 1.1},
         {"animation": "Attack_Heavy", "hit_from": 0.41, "hit_to": 0.57, "damage_multiplier": 1.0},
@@ -574,7 +587,8 @@ def add_horse(builder):
                                        "walk_animation": "Walk", "walk_back_animation": "Walk", "strafe_left_animation": "Walk",
                                        "strafe_right_animation": "Walk", "walk_animation_speed": 1.7,
                                        "run_animation_speed": 7.5},
-                  mount={"seat_offset": [0.0, 0.62, 0.05], "mount_distance": 2.8, "mount_prompt": "Ride   [E]",
+                  # (the rider rides the bob of the horse's back: its riding clips barely move, 2026-12-04)
+                  mount={"seat_offset": [0.0, 0.62, 0.05], "seat_bone": "spine_3", "seat_bone_follow": 1.0, "mount_distance": 2.8, "mount_prompt": "Ride   [E]",
                          "dismount_prompt": "Dismount   [E]", "rider_idle_animation": "Ride_Idle",
                          "rider_walk_animation": "Ride_Walk", "rider_run_animation": "Ride_Gallop",
                          "run_animation_from_speed": 5.0, "camera_rise": 1.0, "camera_pull_back": 2.5})

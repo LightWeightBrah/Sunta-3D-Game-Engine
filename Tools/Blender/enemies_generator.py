@@ -140,6 +140,13 @@ class Enemy:
     mixamo_skin: str = ""
     skirt: bool = False  # a loincloth between the legs hangs from the hips (see skirt_between_legs)
     turn_ahead: tuple = ()  # clips standing side-on turned to face ahead (clip_finish.turn_ahead)
+    unspin: tuple = ()  # blows whose turn is held within ~55 degrees of ahead (clip_finish.unspin: no back to the foe)
+    recoil: dict = None  # name -> (degrees, drop, keys): a blow taken on the guard knocks the trunk back (clip_finish.recoil)
+    reverse: tuple = ()  # clips played backwards (clip_finish.reverse: a walk forward as the walk back)
+    mirror: dict = None  # name -> clip it is the mirror of (clip_finish.mirror: a step left as the step right)
+    face_ahead: tuple = ()  # clips that start and end facing ahead as the Idle does (clip_finish.face_ahead)
+    across: tuple = ()  # guards held across the front of the chest (clip_finish.guard_across)
+    across_keys: dict = None  # name -> (progress, share) keys: a parry snaps the guard across and back
     cloth_bones: bool = False  # bones for the cape and the loincloth the engine swings (see add_cloth_bones)
     brightness: float = 1.3
     weapons: list = field(default_factory=list)
@@ -339,12 +346,38 @@ def make_enemy(enemy, arguments):
     # The fists turn as the clips' hands do (the weapons lie in them as the motion capture held its props)
     grips = {"_R": None if enemy.is_staff_in_left else right, "_L": staff_fist if enemy.is_staff_in_left else left}
     actions = knight_generator.create_animations(armature, enemy.animations, character_from_mesh.hand_frames(armature, grips))
+    if enemy.reverse or enemy.mirror:
+        import clip_finish
+        by_name = {action.name: action for action in actions}
+        for name in enemy.reverse:
+            clip_finish.reverse(by_name[name])
+            print("REVERSED {}".format(name), flush=True)
+        for name, source in (enemy.mirror or {}).items():
+            print("MIRRORED {} from {} {}".format(name, source, clip_finish.mirror(armature, by_name[source], by_name[name])), flush=True)
+    # (turned ahead first: a blow on the guard knocks it back from where it faces)
     if enemy.turn_ahead:
         import clip_finish
         for action in actions:
             if action.name in enemy.turn_ahead:
                 travels = action.name in ("Walk", "Walk_Back", "Run", "Strafe_Left", "Strafe_Right", "Backstep", "Roll")
                 print("TURNED AHEAD {} {}".format(action.name, clip_finish.turn_ahead(armature, action, travels=travels)), flush=True)
+    if enemy.unspin or enemy.recoil:
+        import clip_finish
+        for action in actions:
+            if action.name in enemy.unspin:
+                print("UNSPUN {} {}".format(action.name, clip_finish.unspin(armature, action)), flush=True)
+            if enemy.recoil and action.name in enemy.recoil:
+                clip_finish.recoil(armature, action, *enemy.recoil[action.name])
+    if enemy.across:
+        import clip_finish
+        for action in actions:
+            if action.name in enemy.across:
+                clip_finish.guard_across(armature, action, keys=(enemy.across_keys or {}).get(action.name))
+    if enemy.face_ahead:
+        import clip_finish
+        for action in actions:
+            if action.name in enemy.face_ahead:
+                print("FACED AHEAD {} {}".format(action.name, clip_finish.face_ahead(armature, action)), flush=True)
     if rig:
         # Every clip closes both hands around the hafts (the clips' own fingers hold props of other sizes)
         for action in actions:

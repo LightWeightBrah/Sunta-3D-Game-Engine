@@ -12,6 +12,7 @@ to 3D and Rigging (all in Tools/Blender/Generated/meshy_log.json). Mixamo animat
 Tools/Blender/Mixamo (not in the repository: their license allows only the characters with the motion baked in)
 """
 
+import dataclasses
 import os
 import sys
 
@@ -64,9 +65,10 @@ KING = {
     # (the fourth review: the power slash "ends raised, a pose, not an impact" - the heavy and the riposte chop down
     # into the ground in front of him)
     "Attack_Heavy":   king("GS_Downward_Slash", speed=0.8),
-    # (the review: it was the third light cut again - the great sword pack's diagonal cut from the right shoulder)
-    "Attack_Heavy_2": MotionClip(GREAT_SWORD + "slash (3).fbx", speed=0.9),
-    "Attack_Running": king("GS_Downward_Slash", speed=1.1),
+    # (the third review, 2026-12-04: "slash (3)" is the very motion Mixamo exported as GS_Low_Slash - the light combo's
+    # third cut again: the pack's raised cut down across the body; the running blow a leap into a chop, not the heavy)
+    "Attack_Heavy_2": MotionClip(GREAT_SWORD + "slash.fbx", speed=0.85),
+    "Attack_Running": MotionClip(GREAT_SWORD + "jump attack.fbx", speed=1.1),
     "Riposte":        king("GS_Downward_Slash", speed=0.85),
     "Roll":           king("Roll", 4, 36, speed=1.1),
     "Backstep":       king("Dodge_Back", speed=1.2),
@@ -99,8 +101,10 @@ WARDEN.update({
     # (an independent review, 2026-12-02: his block turned side-on with bowed legs, his hit was a still crouch - the
     # pack's "impact" barely moves -, his light cuts and heavy were one and the same slash, the second light cut a squat
     # held to the end: the steady high guard, a real flinch, and four different cuts)
-    "Block":          MotionClip(GREAT_SWORD + "blocking (2).fbx"),
-    "Block_Impact":   MotionClip(GREAT_SWORD + "impact (2).fbx"),
+    # (the third review, 2026-12-04: the pack's guard stood side-on, the blade level over the horns, and a blow on it
+    # showed nothing: his own stance with the blade across the chest, knocked back by a blow)
+    "Block":          dataclasses.replace(TWO_HANDED["Idle"], first_frame=0, last_frame=30),
+    "Block_Impact":   dataclasses.replace(TWO_HANDED["Idle"], first_frame=0, last_frame=20),
     "Hit":            MotionClip(GREAT_SWORD + "impact (2).fbx", speed=1.15),
     "Attack_Light_1": MotionClip(GREAT_SWORD + "slash (4).fbx"),
     "Attack_Light_3": MotionClip(GREAT_SWORD + "slash (3).fbx", speed=0.9),
@@ -139,20 +143,32 @@ def grave_enemy(name, first_frame=None, last_frame=None, **settings):
 
 # The hollow knight: a dead man still walking in his armor - the zombie's shamble, idle sway and stumbles (Mixamo's
 # Scary Zombie Pack), his blows wild swipes of the sword and a one-handed combo; the knight's block and parry stay
+def sword_motion(name, **settings):
+    """A one-handed sword clip of Mesh2Motion's human base set (CC0, made facing ahead for games)"""
+    return MotionClip(enemies_generator.QUATERNIUS_BASE, rig=motion_retarget.QUATERNIUS, action=name, **settings)
+
+
 HOLLOW = dict(ONE_HANDED)
 HOLLOW.update({
-    # (it walks, runs and stands as the knight does: the zombie pack's limp hunched it over, swung the sword about
-    # and raised it over the head halfway through a step - the user found the first enemies "walk strangely",
-    # 2026-12-02)
-    # (its blows are the knight's sword cuts again: the zombie's claw swipes, made with a sword in the hand, read as
-    # strange to the user, 2026-12-02)
-    # (an independent review, 2026-12-02: the knight's third cut never swung the blade, and its block and parry are
-    # the shield's - without a shield the sword hung behind the hip and the parry did not move. A lunging cut, and the
-    # great sword pack's guard: the blade held high across, taking the blow, dropping back from it as the parry)
+    # (it walks, runs and steps aside as the knight does: the zombie pack's limp hunched it over and raised the sword
+    # halfway through a step - the user found the first enemies "walk strangely", 2026-12-02; the great sword pack's
+    # steps aside face ahead, "strafe" goes left, "strafe (2)" right)
+    "Strafe_Left":    MotionClip(GREAT_SWORD + "strafe.fbx"),
+    "Strafe_Right":   MotionClip(GREAT_SWORD + "strafe (2).fbx"),
+    # Its fighting is Mesh2Motion's one-handed sword set (2026-12-04): the user still found the enemy knights' moves
+    # "badly broken" - the third review: the knight pack's stance stood side-on (every blow, hit and stagger turned
+    # in from it, the sword held out sideways at the hip), the guard crouched with the sword level over the head, a
+    # blow on it showed nothing. These stand facing the foe: the guard stance, two cuts of a combo, a lunging thrust,
+    # the block
+    "Idle":           sword_motion("Idle_Sword"),
+    "Attack_Light_1": sword_motion("Sword_Regular_A"),
+    "Attack_Light_2": sword_motion("Sword_Regular_B"),
+    # (the set's third cut spins the body round: the sword-and-shield pack's lunging overhead cut, the review's "OK")
     "Attack_Light_3": MotionClip("Mixamo/ProSwordShield/sword and shield attack (4).fbx"),
-    "Block":          MotionClip(GREAT_SWORD + "blocking (2).fbx"),
-    "Block_Impact":   MotionClip(GREAT_SWORD + "impact (2).fbx"),
-    "Parry":          MotionClip(GREAT_SWORD + "blocking (3).fbx", speed=1.3),
+    "Attack_Heavy":   sword_motion("Sword_Attack", speed=0.85),
+    "Block":          sword_motion("Sword_Block"),
+    "Block_Impact":   sword_motion("Sword_Block"),
+    "Parry":          sword_motion("Sword_Block", speed=1.6),
     "Hit":            grave_enemy("HK_Hit"),
     "Parried":        grave_enemy("HK_Stumble", speed=0.8),
     "Death":          grave_enemy("HK_Death"),
@@ -161,14 +177,34 @@ HOLLOW.update({
 
 # The gods' cultist: a sweep of the hand and an upward sweep for its blows, the slam into the ground, a spell thrown
 # forward
+# Walking, standing, taking a hit and falling for the casters (Mesh2Motion's human base set, CC0): the magic pack's
+# walks, runs and idle stand side-on like a fencer (an independent review, 2026-12-02: "side-on to the enemy, the
+# staff through the face"; turned, they would step across the way they move), and its death somersaults backwards
+def base_motion(name, **settings):
+    return MotionClip(enemies_generator.QUATERNIUS_BASE, rig=motion_retarget.QUATERNIUS, action=name, **settings)
+
+
+CASTER_MOVES = {
+    "Idle":           base_motion("Idle_A"),
+    "Walk":           base_motion("Walk_Formal"),
+    "Run":            base_motion("Jog"),
+    # (the third review: the casters backed away and stepped right side-on - the formal walk played backwards, the
+    # step left mirrored - and the base set's hits barely move, its knock-back falls and rolls: the magic pack's large
+    # flinch, turned to face ahead)
+    "Walk_Back":      base_motion("Walk_Formal"),
+    "Hit":            MotionClip(enemies_generator.MAGIC + "Standing React Large From Front.fbx"),
+    "Death":          base_motion("Death_D"),
+    "Attack_Light_3": MotionClip(enemies_generator.MAGIC + "Standing 2H Magic Attack 05.fbx"),
+}
+COURT_CASTER = dict(enemies_generator.CULTIST)
+COURT_CASTER.update(CASTER_MOVES)
+
 GODS_CULTIST = dict(enemies_generator.CULTIST)
 GODS_CULTIST.update({
     "Idle":           grave_enemy("GC_Idle"),
     "Walk":           grave_enemy("GC_Walk"),
     "Run":            grave_enemy("GC_Run"),
-    "Walk_Back":      grave_enemy("GC_Walk_Back"),
-    "Strafe_Left":    grave_enemy("GC_Walk_Left"),
-    "Strafe_Right":   grave_enemy("GC_Walk_Right"),
+    # (its own steps aside walked side-on: the magic pack's step left, as the lich's, mirrored for the right)
     "Attack_Light_1": grave_enemy("GC_Sweep"),
     "Attack_Light_2": grave_enemy("GC_Upward"),
     "Attack_Light_3": grave_enemy("GC_Sweep", speed=1.2),
@@ -177,10 +213,9 @@ GODS_CULTIST.update({
     # hands thrown forward)
     "Attack_Heavy":   MotionClip(enemies_generator.MAGIC + "Standing 2H Magic Area Attack 02.fbx"),
     "Cast_Spell":     MotionClip(enemies_generator.MAGIC + "Standing 2H Magic Attack 03.fbx"),
-    "Hit":            grave_enemy("GC_Hit"),
     "Parried":        grave_enemy("GC_Hit_Large", speed=0.8),
-    "Death":          grave_enemy("GC_Death"),
 })
+GODS_CULTIST.update(CASTER_MOVES)
 
 # Where the fist holds the great sword's model (a part of its length from the pommel's end; measured on
 # weapon_greatsword_upright.glb: the pommel's knob 0-0.057, the grip 0.057-0.24, the guard 0.245-0.3). Before 0.1: the
@@ -203,9 +238,9 @@ CHARACTERS = [
           Weapon("../Enemies/cultist_staff.glb", "gods_cultist_staff", 1.85, 0.42), is_staff_in_left=True, brightness=1.7),
     # The court in the crypt (they stand by the throne; the lich reads the books found in the world aloud): the magic
     # pack's calm idle; the lich keeps a staff in its left hand, the butler's staff is never shown (its hands rest)
-    Enemy("court_lich_rigged.glb", "CourtLich", "court_lich", 1.95, enemies_generator.CULTIST,
+    Enemy("court_lich_rigged.glb", "CourtLich", "court_lich", 1.95, COURT_CASTER,
           Weapon("../Enemies/cultist_staff.glb", "court_lich_staff", 1.9, 0.42), is_staff_in_left=True, brightness=1.6),
-    Enemy("court_butler_rigged.glb", "CourtButler", "court_butler", 1.85, enemies_generator.CULTIST,
+    Enemy("court_butler_rigged.glb", "CourtButler", "court_butler", 1.85, COURT_CASTER,
           Weapon("../Enemies/cultist_staff.glb", "court_butler_cane", 1.0, 0.5), is_staff_in_left=True, brightness=1.5),
     Enemy("enemy_rider_rigged.glb", "ChainWarden", "chain_warden", 2.55, WARDEN,
           Weapon("weapon_greatsword_upright.glb", "chain_warden_blade", 2.0, TWO_HAND_GRIP), is_left_fist=True, is_two_handed=True),
@@ -213,8 +248,10 @@ CHARACTERS = [
     Enemy("enemy_golem_rigged.glb", "ObsidianGolem", "obsidian_golem", 3.3, GOLEM,
           Weapon("weapon_greatsword_upright.glb", "golem_fist", 0.2, 0.5), brightness=1.0),
     # A knight of the dead king's court, violet flame in the helm: fights at his side when called
-    Enemy("court_knight_rigged.glb", "CourtKnight", "court_knight", 1.95, ONE_HANDED,
+    Enemy("court_knight_rigged.glb", "CourtKnight", "court_knight", 1.95, HOLLOW,
           Weapon("weapon_greatsword_upright.glb", "court_knight_sword", 1.2, ONE_HAND_GRIP), brightness=1.5),
+    # (made here, it is found before the older Models/Enemies/CourtKnight: the hollow knight's moves - the review
+    # found the old one standing turned 90 degrees from its walk, and a parry that never moved)
 ]
 
 
@@ -224,9 +261,34 @@ CHARACTERS = [
 # Mixamo's fighting stances - facing their foe with a shoulder and snapping round into every blow)
 # (not the guard: the block, the blow taken on it and the parry follow one another and must stand alike)
 SIDE_ON = ("Idle", "Walk", "Walk_Back", "Run", "Strafe_Left", "Strafe_Right", "Hit", "Parried", "Backstep")
+GUARD = ("Block", "Block_Impact", "Parry")
+CASTER_BLOWS = ("Attack_Light_1", "Attack_Light_2", "Attack_Light_3", "Attack_Heavy", "Cast_Spell", "Hit")
 for _character in CHARACTERS:
-    if _character.name in ("gods_cultist", "court_lich", "court_butler", "hollow_knight", "court_knight"):
+    if _character.name in ("gods_cultist", "court_lich", "court_butler"):
         _character.turn_ahead = SIDE_ON
+        # (the third review: the magic pack's blows start and end side-on - every spell snapped round from the Idle)
+        _character.reverse = ("Walk_Back",)
+        _character.mirror = {"Strafe_Right": "Strafe_Left"}
+        _character.face_ahead = CASTER_BLOWS
+    if _character.name in ("hollow_knight", "court_knight"):
+        _character.turn_ahead = SIDE_ON
+    if _character.name == "chain_warden":
+        _character.across = GUARD
+        _character.across_keys = {"Parry": [(0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)]}
+for _character in CHARACTERS:
+    # (the second review: the warden's cuts and the golem's punch and swipe turned their backs to the player mid-blow;
+    # the warden's great spinning blow is meant to spin)
+    if _character.name == "chain_warden":
+        _character.unspin = ("Attack_Light_1", "Attack_Light_2", "Attack_Light_3", "Attack_Heavy")
+        _character.recoil = {"Block_Impact": (-24.0, 0.1, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0)))}
+    if _character.name in ("hollow_knight", "court_knight"):
+        # (Mesh2Motion's cuts turn the body with the swing and back: each starts and ends facing the foe)
+        _character.face_ahead = ("Attack_Light_1", "Attack_Light_2", "Attack_Heavy")
+        _character.recoil = {"Block_Impact": (-24.0, 0.1, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0)))}
+    if _character.name == "obsidian_golem":
+        _character.unspin = ("Attack_Light_1", "Attack_Light_2")
+        # (the third review: its walk back was the walk forward - the mutant pack has no other: played backwards)
+        _character.reverse = ("Walk_Back",)
 for _character in CHARACTERS:
     _character.straight_spine = True
     # (brighter textures went pink and pale under the game's violet light and painted grade)
@@ -261,9 +323,9 @@ KING_FINISHED = finish_character.FinishedCharacter(
     wrist_most=115.0,
     # (the combo's cuts turn him 75 and 160 degrees: each cut starts and ends facing the enemy, the swing between stays)
     # (the diagonal cut's wind-up turns his back to the enemy: it starts and ends facing ahead)
-    face_ahead=("Attack_Light_1",),
+    face_ahead=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running"),
     # (and its turn held within ~75 degrees in the middle: no whole turns to take out, the arms keep their swing)
-    unspin=("Attack_Light_1",),
+    unspin=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running"),
     lean=("Attack_Heavy", "Riposte"),
     across=("Block", "Block_Impact", "Parry"),
     across_keys={"Parry": [(0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)]},

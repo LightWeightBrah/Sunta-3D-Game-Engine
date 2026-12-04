@@ -227,14 +227,14 @@
      },
      {
       "animation": "Attack_Heavy_2",
-      "hit_from": 0.4,
-      "hit_to": 0.62,
+      "hit_from": 0.42,
+      "hit_to": 0.61,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Running",
-      "hit_from": 0.38,
-      "hit_to": 0.59,
+      "hit_from": 0.47,
+      "hit_to": 0.63,
       "damage_multiplier": 1.2
      },
      {
@@ -8250,7 +8250,7 @@
     "heavy_attack_animation": "Attack_Heavy",
     "heavy_damage_multiplier": 1.8,
     "heavy_hit_from": 0.46,
-    "heavy_hit_to": 0.78,
+    "heavy_hit_to": 0.8,
     "hit_reaction_animation": "Hit",
     "input_buffer_from": 0.3,
     "invulnerable_from": 0.1,
@@ -8271,7 +8271,33 @@
     "attack_reach": 1.2,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.33,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.35,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.25,
+      "hit_to": 0.5,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.22,
+      "hit_to": 0.36,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -8281,8 +8307,8 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.35,
-    "run_animation_speed": 3.16
+    "walk_animation_speed": 1.41,
+    "run_animation_speed": 3.06
    },
    "character_controller": {
     "acceleration": 30.0,
@@ -18816,7 +18842,33 @@
     "attack_reach": 1.2,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.33,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.35,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.25,
+      "hit_to": 0.5,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.22,
+      "hit_to": 0.36,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -19107,7 +19159,33 @@
     "attack_reach": 1.2,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.33,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.35,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.25,
+      "hit_to": 0.5,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.22,
+      "hit_to": 0.36,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -19407,7 +19485,33 @@
     "attack_reach": 1.6,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.5,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.5,
+      "hit_to": 0.72,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.22,
+      "hit_to": 0.46,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.1,
+      "hit_to": 0.24,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.48,
+      "hit_to": 0.63,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -19417,16 +19521,16 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.59,
-    "run_animation_speed": 3.1
+    "walk_animation_speed": 0.67,
+    "run_animation_speed": 1.55
    },
    "character_controller": {
     "acceleration": 30.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": false,
-    "run_speed": 3.4,
+    "run_speed": 1.75,
     "turn_speed": 720.0,
-    "walk_speed": 1.6
+    "walk_speed": 0.75
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -19662,7 +19766,33 @@
     "attack_reach": 1.2,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.33,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.35,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.25,
+      "hit_to": 0.5,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.22,
+      "hit_to": 0.36,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -19962,7 +20092,33 @@
     "attack_reach": 1.6,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.5,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.5,
+      "hit_to": 0.72,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.22,
+      "hit_to": 0.46,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.1,
+      "hit_to": 0.24,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.48,
+      "hit_to": 0.63,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -19972,16 +20128,16 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.59,
-    "run_animation_speed": 3.1
+    "walk_animation_speed": 0.67,
+    "run_animation_speed": 1.55
    },
    "character_controller": {
     "acceleration": 30.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": false,
-    "run_speed": 3.4,
+    "run_speed": 1.75,
     "turn_speed": 720.0,
-    "walk_speed": 1.6
+    "walk_speed": 0.75
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -20212,7 +20368,33 @@
     "attack_reach": 1.2,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.33,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.35,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.25,
+      "hit_to": 0.5,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.22,
+      "hit_to": 0.36,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -20508,7 +20690,33 @@
     "attack_reach": 1.2,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.33,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.35,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.25,
+      "hit_to": 0.5,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.22,
+      "hit_to": 0.36,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -20808,7 +21016,33 @@
     "attack_reach": 1.6,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.5,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.5,
+      "hit_to": 0.72,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.22,
+      "hit_to": 0.46,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.1,
+      "hit_to": 0.24,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.48,
+      "hit_to": 0.63,
+      "damage_multiplier": 1.0
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -20818,16 +21052,16 @@
     "strafe_right_animation": "Strafe_Right",
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
-    "walk_animation_speed": 1.59,
-    "run_animation_speed": 3.1
+    "walk_animation_speed": 0.67,
+    "run_animation_speed": 1.55
    },
    "character_controller": {
     "acceleration": 30.0,
     "facing_offset_degrees": 0.0,
     "is_player_controlled": false,
-    "run_speed": 3.4,
+    "run_speed": 1.75,
     "turn_speed": 720.0,
-    "walk_speed": 1.6
+    "walk_speed": 0.75
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -21800,14 +22034,14 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.16,
-      "hit_to": 0.38,
+      "hit_from": 0.17,
+      "hit_to": 0.35,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.38,
-      "hit_to": 0.55,
+      "hit_from": 0.41,
+      "hit_to": 0.53,
       "damage_multiplier": 1.1
      },
      {
@@ -25049,7 +25283,7 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.3,
+      "hit_from": 0.36,
       "hit_to": 0.56,
       "damage_multiplier": 1.0
      },
@@ -25529,6 +25763,8 @@
      0.62,
      0.05
     ],
+    "seat_bone": "spine_3",
+    "seat_bone_follow": 1.0,
     "mount_distance": 2.8,
     "mount_prompt": "Ride   [E]",
     "dismount_prompt": "Dismount   [E]",

@@ -473,6 +473,7 @@ def recoil(armature, action, degrees=-10.0, drop=0.05, keys=((0.0, 0.0), (0.2, 1
     scene.frame_set(int(action.frame_range[0]))
     right, forward, up = body_frame(armature)
     axis = tuple(armature.matrix_world.to_3x3().inverted() @ up.cross(forward))
+    bones = [b for b in bones if b in armature.pose.bones] or [b for b in SPINE if b in armature.pose.bones]
     for k, bone in enumerate(bones):
         share = 1.0 / len(bones)
         hand_pinning.add_turn(armature, action, bone, axis, lambda p, share=share: degrees * share * amount(p))
@@ -686,3 +687,88 @@ def measure(armature, action, capsules, geometry, left_grip=None, bone=WEAPON_BO
         "wrist_bend_left_deg": round(bends["_L"]),
         "wrist_bend_right_deg": round(bends["_R"]),
     }
+
+
+def channel_curves(action):
+    """Every F-curve of an action (Blender 5 keeps them in the layers' channel bags)"""
+    curves = []
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                curves.extend(bag.fcurves)
+    return curves
+
+
+def reverse(action):
+    """The clip played backwards (a walk forward becomes a walk back facing ahead: the casters' own walks backed
+    away side-on, like fencers)"""
+    first, last = action.frame_range
+    for curve in channel_curves(action):
+        for key in curve.keyframe_points:
+            key.co.x = first + last - key.co.x
+            left, right = key.handle_left.copy(), key.handle_right.copy()
+            key.handle_left = (first + last - right.x, right.y)
+            key.handle_right = (first + last - left.x, left.y)
+        curve.keyframe_points.sort()
+        curve.update()
+
+
+def mirror_name(name):
+    for a, b in (("_L", "_R"), ("_R", "_L"), (".L", ".R"), (".R", ".L")):
+        if name.endswith(a):
+            return name[:-len(a)] + b
+    for a, b in (("Left", "Right"), ("Right", "Left")):
+        if name.startswith(a):
+            return b + name[len(a):]
+    return name
+
+
+def mirror(armature, source, target):
+    """'target' becomes 'source' mirrored left to right (a side step to the right from one to the left: the casters'
+    step right walked side-on, facing the way it went). Each bone takes its counterpart's pose mirrored across the
+    body's middle (X = the character's right); the rig is symmetric. Returns the worst rest mismatch of a pair (m, degrees)"""
+    scene = bpy.context.scene
+    flip = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))
+    bones = armature.pose.bones
+    mismatch, turned = 0.0, 0.0
+    for bone in armature.data.bones:
+        other = armature.data.bones.get(mirror_name(bone.name))
+        if other is not None and other is not bone:
+            mismatch = max(mismatch, (flip @ other.head_local - bone.head_local).length)
+            rest = (flip @ other.matrix_local @ flip).to_quaternion()
+            angle = math.degrees(rest.rotation_difference(bone.matrix_local.to_quaternion()).angle)
+            turned = max(turned, min(angle, 360.0 - angle))
+    depth = {}
+    for bone in armature.data.bones:
+        depth[bone.name] = len(bone.parent_recursive)
+    levels = sorted(set(depth.values()))
+    first, last = (int(f) for f in source.frame_range)
+    # A bone held on one side only (the staff in the left fist) stays in its own hand as it was held there
+    lone = {b.name for b in bones if mirror_name(b.name) != b.name and mirror_name(b.name) not in bones}
+    poses, bases = [], []
+    armature.animation_data.action = source
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        poses.append({b.name: b.matrix.copy() for b in bones})
+        bases.append({name: bones[name].matrix_basis.copy() for name in lone})
+    for curve in channel_curves(target):
+        curve.keyframe_points.clear()
+    armature.animation_data.action = target
+    for bone in bones:
+        bone.rotation_mode = "QUATERNION"
+    for index, frame in enumerate(range(first, last + 1)):
+        pose = poses[index]
+        for level in levels:
+            for bone in bones:
+                if depth[bone.name] != level:
+                    continue
+                if bone.name in lone:
+                    bone.matrix_basis = bases[index][bone.name]
+                else:
+                    bone.matrix = flip @ pose.get(mirror_name(bone.name), pose[bone.name]) @ flip
+            bpy.context.view_layer.update()
+        for bone in bones:
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+            bone.keyframe_insert("location", frame=frame)
+    return round(mismatch, 3), round(turned, 1)
+
