@@ -147,6 +147,8 @@ class Enemy:
     face_ahead: tuple = ()  # clips that start and end facing ahead as the Idle does (clip_finish.face_ahead)
     across: tuple = ()  # guards held across the front of the chest (clip_finish.guard_across)
     across_keys: dict = None  # name -> (progress, share) keys: a parry snaps the guard across and back
+    append: dict = None  # name -> a clip played on after it (clip_finish.append_clip: a cut and its recovery); dropped
+    settle: dict = None  # name -> (start share, end share) eased out of / into the Idle (clip_finish.settle_into)
     cloth_bones: bool = False  # bones for the cape and the loincloth the engine swings (see add_cloth_bones)
     brightness: float = 1.3
     weapons: list = field(default_factory=list)
@@ -346,6 +348,15 @@ def make_enemy(enemy, arguments):
     # The fists turn as the clips' hands do (the weapons lie in them as the motion capture held its props)
     grips = {"_R": None if enemy.is_staff_in_left else right, "_L": staff_fist if enemy.is_staff_in_left else left}
     actions = knight_generator.create_animations(armature, enemy.animations, character_from_mesh.hand_frames(armature, grips))
+    if enemy.append:
+        import clip_finish
+        by_name = {action.name: action for action in actions}
+        for name, extra in enemy.append.items():
+            clip_finish.append_clip(by_name[name], by_name[extra])
+            print("APPENDED {} to {}".format(extra, name), flush=True)
+        for extra in set(enemy.append.values()):
+            actions.remove(by_name[extra])
+            bpy.data.actions.remove(by_name[extra])
     if enemy.reverse or enemy.mirror:
         import clip_finish
         by_name = {action.name: action for action in actions}
@@ -378,6 +389,15 @@ def make_enemy(enemy, arguments):
         for action in actions:
             if action.name in enemy.face_ahead:
                 print("FACED AHEAD {} {}".format(action.name, clip_finish.face_ahead(armature, action)), flush=True)
+    if enemy.settle:
+        import clip_finish
+        for action in actions:
+            if action.name in enemy.settle:
+                start, end = enemy.settle[action.name]
+                if start:
+                    clip_finish.settle_into(armature, action, share=start, at_start=True)
+                if end:
+                    clip_finish.settle_into(armature, action, share=end)
     if rig:
         # Every clip closes both hands around the hafts (the clips' own fingers hold props of other sizes)
         for action in actions:

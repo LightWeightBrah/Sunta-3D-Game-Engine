@@ -143,9 +143,10 @@ def grave_enemy(name, first_frame=None, last_frame=None, **settings):
 
 # The hollow knight: a dead man still walking in his armor - the zombie's shamble, idle sway and stumbles (Mixamo's
 # Scary Zombie Pack), his blows wild swipes of the sword and a one-handed combo; the knight's block and parry stay
-def sword_motion(name, **settings):
+def sword_motion(name, first_frame=None, last_frame=None, **settings):
     """A one-handed sword clip of Mesh2Motion's human base set (CC0, made facing ahead for games)"""
-    return MotionClip(enemies_generator.QUATERNIUS_BASE, rig=motion_retarget.QUATERNIUS, action=name, **settings)
+    return MotionClip(enemies_generator.QUATERNIUS_BASE, first_frame, last_frame, rig=motion_retarget.QUATERNIUS,
+                      action=name, **settings)
 
 
 HOLLOW = dict(ONE_HANDED)
@@ -161,14 +162,20 @@ HOLLOW.update({
     # blow on it showed nothing. These stand facing the foe: the guard stance, two cuts of a combo, a lunging thrust,
     # the block
     "Idle":           sword_motion("Idle_Sword"),
+    # (each cut is a clip of 11-13 frames ending with the blade raised, its recovery another: played on after it -
+    # the fourth review saw the knight freeze in a lunge with the sword cocked behind its head)
     "Attack_Light_1": sword_motion("Sword_Regular_A"),
+    "Recover_1":      sword_motion("Sword_Regular_A_Rec"),
     "Attack_Light_2": sword_motion("Sword_Regular_B"),
+    "Recover_2":      sword_motion("Sword_Regular_B_Rec"),
     # (the set's third cut spins the body round: the sword-and-shield pack's lunging overhead cut, the review's "OK")
     "Attack_Light_3": MotionClip("Mixamo/ProSwordShield/sword and shield attack (4).fbx"),
     "Attack_Heavy":   sword_motion("Sword_Attack", speed=0.85),
-    "Block":          sword_motion("Sword_Block"),
-    "Block_Impact":   sword_motion("Sword_Block"),
-    "Parry":          sword_motion("Sword_Block", speed=1.6),
+    # (the guard is up over its frames 6-18: the block holds that, slowly; the parry raises it quickly and is eased
+    # back into the stance)
+    "Block":          sword_motion("Sword_Block", 8, 18, speed=0.5),
+    "Block_Impact":   sword_motion("Sword_Block", 8, 18),
+    "Parry":          sword_motion("Sword_Block", 0, 14, speed=1.4),
     "Hit":            grave_enemy("HK_Hit"),
     "Parried":        grave_enemy("HK_Stumble", speed=0.8),
     "Death":          grave_enemy("HK_Death"),
@@ -270,8 +277,16 @@ for _character in CHARACTERS:
         _character.reverse = ("Walk_Back",)
         _character.mirror = {"Strafe_Right": "Strafe_Left"}
         _character.face_ahead = CASTER_BLOWS
+        # (the fourth review: the magic pack's blows start and end in its fencer's stance, the Idle stands square)
+        _character.settle = {name: (0.2, 0.25) for name in CASTER_BLOWS + ("Parried",)}
+        # (its third blow strikes at once: eased in only briefly, not to damp the strike)
+        _character.settle["Attack_Light_3"] = (0.05, 0.25)
     if _character.name in ("hollow_knight", "court_knight"):
-        _character.turn_ahead = SIDE_ON
+        # (the fourth review: the lunging third cut stood side-on throughout)
+        _character.turn_ahead = SIDE_ON + ("Attack_Light_3",)
+        _character.append = {"Attack_Light_1": "Recover_1", "Attack_Light_2": "Recover_2"}
+        _character.settle = {"Attack_Light_1": (0.15, 0.2), "Attack_Light_2": (0.15, 0.2), "Attack_Light_3": (0.2, 0.25),
+                             "Parry": (0.0, 0.4)}
     if _character.name == "chain_warden":
         _character.across = GUARD
         _character.across_keys = {"Parry": [(0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)]}
@@ -281,10 +296,13 @@ for _character in CHARACTERS:
     if _character.name == "chain_warden":
         _character.unspin = ("Attack_Light_1", "Attack_Light_2", "Attack_Light_3", "Attack_Heavy")
         _character.recoil = {"Block_Impact": (-24.0, 0.1, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0)))}
+        # (the fourth review: the great spinning blow ended turned away - it still spins, eased back into his guard;
+        # easing its start damped the spin's strike)
+        _character.settle = {"Attack_Heavy_2": (0.0, 0.3)}
     if _character.name in ("hollow_knight", "court_knight"):
         # (Mesh2Motion's cuts turn the body with the swing and back: each starts and ends facing the foe)
         _character.face_ahead = ("Attack_Light_1", "Attack_Light_2", "Attack_Heavy")
-        _character.recoil = {"Block_Impact": (-24.0, 0.1, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0)))}
+        _character.recoil = {"Block_Impact": (-32.0, 0.12, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0)))}
     if _character.name == "obsidian_golem":
         _character.unspin = ("Attack_Light_1", "Attack_Light_2")
         # (the third review: its walk back was the walk forward - the mutant pack has no other: played backwards)
@@ -325,15 +343,19 @@ KING_FINISHED = finish_character.FinishedCharacter(
     # (the diagonal cut's wind-up turns his back to the enemy: it starts and ends facing ahead)
     face_ahead=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running"),
     # (and its turn held within ~75 degrees in the middle: no whole turns to take out, the arms keep their swing)
-    unspin=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running"),
+    # (the fourth review: the dodge back turned him side-on mid-hop - held within ~55 degrees of ahead)
+    unspin=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running", "Backstep"),
     # (the third review: rising from the grave shrine ended with the sword in one fist across his hips - eased into
     # his guard over the last 40%)
-    settle={"Stand_Up": 0.4},
+    # (the fourth review: the light cuts ended cocked, the blade level behind his shoulder, and snapped into guard -
+    # their recoveries eased into it over the last 30%)
+    settle={"Stand_Up": 0.4, "Attack_Light_1": 0.3, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3},
     lean=("Attack_Heavy", "Riposte"),
     across=("Block", "Block_Impact", "Parry"),
-    across_keys={"Parry": [(0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)]},
+    # (the fourth review: the parry held the block's pose for half the clip - a snap across and back)
+    across_keys={"Parry": [(0.0, 0.0), (0.25, 1.0), (0.4, 1.0), (0.75, 0.0), (1.0, 0.0)]},
     recoil={"Block_Impact": (-16.0, 0.07, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0))),
-            "Parry": (6.0, 0.04, ((0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)))})
+            "Parry": (6.0, 0.04, ((0.0, 0.0), (0.25, 1.0), (0.4, 1.0), (0.75, 0.0), (1.0, 0.0)))})
 
 
 def main():

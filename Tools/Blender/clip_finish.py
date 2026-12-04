@@ -773,10 +773,11 @@ def mirror(armature, source, target):
     return round(mismatch, 3), round(turned, 1)
 
 
-def settle_into(armature, action, reference="Idle", share=0.3, root="Hips"):
+def settle_into(armature, action, reference="Idle", share=0.3, root="Hips", at_start=False):
     """The clip's last 'share' eased into the reference's first pose, every bone (and the root's place): a clip that
     ends elsewhere (rising from a bonfire with the sword in one fist across the hips) no longer snaps into the stance
-    the game blends to next. Smoothstep weights, the motion before untouched"""
+    the game blends to next. Smoothstep weights, the motion before untouched. 'at_start': the first 'share' eased out
+    of that pose instead (a blow that starts from another stance)"""
     scene = bpy.context.scene
     bones = armature.pose.bones
     armature.animation_data.action = bpy.data.actions[reference]
@@ -784,13 +785,16 @@ def settle_into(armature, action, reference="Idle", share=0.3, root="Hips"):
     target = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}
     armature.animation_data.action = action
     first, last = (int(f) for f in action.frame_range)
-    start = last - max(1, int(round((last - first) * share)))
+    span = max(1, int(round((last - first) * share)))
+    start, end = (first, first + span) if at_start else (last - span, last)
     frames = []
-    for frame in range(start, last + 1):
+    for frame in range(start, end + 1):
         scene.frame_set(frame)
         frames.append((frame, {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}))
     for frame, pose in frames:
-        t = (frame - start) / max(1, last - start)
+        t = (frame - start) / max(1, end - start)
+        if at_start:
+            t = 1.0 - t
         weight = t * t * (3.0 - 2.0 * t)
         for bone in bones:
             rotation, location = pose[bone.name]
@@ -803,3 +807,20 @@ def settle_into(armature, action, reference="Idle", share=0.3, root="Hips"):
             if bone.name == root or location.length > 1e-6 or goal_location.length > 1e-6:
                 bone.location = location.lerp(goal_location, weight)
                 bone.keyframe_insert("location", frame=frame)
+
+
+def append_clip(action, extra):
+    """'extra' played on after 'action' (Mesh2Motion's cuts end with the blade raised: their recovery is a clip of its
+    own), its keys moved to start a frame after the action's last"""
+    first, last = action.frame_range
+    offset = last + 1 - extra.frame_range[0]
+    curves = {(c.data_path, c.array_index): c for c in channel_curves(action)}
+    bag = action.layers[0].strips[0].channelbags[0]
+    for curve in channel_curves(extra):
+        target = curves.get((curve.data_path, curve.array_index))
+        if target is None:
+            target = bag.fcurves.new(curve.data_path, index=curve.array_index)
+        for key in curve.keyframe_points:
+            target.keyframe_points.insert(key.co.x + offset, key.co.y, options={"FAST"})
+        target.update()
+    action.frame_range = (first, last + 1 + extra.frame_range[1] - extra.frame_range[0])

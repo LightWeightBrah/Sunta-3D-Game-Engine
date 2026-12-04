@@ -8275,14 +8275,14 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.33,
-      "hit_to": 0.6,
+      "hit_from": 0.2,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.35,
-      "hit_to": 0.6,
+      "hit_from": 0.18,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
@@ -18846,14 +18846,14 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.33,
-      "hit_to": 0.6,
+      "hit_from": 0.2,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.35,
-      "hit_to": 0.6,
+      "hit_from": 0.18,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
@@ -19163,14 +19163,14 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.33,
-      "hit_to": 0.6,
+      "hit_from": 0.2,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.35,
-      "hit_to": 0.6,
+      "hit_from": 0.18,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
@@ -19770,14 +19770,14 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.33,
-      "hit_to": 0.6,
+      "hit_from": 0.2,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.35,
-      "hit_to": 0.6,
+      "hit_from": 0.18,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
@@ -20372,14 +20372,14 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.33,
-      "hit_to": 0.6,
+      "hit_from": 0.2,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.35,
-      "hit_to": 0.6,
+      "hit_from": 0.18,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
@@ -20694,14 +20694,14 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.33,
-      "hit_to": 0.6,
+      "hit_from": 0.2,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.35,
-      "hit_to": 0.6,
+      "hit_from": 0.18,
+      "hit_to": 0.33,
       "damage_multiplier": 1.0
      },
      {

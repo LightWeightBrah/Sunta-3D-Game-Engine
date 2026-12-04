@@ -180,7 +180,7 @@
       "blade_deepest_cm": 1.2,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 44,
+      "wrist_bend_left_deg": 42,
       "wrist_bend_right_deg": 66
     }
   },
@@ -234,7 +234,7 @@
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
       "wrist_bend_left_deg": 65,
-      "wrist_bend_right_deg": 82
+      "wrist_bend_right_deg": 81
     }
   },
   "Attack_Heavy": {
@@ -420,6 +420,16 @@
       "wrist_bend_left_deg": 38,
       "wrist_bend_right_deg": 43
     },
+    "unspin": [
+      [
+        31,
+        28
+      ],
+      [
+        43,
+        36
+      ]
+    ],
     "stuck": [],
     "after": {
       "frames": 67,
@@ -497,7 +507,7 @@
       "blade_deepest_cm": 0.0,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 16,
+      "wrist_bend_left_deg": 13,
       "wrist_bend_right_deg": 52
     }
   },

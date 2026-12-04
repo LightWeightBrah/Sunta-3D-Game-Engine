@@ -100,8 +100,9 @@ CULTIST_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.5, "hit_to": 0.72
 HOLLOW_WINDOWS = {"light_hit_from": 0.33, "light_hit_to": 0.56, "heavy_hit_from": 0.46, "heavy_hit_to": 0.8}
 # (2026-12-04: Mesh2Motion's one-handed sword cuts and thrust, the third a lunging cut - STRIKE lines of
 # characters_generator.py, narrowed to the cut seen in the frames: the measure caught the wind-up and the follow-through)
-HOLLOW_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.33, "hit_to": 0.6, "damage_multiplier": 1.0},
-                {"animation": "Attack_Light_2", "hit_from": 0.35, "hit_to": 0.6, "damage_multiplier": 1.0},
+# (the cuts are played on into their recoveries: the cut is the first third of each clip)
+HOLLOW_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.2, "hit_to": 0.33, "damage_multiplier": 1.0},
+                {"animation": "Attack_Light_2", "hit_from": 0.18, "hit_to": 0.33, "damage_multiplier": 1.0},
                 {"animation": "Attack_Light_3", "hit_from": 0.25, "hit_to": 0.5, "damage_multiplier": 1.1},
                 {"animation": "Attack_Heavy", "hit_from": 0.22, "hit_to": 0.36, "damage_multiplier": 1.0}]
 
