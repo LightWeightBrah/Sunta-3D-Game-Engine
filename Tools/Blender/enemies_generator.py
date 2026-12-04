@@ -34,6 +34,7 @@ import held_item_check  # noqa: E402
 import strike_windows  # noqa: E402
 import knight_generator  # noqa: E402
 import motion_retarget  # noqa: E402
+import root_motion  # noqa: E402
 from hand_pinning import HandPin  # noqa: E402
 from motion_retarget import MotionClip  # noqa: E402
 from sunta_blender import (clear_scene, export_gltf, place_preview_camera, render_hand_closeups,  # noqa: E402
@@ -352,6 +353,7 @@ def make_enemy(enemy, arguments):
         import clip_finish
         by_name = {action.name: action for action in actions}
         for name, extra in enemy.append.items():
+            root_motion.append(by_name[name], by_name[extra])
             clip_finish.append_clip(by_name[name], by_name[extra])
             print("APPENDED {} to {}".format(extra, name), flush=True)
         for extra in set(enemy.append.values()):
@@ -439,6 +441,9 @@ def make_enemy(enemy, arguments):
     reach = weapon.length * (1.0 - weapon.grip)
     strike_windows.print_strike_windows(armature, weapon_bone, held[0][2], reach, actions)
     strike_windows.print_stride_speeds(armature, actions)
+    if root_motion.ENABLED:
+        root_motion.write_root_file(armature, actions, os.path.join(out_folder, enemy.name + "_root.json"),
+                                    bpy.context.scene.render.fps)
     knight_generator.reset_to_rest_pose(armature)
     export_gltf(os.path.join(out_folder, enemy.name + ".gltf"), [armature, body], with_animations=True)
 

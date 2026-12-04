@@ -817,6 +817,9 @@ def append_clip(action, extra):
     curves = {(c.data_path, c.array_index): c for c in channel_curves(action)}
     bag = action.layers[0].strips[0].channelbags[0]
     for curve in channel_curves(extra):
+        # (the root curves go on from where the action's end: root_motion.append, called before)
+        if curve.data_path.startswith('["root_'):
+            continue
         target = curves.get((curve.data_path, curve.array_index))
         if target is None:
             target = bag.fcurves.new(curve.data_path, index=curve.array_index)

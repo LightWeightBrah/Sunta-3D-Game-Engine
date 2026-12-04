@@ -419,6 +419,9 @@ void Scene::Update()
 	{
 		FollowCameraSystem::Update(entityManager, EngineTime::deltaTime, lookDelta);
 
+		// After the follow camera: a test's review camera replaces it, and the test's per-frame record sees the final pose
+		TestBot::AfterFrame(entityManager, isCutscene);
+
 		// After the follow camera: during a cutscene its camera wins
 		CutsceneSystem::Update(entityManager, EngineTime::deltaTime);
 	}

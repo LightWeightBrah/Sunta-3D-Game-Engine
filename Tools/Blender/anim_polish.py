@@ -11,6 +11,8 @@ hips' location linearly) and returns it with the phases found. Used by anim_lab.
 """
 
 import bpy
+
+import root_motion
 import numpy
 from mathutils import Quaternion, Vector
 
@@ -86,6 +88,7 @@ def polish(armature, action, fps=30, **timing):
             if bone.parent is None:
                 bone.location = locations[k][bone.name].lerp(locations[k + 1][bone.name], f)
                 bone.keyframe_insert("location", frame=frame)
+    root_motion.carry_over(action, polished, timeline)
     info = {"strike": (start, end), "top_speed_m_s": round(top_speed, 1), "frames": (len(rotations), len(timeline))}
     print(f"[anim_polish] {action.name}: strike frames {start}-{end}, tip {top_speed:.1f} m/s, "
           f"{len(rotations)} -> {len(timeline)} frames", flush=True)

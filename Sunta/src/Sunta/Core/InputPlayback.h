@@ -18,10 +18,12 @@ namespace Sunta
 	//   look DX DY [SECONDS]         move the mouse by DX, DY pixels (spread over SECONDS)
 	//   every STEP UNTIL COMMAND...  repeat COMMAND every STEP seconds until the time UNTIL
 	//   shot NAME                    save the frame as NAME.png in SUNTA_TEST_OUT (default: the working folder)
+	//   burst NAME SECONDS           save every frame for SECONDS as NAME_000.png, NAME_001.png...
 	//   log TEXT                     write TEXT to the log (marks a moment in the combat log)
 	//   fps [LABEL]                  log the frames since the last fps: average FPS and the slowest frame (ms)
 	//   quit                         close the game
 	// Other commands go to the handler set with SetCommandHandler (the gameplay test bot: lockon, approach, fight)
+	// Every command of both, with its full syntax: the comment at the top of InputPlayback.cpp
 	class InputPlayback
 	{
 	public:

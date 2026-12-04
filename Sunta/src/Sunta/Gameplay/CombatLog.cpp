@@ -2,7 +2,11 @@
 #include "CombatLog.h"
 
 #include "CharacterActionsComponent.h"
+#include "CharacterControllerSystem.h"
+#include "EnemyComponent.h"
+#include "EnemyStateMachine.h"
 #include "EntityName.h"
+#include "Scene/EntityHierarchy.h"
 #include "Core/InputPlayback.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
@@ -217,6 +221,165 @@ void CombatLog::Trace(EntityManager& entityManager, unsigned int ownerID, unsign
 	file << std::fixed << std::setprecision(3) << now << ",trace," << GetEntityName(entityManager, ownerID) << ","
 		 << actions->currentAnimation << "," << GetEntityName(entityManager, weaponID) << "," << progress << ","
 		 << (weapon.center.y - owner.y) << "," << glm::dot(weapon.center - owner, forward) << "," << (isInHitWindow ? 1 : 0) << '\n';
+}
+
+namespace
+{
+
+const char* ActionName(CharacterAction action)
+{
+	switch (action)
+	{
+		case CharacterAction::None:        return "None";
+		case CharacterAction::Roll:        return "Roll";
+		case CharacterAction::Backstep:    return "Backstep";
+		case CharacterAction::LightAttack: return "LightAttack";
+		case CharacterAction::HeavyAttack: return "HeavyAttack";
+		case CharacterAction::LeapAttack:  return "LeapAttack";
+		case CharacterAction::HitReaction: return "HitReaction";
+		case CharacterAction::Death:       return "Death";
+		case CharacterAction::Rest:        return "Rest";
+		case CharacterAction::StandUp:     return "StandUp";
+		case CharacterAction::Block:       return "Block";
+		case CharacterAction::BlockImpact: return "BlockImpact";
+		case CharacterAction::Parry:       return "Parry";
+		case CharacterAction::Parried:     return "Parried";
+		case CharacterAction::Special:     return "Special";
+		case CharacterAction::UseItem:     return "UseItem";
+		case CharacterAction::Cast:        return "Cast";
+		case CharacterAction::Jump:        return "Jump";
+		case CharacterAction::JumpAttack:  return "JumpAttack";
+	}
+	return "?";
+}
+
+// The hips bone of a model (the root of the body's motion), by the names rigs give it; "" when it has none.
+// Found once per model
+const std::string& FindHipsBone(const Model& model)
+{
+	static std::unordered_map<const Model*, std::string> found;
+	if (auto it = found.find(&model); it != found.end())
+		return it->second;
+
+	std::string hips;
+	for (const char* name : { "Hips", "mixamorig:Hips", "mixamorig_Hips", "pelvis", "Pelvis", "DEF-hips", "hips" })
+		if (std::find(model.GetNodeNames().begin(), model.GetNodeNames().end(), name) != model.GetNodeNames().end())
+		{
+			hips = name;
+			break;
+		}
+	// (otherwise the first node whose name holds "hips" or "pelvis", whatever the case)
+	if (hips.empty())
+		for (const std::string& name : model.GetNodeNames())
+		{
+			std::string lower = name;
+			std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+			if (lower.find("hips") != std::string::npos || lower.find("pelvis") != std::string::npos)
+			{
+				hips = name;
+				break;
+			}
+		}
+	return found[&model] = hips;
+}
+
+// The clip each character played last, and the one before it (the clip a cross-fade comes from)
+struct ClipHistory
+{
+	std::string current;
+	std::string previous;
+};
+std::unordered_map<unsigned int, ClipHistory> clipHistories;
+bool areFrameColumnsWritten = false;
+
+void WriteFrameState(EntityManager& entityManager, unsigned int entityID, const AnimatorComponent& animatorComponent)
+{
+	const WorldMatrixComponent* world = entityManager.GetComponent<WorldMatrixComponent>(entityID);
+	if (!world)
+		return;
+
+	const glm::vec3 position = glm::vec3(world->matrix[3]);
+	glm::vec3		forward	 = -glm::vec3(world->matrix[2]); // an entity looks along -Z
+	forward.y = 0.0f;
+	forward = glm::length(forward) > 0.0001f ? glm::normalize(forward) : glm::vec3(0.0f, 0.0f, -1.0f);
+	const glm::vec3 right = glm::normalize(glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f)));
+	// (the yaw of the Transform's rotation: 0 looks along -Z, 90 along -X)
+	const float yawDegrees = glm::degrees(std::atan2(-forward.x, -forward.z));
+
+	ClipHistory& history = clipHistories[entityID];
+	if (animatorComponent.currentAnimationName != history.current)
+	{
+		history.previous = history.current;
+		history.current	 = animatorComponent.currentAnimationName;
+	}
+
+	std::string action = "-";
+	if (const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID))
+		action = ActionName(actions->currentAction);
+	std::string enemyState = "-";
+	if (const EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(entityID); enemy && enemy->stateMachine)
+		enemyState = enemy->stateMachine->GetCurrentStateName();
+
+	// The hips in the world, and against the character's place in its own directions
+	glm::vec3 hips(0.0f), hipsLocal(0.0f);
+	bool hasHips = false;
+	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID);
+	if (model && model->modelData && model->modelData->model)
+	{
+		const std::string& hipsBone = FindHipsBone(*model->modelData->model);
+		glm::mat4 hipsTransform;
+		if (!hipsBone.empty() && EntityHierarchy::TryGetBoneWorldTransform(entityManager, entityID, hipsBone, hipsTransform))
+		{
+			hasHips = true;
+			hips	= glm::vec3(hipsTransform[3]);
+			const glm::vec3 offset = hips - position;
+			hipsLocal = { glm::dot(offset, forward), glm::dot(offset, right), offset.y };
+		}
+	}
+
+	const Animator& animator = animatorComponent.animator;
+	file << std::fixed << std::setprecision(3) << now << ",frame," << GetEntityName(entityManager, entityID) << ","
+		 << position.x << "," << position.y << "," << position.z << "," << std::setprecision(1) << yawDegrees << ","
+		 << action << "," << enemyState << "," << (history.current.empty() ? "-" : history.current) << ","
+		 << std::setprecision(3) << animator.GetClipSeconds() << "," << animator.GetProgress() << ","
+		 << (animator.IsCrossFading() && !history.previous.empty() ? history.previous : "-") << "," << animator.GetCrossFade() << ",";
+	if (hasHips)
+		file << hips.x << "," << hips.y << "," << hips.z << "," << hipsLocal.x << "," << hipsLocal.y << "," << hipsLocal.z << "\n";
+	else
+		file << "-,-,-,-,-,-\n";
+}
+
+}
+
+void CombatLog::WriteFrameStates(EntityManager& entityManager, float withinMeters)
+{
+	if (!IsOn() || !file)
+		return;
+
+	if (!areFrameColumnsWritten)
+	{
+		areFrameColumnsWritten = true;
+		file << "time,frame_columns,entity,x,y,z,yaw_deg,action,enemy_state,clip,clip_s,clip_progress,prev_clip,"
+				"crossfade,hips_x,hips_y,hips_z,hips_forward,hips_right,hips_up\n";
+	}
+
+	unsigned int playerID = 0;
+	if (!CharacterControllerSystem::TryFindPlayer(entityManager, playerID))
+		return;
+	const glm::vec3 player = PositionOf(entityManager, playerID);
+
+	if (const AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(playerID))
+		WriteFrameState(entityManager, playerID, *animator);
+
+	for (EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
+	{
+		const unsigned int enemyID = entityManager.GetEntityIDForComponent(enemy);
+		const AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(enemyID);
+		if (enemy.isDormant || !animator || glm::length(PositionOf(entityManager, enemyID) - player) > withinMeters)
+			continue;
+		WriteFrameState(entityManager, enemyID, *animator);
+	}
+	file.flush();
 }
 
 void CombatLog::Event(const std::string& text)

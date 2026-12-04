@@ -15,10 +15,16 @@ namespace Sunta
 	//   fight SECONDS [DIST] [free]  lock on, stay DIST (default 1.1) meters from the enemy and attack whenever it is
 	//                           in reach ("free": no lock, no walking - only the attacks)
 	//   where                   write the player's place and target to the combat log (each change of target is too)
+	//   place, enemyattack, calm, timescale, state, camera: for reviewing animations in a real fight
+	// Every command with its full syntax: the comment at the top of Core/InputPlayback.cpp
 	class TestBot
 	{
 	public:
 		// Every frame of play while an input script plays, before the character controller
 		static void Update(EntityManager& entityManager, float deltaTime);
+
+		// Every frame of play after the follow camera (before a cutscene's camera): the review camera ("camera") takes
+		// the camera's place, and "state on" writes every character's frame to the combat log (the pose is final now)
+		static void AfterFrame(EntityManager& entityManager, bool isCutscene);
 	};
 }

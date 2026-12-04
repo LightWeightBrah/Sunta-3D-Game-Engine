@@ -16,6 +16,8 @@ The raw Mixamo files are not committed (their license forbids sharing them), kni
 
 import math
 import os
+
+import root_motion  # noqa: E402
 from dataclasses import dataclass, field
 
 import bpy
@@ -465,15 +467,17 @@ def hips_sway_now(source, rig, character):
     return Vector(((now.x - rest.x) * scale, (now.y - rest.y) * scale, 0.0))
 
 
-def add_hips_sway(character, action, sways):
+def add_hips_sway(character, action, sways, as_is=False):
     """The hips' sway along the ground (hips_sway_now, per frame) added to their keys, the drift from the first frame
-    to the last taken out evenly (the clip neither travels nor jumps back at its end)"""
+    to the last taken out evenly (the clip neither travels nor jumps back at its end). 'as_is': the sways are already
+    offsets around the capsule (root_motion.split took the travel out)"""
     last = len(sways) - 1
     if last < 1:
         return
-    drift = sways[-1] - sways[0]
+    drift = Vector((0.0, 0.0, 0.0)) if as_is else sways[-1] - sways[0]
+    start = Vector((0.0, 0.0, 0.0)) if as_is else sways[0]
     to_local = world_rest_rotation(character, ROOT_BONE).inverted()
-    local = {frame: to_local @ (sway - sways[0] - drift * (frame / last)) for frame, sway in enumerate(sways)}
+    local = {frame: to_local @ (sway - start - drift * (frame / last)) for frame, sway in enumerate(sways)}
     data_path = 'pose.bones["{}"].location'.format(ROOT_BONE)
     for curve in [curve for curve in action_curves(action) if curve.data_path == data_path]:
         for point in curve.keyframe_points:
@@ -671,7 +675,12 @@ def retarget(character, clip, action, hand_frames=None):
         key_frame(character, rotations, offset, frame, previous_rotations)
 
     remove_source_armature(source, actions_before | {action})
-    if clip.hips_sway and not clip.keeps_facing:
+    # (a blow, a roll, a dodge: its travel along the ground goes into the root curves the engine moves the capsule by,
+    # the hips keep their quick sway around it - root_motion.py)
+    if root_motion.ENABLED and root_motion.is_travel_clip(action.name) and not clip.keeps_facing:
+        add_hips_sway(character, action, root_motion.split(character, action, sways, scene.render.fps / scene.render.fps_base),
+                      as_is=True)
+    elif clip.hips_sway and not clip.keeps_facing:
         add_hips_sway(character, action, sways)
     put_on_ground(character, action, frames)
     if clip.feet_on_ground:

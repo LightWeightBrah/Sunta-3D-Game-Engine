@@ -8,6 +8,7 @@
 #include "AnimationNames.h"
 #include "CharacterSoundsSystem.h"
 #include "Animation/Animation.h"
+#include "Animation/RootMotion.h"
 #include "EntityName.h"
 #include "GameplayMath.h"
 #include "LockOnSystem.h"
@@ -128,6 +129,7 @@ struct Character
 	AnimatorComponent*            animator           = nullptr;
 	AnimationMap*                 animations         = nullptr;
 	LockOnComponent*              lockOn             = nullptr;
+	const ModelData*              modelData          = nullptr;
 };
 
 // False when a part needed to act is missing (the reason is logged once by ReportProblemsBeforePlay)
@@ -145,6 +147,7 @@ bool TryGetCharacter(EntityManager& entityManager, CharacterActionsComponent& ac
 	outCharacter.animator           = entityManager.GetComponent<AnimatorComponent>(entityID);
 	outCharacter.animations         = (model && model->modelData) ? &model->modelData->animations : nullptr;
 	outCharacter.lockOn             = entityManager.GetComponent<LockOnComponent>(entityID);
+	outCharacter.modelData          = model ? model->modelData.get() : nullptr;
 
 	return outCharacter.controller && outCharacter.body && outCharacter.transform && outCharacter.animator && outCharacter.animations;
 }
@@ -376,11 +379,85 @@ float GetActionSpeed(const CharacterActionsComponent& actions, CharacterAction a
 	}
 }
 
+// ========== Root motion ==========
+
+float GetMoveSeconds(const Animation& animation, const MoveWindow& window);
+
+// The frame's time (MoveBody turns a clip's step into a speed)
+float FrameSeconds = 1.0f / 60.0f;
+
+// Where each character's clip was the frame before (the step is from there to where it is now)
+struct RootProgress
+{
+	std::string clip;
+	float       progress = 0.0f;
+};
+std::unordered_map<unsigned int, RootProgress>& RootProgressOf()
+{
+	static std::unordered_map<unsigned int, RootProgress> progress;
+	return progress;
+}
+
+// The actions whose clip carries the character (a leap, a jump and a knock-back stay the engine's own)
+bool UsesRootMotion(CharacterAction action)
+{
+	return action == CharacterAction::LightAttack || action == CharacterAction::HeavyAttack
+	    || action == CharacterAction::Roll || action == CharacterAction::Backstep;
+}
+
+// The clip's step this frame as a speed along the ground (false: the clip doesn't carry the character - see
+// RootMotion). The body stays on the capsule, the capsule takes the step: no lagging, leaping ahead or sliding back
+// (the user, 2026-12-04: "the position changes strangely, it goes forward or back too much" - the clips' steps were
+// left in the hips while the capsule went at a fixed speed over a fixed part of every clip)
+bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelocity)
+{
+	const CharacterActionsComponent& actions = *character.actions;
+	if (!character.modelData || !UsesRootMotion(actions.currentAction))
+		return false;
+	const RootCurve* curve = RootMotion::Find(character.modelData, actions.currentAnimation);
+	if (!curve)
+		return false;
+
+	RootProgress& last = RootProgressOf()[character.entityID];
+	if (last.clip != actions.currentAnimation || progress < last.progress)
+		last = { actions.currentAnimation, 0.0f };
+	const glm::vec2 step = curve->Sample(progress) - curve->Sample(last.progress);
+	last.progress = progress;
+
+	// A roll and a dodge go as far as the character's own settings say (rollSpeed / backstepSpeed over their old
+	// windows): the clip gives only how the travel goes over time - Mixamo's roll carried the king 6 m
+	float scale = 1.0f;
+	if (actions.currentAction == CharacterAction::Roll || actions.currentAction == CharacterAction::Backstep)
+	{
+		const MoveWindow& window = actions.currentAction == CharacterAction::Roll ? RollMove : BackstepMove;
+		const float speed = actions.currentAction == CharacterAction::Roll ? actions.rollSpeed : actions.backstepSpeed;
+		const float wanted = speed * GetMoveSeconds(character.animations->at(actions.currentAnimation), window);
+		const float travels = glm::length(curve->End());
+		if (travels > 0.3f)
+			scale = wanted / travels;
+	}
+
+	// A roll goes where it was aimed; the rest along the way the character faces (a dodge back steps back by itself)
+	const glm::vec3 forward = actions.currentAction == CharacterAction::Roll ? actions.actionDirection : GetFacingDirection(character);
+	const glm::vec3 right   = glm::normalize(glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f)));
+	const float size = character.transform->scale.y;
+	outVelocity = (forward * step.x + right * step.y) * (scale * size / glm::max(FrameSeconds, 1e-4f));
+
+	// A blow at a locked-on enemy further away still closes in (the lunge: what it adds over the usual step)
+	if ((actions.currentAction == CharacterAction::LightAttack || actions.currentAction == CharacterAction::HeavyAttack)
+	    && !actions.isRunningAttack && actions.currentAttackStepSpeed > actions.attackStepSpeed)
+		outVelocity += actions.actionDirection * ((actions.currentAttackStepSpeed - actions.attackStepSpeed) * GetMoveFactor(AttackStepMove, progress));
+	return true;
+}
+
 // Only the speed along the ground is set, falling stays in the hands of gravity
 void MoveBody(Character& character, float progress)
 {
 	const CharacterActionsComponent& actions = *character.actions;
-	const glm::vec3 velocity = actions.actionDirection * GetActionSpeed(actions, actions.currentAction, progress);
+	glm::vec3 velocity = actions.actionDirection * GetActionSpeed(actions, actions.currentAction, progress);
+	glm::vec3 rootVelocity;
+	if (TryGetRootVelocity(character, progress, rootVelocity))
+		velocity = rootVelocity;
 
 	character.body->velocity.x = velocity.x;
 	character.body->velocity.z = velocity.z;
@@ -1055,6 +1132,7 @@ void WarnAboutMissingAnimation(const std::string& entityName, const char* label,
 
 void CharacterActionsSystem::Update(EntityManager& entityManager, bool canUseMouse, float deltaTime)
 {
+	FrameSeconds = deltaTime;
 	for (CharacterActionsComponent& actions : entityManager.GetAllComponents<CharacterActionsComponent>())
 	{
 		Character character;

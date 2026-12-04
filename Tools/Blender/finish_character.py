@@ -22,6 +22,7 @@ import character_from_mesh
 import clip_finish
 import hand_pinning
 import motion_retarget
+import root_motion
 import strike_windows
 from sunta_blender import clear_scene, export_gltf
 
@@ -151,6 +152,8 @@ def make(character, out_root):
     with open(os.path.join(folder, character.name + "_clips.json"), "w", encoding="utf-8") as file:
         json.dump(report, file, indent=2)
 
+    if root_motion.ENABLED:
+        root_motion.write_root_file(armature, actions, os.path.join(folder, character.name + "_root.json"), FPS)
     armature.animation_data.action = None
     for pose in armature.pose.bones:
         pose.matrix_basis.identity()

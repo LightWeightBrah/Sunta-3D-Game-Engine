@@ -1,3 +1,46 @@
+// Every command of a test input script (SUNTA_INPUT_SCRIPT), in one place. One command per line:
+// "<seconds> <command> <arguments>", '#' starts a comment. Times count from the first frame, in game time: they follow
+// SUNTA_FIXED_DT and "timescale" (a script slowed down to 0.25 needs four times as many frames for one of its seconds).
+//
+// Played here (InputPlayback):
+//   down KEY / up KEY                press / release (KEY: W, Space, Shift, Ctrl, Enter, Esc, Tab, Up/Down/Left/Right,
+//                                    F1..F12, 0..9, A..Z, Mouse1/Mouse2/Mouse3)
+//   tap KEY                          press now, release next frame
+//   hold KEY SECONDS                 press now, release SECONDS later (default 0.5)
+//   look DX DY [SECONDS]             move the mouse by DX, DY pixels (spread over SECONDS)
+//   cursor X Y [SECONDS]             the editor GUI's pointer, window pixels from the top left (glides over SECONDS)
+//   every STEP UNTIL COMMAND ARGS    repeat COMMAND every STEP seconds from the line's time until UNTIL
+//   shot NAME                        save the frame as NAME.png in SUNTA_TEST_OUT (a repeated name gets _000, _001...)
+//   burst NAME SECONDS               save every frame for SECONDS: NAME_000.png, NAME_001.png... (with SUNTA_FIXED_DT
+//                                    and "timescale" a smooth slow-motion sequence of a blow)
+//   log TEXT                         write TEXT to the engine log
+//   fps [LABEL]                      log the frames since the last fps: average FPS and the slowest frame (ms)
+//   quit                             close the game (once every picture is written)
+//
+// Played by the gameplay test bot (Gameplay/TestBot.cpp). NAME is an entity's Tag, '_' for a space ("Hollow_Knight"):
+//   lockon / unlock                  keep the player locked on to the nearest enemy / drop the lock
+//   approach DIST SECONDS            walk to the locked enemy until DIST meters from it, for SECONDS
+//   fight SECONDS [DIST] [free]      stay DIST (1.1) meters from the enemy and attack whenever it is in reach
+//                                    ("free": no lock, no walking - only the attacks)
+//   deflect SECONDS                  raise the block just before every enemy blow that is coming
+//   teleport X Y Z                   put the player there (on a terrain, on its ground)
+//   where                            write the player's place, target and camera to the combat log
+//   freeze / unfreeze                every enemy dormant (hidden, thinks nothing) / awake again
+//   place NAME DX DZ [YAWDEG]        move NAME to the player + DX meters to the player's right and DZ ahead of
+//                                    the player, facing the player (or turned to the world yaw YAWDEG); wakes it
+//   enemyattack NAME ACTION [HOLD]   make the enemy NAME do ACTION now (light, heavy, leap, roll, backstep, parry,
+//                                    block, jump: as the Lua enemy:attack); asked every frame until it starts, or
+//                                    for HOLD seconds (a block lasts only while asked)
+//   calm NAME|all [off]              the enemy stays awake (watches, circles, blocks) but never attacks on its own
+//   timescale S                      the whole game (and the script's time) runs S times as fast (0.01..10)
+//   state on / state off             one "frame" row per frame per character near the player in combat_log.csv
+//                                    (position, yaw, action, enemy state, clip, clip time, cross-fade, Hips bone)
+//   camera side DIST [HEIGHT]        a review camera DIST meters to the side of the player and its target (locked
+//                                    one, or the nearest enemy within 6 m), at HEIGHT (1.2) m; the side is chosen
+//                                    when the command runs, the camera follows the middle of the two
+//   camera X Y Z TX TY TZ            a camera standing at X Y Z looking at TX TY TZ
+//   camera off                       the follow camera again (a cutscene's camera always wins)
+
 #include "SuntaPreCompiled.h"
 #include "InputPlayback.h"
 
@@ -66,6 +109,15 @@ InputPlayback::CommandHandler customHandler;
 std::vector<TimedCommand> waitingForHandler;
 std::vector<int>			heldKeys;
 std::unordered_set<std::string> sameFrameShots; // names already shot this frame
+
+// "burst NAME SECONDS": every frame is saved until 'until', numbered on from the last burst of the same name
+struct PendingBurst
+{
+	std::string name;
+	float		until = 0.0f;
+};
+std::vector<PendingBurst>			 bursts;
+std::unordered_map<std::string, int> burstFrames;
 
 // The pointer of the script ("cursor X Y [SECONDS]": window pixels from the top left), for the editor's GUI to read
 struct PendingCursor
@@ -193,6 +245,8 @@ void Run(const TimedCommand& c, float now)
 		std::snprintf(suffix, sizeof(suffix), "_%03d", use);
 		shotsToSave.push_back(use == 0 && !IsRepeated(name) ? name : name + suffix);
 	}
+	else if (c.command == "burst")
+		bursts.push_back({ c.argument.empty() ? "burst" : c.argument, now + ToFloat(c.argument2, 1.0f) });
 	else if (c.command == "cursor")
 	{
 		const glm::vec2 target{ ToFloat(c.argument, 0.0f), ToFloat(c.argument2, 0.0f) };
@@ -269,7 +323,9 @@ void Load(const std::string& path)
 		}
 
 		words >> c.argument;
-		if (c.command == "log")
+		// "camera X Y Z TX TY TZ" and "place NAME DX DZ YAW" have more words than three arguments: the bot gets the
+		// whole rest of the line in the first one
+		if (c.command == "log" || c.command == "camera" || c.command == "place")
 		{
 			std::string rest;
 			std::getline(words, rest);
@@ -336,6 +392,20 @@ void InputPlayback::Update(float now)
 	sameFrameShots.clear();
 	while (nextCommand < commands.size() && commands[nextCommand].time <= now)
 		Run(commands[nextCommand++], now);
+
+	// The bursts save this frame (the one their command ran in, too)
+	for (auto it = bursts.begin(); it != bursts.end();)
+	{
+		if (now > it->until)
+		{
+			it = bursts.erase(it);
+			continue;
+		}
+		char suffix[16];
+		std::snprintf(suffix, sizeof(suffix), "_%03d", burstFrames[it->name]++);
+		shotsToSave.push_back(it->name + suffix);
+		++it;
+	}
 
 	for (auto it = looks.begin(); it != looks.end();)
 	{

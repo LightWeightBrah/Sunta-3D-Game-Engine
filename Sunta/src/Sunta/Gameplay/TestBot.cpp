@@ -11,6 +11,11 @@
 #include "CharacterControllerComponent.h"
 #include "CharacterActionsComponent.h"
 #include "FollowCameraComponent.h"
+#include "CharacterControllerSystem.h"
+#include "CutsceneSystem.h"
+#include "EnemyContext.h"
+#include "EnemySystem.h"
+#include "Core/EngineTime.h"
 #include "Core/InputPlayback.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -42,6 +47,54 @@ bool  hasTeleport	 = false;
 bool  wantsWhere	 = false;
 unsigned int lastTargetID = 0;
 glm::vec3 teleportTo{ 0.0f };
+
+// ===== Reviewing animations in a real fight (the full syntax: the comment at the top of Core/InputPlayback.cpp) =====
+
+constexpr float StateWithinMeters	 = 25.0f; // "state on" writes the characters this near the player
+constexpr float SideTargetWithin	 = 6.0f;  // "camera side" frames the nearest enemy this near when nothing is locked on
+constexpr float LookAtBodyHeight	 = 1.0f;  // the review camera looks at this height above the feet (the middle of a body)
+constexpr float CalmCooldownSeconds	 = 5.0f;  // a calm enemy's attack cooldown never drops below this
+constexpr float ForcedAttackSeconds	 = 0.5f;  // "enemyattack" asks this long at most for the action to start
+
+enum class ReviewCamera { Off, Side, Fixed };
+
+ReviewCamera reviewCamera = ReviewCamera::Off;
+bool		 hasCameraCommand = false;
+std::string	 cameraCommand; // the words after "camera", read in AfterFrame (it knows the entities)
+glm::vec3	 sideDirection{ 1.0f, 0.0f, 0.0f }; // fixed when "camera side" runs
+float		 sideDistance = 4.0f;
+float		 sideHeight	  = 1.2f;
+unsigned int sideTargetID = 0; // 0: the camera frames the player alone
+glm::vec3	 fixedEye{ 0.0f };
+glm::vec3	 fixedLook{ 0.0f };
+
+bool writesStates = false;
+
+struct PlaceRequest
+{
+	std::string name;
+	float		right	 = 0.0f;
+	float		ahead	 = 0.0f;
+	bool		hasYaw	 = false;
+	float		yawDegrees = 0.0f;
+};
+std::vector<PlaceRequest> placeRequests;
+
+// "enemyattack": the action is asked for every frame until the enemy starts it (its own state may ask for another
+// thing in the same frame), or for the 'hold' seconds of a block
+struct AttackRequest
+{
+	std::string		name;
+	std::string		action;
+	float			holdSeconds = 0.0f;
+	unsigned int	entityID	= 0;
+	float			until		= -1.0f;
+};
+std::vector<AttackRequest> attackRequests;
+
+std::vector<std::pair<std::string, bool>> calmRequests; // name ("all": every enemy), calm or not
+std::unordered_set<unsigned int>		  calmEnemies;
+bool									  isEveryEnemyCalm = false;
 
 float ToFloat(const std::string& text, float fallback)
 {
@@ -76,6 +129,32 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 	}
 	else if (command == "deflect")
 		deflectUntil = now + ToFloat(a, 10.0f);
+	else if (command == "place")
+	{
+		// (the whole rest of the line: NAME DX DZ [YAWDEG])
+		std::istringstream words(a);
+		PlaceRequest	   request;
+		std::string		   right, ahead, yaw;
+		words >> request.name >> right >> ahead >> yaw;
+		request.right	   = ToFloat(right, 0.0f);
+		request.ahead	   = ToFloat(ahead, 2.0f);
+		request.hasYaw	   = !yaw.empty();
+		request.yawDegrees = ToFloat(yaw, 0.0f);
+		placeRequests.push_back(request);
+	}
+	else if (command == "enemyattack")
+		attackRequests.push_back({ a, b.empty() ? "light" : b, ToFloat(c, 0.0f) });
+	else if (command == "calm")
+		calmRequests.push_back({ a, b != "off" });
+	else if (command == "timescale")
+		EngineTime::timeScale = glm::clamp(ToFloat(a, 1.0f), 0.01f, 10.0f);
+	else if (command == "state")
+		writesStates = a != "off";
+	else if (command == "camera")
+	{
+		hasCameraCommand = true;
+		cameraCommand	 = a;
+	}
 	else if (command == "fight")
 	{
 		keepsLock		 = c != "free"; // "free": attack without locking on (the camera can look from aside)
@@ -189,6 +268,272 @@ bool IsBlowComing(EntityManager& entityManager, unsigned int playerID)
 	return false;
 }
 
+// An entity by its Tag; a script writes a space as '_' ("Hollow_Knight": the words of a line are split at spaces)
+bool TryFindByScriptName(EntityManager& entityManager, const std::string& name, unsigned int& outEntityID)
+{
+	if (TryFindEntityByName(entityManager, name, outEntityID))
+		return true;
+	std::string spaced = name;
+	std::replace(spaced.begin(), spaced.end(), '_', ' ');
+	if (spaced != name && TryFindEntityByName(entityManager, spaced, outEntityID))
+		return true;
+	SUNTA_ENGINE_LOG_WARNING("TestBot: no entity named '{0}'", name);
+	return false;
+}
+
+// Where an entity looks, on the ground (an entity looks along -Z)
+glm::vec3 ForwardOf(EntityManager& entityManager, unsigned int entityID)
+{
+	const WorldMatrixComponent* world = entityManager.GetComponent<WorldMatrixComponent>(entityID);
+	glm::vec3 forward = world ? -glm::vec3(world->matrix[2]) : glm::vec3(0.0f, 0.0f, -1.0f);
+	forward.y = 0.0f;
+	return glm::length(forward) > 0.0001f ? glm::normalize(forward) : glm::vec3(0.0f, 0.0f, -1.0f);
+}
+
+// The yaw of a Transform that looks along 'direction' (0 looks along -Z)
+float YawLookingAlong(const glm::vec3& direction)
+{
+	return glm::degrees(std::atan2(-direction.x, -direction.z));
+}
+
+// The action names of the Lua enemy:attack(...)
+CharacterAction ParseEnemyAction(const std::string& name)
+{
+	if (name == "heavy")    return CharacterAction::HeavyAttack;
+	if (name == "roll")     return CharacterAction::Roll;
+	if (name == "backstep") return CharacterAction::Backstep;
+	if (name == "parry")    return CharacterAction::Parry;
+	if (name == "leap")     return CharacterAction::LeapAttack;
+	if (name == "block")    return CharacterAction::Block;
+	if (name == "jump")     return CharacterAction::Jump;
+	return CharacterAction::LightAttack;
+}
+
+// "place": the enemy stands where the test wants to see it, awake, facing the player (or turned as asked), and makes
+// that place its home (it would walk back to the old one when it loses the player)
+void Place(EntityManager& entityManager, unsigned int playerID, const PlaceRequest& request)
+{
+	unsigned int entityID = 0;
+	if (!TryFindByScriptName(entityManager, request.name, entityID))
+		return;
+	TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
+	if (!transform)
+		return;
+
+	const glm::vec3 player	= PositionOf(entityManager, playerID);
+	const glm::vec3 forward = ForwardOf(entityManager, playerID);
+	const glm::vec3 right	= glm::normalize(glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f)));
+
+	glm::vec3 place = player + right * request.right + forward * request.ahead;
+	float ground = 0.0f;
+	if (TerrainSystem::TryGetHeight(entityManager, place.x, place.z, ground) && ground > place.y)
+		place.y = ground;
+
+	glm::vec3 toPlayer = player - place;
+	toPlayer.y = 0.0f;
+	const float yawDegrees = request.hasYaw ? request.yawDegrees
+		: (glm::length(toPlayer) > 0.001f ? YawLookingAlong(glm::normalize(toPlayer)) : transform->rotation.y);
+
+	transform->position			  = place;
+	transform->rotationQuaternion = glm::angleAxis(glm::radians(yawDegrees), glm::vec3(0.0f, 1.0f, 0.0f));
+	transform->SyncEulerFromQuaternion();
+	transform->isDirty			  = true;
+
+	if (CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(entityID))
+		controller->moveDirection = glm::vec3(0.0f);
+
+	if (EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(entityID))
+	{
+		if (enemy->isDormant)
+			EnemySystem::SetDormant(entityManager, entityID, false);
+		enemy->homePosition	  = place;
+		enemy->homeYawDegrees = yawDegrees;
+	}
+
+	CombatLog::Event("bot,placed " + request.name + " " + std::to_string(place.x) + " " + std::to_string(place.y) + " "
+		+ std::to_string(place.z) + " yaw " + std::to_string(yawDegrees));
+}
+
+// "enemyattack": asked through the enemy's own commands, as the Lua enemy:attack(...) does
+void KeepAskingForAttacks(EntityManager& entityManager)
+{
+	for (AttackRequest& request : attackRequests)
+	{
+		if (request.until < 0.0f)
+		{
+			if (!TryFindByScriptName(entityManager, request.name, request.entityID))
+				request.entityID = 0;
+			request.until = now + (request.holdSeconds > 0.0f ? request.holdSeconds : ForcedAttackSeconds);
+		}
+		else if (request.holdSeconds <= 0.0f)
+		{
+			// Started (asked once more it would chain the next blow of a combo): done
+			const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(request.entityID);
+			if (actions && actions->currentAction == ParseEnemyAction(request.action))
+				request.until = now;
+		}
+
+		if (request.entityID != 0 && now < request.until)
+		{
+			EnemyContext context(entityManager, request.entityID, 0.0f);
+			if (context.IsValid())
+				context.RequestAction(ParseEnemyAction(request.action));
+		}
+	}
+	attackRequests.erase(std::remove_if(attackRequests.begin(), attackRequests.end(),
+		[](const AttackRequest& request) { return request.until >= 0.0f && now >= request.until; }), attackRequests.end());
+}
+
+// "calm": awake, but never attacking on its own (its attack cooldown kept long). A forced "enemyattack" still works
+void KeepCalm(EntityManager& entityManager)
+{
+	for (const auto& [name, isCalm] : calmRequests)
+	{
+		if (name == "all")
+		{
+			isEveryEnemyCalm = isCalm;
+			if (!isCalm)
+				calmEnemies.clear();
+			continue;
+		}
+		unsigned int entityID = 0;
+		if (!TryFindByScriptName(entityManager, name, entityID))
+			continue;
+		if (isCalm)
+		{
+			calmEnemies.insert(entityID);
+			if (EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(entityID); enemy && enemy->isDormant)
+				EnemySystem::SetDormant(entityManager, entityID, false);
+		}
+		else
+			calmEnemies.erase(entityID);
+	}
+	calmRequests.clear();
+
+	for (EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
+		if (isEveryEnemyCalm || calmEnemies.count(entityManager.GetEntityIDForComponent(enemy)))
+			enemy.attackCooldownLeft = glm::max(enemy.attackCooldownLeft, CalmCooldownSeconds);
+}
+
+// "camera ...": read once the entities are known. The side of "camera side" is chosen now and kept
+void StartReviewCamera(EntityManager& entityManager)
+{
+	std::istringstream words(cameraCommand);
+	std::string first;
+	words >> first;
+
+	if (first == "off" || first.empty())
+	{
+		reviewCamera = ReviewCamera::Off;
+		return;
+	}
+
+	unsigned int playerID = 0;
+	if (!CharacterControllerSystem::TryFindPlayer(entityManager, playerID))
+		return;
+
+	if (first == "side")
+	{
+		std::string distance, height;
+		words >> distance >> height;
+		sideDistance = ToFloat(distance, 4.0f);
+		sideHeight	 = ToFloat(height, 1.2f);
+
+		// The locked target, or else the nearest enemy close by
+		const glm::vec3 player = PositionOf(entityManager, playerID);
+		sideTargetID = 0;
+		const LockOnComponent* lockOn = entityManager.GetComponent<LockOnComponent>(playerID);
+		if (lockOn && lockOn->hasTarget && IsAlive(entityManager, lockOn->targetEntityID))
+			sideTargetID = lockOn->targetEntityID;
+		else
+		{
+			float nearest = SideTargetWithin;
+			for (EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
+			{
+				const unsigned int enemyID = entityManager.GetEntityIDForComponent(enemy);
+				const float distanceToEnemy = glm::length(PositionOf(entityManager, enemyID) - player);
+				if (!enemy.isDormant && !enemy.isAlly && IsAlive(entityManager, enemyID) && distanceToEnemy < nearest)
+				{
+					nearest		 = distanceToEnemy;
+					sideTargetID = enemyID;
+				}
+			}
+		}
+
+		// Square to the line between the two (the player's right without a target)
+		glm::vec3 along = sideTargetID != 0 ? PositionOf(entityManager, sideTargetID) - player : ForwardOf(entityManager, playerID);
+		along.y = 0.0f;
+		along	= glm::length(along) > 0.001f ? glm::normalize(along) : glm::vec3(0.0f, 0.0f, -1.0f);
+		sideDirection = glm::normalize(glm::cross(along, glm::vec3(0.0f, 1.0f, 0.0f)));
+		reviewCamera  = ReviewCamera::Side;
+		CombatLog::Event("bot,camera side target " + (sideTargetID != 0 ? GetEntityName(entityManager, sideTargetID) : std::string("none")));
+		return;
+	}
+
+	// "camera X Y Z TX TY TZ"
+	std::string rest[5];
+	words >> rest[0] >> rest[1] >> rest[2] >> rest[3] >> rest[4];
+	fixedEye	 = { ToFloat(first, 0.0f), ToFloat(rest[0], 0.0f), ToFloat(rest[1], 0.0f) };
+	fixedLook	 = { ToFloat(rest[2], 0.0f), ToFloat(rest[3], 0.0f), ToFloat(rest[4], 0.0f) };
+	reviewCamera = ReviewCamera::Fixed;
+}
+
+// The camera the follow camera moves (the scene's camera) put where the review camera wants it
+void PlaceReviewCamera(EntityManager& entityManager)
+{
+	unsigned int playerID = 0;
+	if (!CharacterControllerSystem::TryFindPlayer(entityManager, playerID))
+		return;
+
+	glm::vec3 eye = fixedEye, look = fixedLook;
+	if (reviewCamera == ReviewCamera::Side)
+	{
+		// The middle of the two (the target gone or dead: the player alone)
+		glm::vec3 focus = PositionOf(entityManager, playerID);
+		if (sideTargetID != 0 && entityManager.IsAlive(sideTargetID) && IsAlive(entityManager, sideTargetID))
+			focus = 0.5f * (focus + PositionOf(entityManager, sideTargetID));
+		eye	 = focus + sideDirection * sideDistance + glm::vec3(0.0f, sideHeight, 0.0f);
+		look = focus + glm::vec3(0.0f, LookAtBodyHeight, 0.0f);
+	}
+
+	const glm::vec3 view = look - eye;
+	if (glm::length(view) < 0.001f)
+		return;
+	const glm::vec3 forward = glm::normalize(view);
+	// (straight up or down has no right: a tiny tilt)
+	const glm::vec3 right = glm::length(glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f))) > 0.001f
+		? glm::normalize(glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f))) : glm::vec3(1.0f, 0.0f, 0.0f);
+	const glm::vec3 up = glm::cross(right, forward);
+
+	for (FollowCameraComponent& follow : entityManager.GetAllComponents<FollowCameraComponent>())
+	{
+		TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityManager.GetEntityIDForComponent(follow));
+		if (!transform)
+			continue;
+		transform->position			  = eye;
+		transform->rotationQuaternion = glm::quat_cast(glm::mat3(right, up, -forward)); // a camera looks along -Z
+		transform->SyncEulerFromQuaternion();
+		transform->isDirty			  = true;
+	}
+}
+
+}
+
+void TestBot::AfterFrame(EntityManager& entityManager, bool isCutscene)
+{
+	if (!InputPlayback::IsActive())
+		return;
+
+	if (hasCameraCommand)
+	{
+		hasCameraCommand = false;
+		StartReviewCamera(entityManager);
+	}
+	if (reviewCamera != ReviewCamera::Off && !isCutscene)
+		PlaceReviewCamera(entityManager);
+
+	if (writesStates)
+		CombatLog::WriteFrameStates(entityManager, StateWithinMeters);
 }
 
 void TestBot::Update(EntityManager& entityManager, float deltaTime)
@@ -220,6 +565,14 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 	LockOnComponent* lockOn	  = FindPlayerLockOn(entityManager, playerID);
 	if (!lockOn)
 		return;
+
+	// Before the enemies think: a placed enemy starts from its new place, a forced attack is asked before the enemy's
+	// own state asks for something else
+	for (const PlaceRequest& request : placeRequests)
+		Place(entityManager, playerID, request);
+	placeRequests.clear();
+	KeepCalm(entityManager);
+	KeepAskingForAttacks(entityManager);
 
 	if (hasTeleport)
 	{

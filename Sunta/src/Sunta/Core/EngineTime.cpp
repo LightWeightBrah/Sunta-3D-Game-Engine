@@ -8,6 +8,7 @@ namespace Sunta
 {
 	float EngineTime::deltaTime = 0.0f;
 	float EngineTime::lastFrame = 0.0f;
+	float EngineTime::timeScale = 1.0f;
 	
 	void EngineTime::Update()
 	{
@@ -26,5 +27,7 @@ namespace Sunta
 		}();
 		if (fixedStep > 0.0f)
 			deltaTime = fixedStep;
+
+		deltaTime *= timeScale;
 	}
 }

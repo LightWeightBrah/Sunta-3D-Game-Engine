@@ -24,10 +24,13 @@ import enemies_generator  # noqa: E402
 import finish_character  # noqa: E402
 from enemies_generator import Enemy, Weapon, TWO_HANDED, ONE_HANDED  # noqa: E402
 import motion_retarget  # noqa: E402
+import root_motion  # noqa: E402
 from motion_retarget import MotionClip  # noqa: E402
 
 # The models of this game live in their own folder
 enemies_generator.ENEMIES_FOLDER = os.path.join(BLENDER, "Generated", "GraveCrown")
+# The blows, rolls and dodges carry the character by root motion (root_motion.py: <name>_root.json beside each model)
+root_motion.ENABLED = True
 
 GREAT_SWORD = "Mixamo/GreatSword/great sword "
 

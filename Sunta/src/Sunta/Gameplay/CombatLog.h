@@ -31,6 +31,12 @@ namespace Sunta
 		static void Trace(EntityManager& entityManager, unsigned int ownerID, unsigned int weaponID, const OBB& weapon,
 			float progress, bool isInHitWindow);
 
+		// One "frame" row for each character with an Animator within 'withinMeters' of the player (the player too): where
+		// it is and faces, what it does, which clip plays where and how it blends, and where its Hips bone is (in the
+		// world and against the character's own place: forward, right, up) - an animation that walks the body off its
+		// capsule shows there. Columns in the "frame_columns" row written before the first one (test bot "state on")
+		static void WriteFrameStates(EntityManager& entityManager, float withinMeters);
+
 		// A free-form event line (phase changes, spells, deaths)
 		static void Event(const std::string& text);
 

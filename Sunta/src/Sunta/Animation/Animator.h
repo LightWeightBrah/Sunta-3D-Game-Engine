@@ -136,6 +136,20 @@ namespace Sunta
 	    // Where a node of the model is right now, in the space of the model (index from Model::TryGetNodeIndex)
 	    bool  TryGetNodeModelTransform(unsigned int nodeIndex, glm::mat4& outTransform) const;
 
+	    // While CrossFadeTo fades the old animation out: true, and how far the fade is (0 = only the old one, 1 = only
+	    // the new one, eased). Without a fade GetCrossFade is 1 (tests write it to tell a blend from a cut)
+	    bool  IsCrossFading() const { return previousAnimation != nullptr; }
+	    float GetCrossFade () const { return previousAnimation ? GetBlendFactor() : 1.0f; }
+
+	    // Where the current animation is, in seconds from its start (a clip without its ticks per second plays 25 of them)
+	    float GetClipSeconds() const
+	    {
+	        if (!currentAnimation)
+	            return 0.0f;
+	        const float ticksPerSecond = currentAnimation->GetTicksPerSecond() != 0.0f ? currentAnimation->GetTicksPerSecond() : 25.0f;
+	        return currentTime / ticksPerSecond;
+	    }
+
 	private:
 	    void      CalculatePose            ();
 	    void      AdvanceBlend             (float deltaTime);
