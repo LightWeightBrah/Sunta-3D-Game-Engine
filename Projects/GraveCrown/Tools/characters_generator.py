@@ -326,6 +326,9 @@ KING_FINISHED = finish_character.FinishedCharacter(
     face_ahead=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running"),
     # (and its turn held within ~75 degrees in the middle: no whole turns to take out, the arms keep their swing)
     unspin=("Attack_Light_1", "Attack_Heavy_2", "Attack_Running"),
+    # (the third review: rising from the grave shrine ended with the sword in one fist across his hips - eased into
+    # his guard over the last 40%)
+    settle={"Stand_Up": 0.4},
     lean=("Attack_Heavy", "Riposte"),
     across=("Block", "Block_Impact", "Parry"),
     across_keys={"Parry": [(0.0, 0.0), (0.3, 1.0), (0.65, 1.0), (1.0, 0.0)]},

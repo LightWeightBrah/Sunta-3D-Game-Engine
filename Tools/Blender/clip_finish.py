@@ -772,3 +772,34 @@ def mirror(armature, source, target):
             bone.keyframe_insert("location", frame=frame)
     return round(mismatch, 3), round(turned, 1)
 
+
+def settle_into(armature, action, reference="Idle", share=0.3, root="Hips"):
+    """The clip's last 'share' eased into the reference's first pose, every bone (and the root's place): a clip that
+    ends elsewhere (rising from a bonfire with the sword in one fist across the hips) no longer snaps into the stance
+    the game blends to next. Smoothstep weights, the motion before untouched"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    armature.animation_data.action = bpy.data.actions[reference]
+    scene.frame_set(int(bpy.data.actions[reference].frame_range[0]))
+    target = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    start = last - max(1, int(round((last - first) * share)))
+    frames = []
+    for frame in range(start, last + 1):
+        scene.frame_set(frame)
+        frames.append((frame, {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}))
+    for frame, pose in frames:
+        t = (frame - start) / max(1, last - start)
+        weight = t * t * (3.0 - 2.0 * t)
+        for bone in bones:
+            rotation, location = pose[bone.name]
+            goal_rotation, goal_location = target[bone.name]
+            if rotation.dot(goal_rotation) < 0.0:
+                goal_rotation = -goal_rotation
+            bone.rotation_mode = "QUATERNION"
+            bone.rotation_quaternion = rotation.slerp(goal_rotation, weight)
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+            if bone.name == root or location.length > 1e-6 or goal_location.length > 1e-6:
+                bone.location = location.lerp(goal_location, weight)
+                bone.keyframe_insert("location", frame=frame)

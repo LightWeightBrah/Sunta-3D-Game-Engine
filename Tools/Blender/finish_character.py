@@ -50,6 +50,7 @@ class FinishedCharacter:
     face_ahead: tuple = ()         # cuts out of a combo: they start and end facing ahead (clip_finish.face_ahead)
     across_keys: dict = field(default_factory=dict)  # name -> (progress, share) keys: a parry snaps the guard across and back
     recoil: dict = field(default_factory=dict)       # name -> (degrees, drop, keys): a blow taken on the guard (clip_finish.recoil)
+    settle: dict = field(default_factory=dict)       # name -> share: the clip's end eased into the reference pose (clip_finish.settle_into)
 
 
 def remove_actions():
@@ -107,6 +108,8 @@ def make(character, out_root):
     report = {}
     for action in actions:
         report[action.name] = {"before": clip_finish.measure(armature, action, capsules, geometry)}
+        if action.name in character.settle:
+            clip_finish.settle_into(armature, action, character.reference, character.settle[action.name])
         if action.name in character.unspin:
             report[action.name]["unspin"] = clip_finish.unspin(armature, action)
         if action.name in character.face_ahead:

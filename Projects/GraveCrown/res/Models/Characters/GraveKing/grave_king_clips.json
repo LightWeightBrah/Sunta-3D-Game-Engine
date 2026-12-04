@@ -621,14 +621,14 @@
       "frames": 39,
       "blade_in_body_frames": 2,
       "blade_in_body_share": 0.051,
-      "blade_deepest_cm": 1.7,
+      "blade_deepest_cm": 1.6,
       "blade_in": {
         "Thigh_L": 1,
         "Thigh_R": 1
       },
-      "left_fist_off_haft_cm": 23.6,
+      "left_fist_off_haft_cm": 21.5,
       "wrist_bend_left_deg": 83,
-      "wrist_bend_right_deg": 46
+      "wrist_bend_right_deg": 52
     }
   },
   "Drink": {
