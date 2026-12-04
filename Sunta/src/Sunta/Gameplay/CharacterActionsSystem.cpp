@@ -383,8 +383,47 @@ float GetActionSpeed(const CharacterActionsComponent& actions, CharacterAction a
 
 float GetMoveSeconds(const Animation& animation, const MoveWindow& window);
 
-// The frame's time (MoveBody turns a clip's step into a speed)
+// The frame's time (MoveBody turns a clip's step into a speed) and the world (a blow's step stops at whoever it meets)
 float FrameSeconds = 1.0f / 60.0f;
+EntityManager* FrameEntities = nullptr;
+
+// A blow's step stops this far from another fighter's box (meters)
+constexpr float StepStopsShortOf = 0.15f;
+
+float GetBoxRadius(const BoxColliderComponent& box, const TransformComponent& transform)
+{
+	return glm::max(box.halfExtents.x * transform.scale.x, box.halfExtents.z * transform.scale.z);
+}
+
+// How much room there is ahead of a character before it walks into another fighter's box (a large number: none in
+// the way) - the king's lunging cut carried him into the warden and the golem (the review of the moves in a fight)
+float GetRoomAhead(const Character& character, const glm::vec3& forward)
+{
+	float room = 1e6f;
+	if (!FrameEntities)
+		return room;
+	const BoxColliderComponent* ownBox = FrameEntities->GetComponent<BoxColliderComponent>(character.entityID);
+	const float ownRadius = ownBox ? GetBoxRadius(*ownBox, *character.transform) : 0.4f;
+	for (CharacterActionsComponent& other : FrameEntities->GetAllComponents<CharacterActionsComponent>())
+	{
+		const unsigned int otherID = FrameEntities->GetEntityIDForComponent(other);
+		if (otherID == character.entityID)
+			continue;
+		const BoxColliderComponent* box       = FrameEntities->GetComponent<BoxColliderComponent>(otherID);
+		const TransformComponent*   transform = FrameEntities->GetComponent<TransformComponent>(otherID);
+		if (!box || !transform || box->isTrigger)
+			continue;
+		const glm::vec3 toOther = KeepOnlyHorizontalPart(transform->position - character.transform->position);
+		const float along = glm::dot(toOther, forward);
+		if (along <= 0.0f)
+			continue;
+		const float radii = ownRadius + GetBoxRadius(*box, *transform);
+		if (glm::length(toOther - forward * along) > radii)
+			continue;
+		room = glm::min(room, along - radii);
+	}
+	return room;
+}
 
 // Where each character's clip was the frame before (the step is from there to where it is now)
 struct RootProgress
@@ -441,7 +480,11 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	const glm::vec3 forward = actions.currentAction == CharacterAction::Roll ? actions.actionDirection : GetFacingDirection(character);
 	const glm::vec3 right   = glm::normalize(glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f)));
 	const float size = character.transform->scale.y;
-	outVelocity = (forward * step.x + right * step.y) * (scale * size / glm::max(FrameSeconds, 1e-4f));
+	float ahead = step.x * scale * size;
+	// (a blow's step stops at a fighter in its way, where it would push into it)
+	if (ahead > 0.0f && actions.currentAction != CharacterAction::Roll && GetRoomAhead(character, forward) < StepStopsShortOf)
+		ahead = 0.0f;
+	outVelocity = (forward * ahead + right * (step.y * scale * size)) / glm::max(FrameSeconds, 1e-4f);
 
 	// A blow at a locked-on enemy further away still closes in (the lunge: what it adds over the usual step)
 	if ((actions.currentAction == CharacterAction::LightAttack || actions.currentAction == CharacterAction::HeavyAttack)
@@ -1132,7 +1175,8 @@ void WarnAboutMissingAnimation(const std::string& entityName, const char* label,
 
 void CharacterActionsSystem::Update(EntityManager& entityManager, bool canUseMouse, float deltaTime)
 {
-	FrameSeconds = deltaTime;
+	FrameSeconds  = deltaTime;
+	FrameEntities = &entityManager;
 	for (CharacterActionsComponent& actions : entityManager.GetAllComponents<CharacterActionsComponent>())
 	{
 		Character character;

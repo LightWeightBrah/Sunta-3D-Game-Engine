@@ -354,7 +354,9 @@ def make_enemy(enemy, arguments):
         by_name = {action.name: action for action in actions}
         for name, extra in enemy.append.items():
             root_motion.append(by_name[name], by_name[extra])
+            join = int(by_name[name].frame_range[1]) + 1
             clip_finish.append_clip(by_name[name], by_name[extra])
+            clip_finish.smooth_join(armature, by_name[name], join)
             print("APPENDED {} to {}".format(extra, name), flush=True)
         for extra in set(enemy.append.values()):
             actions.remove(by_name[extra])

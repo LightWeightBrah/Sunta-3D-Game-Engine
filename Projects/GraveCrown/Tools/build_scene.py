@@ -1073,6 +1073,9 @@ def copy_shared_assets():
         shutil.copy2(source / file, target / file)
 
 
+ACTION_BLEND_SECONDS = 0.13
+
+
 def main():
     copy_shared_assets()
     source = json.loads(SOURCE_SCENE.read_text(encoding="utf-8"))["entities"]
@@ -1089,6 +1092,11 @@ def main():
     add_books(builder)
     stand_on_terrain(builder)
     TARGET_SCENE.parent.mkdir(parents=True, exist_ok=True)
+    # Every fighter eases into a move over 0.13 s (the engine's 0.08 s cut into a blow in about 2 frames: a pop at the
+    # start of every cut, roll and dodge - the review of the moves in a fight, 2026-12-04)
+    for entity in builder.entities:
+        if "character_actions" in entity:
+            entity["character_actions"]["blend_seconds"] = ACTION_BLEND_SECONDS
     TARGET_SCENE.write_text(json.dumps({"entities": builder.entities, "scene_name": "Main"}, indent=1), encoding="utf-8")
     print(f"{len(builder.entities)} entities -> {TARGET_SCENE}")
 

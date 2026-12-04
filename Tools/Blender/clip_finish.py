@@ -809,6 +809,42 @@ def settle_into(armature, action, reference="Idle", share=0.3, root="Hips", at_s
                 bone.keyframe_insert("location", frame=frame)
 
 
+def smooth_join(armature, action, join, span=6):
+    """The seam where a clip was played on after another (append_clip: 'join' is its first frame) eased: the pose's
+    jump there - the difference between the frame before and the join - is carried into the joined clip and faded out
+    over 'span' frames (the hollow knight's cut popped up to standing for a frame where its recovery began: the review
+    of the moves in a fight, 2026-12-04)"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    armature.animation_data.action = action
+    scene.frame_set(join - 1)
+    before = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}
+    scene.frame_set(join)
+    after = {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}
+    jumps = {}
+    for bone in bones:
+        (rotation_before, location_before), (rotation_after, location_after) = before[bone.name], after[bone.name]
+        if rotation_before.dot(rotation_after) < 0.0:
+            rotation_before = -rotation_before
+        jumps[bone.name] = (rotation_before @ rotation_after.inverted(), location_before - location_after)
+    frames = []
+    for k in range(span + 1):
+        scene.frame_set(join + k)
+        frames.append((join + k, k, {b.name: (b.rotation_quaternion.copy(), b.location.copy()) for b in bones}))
+    for frame, k, pose in frames:
+        t = k / span
+        weight = 1.0 - t * t * (3.0 - 2.0 * t)
+        for bone in bones:
+            rotation, location = pose[bone.name]
+            turn, shift = jumps[bone.name]
+            bone.rotation_mode = "QUATERNION"
+            bone.rotation_quaternion = Quaternion().slerp(turn, weight) @ rotation
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+            if shift.length > 1e-6:
+                bone.location = location + shift * weight
+                bone.keyframe_insert("location", frame=frame)
+
+
 def append_clip(action, extra):
     """'extra' played on after 'action' (Mesh2Motion's cuts end with the blade raised: their recovery is a clip of its
     own), its keys moved to start a frame after the action's last"""

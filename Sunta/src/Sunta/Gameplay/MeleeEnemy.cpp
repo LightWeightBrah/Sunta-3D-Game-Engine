@@ -44,6 +44,8 @@ constexpr float SeeAgainFactor = 0.8f;
 // at the border makes it switch walk/run (or walk/stand) every frame, and the weapon jumps between the poses of the two
 constexpr float RunMargin  = 1.5f;
 constexpr float StopMargin = 0.6f;
+constexpr float LeastStandSeconds = 0.6f;  // stopped, it stands at least this long before walking on...
+constexpr float FarEnoughToWalk   = 1.0f;  // ...unless the target is this much further than where it would stop
 
 // A spell this close to landing (seconds) is dodged now: the roll is already untouchable when it arrives
 constexpr float DodgeSpellSeconds = 0.3f;
@@ -253,8 +255,14 @@ public:
 			&& SpellSystem::HasSpellReady(context.GetEntityManager(), context.GetEntityID(), distance))
 			return Cast;
 
+		// Once stopped it stands a moment before it walks again, unless the target is well away (at the edge of its
+		// reach it switched walk - stand - walk four times a second, the body bobbing between the two: the review of
+		// the moves in a fight, 2026-12-04)
+		stoodSeconds = context.IsMoving() ? 0.0f : stoodSeconds + context.GetDeltaTime();
+		const bool mayWalk = context.IsMoving() || stoodSeconds >= LeastStandSeconds
+			|| distance > settings.attackDistance + StopMargin + FarEnoughToWalk;
 		const float walkUntil = context.IsMoving() ? settings.attackDistance : settings.attackDistance + StopMargin;
-		if (distance > walkUntil)
+		if (distance > walkUntil && mayWalk)
 		{
 			const float runFrom = context.IsRunning() ? settings.runDistance - RunMargin : settings.runDistance;
 			context.MoveTowards(context.GetTargetPosition(), distance > runFrom);
@@ -262,8 +270,11 @@ public:
 		}
 
 		context.Stop();
-		return context.IsAttackReady() ? Attack : "";
+		return context.IsAttackReady() && distance <= walkUntil ? Attack : "";
 	}
+
+private:
+	float stoodSeconds = 0.0f;
 };
 
 // One heavy attack, or a few light ones in a row (each next one is asked for while the previous plays, like a player's combo)

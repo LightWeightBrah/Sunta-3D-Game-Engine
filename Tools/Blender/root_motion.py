@@ -25,6 +25,8 @@ from mathutils import Vector
 # The clips that carry the character: blows, the finisher, rolls and dodges, and the recoveries played on after a cut
 TRAVEL_PREFIXES = ("Attack", "Riposte", "Roll", "Backstep", "Dodge", "Recover")
 CURVES = ("root_forward", "root_right")
+# The clips whose travel only goes forward (blows: see split)
+FORWARD_ONLY = ("Attack", "Riposte", "Recover")
 # Off unless a game's generator turns it on (its export must then write the root file: write_root_file)
 ENABLED = False
 # How smooth the travel is (seconds: a Gaussian's sigma) - quicker shifts of the hips stay in them as sway
@@ -114,11 +116,21 @@ def split(armature, action, sways, fps):
     ys = smoothed([s.y for s in sways], sigma)
     travel = [Vector((x - xs[0], y - ys[0], 0.0)) for x, y in zip(xs, ys)]
     forward, right = character_frame(armature)
-    key_curve(action, "root_forward", [t.dot(forward) for t in travel])
-    key_curve(action, "root_right", [t.dot(right) for t in travel])
-    total = travel[-1].length if travel else 0.0
-    print("[root_motion] {}: travels {:.2f} m (forward {:.2f}, right {:.2f})".format(
-        action.name, total, travel[-1].dot(forward) if travel else 0.0, travel[-1].dot(right) if travel else 0.0), flush=True)
+    ahead = [t.dot(forward) for t in travel]
+    aside = [t.dot(right) for t in travel]
+    # A blow only ever carries the character forward, and never aside: a cut that steps in and back again slid the
+    # king back over its recovery (the reviews of the moves in a fight, 2026-12-04: "it goes forward, then slides back
+    # to where it started"), the warden's cut swerved 0.3 m aside and back. The step back stays a step in place
+    if action.name.startswith(FORWARD_ONLY):
+        most = 0.0
+        for i, value in enumerate(ahead):
+            most = max(most, value)
+            ahead[i] = most
+        aside = [0.0] * len(aside)
+    key_curve(action, "root_forward", ahead)
+    key_curve(action, "root_right", aside)
+    print("[root_motion] {}: travels forward {:.2f} m, right {:.2f} m".format(
+        action.name, ahead[-1] if ahead else 0.0, aside[-1] if aside else 0.0), flush=True)
     return [Vector((s.x - x, s.y - y, 0.0)) for s, x, y in zip(sways, xs, ys)]
 
 

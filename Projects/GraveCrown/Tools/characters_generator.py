@@ -80,7 +80,9 @@ KING = {
     # off the grip as it drives the blade in)
     "Riposte":        king("new/ThrustSlash"),
     "Roll":           king("Roll", 4, 36, speed=1.1),
-    "Backstep":       king("Dodge_Back", speed=1.2),
+    # (the review of the moves in a fight, 2026-12-04: 2.2 s and 4 m, standing still a while before and after a
+    # skipping hop - its push-off and landing only, quicker)
+    "Backstep":       king("Dodge_Back", 12, 62, speed=1.6),
     # The guard is his own stance with the blade brought across the front of the chest (the pack's block crouched
     # deep and side-on with the blade over the head: in the game he turned his back to the enemy, and the parry,
     # the first frames of raising that guard, showed nothing - the user found both "very strange", 2026-12-02): the
@@ -174,9 +176,10 @@ HOLLOW.update({
     # (each cut is a clip of 11-13 frames ending with the blade raised, its recovery another: played on after it -
     # the fourth review saw the knight freeze in a lunge with the sword cocked behind its head)
     "Attack_Light_1": sword_motion("Sword_Regular_A"),
-    "Recover_1":      sword_motion("Sword_Regular_A_Rec"),
+    # (the review in a fight: the recovery hopped, knee pulled up, the hips 0.28 m over the stance - kept down)
+    "Recover_1":      sword_motion("Sword_Regular_A_Rec", hips_rise_limit=0.0),
     "Attack_Light_2": sword_motion("Sword_Regular_B"),
-    "Recover_2":      sword_motion("Sword_Regular_B_Rec"),
+    "Recover_2":      sword_motion("Sword_Regular_B_Rec", hips_rise_limit=0.0),
     # (the set's third cut spins the body round: the sword-and-shield pack's lunging overhead cut, the review's "OK")
     "Attack_Light_3": MotionClip("Mixamo/ProSwordShield/sword and shield attack (4).fbx"),
     "Attack_Heavy":   sword_motion("Sword_Attack", speed=0.85),
@@ -185,7 +188,9 @@ HOLLOW.update({
     "Block":          sword_motion("Sword_Block", 8, 18, speed=0.5),
     "Block_Impact":   sword_motion("Sword_Block", 8, 18),
     "Parry":          sword_motion("Sword_Block", 0, 14, speed=1.4),
-    "Hit":            grave_enemy("HK_Hit"),
+    # (the review in a fight: the zombie pack's hit lasted 2 s, turned the body side-on with the arms flung wide and
+    # held it - a short flinch facing the blow; the long stumble stays for a broken guard)
+    "Hit":            sword_motion("Hit_Chest"),
     "Parried":        grave_enemy("HK_Stumble", speed=0.8),
     "Death":          grave_enemy("HK_Death"),
     "Taunt":          grave_enemy("HK_Scream"),
@@ -226,13 +231,15 @@ GODS_CULTIST.update({
     "Walk":           grave_enemy("GC_Walk"),
     "Run":            grave_enemy("GC_Run"),
     # (its own steps aside walked side-on: the magic pack's step left, as the lich's, mirrored for the right)
-    "Attack_Light_1": grave_enemy("GC_Sweep"),
-    "Attack_Light_2": grave_enemy("GC_Upward"),
+    # (the review in a fight: the sweep took 2.2 s with a deep squat - quicker)
+    "Attack_Light_1": grave_enemy("GC_Sweep", speed=1.6),
+    "Attack_Light_2": grave_enemy("GC_Upward", speed=1.4),
     "Attack_Light_3": grave_enemy("GC_Sweep", speed=1.2),
     # (an independent review, 2026-12-02: its slam folded it onto one knee, head down - "a death, not an attack" - and
     # its spell was a copy of the staff sweep: the magic pack's arms raised and brought down into a lunge, and both
     # hands thrown forward)
-    "Attack_Heavy":   MotionClip(enemies_generator.MAGIC + "Standing 2H Magic Area Attack 02.fbx"),
+    # (the review in a fight: a 1.5 s crouch before it, 3.1 s in all - quicker)
+    "Attack_Heavy":   MotionClip(enemies_generator.MAGIC + "Standing 2H Magic Area Attack 02.fbx", speed=1.4),
     "Cast_Spell":     MotionClip(enemies_generator.MAGIC + "Standing 2H Magic Attack 03.fbx"),
     "Parried":        grave_enemy("GC_Hit_Large", speed=0.8),
 })
