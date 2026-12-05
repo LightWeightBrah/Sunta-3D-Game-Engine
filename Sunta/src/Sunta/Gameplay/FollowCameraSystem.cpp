@@ -1,5 +1,7 @@
 #include "Core/SuntaPreCompiled.h"
 #include "FollowCameraSystem.h"
+#include "CharacterActionsComponent.h"
+#include "CharacterControllerComponent.h"
 #include "TerrainSystem.h"
 
 #include <cmath>
@@ -54,7 +56,9 @@ constexpr float PunchInSharpness        = 9.0f; // how quickly the camera glides
 // Something low behind the player (a heap of rubble, a low wall) would push the camera into the player's head: it rises
 // over it instead, looking down at the player, when rising one of these heights clears most of the view. It goes up
 // quickly and comes down slowly
-constexpr float RiseSteps[]          = { 0.6f, 1.2f, 1.8f, 2.4f, 3.2f, 4.0f }; // (high heaps of rubble: 2.4 m left it at the neck)
+// (high heaps of rubble: 2.4 m left it at the neck; above 2.4 m it looked down from above at the player by a throne or a
+// wall, the user, 2026-12-04: "it shouldn't change like that, just stay as it normally is" - the camera comes in instead)
+constexpr float RiseSteps[]          = { 0.6f, 1.2f, 1.8f, 2.4f };
 constexpr float RiseIsWorthFrom      = 0.75f; // pushed in to less than this part of the distance: try rising
 constexpr float RiseClearsFrom       = 0.9f;  // rising helps when the view is then this free
 constexpr float RiseBetterBy         = 1.5f;  // ...or, when nothing clears it, when it frees this much more of it
@@ -159,7 +163,10 @@ float GetFreeDistanceAlong(const FrameInfo& frame, const FollowCameraComponent& 
 	{
 		const BoxColliderComponent* collider = frame.entityManager.GetComponent<BoxColliderComponent>(entityID);
 		// (and a trigger is nothing to see past)
-		return frame.entityManager.GetComponent<FogGateComponent>(entityID) || (collider && (!collider->blocksCamera || collider->isTrigger));
+		// (nor does any character: by the throne the camera rose over the court's butler and looked down on the king's
+		// head, the user, 2026-12-04 - a body in front of the lens is seen through, as in souls-likes)
+		return frame.entityManager.GetComponent<FogGateComponent>(entityID) || (collider && (!collider->blocksCamera || collider->isTrigger))
+			|| frame.entityManager.GetComponent<CharacterControllerComponent>(entityID) || frame.entityManager.GetComponent<CharacterActionsComponent>(entityID);
 	};
 	const float reach = wantedLength + WallMargin;
 	// (and so is what the pivot itself is inside: the player standing on a heap of rubble has its collider around his

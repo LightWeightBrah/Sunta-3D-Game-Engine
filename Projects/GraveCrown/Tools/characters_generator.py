@@ -64,18 +64,24 @@ KING = {
     # ended with the blade behind the shoulder, "attack" never cut in front of him: the light combo is made like the
     # heavy, short clean cuts in front of him from guard back to guard - the diagonal cut down across the body, then
     # the chop, quicker than the heavy's)
-    "Attack_Light_1": MotionClip(GREAT_SWORD + "slash.fbx", speed=1.2),
-    "Attack_Light_2": king("GS_Downward_Slash", speed=1.3),
+    # (the user, 2026-12-04 evening: attacking with the left button "he starts to levitate a little" - slash.fbx opens
+    # with a hop, a knee high and both feet off the ground: the stable outward cut, a diagonal cut from guard with the
+    # feet planted; no blow lifts the hips above the stance any more: hips_rise_limit)
+    "Attack_Light_1": king("new/StableOutward", speed=1.15, hips_rise_limit=0.03),
+    "Attack_Light_2": king("GS_Downward_Slash", speed=1.3, hips_rise_limit=0.03),
     # (the combo's third cut swings his shoulders round ~240 degrees, the pack's GS_Hilt is a pommel jab, not a
     # cut: the low sweeping cut, quicker than the heavy follow-up that also uses it)
-    "Attack_Light_3": king("GS_Low_Slash", speed=1.1),
+    "Attack_Light_3": king("GS_Low_Slash", speed=1.1, hips_rise_limit=0.03),
     # (the fourth review: the power slash "ends raised, a pose, not an impact" - the heavy and the riposte chop down
     # into the ground in front of him)
-    "Attack_Heavy":   king("GS_Downward_Slash", speed=0.8),
+    "Attack_Heavy":   king("GS_Downward_Slash", speed=0.8, hips_rise_limit=0.03),
     # (the third review, 2026-12-04: "slash (3)" is the very motion Mixamo exported as GS_Low_Slash - the light combo's
     # third cut again: the pack's raised cut down across the body; the running blow a leap into a chop, not the heavy)
-    "Attack_Heavy_2": MotionClip(GREAT_SWORD + "slash.fbx", speed=0.85),
-    "Attack_Running": MotionClip(GREAT_SWORD + "jump attack.fbx", speed=1.1),
+    # (the heavy follow-up a wide level swing with the feet planted, not slash.fbx's hop; the running blow - Shift with
+    # the left button, which "doesn't fit at all", the user, 2026-12-04: a leap with the sword over the head - a lunging
+    # thrust carried by the run)
+    "Attack_Heavy_2": king("new/HeavySwing", speed=1.0, hips_rise_limit=0.03),
+    "Attack_Running": king("new/ThrustSlash", speed=1.15, hips_rise_limit=0.03),
     # (the fourth review: the riposte was the heavy chop again - a thrust through the staggered foe, the left hand
     # off the grip as it drives the blade in)
     "Riposte":        king("new/ThrustSlash"),
@@ -326,6 +332,16 @@ for _character in CHARACTERS:
         # (Mesh2Motion's cuts turn the body with the swing and back: each starts and ends facing the foe)
         _character.face_ahead = ("Attack_Light_1", "Attack_Light_2", "Attack_Heavy")
         _character.recoil = {"Block_Impact": (-32.0, 0.12, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0)))}
+        # (the user, 2026-12-04 evening: the knights have capes of their own, swung with the legs as if part of the
+        # body - they hang on bones the engine swings, as the king's: build_scene's spring bones)
+        _character.cape = True
+        _character.cloth_bones = True
+    if _character.name == "court_knight":
+        # (the user: the knights of the crypt "stand so unnaturally" - an honour guard: the sword planted point down
+        # before him, the fist on its grip, as the king kneels at the grave shrine)
+        _character.across = ("Stand_Guard",)
+        # (blade (0, 0.2, -1) came out 30 degrees forward, the point off the floor: aimed a little back it stands upright)
+        _character.across_settings = {"Stand_Guard": dict(ahead=0.3, aside=0.0, rise=-0.35, blade=(0.0, -0.3, -1.0))}
     if _character.name == "obsidian_golem":
         _character.unspin = ("Attack_Light_1", "Attack_Light_2")
         # (the third review: its walk back was the walk forward - the mutant pack has no other: played backwards)
@@ -357,7 +373,7 @@ KING_FINISHED = finish_character.FinishedCharacter(
     weapon="Projects/GraveCrown/res/Models/Characters/GraveKing/grave_greatsword.gltf",
     # (not the combo: retiming finds one strike, and the combo has three)
     polished={name: dict(ATTACK_TIMING, **HEAVY_TIMING.get(name, {})) for name in KING if name.startswith("Attack") or name == "Riposte"},
-    one_hand=RIDING + ("Drink", "Death", "Riposte"), in_guard=("Roll", "Backstep"), brightness=0.9,
+    one_hand=RIDING + ("Drink", "Death", "Riposte", "Attack_Running"), in_guard=("Roll", "Backstep"), brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
     # (the fists side by side on the grip: a hand's width apart, as a long sword is held)
@@ -379,13 +395,20 @@ KING_FINISHED = finish_character.FinishedCharacter(
     across=("Block", "Block_Impact", "Parry", "Rest", "Stand_Up"),
     # (the fourth review: kneeling at the grave shrine the blade lay across his knees, through the thigh - planted
     # point down before him, both fists on the grip; rising, he pulls it up out of the ground into his own motion)
-    across_settings={"Rest": dict(ahead=0.32, aside=0.0, rise=-0.22, blade=(0.0, 0.25, -1.0)),
+    # (the user, 2026-12-04 evening: blocking "twists his hand strangely" - the blade across towards the left shoulder
+    # turned the wrist round: the blade nearly upright before his face, the grip lower, as the stance already holds it)
+    across_settings={"Block": dict(ahead=0.4, aside=0.04, rise=-0.14, blade=(-0.35, 0.3, 0.9)),
+                     "Block_Impact": dict(ahead=0.4, aside=0.04, rise=-0.14, blade=(-0.35, 0.3, 0.9)),
+                     "Parry": dict(ahead=0.4, aside=0.04, rise=-0.14, blade=(-0.35, 0.3, 0.9)),
+                     "Rest": dict(ahead=0.32, aside=0.0, rise=-0.22, blade=(0.0, 0.25, -1.0)),
                      "Stand_Up": dict(ahead=0.32, aside=0.0, rise=-0.22, blade=(0.0, 0.25, -1.0))},
     # (the fourth review: the parry held the block's pose for half the clip - a snap across and back)
     across_keys={"Parry": [(0.0, 0.0), (0.25, 1.0), (0.4, 1.0), (0.75, 0.0), (1.0, 0.0)],
                  # (the user: rising, the sword arm swung oddly - the clip's one-handed sweep of the blade through
                  # the legs: the grip stays planted until he is half up, then eases straight into his guard)
-                 "Stand_Up": [(0.0, 1.0), (0.5, 1.0), (0.75, 0.0), (1.0, 0.0)]},
+                 # (the user, 2026-12-04 evening: at the end of rising "the sword changes position quickly" - eased
+                 # into his guard over 60% of the rise, not the last quarter)
+                 "Stand_Up": [(0.0, 1.0), (0.3, 1.0), (0.9, 0.0), (1.0, 0.0)]},
     recoil={"Block_Impact": (-16.0, 0.07, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0))),
             "Parry": (6.0, 0.04, ((0.0, 0.0), (0.25, 1.0), (0.4, 1.0), (0.75, 0.0), (1.0, 0.0)))})
 

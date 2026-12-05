@@ -148,6 +148,7 @@ class Enemy:
     face_ahead: tuple = ()  # clips that start and end facing ahead as the Idle does (clip_finish.face_ahead)
     across: tuple = ()  # guards held across the front of the chest (clip_finish.guard_across)
     across_keys: dict = None  # name -> (progress, share) keys: a parry snaps the guard across and back
+    across_settings: dict = None  # name -> guard_across's settings (where the grip is, where the blade points)
     append: dict = None  # name -> a clip played on after it (clip_finish.append_clip: a cut and its recovery); dropped
     settle: dict = None  # name -> (start share, end share) eased out of / into the Idle (clip_finish.settle_into)
     cloth_bones: bool = False  # bones for the cape and the loincloth the engine swings (see add_cloth_bones)
@@ -391,7 +392,8 @@ def make_enemy(enemy, arguments):
         import clip_finish
         for action in actions:
             if action.name in enemy.across:
-                clip_finish.guard_across(armature, action, keys=(enemy.across_keys or {}).get(action.name))
+                clip_finish.guard_across(armature, action, keys=(enemy.across_keys or {}).get(action.name),
+                                         **(enemy.across_settings or {}).get(action.name, {}))
     if enemy.face_ahead:
         import clip_finish
         for action in actions:

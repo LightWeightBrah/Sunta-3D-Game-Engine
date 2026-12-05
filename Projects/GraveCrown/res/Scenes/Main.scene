@@ -204,7 +204,7 @@
      {
       "animation": "Attack_Light_1",
       "hit_from": 0.38,
-      "hit_to": 0.58,
+      "hit_to": 0.57,
       "damage_multiplier": 1.0
      },
      {
@@ -227,14 +227,14 @@
      },
      {
       "animation": "Attack_Heavy_2",
-      "hit_from": 0.42,
+      "hit_from": 0.45,
       "hit_to": 0.61,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Running",
-      "hit_from": 0.47,
-      "hit_to": 0.63,
+      "hit_from": 0.44,
+      "hit_to": 0.6,
       "damage_multiplier": 1.2
      },
      {
@@ -6894,7 +6894,8 @@
      1.7,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -8116,13 +8117,13 @@
     ],
     "rotation": [
      0.0,
-     90.0,
+     -90.0,
      0.0
     ],
     "rotation_quaternion": [
      0.7071067811865476,
      0.0,
-     0.7071067811865476,
+     -0.7071067811865476,
      0.0
     ],
     "scale": [
@@ -8137,7 +8138,50 @@
     "emissive_strength": 1.0
    },
    "animator": {
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0,
     "current_animation_name": "Stand_Guard"
+   }
+  },
+  {
+   "tag": {
+    "name": "Court Knight Sword"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "court_knight_sword"
+   },
+   "parent": {
+    "index": 170,
+    "bone_name": "Weapon_R"
    }
   },
   {
@@ -8152,6 +8196,85 @@
     ],
     "rotation": [
      0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "court_knight",
+    "emissive_strength": 1.0
+   },
+   "animator": {
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0,
+    "current_animation_name": "Stand_Guard"
+   }
+  },
+  {
+   "tag": {
+    "name": "Court Knight Sword"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "court_knight_sword"
+   },
+   "parent": {
+    "index": 172,
+    "bone_name": "Weapon_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Court Knight"
+   },
+   "transform": {
+    "position": [
+     3.2,
+     0.0,
+     6.0
+    ],
+    "rotation": [
+     0.0,
      90.0,
      0.0
     ],
@@ -8173,28 +8296,35 @@
     "emissive_strength": 1.0
    },
    "animator": {
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0,
     "current_animation_name": "Stand_Guard"
    }
   },
   {
    "tag": {
-    "name": "Court Knight"
+    "name": "Court Knight Sword"
    },
    "transform": {
     "position": [
-     3.2,
      0.0,
-     6.0
+     0.0,
+     0.0
     ],
     "rotation": [
      0.0,
-     -90.0,
+     0.0,
      0.0
     ],
     "rotation_quaternion": [
-     0.7071067811865476,
+     1.0,
      0.0,
-     -0.7071067811865476,
+     0.0,
      0.0
     ],
     "scale": [
@@ -8205,11 +8335,11 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "court_knight",
-    "emissive_strength": 1.0
+    "model_name": "court_knight_sword"
    },
-   "animator": {
-    "current_animation_name": "Stand_Guard"
+   "parent": {
+    "index": 174,
+    "bone_name": "Weapon_R"
    }
   },
   {
@@ -8224,13 +8354,13 @@
     ],
     "rotation": [
      0.0,
-     -90.0,
+     90.0,
      0.0
     ],
     "rotation_quaternion": [
      0.7071067811865476,
      0.0,
-     -0.7071067811865476,
+     0.7071067811865476,
      0.0
     ],
     "scale": [
@@ -8245,12 +8375,62 @@
     "emissive_strength": 1.0
    },
    "animator": {
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0,
     "current_animation_name": "Stand_Guard"
    }
   },
   {
+   "tag": {
+    "name": "Court Knight Sword"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "court_knight_sword"
+   },
+   "parent": {
+    "index": 176,
+    "bone_name": "Weapon_R"
+   }
+  },
+  {
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Idle",
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0
    },
    "box_collider": {
     "half_extents": [
@@ -8523,7 +8703,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 174,
+    "index": 178,
     "bone_name": "Weapon_R"
    }
   },
@@ -8561,7 +8741,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 174,
+    "index": 178,
     "bone_name": "Hand_L"
    }
   },
@@ -18766,7 +18946,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 424
+    "index": 428
    },
    "point_light": {
     "attenuation": {
@@ -18821,7 +19001,14 @@
   },
   {
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Idle",
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0
    },
    "box_collider": {
     "half_extents": [
@@ -19094,7 +19281,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 426,
+    "index": 430,
     "bone_name": "Weapon_R"
    }
   },
@@ -19132,13 +19319,20 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 426,
+    "index": 430,
     "bone_name": "Hand_L"
    }
   },
   {
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Idle",
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0
    },
    "box_collider": {
     "half_extents": [
@@ -19411,7 +19605,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 429,
+    "index": 433,
     "bone_name": "Weapon_R"
    }
   },
@@ -19449,7 +19643,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 429,
+    "index": 433,
     "bone_name": "Hand_L"
    }
   },
@@ -19610,9 +19804,9 @@
    },
    "melee_enemy": {
     "attack_cooldown_seconds": 1.6,
-    "attack_distance": 2.4,
+    "attack_distance": 1.6,
     "give_up_distance": 18.0,
-    "heavy_attack_chance": 0.3,
+    "heavy_attack_chance": 0.0,
     "max_light_combo": 2,
     "recover_seconds": 1.0,
     "run_distance": 6.0,
@@ -19739,13 +19933,250 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 432,
+    "index": 436,
     "bone_name": "Weapon_L"
    }
   },
   {
+   "tag": {
+    "name": "Fire Volley Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 437,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Cast_Spell",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 3,
+    "spread_degrees": 12.0,
+    "release_at": 0.42,
+    "at_targets_feet": false,
+    "min_distance": 4.5,
+    "max_distance": 15.0,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 90.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Fire Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 437,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 3,
+    "spread_degrees": 0.0,
+    "release_at": 0.36,
+    "at_targets_feet": true,
+    "min_distance": 5.0,
+    "max_distance": 16.0,
+    "cooldown_seconds": 11.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Close Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 437,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.4,
+    "at_targets_feet": true,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Palm Flame Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 437,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_1",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.5,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 3.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Flame Sweep Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 437,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_2",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 2,
+    "spread_degrees": 18.0,
+    "release_at": 0.3,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 5.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Idle",
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0
    },
    "box_collider": {
     "half_extents": [
@@ -20018,7 +20449,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 434,
+    "index": 443,
     "bone_name": "Weapon_R"
    }
   },
@@ -20056,7 +20487,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 434,
+    "index": 443,
     "bone_name": "Hand_L"
    }
   },
@@ -20217,9 +20648,9 @@
    },
    "melee_enemy": {
     "attack_cooldown_seconds": 1.6,
-    "attack_distance": 2.4,
+    "attack_distance": 1.6,
     "give_up_distance": 18.0,
-    "heavy_attack_chance": 0.3,
+    "heavy_attack_chance": 0.0,
     "max_light_combo": 2,
     "recover_seconds": 1.0,
     "run_distance": 6.0,
@@ -20341,13 +20772,250 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 437,
+    "index": 446,
     "bone_name": "Weapon_L"
    }
   },
   {
+   "tag": {
+    "name": "Fire Volley Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 447,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Cast_Spell",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 3,
+    "spread_degrees": 12.0,
+    "release_at": 0.42,
+    "at_targets_feet": false,
+    "min_distance": 4.5,
+    "max_distance": 15.0,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 90.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Fire Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 447,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 3,
+    "spread_degrees": 0.0,
+    "release_at": 0.36,
+    "at_targets_feet": true,
+    "min_distance": 5.0,
+    "max_distance": 16.0,
+    "cooldown_seconds": 11.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Close Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 447,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.4,
+    "at_targets_feet": true,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Palm Flame Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 447,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_1",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.5,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 3.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Flame Sweep Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 447,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_2",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 2,
+    "spread_degrees": 18.0,
+    "release_at": 0.3,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 5.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Idle",
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0
    },
    "box_collider": {
     "half_extents": [
@@ -20625,7 +21293,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 439,
+    "index": 453,
     "bone_name": "Weapon_R"
    }
   },
@@ -20663,13 +21331,20 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 439,
+    "index": 453,
     "bone_name": "Hand_L"
    }
   },
   {
    "animator": {
-    "current_animation_name": "Idle"
+    "current_animation_name": "Idle",
+    "spring_bones": "Cape_,Loin_",
+    "spring_stiffness": 0.25,
+    "spring_damping": 0.3,
+    "spring_gravity": 5.0,
+    "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+    "spring_collider_radius": 0.16,
+    "spring_most_turn": 45.0
    },
    "box_collider": {
     "half_extents": [
@@ -20942,7 +21617,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 442,
+    "index": 456,
     "bone_name": "Weapon_R"
    }
   },
@@ -20980,7 +21655,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 442,
+    "index": 456,
     "bone_name": "Hand_L"
    }
   },
@@ -21141,9 +21816,9 @@
    },
    "melee_enemy": {
     "attack_cooldown_seconds": 1.6,
-    "attack_distance": 2.4,
+    "attack_distance": 1.6,
     "give_up_distance": 18.0,
-    "heavy_attack_chance": 0.3,
+    "heavy_attack_chance": 0.0,
     "max_light_combo": 2,
     "recover_seconds": 1.0,
     "run_distance": 6.0,
@@ -21265,8 +21940,238 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 445,
+    "index": 459,
     "bone_name": "Weapon_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Fire Volley Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 460,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Cast_Spell",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 3,
+    "spread_degrees": 12.0,
+    "release_at": 0.42,
+    "at_targets_feet": false,
+    "min_distance": 4.5,
+    "max_distance": 15.0,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 90.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Fire Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 460,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 3,
+    "spread_degrees": 0.0,
+    "release_at": 0.36,
+    "at_targets_feet": true,
+    "min_distance": 5.0,
+    "max_distance": 16.0,
+    "cooldown_seconds": 11.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Close Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 460,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.4,
+    "at_targets_feet": true,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Palm Flame Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 460,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_1",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.5,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 3.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Flame Sweep Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 460,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_2",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 2,
+    "spread_degrees": 18.0,
+    "release_at": 0.3,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 5.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
    }
   },
   {
@@ -21511,7 +22416,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 447,
+    "index": 466,
     "bone_name": "head"
    }
   },
@@ -21757,7 +22662,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 449,
+    "index": 468,
     "bone_name": "head"
    }
   },
@@ -22003,7 +22908,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 451,
+    "index": 470,
     "bone_name": "head"
    }
   },
@@ -22279,7 +23184,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 453,
+    "index": 472,
     "bone_name": "Weapon_R"
    }
   },
@@ -24958,7 +25863,7 @@
     ]
    },
    "parent": {
-    "index": 523
+    "index": 542
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -25065,7 +25970,7 @@
     ]
    },
    "parent": {
-    "index": 525,
+    "index": 544,
     "bone_name": ""
    }
   },
@@ -25097,7 +26002,7 @@
     ]
    },
    "parent": {
-    "index": 525,
+    "index": 544,
     "bone_name": ""
    }
   },
@@ -25129,7 +26034,7 @@
     ]
    },
    "parent": {
-    "index": 525,
+    "index": 544,
     "bone_name": ""
    }
   },
@@ -25161,7 +26066,7 @@
     ]
    },
    "parent": {
-    "index": 525,
+    "index": 544,
     "bone_name": ""
    }
   },
@@ -25193,7 +26098,7 @@
     ]
    },
    "parent": {
-    "index": 525,
+    "index": 544,
     "bone_name": ""
    }
   },
@@ -25225,7 +26130,7 @@
     ]
    },
    "parent": {
-    "index": 525,
+    "index": 544,
     "bone_name": ""
    }
   },
@@ -25535,7 +26440,7 @@
     ]
    },
    "parent": {
-    "index": 532
+    "index": 551
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -25607,7 +26512,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 532,
+    "index": 551,
     "bone_name": "Hand_L"
    }
   },
@@ -25661,7 +26566,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 532,
+    "index": 551,
     "bone_name": "Weapon_R"
    }
   },
@@ -25793,7 +26698,7 @@
    "mount": {
     "seat_offset": [
      0.0,
-     0.62,
+     0.87,
      0.05
     ],
     "seat_bone": "spine_3",

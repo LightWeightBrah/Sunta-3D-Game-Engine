@@ -75,13 +75,15 @@ KING_MOVES = [
     # characters_generator.py's log; gently retimed, no blow whirls round)
     # (2026-12-04 evening: the light combo made like the heavy - the diagonal cut down across the body, the chop
     # quicker than the heavy's, the low sweeping cut)
-    {"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.58, "damage_multiplier": 1.0},
+    # (later that evening: the stable outward cut with the feet planted, the heavy follow-up a level swing, the
+    # running blow a lunging thrust - their STRIKE lines, a little wider)
+    {"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.57, "damage_multiplier": 1.0},
     {"animation": "Attack_Light_2", "hit_from": 0.38, "hit_to": 0.58, "damage_multiplier": 1.0},
     {"animation": "Attack_Light_3", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.15},
     {"animation": "Attack_Heavy", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
     # (2026-12-04: the raised cut down across the body, and the leap into a chop - STRIKE lines)
-    {"animation": "Attack_Heavy_2", "hit_from": 0.42, "hit_to": 0.61, "damage_multiplier": 1.0},
-    {"animation": "Attack_Running", "hit_from": 0.47, "hit_to": 0.63, "damage_multiplier": 1.2},
+    {"animation": "Attack_Heavy_2", "hit_from": 0.45, "hit_to": 0.61, "damage_multiplier": 1.0},
+    {"animation": "Attack_Running", "hit_from": 0.44, "hit_to": 0.6, "damage_multiplier": 1.2},
     # the finisher: a thrust through the staggered foe (anim_polish: strike frames 18-24 of 91, retimed to 73)
     {"animation": "Riposte", "hit_from": 0.18, "hit_to": 0.32, "damage_multiplier": 1.0},
 ]
@@ -372,10 +374,17 @@ def unseen_guard(builder, index, name):
                                                "block_effect": "Hit Sparks"}), parent=index, bone="Hand_L")
 
 
+# A knight's cape swings on its own bones (characters_generator: cloth_bones), kept off the legs - as the king's
+KNIGHT_CAPE = {"spring_bones": "Cape_,Loin_", "spring_stiffness": 0.25, "spring_damping": 0.3, "spring_gravity": 5.0,
+               "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
+               "spring_collider_radius": 0.16, "spring_most_turn": 45.0}
+
+
 def hollow_knight(builder, position, yaw, name="Hollow Knight"):
     index = enemy_from(builder, "Hollow Ghoul", name, "hollow_knight", position, yaw, "Hollow Knight of the Gods", 150.0, 120,
                        ("hollow_knight_sword", KNIGHT_SWORD_HITBOX, 22.0, 22.0))
     entity = builder.get(index)
+    entity.setdefault("animator", {}).update(KNIGHT_CAPE)
     entity["character_actions"].update(HOLLOW_WINDOWS)
     entity["character_actions"]["attack_moves"] = HOLLOW_MOVES
     # (the knight's walk and run: strides 1.44 and 3.14 m/s, measure_strides.py; it moves ~1.1x as fast)
@@ -516,7 +525,33 @@ def gods_cultist(builder, position, yaw):
     staff = named("Cultist Staff", model={"is_visible": True, "model_name": "gods_cultist_staff"})
     staff["hitbox"] = dict(STAFF_HITBOX, damage=18.0, poise_damage=15.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
                            hit_stop_seconds=0.06, camera_shake=0.2)
-    builder.add(staff, parent=index, bone="Weapon_L")
+    staff_index = builder.add(staff, parent=index, bone="Weapon_L")
+    # Its spells, cast from the staff's tip (the user, 2026-12-04 evening: the cultist's attacks "you can't tell what
+    # he does, and they often miss" - the Ash Cultist's spells hung on its old staff, skipped above with it: it only
+    # waved its empty hand and its pinned staff, which never swings). A volley from afar, pillars around the target
+    # from afar, and close by a pillar under the target's feet (its warning glows 1.3 s before it bursts: roll out)
+    for source_name in ("Fire Volley Spell", "Fire Pillar Spell"):
+        builder.add(copy.deepcopy(builder.source[builder.find_source(source_name)]), parent=staff_index)
+    close = copy.deepcopy(builder.source[builder.find_source("Fire Pillar Spell")])
+    close["tag"]["name"] = "Close Pillar Spell"
+    close["spell_caster"].update({"projectile_count": 1, "min_distance": 0.0, "max_distance": 4.5, "cooldown_seconds": 6.0,
+                                  "release_at": 0.4})
+    builder.add(close, parent=staff_index)
+    # Close by, its hand sweeps throw fire (the review in a fight: its sweeps of the empty hand at the player, the staff
+    # pinned upright, struck nothing and showed nothing - each is a flame thrown from the staff now, plain to see and
+    # to roll away from)
+    for spell_name, animation, count, spread, release, cooldown in (("Palm Flame Spell", "Attack_Light_1", 1, 0.0, 0.5, 3.0),
+                                                                   ("Flame Sweep Spell", "Attack_Light_2", 2, 18.0, 0.3, 5.0)):
+        flame = copy.deepcopy(builder.source[builder.find_source("Fire Volley Spell")])
+        flame["tag"]["name"] = spell_name
+        flame["spell_caster"].update({"cast_animation": animation, "projectile_count": count, "spread_degrees": spread,
+                                      "release_at": release, "min_distance": 0.0, "max_distance": 4.5,
+                                      "cooldown_seconds": cooldown, "charge_particles_per_second": 140.0})
+        builder.add(flame, parent=staff_index)
+    # (its slam was a melee blow that hit nothing: that clip is the close pillar's now)
+    entity["melee_enemy"]["heavy_attack_chance"] = 0.0
+    # (in a fight it swung its staff from 2.3 m and missed: the staff reaches ~1.6 m from its centre)
+    entity["melee_enemy"]["attack_distance"] = 1.6
     entity["posture"] = {"max_posture": 45.0, "from_hits": 1.2, "recover_per_second": 8.0, "broken_seconds": 2.5,
                          "finisher_damage": 1.0, "break_effect": "Posture Break", "finisher_effect": "Finisher Burst"}
     return index
@@ -526,10 +561,14 @@ def add_court(builder):
     """The knights of the court standing guard along the hall (not fighting yet: a model and its idle)"""
     for side in (-1.0, 1.0):
         for z in (10.0 - 4.0, 26.0 + 4.0):
-            builder.add(named("Court Knight", (side * 3.2, 0.0, z), -90.0 * side,
-                              model={"is_visible": True, "model_name": "court_knight", "emissive_strength": 1.0},
-                              # (calmly upright: the fighting Idle is a wide hunched crouch - characters_generator)
-                              animator={"current_animation_name": "Stand_Guard"}))
+            # (facing the hall: at -90 * side they stood with their backs to it, faces to the wall)
+            knight = builder.add(named("Court Knight", (side * 3.2, 0.0, z), 90.0 * side,
+                                       model={"is_visible": True, "model_name": "court_knight", "emissive_strength": 1.0},
+                                       # (an honour guard, the sword planted before him - characters_generator)
+                                       animator=dict(KNIGHT_CAPE, current_animation_name="Stand_Guard")))
+            # (the sword it plants: they stood with an empty fist)
+            builder.add(named("Court Knight Sword", model={"is_visible": True, "model_name": "court_knight_sword"}),
+                        parent=knight, bone="Weapon_R")
 
 
 def add_boss(builder):
@@ -602,7 +641,8 @@ def add_horse(builder):
                                        "strafe_right_animation": "Walk", "walk_animation_speed": 1.7,
                                        "run_animation_speed": 7.5},
                   # (the rider rides the bob of the horse's back: its riding clips barely move, 2026-12-04)
-                  mount={"seat_offset": [0.0, 0.62, 0.05], "seat_bone": "spine_3", "seat_bone_follow": 1.0, "mount_distance": 2.8, "mount_prompt": "Ride   [E]",
+                  # (0.62: the king sat sunk into the horse's back, his legs out of its belly - the user, 2026-12-04)
+                  mount={"seat_offset": [0.0, 0.87, 0.05], "seat_bone": "spine_3", "seat_bone_follow": 1.0, "mount_distance": 2.8, "mount_prompt": "Ride   [E]",
                          "dismount_prompt": "Dismount   [E]", "rider_idle_animation": "Ride_Idle",
                          "rider_walk_animation": "Ride_Walk", "rider_run_animation": "Ride_Gallop",
                          "run_animation_from_speed": 5.0, "camera_rise": 1.0, "camera_pull_back": 2.5})
@@ -762,7 +802,10 @@ def add_crypt(builder):
     # The throne on its dais, candles and violet fire at its sides
     piece(builder, "Throne Dais", "gc_throne_dais", (0.0, 0.0, THRONE_Z), 180.0, (2.4, 0.3, 1.9), (0.0, 0.3, 0.0),
           blocks_camera=False)
-    piece(builder, "Throne of the Dead King", "arena_throne", (0.0, 0.6, THRONE_Z + 0.4), 180.0, (1.55, 1.7, 1.53))
+    # (the camera swung behind it rose over its 3.4 m back and looked down on the king - the user, 2026-12-04: by the
+    # throne "the camera shouldn't change like that")
+    piece(builder, "Throne of the Dead King", "arena_throne", (0.0, 0.6, THRONE_Z + 0.4), 180.0, (1.55, 1.7, 1.53),
+          blocks_camera=False)
     for side in (-1.0, 1.0):
         violet_flame(builder, (side * 3.6, 0.0, THRONE_Z - 1.5))
         candles(builder, (side * 2.0, 0.6, THRONE_Z - 1.4), light=False)
