@@ -141,48 +141,25 @@
   },
   "Attack_Light_1": {
     "before": {
-      "frames": 45,
-      "blade_in_body_frames": 12,
-      "blade_in_body_share": 0.267,
-      "blade_deepest_cm": 5.9,
-      "blade_in": {
-        "Spine": 10,
-        "Head": 2
-      },
-      "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 32,
-      "wrist_bend_right_deg": 61
-    },
-    "unspin": [
-      [
-        96,
-        52
-      ],
-      [
-        162,
-        55
-      ]
-    ],
-    "face_ahead": [
-      [
-        -52,
-        -52
-      ],
-      [
-        -28,
-        -28
-      ]
-    ],
-    "stuck": [],
-    "after": {
-      "frames": 45,
+      "frames": 34,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 0.7,
+      "blade_deepest_cm": 0.5,
       "blade_in": {},
-      "left_fist_off_haft_cm": 39.0,
-      "wrist_bend_left_deg": 85,
-      "wrist_bend_right_deg": 61
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 44,
+      "wrist_bend_right_deg": 133
+    },
+    "stuck": [],
+    "after": {
+      "frames": 34,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.5,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 2.7,
+      "wrist_bend_left_deg": 56,
+      "wrist_bend_right_deg": 115
     }
   },
   "Attack_Light_2": {
@@ -213,13 +190,14 @@
       "frames": 43,
       "blade_in_body_frames": 6,
       "blade_in_body_share": 0.14,
-      "blade_deepest_cm": 9.5,
+      "blade_deepest_cm": 9.7,
       "blade_in": {
         "Head": 4,
-        "Chest": 2
+        "Chest": 1,
+        "Shoulder_L": 1
       },
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 85,
+      "wrist_bend_left_deg": 84,
       "wrist_bend_right_deg": 82
     },
     "unspin": [
@@ -228,8 +206,8 @@
         53
       ],
       [
-        59,
-        44
+        56,
+        42
       ]
     ],
     "face_ahead": [
@@ -238,19 +216,21 @@
         0
       ],
       [
-        0,
-        0
+        -17,
+        -17
       ]
     ],
     "stuck": [],
     "after": {
       "frames": 43,
-      "blade_in_body_frames": 0,
-      "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 1.0,
-      "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 70,
+      "blade_in_body_frames": 1,
+      "blade_in_body_share": 0.023,
+      "blade_deepest_cm": 1.6,
+      "blade_in": {
+        "Head": 1
+      },
+      "left_fist_off_haft_cm": 1.8,
+      "wrist_bend_left_deg": 58,
       "wrist_bend_right_deg": 81
     }
   },
@@ -283,189 +263,138 @@
   },
   "Attack_Heavy_2": {
     "before": {
-      "frames": 131,
-      "blade_in_body_frames": 59,
-      "blade_in_body_share": 0.45,
-      "blade_deepest_cm": 9.7,
+      "frames": 55,
+      "blade_in_body_frames": 3,
+      "blade_in_body_share": 0.055,
+      "blade_deepest_cm": 7.8,
       "blade_in": {
-        "Shoulder_R": 47,
-        "UpperArm_R": 11,
-        "LowerArm_R": 1
+        "Head": 3
       },
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 69,
-      "wrist_bend_right_deg": 97
+      "wrist_bend_left_deg": 44,
+      "wrist_bend_right_deg": 42
     },
-    "unspin": [
-      [
-        91,
-        51
-      ],
-      [
-        81,
-        50
-      ]
-    ],
-    "face_ahead": [
-      [
-        -63,
-        -63
-      ],
-      [
-        -7,
-        -7
-      ]
-    ],
     "stuck": [],
     "after": {
-      "frames": 131,
-      "blade_in_body_frames": 4,
-      "blade_in_body_share": 0.031,
-      "blade_deepest_cm": 1.7,
-      "blade_in": {
-        "UpperArm_R": 4
-      },
-      "left_fist_off_haft_cm": 18.2,
-      "wrist_bend_left_deg": 40,
-      "wrist_bend_right_deg": 97
+      "frames": 55,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 1.0,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 62,
+      "wrist_bend_right_deg": 40
     }
   },
   "Attack_Running": {
     "before": {
-      "frames": 63,
-      "blade_in_body_frames": 4,
-      "blade_in_body_share": 0.063,
-      "blade_deepest_cm": 14.4,
-      "blade_in": {
-        "Spine": 2,
-        "LowerArm_L": 1,
-        "Chest": 1
-      },
-      "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 27,
-      "wrist_bend_right_deg": 90
-    },
-    "unspin": [
-      [
-        133,
-        54
-      ],
-      [
-        70,
-        47
-      ]
-    ],
-    "face_ahead": [
-      [
-        -46,
-        -46
-      ],
-      [
-        -20,
-        -20
-      ]
-    ],
-    "stuck": [],
-    "after": {
-      "frames": 63,
+      "frames": 37,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 1.4,
+      "blade_deepest_cm": 0.0,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 27,
-      "wrist_bend_right_deg": 90
+      "wrist_bend_left_deg": 44,
+      "wrist_bend_right_deg": 78
+    },
+    "stuck": [],
+    "after": {
+      "frames": 37,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 1.9,
+      "wrist_bend_left_deg": 44,
+      "wrist_bend_right_deg": 78
     }
   },
   "Riposte": {
     "before": {
-      "frames": 76,
-      "blade_in_body_frames": 5,
-      "blade_in_body_share": 0.066,
-      "blade_deepest_cm": 13.2,
-      "blade_in": {
-        "Spine": 3,
-        "Shoulder_L": 1,
-        "Head": 1
-      },
+      "frames": 55,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 27,
-      "wrist_bend_right_deg": 93
+      "wrist_bend_left_deg": 44,
+      "wrist_bend_right_deg": 77
     },
     "stuck": [],
     "after": {
-      "frames": 76,
+      "frames": 55,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 1.4,
+      "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 27,
-      "wrist_bend_right_deg": 93
+      "left_fist_off_haft_cm": 4.5,
+      "wrist_bend_left_deg": 45,
+      "wrist_bend_right_deg": 77
     }
   },
   "Roll": {
     "before": {
-      "frames": 30,
-      "blade_in_body_frames": 25,
-      "blade_in_body_share": 0.833,
-      "blade_deepest_cm": 13.3,
-      "blade_in": {
-        "Chest": 6,
-        "Thigh_R": 6,
-        "Spine": 4,
-        "Shoulder_R": 3,
-        "Shoulder_L": 2,
-        "Head": 2,
-        "Thigh_L": 1,
-        "LowerArm_L": 1
-      },
+      "frames": 31,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 55,
-      "wrist_bend_right_deg": 56
+      "wrist_bend_left_deg": 44,
+      "wrist_bend_right_deg": 171
     },
     "stuck": [],
     "after": {
-      "frames": 30,
+      "frames": 31,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 1.2,
+      "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 16,
-      "wrist_bend_right_deg": 71
+      "left_fist_off_haft_cm": 10.4,
+      "wrist_bend_left_deg": 105,
+      "wrist_bend_right_deg": 115
     }
   },
   "Backstep": {
     "before": {
-      "frames": 32,
+      "frames": 33,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 39,
-      "wrist_bend_right_deg": 42
+      "wrist_bend_left_deg": 31,
+      "wrist_bend_right_deg": 41
     },
     "unspin": [
       [
-        35,
-        31
+        47,
+        11
       ],
       [
-        52,
-        41
+        12,
+        12
+      ]
+    ],
+    "face_ahead": [
+      [
+        -47,
+        -47
+      ],
+      [
+        -4,
+        0
       ]
     ],
     "stuck": [],
     "after": {
-      "frames": 32,
+      "frames": 33,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 8.6,
-      "wrist_bend_left_deg": 35,
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 14,
       "wrist_bend_right_deg": 70
     }
   },

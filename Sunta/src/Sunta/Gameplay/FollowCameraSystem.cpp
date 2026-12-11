@@ -19,6 +19,7 @@
 #include "ECS/EntityManager.h"
 #include "Physics/CollisionShapes.h"
 #include "Physics/Raycast.h"
+#include "Scene/EntityHierarchy.h"
 
 namespace Sunta
 {
@@ -49,7 +50,8 @@ constexpr float SnapInBelow            = 0.8f;  // pushed in to less than this p
 constexpr float DistanceInSharpness    = 25.0f; // ...otherwise it glides in quickly
 constexpr float FreeBeforeMovingOut    = 0.15f; // seconds the view must stay free before the camera moves back out
 constexpr float PitchDistanceSharpness = 8.0f;
-constexpr float RayRadius              = 0.2f;  // the view is tested along 5 lines this far apart: a thin edge is no flicker
+constexpr float RayRadius              = 0.35f; // the view is tested along 5 lines this far apart: a thin edge is no flicker
+                                                // (0.2: swinging round past a column the lens grazed it, a frame of stone)
 constexpr float RiseLetGoFrom          = 0.9f;  // a rise is kept until the view is this free without it
 constexpr float PunchInSharpness        = 9.0f; // how quickly the camera glides in for a finisher
 
@@ -64,6 +66,32 @@ constexpr float RiseClearsFrom       = 0.9f;  // rising helps when the view is t
 constexpr float RiseBetterBy         = 1.5f;  // ...or, when nothing clears it, when it frees this much more of it
 constexpr float RiseUpSharpness      = 7.0f;
 constexpr float RiseDownSharpness    = 2.5f;
+
+// Pushed in very close (a column or a wall right behind the player): the camera rises over his head, looking down
+// on him, the closer the higher; closer still the player (and what he holds) is hidden, as souls-likes do, instead of
+// the inside of his helmet filling the screen (the review, 2026-12-05: 0.4 m from the king beside a column)
+constexpr float CloseFromDistance   = 1.2f;  // nearer than this (meters from the pivot) it starts to rise
+constexpr float CloseRise           = 0.55f; // how high over the pivot at the nearest
+constexpr float CloseRiseSharpness  = 10.0f;
+constexpr float HidePlayerBelow     = 1.0f;  // nearer than this the player isn't drawn (0.8: his cape filled the view)
+// ...and pushed in to less than a part of its distance (a wall or a column behind him: 2.7 m along a wall it showed
+// half a screen of smeared stone, the review 2026-12-07) it swings round him to more room: the turns it tries
+// (degrees, the nearest first), how much more room makes one worth it, how quickly it turns
+constexpr float SwingWhenPinnedBelow = 0.6f;
+constexpr float SwingSteps[]        = { 30.0f, 60.0f, 90.0f };
+constexpr float SwingBetterBy       = 1.6f;
+constexpr float SwingSharpness      = 3.0f;
+constexpr float SwingAtLeastBetterBy = 0.15f; // (or, a turn that frees it all, by at least this much)
+// Nor does the camera slide flat along a wall beside it: it keeps this far off one to its sides (meters)
+constexpr float SideClearance       = 0.35f;
+// ...and with less room than this beside it (meters; looking flat along a wall, half the view is the wall's stone) it
+// swings round the player toward the open room as well
+constexpr float SideRoomWanted      = 2.0f;  // (1.2: a third of the view was still the wall)
+
+// After a cutscene (TakeOverFrom) the camera keeps its view's tilt only within these (degrees, positive looks down)
+// (30: a skip in a crane shot began play 3.9 m up looking steeply down on the player)
+constexpr float HandOffLowestPitch  = 10.0f;
+constexpr float HandOffHighestPitch = 18.0f;
 
 // The view never looks straight up or down, there the "up" of the camera has no meaning
 constexpr float MaxViewPitchDegrees = 89.0f;
@@ -90,13 +118,22 @@ float GetClampedPitch(const FollowCameraComponent& follow, float pitch)
 	return glm::clamp(pitch, lowest, highest);
 }
 
-// The first frame: the camera looks the way its entity was placed in the editor, and starts right at the player
-void StartFromCurrentView(FollowCameraComponent& follow, const TransformComponent& cameraTransform, const glm::vec3& pivot)
+// The first frame: the camera starts right at the player, behind him, looking the way he faces; the entity's place in
+// the editor gives only how far down it looks (a camera placed looking the other way started in front of the player,
+// and the first key walked him towards it)
+void StartFromCurrentView(const FrameInfo& frame, FollowCameraComponent& follow, const TransformComponent& cameraTransform, const glm::vec3& pivot)
 {
 	const glm::vec3 forward = glm::normalize(cameraTransform.rotationQuaternion) * DefaultForward;
 
+	float facingYaw = GetYawToFace(forward);
+	if (const TransformComponent* player = frame.entityManager.GetComponent<TransformComponent>(frame.playerEntityID))
+	{
+		const CharacterControllerComponent* controller = frame.entityManager.GetComponent<CharacterControllerComponent>(frame.playerEntityID);
+		facingYaw = player->rotation.y - (controller ? controller->facingOffsetDegrees : 0.0f);
+	}
+
 	// The offsets of the view are not part of where the camera is turned to, so they are taken off
-	follow.yawDegrees      = WrapDegrees(GetYawToFace(forward) - follow.viewYawOffsetDegrees);
+	follow.yawDegrees      = WrapDegrees(facingYaw - follow.viewYawOffsetDegrees);
 	follow.pitchDegrees    = GetClampedPitch(follow, GetPitchOf(forward) - follow.viewPitchOffsetDegrees);
 	follow.currentDistance = follow.distance;
 	follow.pivot           = pivot;
@@ -256,6 +293,118 @@ void UpdateRise(FollowCameraComponent& follow, float wantedRise, float deltaTime
 	follow.currentRise = SmoothValue(follow.currentRise, wantedRise, sharpness, deltaTime);
 }
 
+// Very close to the player: up over his head (not through a ceiling), see CloseFromDistance
+void UpdateCloseRise(const FrameInfo& frame, FollowCameraComponent& follow)
+{
+	const float closeness = glm::clamp(1.0f - follow.currentDistance / CloseFromDistance, 0.0f, 1.0f);
+	float wanted = closeness * CloseRise;
+	if (wanted > 0.0f)
+	{
+		Ray up;
+		up.origin    = follow.pivot;
+		up.direction = WorldUp;
+		RaycastHit hit;
+		if (Physics::Raycast(frame.entityManager, up, wanted + WallMargin, SightBlockingLayers, frame.playerEntityID, hit)
+		    && hit.distance >= StartsInsideDistance)
+			wanted = glm::max(hit.distance - WallMargin, 0.0f);
+	}
+	follow.closeRise = SmoothValue(follow.closeRise, wanted, CloseRiseSharpness, frame.deltaTime);
+}
+
+// Pinned close to the player (a column or a wall right behind him), the camera swings round him to the side with
+// the most room - turning more each frame it stays pinned, as souls-likes do
+// How much room the camera has to its sides at 'position' (looking back at the pivot): the nearest wall left or
+// right of it, up to 'SideRoomWanted'
+float GetSideRoom(const FrameInfo& frame, const FollowCameraComponent& follow, const glm::vec3& position)
+{
+	const glm::vec3 back = position - follow.pivot;
+	if (glm::length(glm::vec2(back.x, back.z)) < SmallestUsableLength)
+		return SideRoomWanted;
+	const glm::vec3 side = glm::normalize(glm::cross(glm::normalize(glm::vec3(back.x, 0.0f, back.z)), WorldUp));
+	float room = SideRoomWanted;
+	for (float sign : { -1.0f, 1.0f })
+	{
+		Ray ray;
+		ray.origin    = position;
+		ray.direction = side * sign;
+		RaycastHit hit;
+		if (Physics::Raycast(frame.entityManager, ray, SideRoomWanted, SightBlockingLayers, frame.playerEntityID, hit))
+		{
+			const BoxColliderComponent* collider = frame.entityManager.GetComponent<BoxColliderComponent>(hit.entityID);
+			if (collider && collider->blocksCamera && !collider->isTrigger)
+				room = glm::min(room, hit.distance);
+		}
+	}
+	return room;
+}
+
+void SwingTowardsRoom(const FrameInfo& frame, FollowCameraComponent& follow)
+{
+	if (follow.distance < SmallestUsableLength)
+		return;
+
+	// (how good a view from 'yaw' is, 0 to 1: free behind the player, and not flat along a wall beside the camera)
+	auto roomAt = [&frame, &follow](float yaw)
+	{
+		const glm::vec3 offset = GetCameraOffset(follow, GetDirectionFromYawAndPitch(yaw, follow.pitchDegrees));
+		const float free = GetFreeDistance(frame, follow, offset);
+		const glm::vec3 position = follow.pivot + offset * (free / follow.distance);
+		const float behind = free / (follow.distance * SwingWhenPinnedBelow);
+		return glm::min(glm::min(behind, GetSideRoom(frame, follow, position) / SideRoomWanted), 1.0f);
+	};
+	const float room = roomAt(follow.yawDegrees);
+	if (room >= 1.0f)
+		return;
+
+	float bestYaw  = follow.yawDegrees;
+	float bestRoom = room;
+	for (float step : SwingSteps)
+	{
+		for (float side : { -1.0f, 1.0f })
+		{
+			const float yaw       = WrapDegrees(follow.yawDegrees + side * step);
+			const float roomThere = roomAt(yaw);
+			if (roomThere >= glm::min(bestRoom * SwingBetterBy, 1.0f) && roomThere > bestRoom + SwingAtLeastBetterBy)
+			{
+				bestRoom = roomThere;
+				bestYaw  = yaw;
+			}
+		}
+		if (bestYaw != follow.yawDegrees)
+			break;
+	}
+	follow.yawDegrees = SmoothAngle(follow.yawDegrees, bestYaw, SwingSharpness, frame.deltaTime);
+}
+
+// The player and everything on him (his sword) hidden while the camera is right at him, shown again after
+void SetModelsShown(EntityManager& entityManager, unsigned int entityID, bool isShown, std::vector<unsigned int>& hidden)
+{
+	if (ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID); model && !isShown && model->isVisible)
+	{
+		model->isVisible = false;
+		hidden.push_back(entityID);
+	}
+	for (unsigned int childID : EntityHierarchy::GetChildren(entityManager, entityID))
+		SetModelsShown(entityManager, childID, isShown, hidden);
+}
+
+void ShowPlayer(const FrameInfo& frame, FollowCameraComponent& follow, bool isShown)
+{
+	if (isShown == follow.hiddenModels.empty())
+		return;
+	if (!isShown)
+	{
+		SetModelsShown(frame.entityManager, frame.playerEntityID, false, follow.hiddenModels);
+		return;
+	}
+	for (unsigned int entityID : follow.hiddenModels)
+	{
+		if (ModelComponent* model = frame.entityManager.GetComponent<ModelComponent>(entityID))
+			model->isVisible = true;
+	}
+	follow.hiddenModels.clear();
+}
+
 // A wall pushes the camera in at once (the player must never be hidden), the camera moves back out smoothly
 void UpdateDistance(FollowCameraComponent& follow, float freeDistance, float deltaTime)
 {
@@ -278,7 +427,9 @@ void UpdateDistance(FollowCameraComponent& follow, float freeDistance, float del
 		if (freeDistance < follow.currentDistance * SnapInBelow)
 			follow.currentDistance = freeDistance;
 		else
-			follow.currentDistance = SmoothValue(follow.currentDistance, freeDistance, DistanceInSharpness, deltaTime);
+			// (but never through the wall it glides from: on a quick turn past a column the glide lagged into the stone)
+			follow.currentDistance = glm::min(SmoothValue(follow.currentDistance, freeDistance, DistanceInSharpness, deltaTime),
+			                                  freeDistance + WallMargin * 0.8f);
 		return;
 	}
 	// Out only when the view has stayed free for a moment (a thin edge passing by doesn't pull it back and forth)
@@ -344,14 +495,45 @@ void PlaceCamera(TransformComponent& cameraTransform, const FollowCameraComponen
 
 	// (risen over something, it looks down at the pivot as much more as it rose)
 	// (by the smoothed distance: pushed in at once, it tilted 13 to 75 degrees in a frame)
-	const float riseDegrees = glm::degrees(std::atan2(follow.currentRise, glm::max(follow.pitchDistance, SmallestUsableLength)));
+	const float rise        = follow.currentRise + follow.closeRise;
+	// (close in, the rise over the head tilts the view as from a little farther: from 0.4 m it looked at the floor)
+	const float riseDegrees = glm::degrees(std::atan2(follow.currentRise, glm::max(follow.pitchDistance, SmallestUsableLength))
+	                                     + std::atan2(follow.closeRise, glm::max(follow.pitchDistance, CloseFromDistance)));
 	const glm::vec3 viewDirection = GetViewDirection(follow, glm::vec2(shakeDegrees.x, shakeDegrees.y + riseDegrees));
 
-	cameraTransform.position           = follow.pivot + cameraOffset * shrink + WorldUp * follow.currentRise;
+	cameraTransform.position           = follow.pivot + cameraOffset * shrink + WorldUp * rise;
 	cameraTransform.rotationQuaternion = glm::angleAxis(glm::radians(shakeDegrees.z), viewDirection) * MakeRotationLookingAlong(viewDirection);
 
 	// The Inspector shows the angles, so they follow the quaternion
 	cameraTransform.SyncEulerFromQuaternion();
+	cameraTransform.isDirty = true;
+}
+
+// A wall just beside the camera (it looks along it): moved off it sideways, so the lens isn't in the stone's face
+void KeepOffSideWalls(const FrameInfo& frame, const FollowCameraComponent& follow, TransformComponent& cameraTransform)
+{
+	const glm::vec3 back = cameraTransform.position - follow.pivot;
+	if (glm::length(glm::vec2(back.x, back.z)) < SmallestUsableLength)
+		return;
+	const glm::vec3 side = glm::normalize(glm::cross(glm::normalize(glm::vec3(back.x, 0.0f, back.z)), WorldUp));
+	glm::vec3 push(0.0f);
+	for (float sign : { -1.0f, 1.0f })
+	{
+		Ray ray;
+		ray.origin    = cameraTransform.position;
+		ray.direction = side * sign;
+		RaycastHit hit;
+		if (Physics::Raycast(frame.entityManager, ray, SideClearance, SightBlockingLayers, frame.playerEntityID, hit)
+		    && hit.distance > StartsInsideDistance)
+		{
+			const BoxColliderComponent* collider = frame.entityManager.GetComponent<BoxColliderComponent>(hit.entityID);
+			if (collider && collider->blocksCamera && !collider->isTrigger)
+				push -= ray.direction * (SideClearance - hit.distance);
+		}
+	}
+	if (glm::length(push) <= 0.0f)
+		return;
+	cameraTransform.position += push;
 	cameraTransform.isDirty = true;
 }
 
@@ -360,7 +542,7 @@ void UpdateCamera(const FrameInfo& frame, FollowCameraComponent& follow, Transfo
 	const glm::vec3 wantedPivot = frame.playerPosition + WorldUp * follow.pivotHeight;
 
 	if (!follow.isInitialized)
-		StartFromCurrentView(follow, cameraTransform, wantedPivot);
+		StartFromCurrentView(frame, follow, cameraTransform, wantedPivot);
 	else
 		follow.pivot = SmoothPoint(follow.pivot, wantedPivot, follow.followSharpness, frame.deltaTime);
 
@@ -368,7 +550,12 @@ void UpdateCamera(const FrameInfo& frame, FollowCameraComponent& follow, Transfo
 	if (frame.lockedTargetAimPoint)
 		TurnTowardsLockedTarget(follow, *frame.lockedTargetAimPoint, frame.deltaTime);
 	else
+	{
 		TurnWithMouse(follow, frame.lookDelta);
+		// (pinned against a column or a wall it swings round to where there is room, unless the mouse turns it)
+		if (glm::length(frame.lookDelta) < 0.5f)
+			SwingTowardsRoom(frame, follow);
+	}
 
 	const glm::vec3 orbitDirection = GetDirectionFromYawAndPitch(follow.yawDegrees, follow.pitchDegrees);
 	const glm::vec3 cameraOffset   = GetCameraOffset(follow, orbitDirection);
@@ -384,7 +571,22 @@ void UpdateCamera(const FrameInfo& frame, FollowCameraComponent& follow, Transfo
 		UpdateDistance(follow, glm::min(freeDistance, GetFreeDistance(frame, follow, cameraOffset + WorldUp * follow.currentRise)), frame.deltaTime);
 	follow.pitchDistance = follow.pitchDistance > 0.0f
 		? SmoothValue(follow.pitchDistance, follow.currentDistance, PitchDistanceSharpness, frame.deltaTime) : follow.currentDistance;
+	UpdateCloseRise(frame, follow);
+	ShowPlayer(frame, follow, follow.currentDistance >= HidePlayerBelow);
 	PlaceCamera(cameraTransform, follow, cameraOffset, UpdateShake(follow, frame.deltaTime));
+	KeepOffSideWalls(frame, follow, cameraTransform);
+
+	// Just after a cutscene: flying on from its last view (eased), instead of a jump
+	if (follow.handOffLeft > 0.0f && follow.handOffSeconds > 0.0f)
+	{
+		follow.handOffLeft = glm::max(follow.handOffLeft - frame.deltaTime, 0.0f);
+		const float linear = 1.0f - follow.handOffLeft / follow.handOffSeconds;
+		const float blend  = linear * linear * (3.0f - 2.0f * linear);
+		cameraTransform.position           = glm::mix(follow.handOffPosition, cameraTransform.position, blend);
+		cameraTransform.rotationQuaternion = glm::slerp(follow.handOffRotation, cameraTransform.rotationQuaternion, blend);
+		cameraTransform.SyncEulerFromQuaternion();
+		cameraTransform.isDirty = true;
+	}
 
 	// Over the hills of a terrain the camera stays above the ground (walls push it in, ground lifts it up) and
 	// looks at the pivot from there
@@ -447,6 +649,45 @@ void FollowCameraSystem::PunchIn(EntityManager& entityManager, float amount, flo
 	{
 		follow.punchInAmount = glm::clamp(amount, 0.0f, 0.9f);
 		follow.punchInLeft   = seconds;
+	}
+}
+
+void FollowCameraSystem::TakeOverFrom(EntityManager& entityManager, const glm::vec3& position, const glm::quat& rotation, float seconds)
+{
+	const glm::vec3 forward = glm::normalize(rotation) * DefaultForward;
+	float yaw = GetYawToFace(forward);
+	bool  isSwungRound = false;
+
+	// A last view that looks the player in the face (a scene skipped during a shot from the front) would leave the
+	// camera in front of him: it swings round behind him instead, the way he faces
+	unsigned int playerEntityID = 0;
+	if (CharacterControllerSystem::TryFindPlayer(entityManager, playerEntityID))
+	{
+		const TransformComponent* player = entityManager.GetComponent<TransformComponent>(playerEntityID);
+		const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(playerEntityID);
+		if (player)
+		{
+			const float facingYaw = player->rotation.y - (controller ? controller->facingOffsetDegrees : 0.0f);
+			if (std::abs(WrapDegrees(yaw - facingYaw)) > 90.0f)
+			{
+				yaw = facingYaw;
+				isSwungRound = true;
+			}
+		}
+	}
+
+	for (FollowCameraComponent& follow : entityManager.GetAllComponents<FollowCameraComponent>())
+	{
+		// (looking the same way: the offsets of the view are taken off, as when it starts)
+		follow.yawDegrees      = WrapDegrees(yaw - follow.viewYawOffsetDegrees);
+		// (only a gentle tilt is taken over: a low shot looking up at a hero left the game looking at the ceiling)
+		const float pitch = GetClampedPitch(follow, GetPitchOf(forward) - follow.viewPitchOffsetDegrees);
+		follow.pitchDegrees    = glm::clamp(pitch, HandOffLowestPitch, HandOffHighestPitch);
+		follow.handOffPosition = position;
+		follow.handOffRotation = rotation;
+		// (swung round to the other side it cuts, under the cutscene's black: flying round it went through the player)
+		follow.handOffSeconds  = isSwungRound ? 0.0f : glm::max(seconds, 0.0f);
+		follow.handOffLeft     = follow.handOffSeconds;
 	}
 }
 

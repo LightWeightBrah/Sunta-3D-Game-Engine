@@ -123,17 +123,17 @@
     "position": [
      0.0,
      2.4,
-     30.5
+     21.5
     ],
     "rotation": [
      0.0,
-     0.0,
+     180.0,
      0.0
     ],
     "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
      1.0,
-     0.0,
-     0.0,
      0.0
     ],
     "scale": [
@@ -147,12 +147,18 @@
    "animator": {
     "current_animation_name": "Idle",
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.2,
-    "spring_damping": 0.25,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.17,
-    "spring_most_turn": 45.0
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.2
    },
    "box_collider": {
     "half_extents": [
@@ -195,7 +201,7 @@
     "parry_animation": "Parry",
     "rest_animation": "Rest",
     "roll_animation": "Roll",
-    "roll_speed": 5.5,
+    "roll_speed": 4.2,
     "stand_up_animation": "Stand_Up",
     "parry_from": 0.0,
     "parry_to": 0.35,
@@ -203,8 +209,8 @@
     "attack_moves": [
      {
       "animation": "Attack_Light_1",
-      "hit_from": 0.38,
-      "hit_to": 0.57,
+      "hit_from": 0.3,
+      "hit_to": 0.46,
       "damage_multiplier": 1.0
      },
      {
@@ -215,8 +221,8 @@
      },
      {
       "animation": "Attack_Light_3",
-      "hit_from": 0.4,
-      "hit_to": 0.62,
+      "hit_from": 0.48,
+      "hit_to": 0.6,
       "damage_multiplier": 1.15
      },
      {
@@ -227,20 +233,20 @@
      },
      {
       "animation": "Attack_Heavy_2",
-      "hit_from": 0.45,
-      "hit_to": 0.61,
+      "hit_from": 0.38,
+      "hit_to": 0.5,
       "damage_multiplier": 1.0
      },
      {
       "animation": "Attack_Running",
-      "hit_from": 0.44,
-      "hit_to": 0.6,
+      "hit_from": 0.36,
+      "hit_to": 0.54,
       "damage_multiplier": 1.2
      },
      {
       "animation": "Riposte",
-      "hit_from": 0.18,
-      "hit_to": 0.32,
+      "hit_from": 0.28,
+      "hit_to": 0.45,
       "damage_multiplier": 1.0
      }
     ],
@@ -2078,14 +2084,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2125,14 +2131,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2172,14 +2178,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2219,14 +2225,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2266,14 +2272,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2313,14 +2319,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2360,14 +2366,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2407,14 +2413,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2454,14 +2460,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2501,14 +2507,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2548,14 +2554,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2595,14 +2601,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2642,14 +2648,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2689,14 +2695,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2736,14 +2742,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2783,14 +2789,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2830,14 +2836,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2877,14 +2883,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2924,14 +2930,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -2971,14 +2977,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -3018,14 +3024,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -3065,14 +3071,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -3112,14 +3118,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -3159,14 +3165,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -3617,14 +3623,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -3664,14 +3670,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -3711,14 +3717,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -3758,14 +3764,14 @@
     "half_extents": [
      2.0,
      4.0,
-     0.5
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
      4.0,
-     0.0
+     -0.27
     ],
     "show_gizmos": false
    }
@@ -4279,9 +4285,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4290,8 +4296,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4327,9 +4332,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4338,8 +4343,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4375,9 +4379,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4386,8 +4390,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4423,9 +4426,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4434,8 +4437,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4471,9 +4473,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4482,8 +4484,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4519,9 +4520,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4530,8 +4531,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4567,9 +4567,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4578,8 +4578,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4615,9 +4614,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4626,8 +4625,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4663,9 +4661,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4674,8 +4672,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -4711,9 +4708,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.55,
+     0.6,
      4.0,
-     0.55
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
@@ -4722,8 +4719,7 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false,
-    "blocks_camera": false
+    "show_gizmos": false
    }
   },
   {
@@ -6900,7 +6896,7 @@
   },
   {
    "tag": {
-    "name": "Violet Flame"
+    "name": "Throne Flame Left"
    },
    "transform": {
     "position": [
@@ -6963,7 +6959,7 @@
   },
   {
    "tag": {
-    "name": "Violet Flame Light"
+    "name": "Throne Flame Left Light"
    },
    "transform": {
     "position": [
@@ -7305,7 +7301,7 @@
   },
   {
    "tag": {
-    "name": "Violet Flame"
+    "name": "Throne Flame Right"
    },
    "transform": {
     "position": [
@@ -7368,7 +7364,7 @@
   },
   {
    "tag": {
-    "name": "Violet Flame Light"
+    "name": "Throne Flame Right Light"
    },
    "transform": {
     "position": [
@@ -7710,6 +7706,58 @@
   },
   {
    "tag": {
+    "name": "Waking Light"
+   },
+   "transform": {
+    "position": [
+     -0.8,
+     2.8,
+     27.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.35,
+     "attenuation_quadratic": 0.45
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      0.42,
+      0.36,
+      0.62
+     ],
+     "specular": [
+      0.3,
+      0.26,
+      0.45
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
     "name": "Awakening"
    },
    "transform": {
@@ -7736,17 +7784,18 @@
     ]
    },
    "cutscene": {
-    "duration_seconds": 8.0,
-    "look_at_entity": "Player",
-    "look_at_height": 1.5,
+    "duration_seconds": 4.0,
     "animation_entity": "Player",
     "animation_name": "Stand_Up",
-    "animation_at_seconds": 3.2,
-    "title": "GRAVE CROWN",
-    "title_seconds": 3.0,
+    "hold_animation_first_frame": true,
     "can_be_skipped": true,
     "video_file": "",
-    "fade_seconds": 1.0
+    "look_at_entity": "Player",
+    "look_at_bone": "Hips",
+    "look_at_height": 0.0,
+    "animation_at_seconds": 60.0,
+    "fade_seconds": 1.0,
+    "next_shot": "Awakening Rise"
    },
    "script": [
     {
@@ -7760,9 +7809,9 @@
    },
    "transform": {
     "position": [
-     0.0,
-     6.5,
-     38.0
+     -0.6,
+     5.2,
+     35.7
     ],
     "rotation": [
      0.0,
@@ -7782,7 +7831,7 @@
     ]
    },
    "parent": {
-    "index": 161,
+    "index": 162,
     "bone_name": ""
    }
   },
@@ -7792,9 +7841,9 @@
    },
    "transform": {
     "position": [
-     1.5,
+     -1.2,
      3.6,
-     31.5
+     32.4
     ],
     "rotation": [
      0.0,
@@ -7814,7 +7863,7 @@
     ]
    },
    "parent": {
-    "index": 161,
+    "index": 162,
     "bone_name": ""
    }
   },
@@ -7824,9 +7873,114 @@
    },
    "transform": {
     "position": [
+     -1.4,
+     2.5,
+     29.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 162,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Awakening Rise"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "cutscene": {
+    "duration_seconds": 3.2,
+    "animation_entity": "Player",
+    "animation_name": "Stand_Up",
+    "hold_animation_first_frame": true,
+    "can_be_skipped": true,
+    "video_file": "",
+    "look_at_entity": "Player",
+    "look_at_bone": "Chest",
+    "look_at_height": 0.3,
+    "animation_at_seconds": 0.8,
+    "next_shot": "Awakening Reveal"
+   }
+  },
+  {
+   "tag": {
+    "name": "Camera Point 1"
+   },
+   "transform": {
+    "position": [
+     -0.5,
+     0.55,
+     28.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 166,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Camera Point 2"
+   },
+   "transform": {
+    "position": [
+     -0.45,
      0.7,
-     1.8,
-     28.4
+     28.25
     ],
     "rotation": [
      0.0,
@@ -7846,19 +8000,96 @@
     ]
    },
    "parent": {
-    "index": 161,
+    "index": 166,
     "bone_name": ""
    }
   },
   {
    "tag": {
-    "name": "Camera Point 4"
+    "name": "Awakening Reveal"
    },
    "transform": {
     "position": [
-     2.7,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "cutscene": {
+    "duration_seconds": 5.0,
+    "animation_entity": "",
+    "animation_name": "Stand_Up",
+    "hold_animation_first_frame": false,
+    "can_be_skipped": true,
+    "video_file": "",
+    "look_at_entity": "Throne of the Dead King",
+    "look_also_at_entity": "Player",
+    "look_at_height": 1.5,
+    "title": "GRAVE CROWN",
+    "title_seconds": 3.5,
+    "crowd_animation_entity": "Court Knight",
+    "crowd_animation_name": "Rest",
+    "crowd_animation_at_seconds": 1.0,
+    "fade_seconds": 1.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Camera Point 1"
+   },
+   "transform": {
+    "position": [
+     -1.6,
+     1.9,
+     23.4
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 169,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Camera Point 2"
+   },
+   "transform": {
+    "position": [
+     -1.1,
      2.1,
-     25.8
+     22.4
     ],
     "rotation": [
      0.0,
@@ -7878,18 +8109,18 @@
     ]
    },
    "parent": {
-    "index": 161,
+    "index": 169,
     "bone_name": ""
    }
   },
   {
    "tag": {
-    "name": "Camera Point 5"
+    "name": "Camera Point 3"
    },
    "transform": {
     "position": [
-     1.2,
-     2.6,
+     -0.6,
+     2.3,
      21.5
     ],
     "rotation": [
@@ -7910,39 +8141,7 @@
     ]
    },
    "parent": {
-    "index": 161,
-    "bone_name": ""
-   }
-  },
-  {
-   "tag": {
-    "name": "Camera Point 6"
-   },
-   "transform": {
-    "position": [
-     0.0,
-     2.8,
-     20.5
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "parent": {
-    "index": 161,
+    "index": 169,
     "bone_name": ""
    }
   },
@@ -7959,9 +8158,9 @@
    "bonfire": {
     "interact_distance": 2.2,
     "respawn_offset": [
+     1.5,
      0.0,
-     0.0,
-     1.6
+     0.9
     ],
     "rest_prompt": "Kneel at the grave",
     "leave_prompt": "Rise",
@@ -7992,9 +8191,9 @@
    },
    "transform": {
     "position": [
+     -3.0,
      0.0,
-     0.0,
-     22.0
+     19.0
     ],
     "rotation": [
      0.0,
@@ -8052,7 +8251,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 168
+    "index": 173
    },
    "point_light": {
     "attenuation": {
@@ -8139,12 +8338,21 @@
    },
    "animator": {
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0,
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0,
     "current_animation_name": "Stand_Guard"
    }
   },
@@ -8180,7 +8388,7 @@
     "model_name": "court_knight_sword"
    },
    "parent": {
-    "index": 170,
+    "index": 175,
     "bone_name": "Weapon_R"
    }
   },
@@ -8218,12 +8426,21 @@
    },
    "animator": {
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0,
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0,
     "current_animation_name": "Stand_Guard"
    }
   },
@@ -8259,7 +8476,7 @@
     "model_name": "court_knight_sword"
    },
    "parent": {
-    "index": 172,
+    "index": 177,
     "bone_name": "Weapon_R"
    }
   },
@@ -8297,12 +8514,21 @@
    },
    "animator": {
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0,
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0,
     "current_animation_name": "Stand_Guard"
    }
   },
@@ -8338,7 +8564,7 @@
     "model_name": "court_knight_sword"
    },
    "parent": {
-    "index": 174,
+    "index": 179,
     "bone_name": "Weapon_R"
    }
   },
@@ -8376,12 +8602,21 @@
    },
    "animator": {
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0,
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0,
     "current_animation_name": "Stand_Guard"
    }
   },
@@ -8417,7 +8652,7 @@
     "model_name": "court_knight_sword"
    },
    "parent": {
-    "index": 176,
+    "index": 181,
     "bone_name": "Weapon_R"
    }
   },
@@ -8425,12 +8660,21 @@
    "animator": {
     "current_animation_name": "Idle",
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0
    },
    "box_collider": {
     "half_extents": [
@@ -8703,7 +8947,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 178,
+    "index": 183,
     "bone_name": "Weapon_R"
    }
   },
@@ -8741,7 +8985,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 178,
+    "index": 183,
     "bone_name": "Hand_L"
    }
   },
@@ -18946,7 +19190,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 428
+    "index": 433
    },
    "point_light": {
     "attenuation": {
@@ -19003,12 +19247,21 @@
    "animator": {
     "current_animation_name": "Idle",
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0
    },
    "box_collider": {
     "half_extents": [
@@ -19281,7 +19534,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 430,
+    "index": 435,
     "bone_name": "Weapon_R"
    }
   },
@@ -19319,7 +19572,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 430,
+    "index": 435,
     "bone_name": "Hand_L"
    }
   },
@@ -19327,12 +19580,21 @@
    "animator": {
     "current_animation_name": "Idle",
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0
    },
    "box_collider": {
     "half_extents": [
@@ -19605,7 +19867,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 433,
+    "index": 438,
     "bone_name": "Weapon_R"
    }
   },
@@ -19643,7 +19905,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 433,
+    "index": 438,
     "bone_name": "Hand_L"
    }
   },
@@ -19933,7 +20195,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 436,
+    "index": 441,
     "bone_name": "Weapon_L"
    }
   },
@@ -19965,7 +20227,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 442,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20011,7 +20273,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 442,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20057,7 +20319,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 442,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20103,7 +20365,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 442,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20149,7 +20411,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 442,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20171,12 +20433,21 @@
    "animator": {
     "current_animation_name": "Idle",
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0
    },
    "box_collider": {
     "half_extents": [
@@ -20449,7 +20720,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 443,
+    "index": 448,
     "bone_name": "Weapon_R"
    }
   },
@@ -20487,7 +20758,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 443,
+    "index": 448,
     "bone_name": "Hand_L"
    }
   },
@@ -20772,7 +21043,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 446,
+    "index": 451,
     "bone_name": "Weapon_L"
    }
   },
@@ -20804,7 +21075,7 @@
     ]
    },
    "parent": {
-    "index": 447,
+    "index": 452,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20850,7 +21121,7 @@
     ]
    },
    "parent": {
-    "index": 447,
+    "index": 452,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20896,7 +21167,7 @@
     ]
    },
    "parent": {
-    "index": 447,
+    "index": 452,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20942,7 +21213,7 @@
     ]
    },
    "parent": {
-    "index": 447,
+    "index": 452,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20988,7 +21259,7 @@
     ]
    },
    "parent": {
-    "index": 447,
+    "index": 452,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21010,12 +21281,21 @@
    "animator": {
     "current_animation_name": "Idle",
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0
    },
    "box_collider": {
     "half_extents": [
@@ -21293,7 +21573,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 453,
+    "index": 458,
     "bone_name": "Weapon_R"
    }
   },
@@ -21331,7 +21611,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 453,
+    "index": 458,
     "bone_name": "Hand_L"
    }
   },
@@ -21339,12 +21619,21 @@
    "animator": {
     "current_animation_name": "Idle",
     "spring_bones": "Cape_,Loin_",
-    "spring_stiffness": 0.25,
-    "spring_damping": 0.3,
-    "spring_gravity": 5.0,
+    "spring_stiffness": 0.6,
+    "spring_stiffness_falloff": 0.71,
+    "spring_damping": 0.35,
+    "spring_gravity": 6.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
-    "spring_most_turn": 45.0
+    "spring_most_turn": 80.0,
+    "spring_swing": 28.0,
+    "spring_swing_step": 8.0,
+    "spring_max_speed": 10.0,
+    "spring_plane_node": "Hips",
+    "spring_hang": 0.6,
+    "spring_collider_width": 0.22,
+    "spring_plane_node_top": "Chest",
+    "spring_plane_blend_bones": 2.0
    },
    "box_collider": {
     "half_extents": [
@@ -21617,7 +21906,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 456,
+    "index": 461,
     "bone_name": "Weapon_R"
    }
   },
@@ -21655,7 +21944,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 456,
+    "index": 461,
     "bone_name": "Hand_L"
    }
   },
@@ -21940,7 +22229,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 459,
+    "index": 464,
     "bone_name": "Weapon_L"
    }
   },
@@ -21972,7 +22261,7 @@
     ]
    },
    "parent": {
-    "index": 460,
+    "index": 465,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22018,7 +22307,7 @@
     ]
    },
    "parent": {
-    "index": 460,
+    "index": 465,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22064,7 +22353,7 @@
     ]
    },
    "parent": {
-    "index": 460,
+    "index": 465,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22110,7 +22399,7 @@
     ]
    },
    "parent": {
-    "index": 460,
+    "index": 465,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22156,7 +22445,7 @@
     ]
    },
    "parent": {
-    "index": 460,
+    "index": 465,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22416,7 +22705,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 466,
+    "index": 471,
     "bone_name": "head"
    }
   },
@@ -22662,7 +22951,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 468,
+    "index": 473,
     "bone_name": "head"
    }
   },
@@ -22908,7 +23197,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 470,
+    "index": 475,
     "bone_name": "head"
    }
   },
@@ -23184,7 +23473,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 472,
+    "index": 477,
     "bone_name": "Weapon_R"
    }
   },
@@ -25863,7 +26152,7 @@
     ]
    },
    "parent": {
-    "index": 542
+    "index": 547
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -25970,7 +26259,7 @@
     ]
    },
    "parent": {
-    "index": 544,
+    "index": 549,
     "bone_name": ""
    }
   },
@@ -26002,7 +26291,7 @@
     ]
    },
    "parent": {
-    "index": 544,
+    "index": 549,
     "bone_name": ""
    }
   },
@@ -26034,7 +26323,7 @@
     ]
    },
    "parent": {
-    "index": 544,
+    "index": 549,
     "bone_name": ""
    }
   },
@@ -26066,7 +26355,7 @@
     ]
    },
    "parent": {
-    "index": 544,
+    "index": 549,
     "bone_name": ""
    }
   },
@@ -26098,7 +26387,7 @@
     ]
    },
    "parent": {
-    "index": 544,
+    "index": 549,
     "bone_name": ""
    }
   },
@@ -26130,7 +26419,7 @@
     ]
    },
    "parent": {
-    "index": 544,
+    "index": 549,
     "bone_name": ""
    }
   },
@@ -26440,7 +26729,7 @@
     ]
    },
    "parent": {
-    "index": 551
+    "index": 556
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -26512,7 +26801,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 551,
+    "index": 556,
     "bone_name": "Hand_L"
    }
   },
@@ -26566,7 +26855,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 551,
+    "index": 556,
     "bone_name": "Weapon_R"
    }
   },

@@ -40,7 +40,9 @@ ENEMY_HITBOX_LAYER = 16
 CRYPT_HALF_WIDTH = 12.0
 CRYPT_FROM_Z, CRYPT_TO_Z = 0.0, 40.0
 THRONE_Z = 36.5
-CRYPT_BONFIRE = (0.0, 0.0, 22.0)
+# (off the nave's axis, by the west columns, off the line the awakening's cameras look along: on it, 4 m behind the king, it was the brightest thing in the awakening and
+# the first thing the player walked into - the review, 2026-12-05)
+CRYPT_BONFIRE = (-3.0, 0.0, 19.0)
 PLAYER_START = (0.0, 0.0, 26.0)
 PLAINS_HALF_WIDTH = 64.0
 PLAINS_TO_Z = -120.0
@@ -77,15 +79,18 @@ KING_MOVES = [
     # quicker than the heavy's, the low sweeping cut)
     # (later that evening: the stable outward cut with the feet planted, the heavy follow-up a level swing, the
     # running blow a lunging thrust - their STRIKE lines, a little wider)
-    {"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.57, "damage_multiplier": 1.0},
+    # (an independent animation audit, 2026-12-05: the light opener, the heavy follow-up, the running blow and the
+    # riposte keyed by hand - Tools/Blender/keyed_moves.py; their STRIKE lines and where the blade crosses a foe at
+    # 1.2-2.0 m)
+    {"animation": "Attack_Light_1", "hit_from": 0.3, "hit_to": 0.46, "damage_multiplier": 1.0},
     {"animation": "Attack_Light_2", "hit_from": 0.38, "hit_to": 0.58, "damage_multiplier": 1.0},
-    {"animation": "Attack_Light_3", "hit_from": 0.4, "hit_to": 0.62, "damage_multiplier": 1.15},
+    {"animation": "Attack_Light_3", "hit_from": 0.48, "hit_to": 0.6, "damage_multiplier": 1.15},
     {"animation": "Attack_Heavy", "hit_from": 0.38, "hit_to": 0.54, "damage_multiplier": 1.0},
     # (2026-12-04: the raised cut down across the body, and the leap into a chop - STRIKE lines)
-    {"animation": "Attack_Heavy_2", "hit_from": 0.45, "hit_to": 0.61, "damage_multiplier": 1.0},
-    {"animation": "Attack_Running", "hit_from": 0.44, "hit_to": 0.6, "damage_multiplier": 1.2},
+    {"animation": "Attack_Heavy_2", "hit_from": 0.38, "hit_to": 0.5, "damage_multiplier": 1.0},
+    {"animation": "Attack_Running", "hit_from": 0.36, "hit_to": 0.54, "damage_multiplier": 1.2},
     # the finisher: a thrust through the staggered foe (anim_polish: strike frames 18-24 of 91, retimed to 73)
-    {"animation": "Riposte", "hit_from": 0.18, "hit_to": 0.32, "damage_multiplier": 1.0},
+    {"animation": "Riposte", "hit_from": 0.28, "hit_to": 0.45, "damage_multiplier": 1.0},
 ]
 # (from the fist to the tip, WEAPON_HITBOX lines of characters_generator: the fists hold the grip's middle now)
 KING_SWORD_HITBOX = {"local_offset": [0.0, 0.72, 0.0], "half_extents": [0.17, 0.72, 0.07]}
@@ -234,7 +239,8 @@ def add_sky_and_camera(builder):
     builder.get(camera)["camera"]["far_plane"] = 420.0
     # A little over the right shoulder, and when locked on the enemy is seen beside the king, not behind his back
     builder.get(camera)["follow_camera"].update({"shoulder_offset": 0.45, "lock_on_side_degrees": 18.0})
-    builder.get(camera)["transform"] = transform((PLAYER_START[0], 2.4, PLAYER_START[2] + 4.5), 0.0)
+    # (behind the king, who faces the throne: the follow camera starts behind the player anyway)
+    builder.get(camera)["transform"] = transform((PLAYER_START[0], 2.4, PLAYER_START[2] - 4.5), 180.0)
     builder.get(camera)["follow_camera"].update({"distance": 5.2, "pivot_height": 1.75})
 
 
@@ -289,7 +295,10 @@ def add_player(builder):
                     "heavy_damage_multiplier": 1.7, "riposte_damage_multiplier": 3.0, "parry_from": 0.0, "parry_to": 0.35,
                     # the deflect: the block raised just before a blow turns it away (Sekiro's main defence)
                     "deflect_seconds": 0.22, "riposte_animation": "Riposte",
-                    "swing_effect": "", "heavy_swing_effect": ""})
+                    "swing_effect": "", "heavy_swing_effect": "",
+                    # (the second review of his clips: a 3.4 m roll at a foe 3.5 m away ended inside him - the hand-keyed
+                    # shoulder roll carries him ~2.6 m)
+                    "roll_speed": 4.2})
     # (the clips' strides, measure_strides.py: walk 1.36, run 4.20 m/s; the moves only a little faster, so the clips play
     # at ~1.2x - at 0.95 the walk ran at the engine's 1.6x cap, a hurried shuffle with sliding feet)
     entity["character_animation"].update({"walk_animation_speed": 1.36, "run_animation_speed": 4.2})
@@ -298,9 +307,15 @@ def add_player(builder):
     entity["character_controller"].update({"walk_speed": 1.9, "run_speed": 5.0, "turn_speed": 1000.0})
     # The cape and the loincloth swing on their own bones (characters_generator: cloth_bones), kept off the legs
     entity.setdefault("animator", {}).update({
-        "spring_bones": "Cape_,Loin_", "spring_stiffness": 0.2, "spring_damping": 0.25, "spring_gravity": 5.0,
+        "spring_bones": "Cape_,Loin_", "spring_stiffness": 0.6, "spring_stiffness_falloff": 0.71, "spring_damping": 0.35,
+        "spring_gravity": 6.0,
         "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
-        "spring_collider_radius": 0.17, "spring_most_turn": 45.0})
+        "spring_collider_radius": 0.17, "spring_most_turn": 80.0,
+        # (the second review of his clips, 2026-12-05: at stiffness 0.2 the cape lay flat out behind him through the
+        # light cuts - held near the animation as the knights' capes are: each bone within 28 degrees of it, 8 more
+        # down the chain, its end never faster than 10 m/s, 60% of the way to hanging straight down)
+        "spring_swing": 28.0, "spring_swing_step": 8.0, "spring_max_speed": 10.0, "spring_plane_node": "Hips",
+        "spring_hang": 0.2})
     entity["healing_flask"].update({"display_name": "Grave Draught", "hidden_while_drinking": "", "max_charges": 4,
                                     "heal_amount": 70.0})
     entity["currency"].update({"display_name": "Ash", "retrieve_prompt": "Gather your ash"})
@@ -375,9 +390,27 @@ def unseen_guard(builder, index, name):
 
 
 # A knight's cape swings on its own bones (characters_generator: cloth_bones), kept off the legs - as the king's
-KNIGHT_CAPE = {"spring_bones": "Cape_,Loin_", "spring_stiffness": 0.25, "spring_damping": 0.3, "spring_gravity": 5.0,
+# (the user, 2026-12-05: the capes mixed with the armor - mostly the weights, see knight_cloth_bones; a little stiffer
+# and heavier too, so the cape hangs behind the legs and does not fly out wide in a cut; stiff at the top, 0.3 at the hem)
+KNIGHT_CAPE = {"spring_bones": "Cape_,Loin_", "spring_stiffness": 0.6, "spring_stiffness_falloff": 0.71,
+               "spring_damping": 0.35, "spring_gravity": 6.0,
                "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
-               "spring_collider_radius": 0.16, "spring_most_turn": 45.0}
+               "spring_collider_radius": 0.16, "spring_most_turn": 80.0,
+               # (the second review: in the light cut the hips turn 90-180 degrees in 0.2 s and the cape lagged without
+               # a limit - wrapped round the kicked-back thigh, flew out like a board: each bone within 28 degrees of the
+               # animation, 8 more down the chain, its end never faster than 10 m/s nor before the hips (at 5 m/s it lagged
+               # behind the spin and leant aside); and its place 60% of the way to hanging straight down - on a body bent into
+               # a lunge it stuck out behind like a board)
+               "spring_swing": 28.0, "spring_swing_step": 8.0, "spring_max_speed": 10.0, "spring_plane_node": "Hips",
+               "spring_hang": 0.6,
+               # (the third review: in the run the kicked-back shin went through the cape - its one chain of bones runs
+               # down the middle, the legs pass beside it: the colliders keep out a strip 0.22 m to each side of it)
+               "spring_collider_width": 0.22,
+               # (the fourth review: in the hollow knight's heavy blow the chest spins ~150 degrees from the hips, and
+               # kept behind the hips the cape hung over the spun chest like an apron: the top bone keeps behind the
+               # chest, the lower ones blend to the hips over two bones, and behind the chest alone when they part
+               # more than 90 degrees; the lowest rows damped a little more by the falloff of stiffness)
+               "spring_plane_node_top": "Chest", "spring_plane_blend_bones": 2.0}
 
 
 def hollow_knight(builder, position, yaw, name="Hollow Knight"):
@@ -708,6 +741,13 @@ BAY_ROWS = (2.0, 10.0, 18.0, 26.0, 34.0)
 VAULT_TOP = 7.9        # where the columns' capitals end and the ribs of the vault start
 
 
+# A crypt wall piece's box: its pilasters and blind arches stand 1.05 m out of the wall's line on the inner side (the
+# piece's -Z), so the box reaches out to them - with a box only around the line (0.5 m) the player walked into the
+# pilasters and the camera slid along inside them, the review 2026-12-07
+CRYPT_WALL_HALF = (2.0, 4.0, 0.8)
+CRYPT_WALL_OFFSET = (0.0, 4.0, -0.27)
+
+
 def gothic_wall_line(builder, start, end, yaw, name="Crypt Wall", skip=()):
     """4 m gothic wall pieces from 'start' to 'end' (x, z), their inner face (the blind arches) turned by 'yaw'
     (0: facing -Z, 180: +Z, -90: +X, 90: -X)"""
@@ -717,8 +757,8 @@ def gothic_wall_line(builder, start, end, yaw, name="Crypt Wall", skip=()):
         if i in skip:
             continue
         t = (i + 0.5) / count
-        half = (2.0, 4.0, 0.5)
-        piece(builder, name, "gc_crypt_wall", (x0 + (x1 - x0) * t, 0.0, z0 + (z1 - z0) * t), yaw, half, (0.0, 4.0, 0.0))
+        piece(builder, name, "gc_crypt_wall", (x0 + (x1 - x0) * t, 0.0, z0 + (z1 - z0) * t), yaw, CRYPT_WALL_HALF,
+              CRYPT_WALL_OFFSET)
 
 
 def candles(builder, position, light=True):
@@ -742,7 +782,7 @@ def add_crypt(builder):
     gothic_wall_line(builder, (w, z0), (w, z1), 90.0)
     # The north wall: the stained glass window in its middle, behind the throne
     for x in (-7.0, -3.5, 3.5, 7.0):
-        piece(builder, "Crypt Wall", "gc_crypt_wall", (x, 0.0, z1), 0.0, (2.0, 4.0, 0.5), (0.0, 4.0, 0.0))
+        piece(builder, "Crypt Wall", "gc_crypt_wall", (x, 0.0, z1), 0.0, CRYPT_WALL_HALF, CRYPT_WALL_OFFSET)
     piece(builder, "Stained Glass Window", "gc_stained_window", (0.0, 0.0, z1 - 0.1), 0.0)
     # The king's banners down the nave's walls, his crown on crimson, and dust drifting in the window's light
     for z in (10.0, 18.0, 26.0, 34.0):
@@ -759,7 +799,7 @@ def add_crypt(builder):
         "color": {"ambient": [0.03, 0.01, 0.03], "diffuse": [0.85, 0.35, 0.75], "specular": [0.6, 0.3, 0.6]}}))
     # The south wall with the gate: a wall piece over the opening
     for x in (-7.0, -4.0, 4.0, 7.0):
-        piece(builder, "Crypt Wall", "gc_crypt_wall", (x, 0.0, z0), 180.0, (2.0, 4.0, 0.5), (0.0, 4.0, 0.0))
+        piece(builder, "Crypt Wall", "gc_crypt_wall", (x, 0.0, z0), 180.0, CRYPT_WALL_HALF, CRYPT_WALL_OFFSET)
     builder.add(named("Gate Lintel", (0.0, 4.6, z0), 180.0, (1.0, 0.45, 1.0), model={"is_visible": True, "model_name": "gc_crypt_wall"}))
     # The portal the plains see: buttresses, stepped pointed arches, a gable with a dark rose, the gate swung in
     builder.add(named("Gate Portal", (0.0, 0.0, z0 - 1.3), 180.0, model={"is_visible": True, "model_name": "gc_portal"}))
@@ -770,8 +810,10 @@ def add_crypt(builder):
     # The nave: clustered columns and the ribbed vault over the nave and the aisles
     for z in BAY_ROWS:
         for side in (-1.0, 1.0):
-            piece(builder, "Crypt Column", "gc_crypt_column", (side * COLUMN_X, 0.0, z), 0.0, (0.55, 4.0, 0.55), (0.0, 4.0, 0.0),
-                  blocks_camera=False)
+            # (they block the camera again: turning round in an aisle it ended inside one, the review 2026-12-05; the
+            # camera's thick five-line probe no longer flickers at their edges; a little wider than the shaft. Pushed
+            # right up to the king by one, the camera rises over his head and hides him - FollowCameraSystem)
+            piece(builder, "Crypt Column", "gc_crypt_column", (side * COLUMN_X, 0.0, z), 0.0, (0.6, 4.0, 0.6), (0.0, 4.0, 0.0))
     bays = list(zip(BAY_ROWS, BAY_ROWS[1:])) + [(BAY_ROWS[-1], z1)]
     for z_from, z_to in bays:
         depth = (z_to - z_from) / 8.0
@@ -807,28 +849,59 @@ def add_crypt(builder):
     piece(builder, "Throne of the Dead King", "arena_throne", (0.0, 0.6, THRONE_Z + 0.4), 180.0, (1.55, 1.7, 1.53),
           blocks_camera=False)
     for side in (-1.0, 1.0):
-        violet_flame(builder, (side * 3.6, 0.0, THRONE_Z - 1.5))
+        # (named apart: the awakening makes them flare as the king rises - awakening.lua)
+        violet_flame(builder, (side * 3.6, 0.0, THRONE_Z - 1.5), "Throne Flame " + ("Left" if side < 0 else "Right"))
         candles(builder, (side * 2.0, 0.6, THRONE_Z - 1.4), light=False)
         piece(builder, "Knight Statue", "arena_knight_statue", (side * 7.3, 0.0, 37.0), -90.0 * side, (1.22, 1.9, 1.33))
         violet_flame(builder, (side * 6.5, 0.0, 3.0))
-    # The game opens on the king's awakening (Scripts/awakening.lua plays it): from high behind the throne down the nave
-    # to the king rising from his knees, the game's name over the last seconds, then the camera settles behind him
-    awakening = builder.add(named("Awakening", cutscene={
-        "duration_seconds": 8.0, "look_at_entity": "Player", "look_at_height": 1.5, "animation_entity": "Player",
-        "animation_name": "Stand_Up", "animation_at_seconds": 3.2, "title": "GRAVE CROWN", "title_seconds": 3.0,
-        "can_be_skipped": True, "video_file": "", "fade_seconds": 1.0},
-        script=[{"script_path": "@game/Scripts/awakening.lua"}]))
-    # (the king faces the throne, north: from high behind the throne the camera comes down the nave to his face as he
-    # rises, around his right side, never through him, and ends behind him, the throne and its window before him)
+    # The game opens on the king's awakening (Scripts/awakening.lua plays it), three shots cut together (next_shot):
+    # (a) 4 s, a crane from over the dais down the nave to the king kneeling where he fell - the place, then the man;
+    # (b) 3.2 s, low and close before him as he rises, a slow push, his eyes kindling and the violet fires flaring;
+    # (c) 5 s, over his right shoulder the throne and the court revealed as the camera draws back, the knights kneeling
+    #     to their risen king, the game's name; it ends where the game's camera takes over, behind him
+    # (every camera stays on the king's right, -X, of the line from him to the throne: he always faces screen right.
+    # The review, 2026-12-05: one 8 s move with an idle king who popped into the kneel at 3.2 s, the helmet cut by the
+    # frame's edge, a hard cut to black, and a game camera that started in front of him - turned round)
     px, _, pz = PLAYER_START
-    for i, point in enumerate(((px, 6.5, THRONE_Z + 1.5), (px + 1.5, 3.6, pz + 5.5), (px + 0.7, 1.8, pz + 2.4),
-                               (px + 2.7, 2.1, pz - 0.2), (px + 1.2, 2.6, pz - 4.5), (px, 2.8, pz - 5.5))):
-        builder.add(named("Camera Point {}".format(i + 1), point), parent=awakening)
+    shots = (
+        # (aimed at his hips, kneeling: the view tilts down enough to show the knights below the crane whole)
+        ("Awakening", 4.0, {"look_at_entity": "Player", "look_at_bone": "Hips", "look_at_height": 0.0,
+                            "animation_at_seconds": 60.0, "fade_seconds": 1.0, "next_shot": "Awakening Rise"},
+         # (high enough that the two knights standing guard below are seen whole, not cut at the neck by the bar)
+         ((px - 0.6, 5.2, THRONE_Z - 0.8), (px - 1.2, 3.6, pz + 6.4), (px - 1.4, 2.5, pz + 3.5))),
+        # (nearly square on to his face, a little to his right: further round, the greatsword he raises crossed it)
+        ("Awakening Rise", 3.2, {"look_at_entity": "Player", "look_at_bone": "Chest", "look_at_height": 0.3,
+                                 "animation_at_seconds": 0.8, "next_shot": "Awakening Reveal"},
+         ((px - 0.5, 0.55, pz + 2.8), (px - 0.45, 0.7, pz + 2.25))),
+        ("Awakening Reveal", 5.0, {"look_at_entity": "Throne of the Dead King", "look_also_at_entity": "Player",
+                                   "look_at_height": 1.5, "title": "GRAVE CROWN", "title_seconds": 3.5,
+                                   "crowd_animation_entity": "Court Knight", "crowd_animation_name": "Rest",
+                                   "crowd_animation_at_seconds": 1.0, "fade_seconds": 1.0,
+                                   "animation_entity": "", "hold_animation_first_frame": False},
+         # (wide enough from the start that his cape doesn't hide the left knight as the court kneels)
+         ((px - 1.6, 1.9, pz - 2.6), (px - 1.1, 2.1, pz - 3.6), (px - 0.6, 2.3, pz - 4.5))),
+    )
+    # A faint cold light over where he wakes, before him: the king stands out of the dark nave (the bonfire, off to the
+    # side, stays the brightest thing)
+    builder.add(named("Waking Light", (px - 0.8, 2.8, pz + 1.8), point_light={
+        "attenuation": {"attenuation_constant": 1.0, "attenuation_linear": 0.35, "attenuation_quadratic": 0.45},
+        "color": {"ambient": [0.0, 0.0, 0.0], "diffuse": [0.42, 0.36, 0.62], "specular": [0.3, 0.26, 0.45]}}))
+    for name, seconds, settings, points in shots:
+        # (the king kneels from the first frame - the first frame of Stand_Up held - until the rise; the first shot's
+        # animation time lies past its end, so the held kneel carries into the next shot, which lets it go)
+        cutscene = {"duration_seconds": seconds, "animation_entity": "Player", "animation_name": "Stand_Up",
+                    "hold_animation_first_frame": True, "can_be_skipped": True, "video_file": ""}
+        cutscene.update(settings)
+        extra = {"script": [{"script_path": "@game/Scripts/awakening.lua"}]} if name == "Awakening" else {}
+        shot = builder.add(named(name, cutscene=cutscene, **extra))
+        for i, point in enumerate(points):
+            builder.add(named("Camera Point {}".format(i + 1), point), parent=shot)
     bonfire = builder.copy_named("Shrine Bonfire")
     builder.get(bonfire)["tag"]["name"] = "Crypt Bonfire"
     grave_shrine(builder, bonfire)
     builder.get(bonfire)["transform"] = transform(CRYPT_BONFIRE)
-    builder.get(bonfire)["bonfire"]["respawn_offset"] = [0.0, 0.0, 1.6]
+    # (risen from it into the nave, facing the throne)
+    builder.get(bonfire)["bonfire"]["respawn_offset"] = [1.5, 0.0, 0.9]
     add_court(builder)
     court_knight_ally(builder)
 

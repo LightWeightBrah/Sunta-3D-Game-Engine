@@ -89,6 +89,7 @@ using LiquidOrbHandle     = ComponentHandle<LiquidOrbComponent>;
 using SwarmHandle         = ComponentHandle<SwarmComponent>;
 using DirectionalLightHandle = ComponentHandle<DirectionalLightComponent>;
 using FollowCameraHandle  = ComponentHandle<FollowCameraComponent>;
+using AnimatorHandle      = ComponentHandle<AnimatorComponent>;
 
 // The scene the entity lives in, as seen from Lua (this.world): what a script does to the game as a whole
 struct WorldHandle
@@ -973,6 +974,7 @@ void LuaBindings::RegisterEntity(sol::state& lua)
 		"liquidOrb",           ComponentHandleProperty<LiquidOrbComponent>(),
 		"swarm",               ComponentHandleProperty<SwarmComponent>(),
 		"light",               ComponentHandleProperty<DirectionalLightComponent>(),
+		"animator",            ComponentHandleProperty<AnimatorComponent>(),
 
 		// The scene this entity lives in: this.world:find("Boss"), this.world:notify("..."), see RegisterWorld
 		"world", sol::readonly_property([](const Entity& entity) { return WorldHandle{ entity.GetEntityManager() }; })
@@ -1071,6 +1073,21 @@ void LuaBindings::RegisterWorld(sol::state& lua)
 					return sol::nullopt;
 
 				return Entity(entityID, world.entityManager);
+			},
+
+		// Every entity with that name (a crowd: for _, knight in ipairs(this.world:findAll("Court Knight")) do ... end)
+		"findAll", [](const WorldHandle& world, const std::string& name)
+			{
+				std::vector<Entity> found;
+				if (world.entityManager && !name.empty())
+				{
+					for (TagComponent& tag : world.entityManager->GetAllComponents<TagComponent>())
+					{
+						if (tag.name == name)
+							found.emplace_back(world.entityManager->GetEntityIDForComponent(tag), world.entityManager);
+					}
+				}
+				return sol::as_table(found);
 			},
 
 		// A copy of an entity of the scene used as a template (with its children) where it is wanted, turned 'yaw'
@@ -1336,6 +1353,36 @@ void LuaBindings::RegisterLookComponents(sol::state& lua)
 		"exposure",       MemberProperty(&EnvironmentComponent::exposure,       0.0f),
 		"bloomIntensity", MemberProperty(&EnvironmentComponent::bloomIntensity, 0.0f),
 		"bloomThreshold", MemberProperty(&EnvironmentComponent::bloomThreshold, 0.0f)
+	);
+
+	// An Animator without Character Actions (a statue, a guard standing still): what it plays now, and another animation
+	// of its model faded in over 'fadeSeconds' (0.3 when left out), looping or once (then it stays on the last frame).
+	// Usage in Lua: knight.animator:play("Stand_Up", false), knight.animator:play("Stand_Guard", true, 0.5),
+	// if knight.animator.animation == "Rest" then ... end (a character with Character Actions: characterActions:play)
+	lua.new_usertype<AnimatorHandle>("Animator", sol::no_constructor,
+		"animation", sol::readonly_property([](const AnimatorHandle& handle)
+			{
+				const AnimatorComponent* animator = handle.TryGetComponent();
+				return animator ? animator->currentAnimationName : std::string();
+			}),
+
+		"play", [](const AnimatorHandle& handle, const std::string& name, sol::optional<bool> isLooping, sol::optional<float> fadeSeconds)
+			{
+				AnimatorComponent* animator = handle.TryGetComponent();
+				EntityManager* entityManager = handle.owner.GetEntityManager();
+				if (!animator || !entityManager)
+					return false;
+				const ModelComponent* model = entityManager->GetComponent<ModelComponent>(handle.owner.GetID());
+				if (!model || !model->modelData)
+					return false;
+				auto found = model->modelData->animations.find(name);
+				if (found == model->modelData->animations.end())
+					return false;
+				animator->animator.CrossFadeTo(&found->second, glm::max(fadeSeconds.value_or(0.3f), 0.0f), isLooping.value_or(true));
+				animator->animator.SetPlaybackSpeed(1.0f);
+				animator->currentAnimationName = name;
+				return true;
+			}
 	);
 
 	// Usage in Lua: this.particles.isEmitting = true, this.particles:burst(40) (40 specks at once), this.particles.particlesPerSecond = 80

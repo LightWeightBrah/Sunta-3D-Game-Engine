@@ -23,6 +23,29 @@ namespace Sunta
 		std::string colliders;
 		float       colliderRadius = 0.13f;
 		float       mostTurn       = 75.0f;
+		// A chain's swing from the animation, not from its parent's swung place: each bone stays within 'swing'
+		// degrees of where the animation alone puts it (the chain's top bone), 'swingStep' more for each bone down
+		// (0: no such limit - mostTurn alone, which adds up down a chain)
+		float       swing          = 0.0f;
+		float       swingStep      = 0.0f;
+		// How much the place the bone is pulled back to (and its swing measured from) hangs straight down rather than
+		// where the animation has it, 0..1 (a cape on a body bent forward hangs, it does not stick out like a board)
+		float       hang           = 0.0f;
+		// The pull back to the animation for each bone down the chain: stiffness * falloff^depth (1: the same for all)
+		float       stiffnessFalloff = 1.0f;
+		// The fastest a bone's end moves in the world (m/s; 0: no limit): a quick turn of the body cannot fling it
+		float       maxSpeed       = 0.0f;
+		// A node whose position the ends never cross: each end stays on the side of it (seen from above) where the
+		// animation puts it ("Hips": a cape stays behind the hips, a loincloth before them; empty: none)
+		std::string planeNode;
+		// A second such node higher up ("Spine02"): the top bone of a chain keeps to its side, the bones below blend to
+		// the plane node's over 'planeBlendBones' bones; when the two face more than 90 degrees apart (a chest spun
+		// round in a blow) the whole chain keeps to the upper one (empty: the plane node alone)
+		std::string planeNodeTop;
+		float       planeBlendBones = 2.0f;
+		// The colliders keep out not only the bone's end but the bone and a strip 'colliderWidth' meters to each side
+		// of it (a cape is wide: a leg kicked back passed beside its one chain of bones; 0: the end only)
+		float       colliderWidth  = 0.0f;
 	};
 
 	class Animator 
@@ -73,8 +96,25 @@ namespace Sunta
 	    {
 	        glm::vec3 tail     = glm::vec3(0.0f);
 	        glm::vec3 previous = glm::vec3(0.0f);
+	        glm::vec3 head     = glm::vec3(0.0f); // (last frame's: a jump of the whole body starts the bone afresh)
 	        bool      isSet    = false;
+	        // Set by the spring bone above it each frame: the turn the bones above gave it, and how far down it is
+	        glm::quat chainTurn = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+	        int       depth     = 0;
+	        bool      hasParent = false;
+	        // Which way from the plane node the end belongs, in the plane node's own turn (it turns with the hips,
+	        // not with a chest spun round in a blow)
+	        glm::vec3 planeSide    = glm::vec3(0.0f);
+	        bool      hasPlaneSide = false;
+	        glm::vec3 topSide      = glm::vec3(0.0f);
+	        bool      hasTopSide   = false;
 	    };
+	    glm::vec3                                   springTopPoint = glm::vec3(0.0f);
+	    glm::quat                                   springTopTurn  = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+	    bool                                        hasSpringTop   = false;
+	    glm::vec3                                   springPlanePoint = glm::vec3(0.0f);
+	    glm::quat                                   springPlaneTurn  = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+	    bool                                        hasSpringPlane   = false;
 	    SpringBoneSettings                          springs;
 	    std::unordered_map<std::string, SpringState> springStates;
 	    std::vector<std::string>                    springPrefixes;

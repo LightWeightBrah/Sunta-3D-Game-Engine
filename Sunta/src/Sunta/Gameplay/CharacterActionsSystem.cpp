@@ -389,7 +389,14 @@ EntityManager* FrameEntities = nullptr;
 
 // A blow's step stops this far from another fighter's box (meters): a body in a lunge reaches well past its box - at
 // 0.15 the king's torso and cape sank into the hollow knight and the warden (the second review in a fight)
-constexpr float StepStopsShortOf = 0.45f;
+// (0.55: at 0.45 the third cut of the king's combo still ended with the bodies 1.10-1.19 m apart, heads clashing -
+// the third review of his blows)
+constexpr float StepStopsShortOf = 0.55f;
+// A running blow comes in with the run's speed and a longer reach: at 0.45 the king's running thrust ended with the
+// bodies overlapping, 1.02 m between centres (the second review of his blows)
+constexpr float RunningStepStopsShortOf = 0.75f;
+// How far before that a roll at a fighter starts to bend round his side (meters)
+constexpr float RollSlideBeginsAt = 0.9f;
 
 float GetBoxRadius(const BoxColliderComponent& box, const TransformComponent& transform)
 {
@@ -398,7 +405,7 @@ float GetBoxRadius(const BoxColliderComponent& box, const TransformComponent& tr
 
 // How much room there is ahead of a character before it walks into another fighter's box (a large number: none in
 // the way) - the king's lunging cut carried him into the warden and the golem (the review of the moves in a fight)
-float GetRoomAhead(const Character& character, const glm::vec3& forward)
+float GetRoomAhead(const Character& character, const glm::vec3& forward, glm::vec3* outToBlocker = nullptr)
 {
 	float room = 1e6f;
 	if (!FrameEntities)
@@ -421,16 +428,53 @@ float GetRoomAhead(const Character& character, const glm::vec3& forward)
 		const float radii = ownRadius + GetBoxRadius(*box, *transform);
 		if (glm::length(toOther - forward * along) > radii)
 			continue;
-		room = glm::min(room, along - radii);
+		if (along - radii < room)
+		{
+			room = along - radii;
+			if (outToBlocker)
+				*outToBlocker = toOther;
+		}
 	}
 	return room;
+}
+
+// The nearest other fighter around a character, whichever way: the line to him and how close the two boxes may come
+// (false: nobody)
+bool GetNearestFighter(const Character& character, glm::vec3& outToOther, float& outRadii)
+{
+	if (!FrameEntities)
+		return false;
+	const BoxColliderComponent* ownBox = FrameEntities->GetComponent<BoxColliderComponent>(character.entityID);
+	const float ownRadius = ownBox ? GetBoxRadius(*ownBox, *character.transform) : 0.4f;
+	float nearest = 1e6f;
+	for (CharacterActionsComponent& other : FrameEntities->GetAllComponents<CharacterActionsComponent>())
+	{
+		const unsigned int otherID = FrameEntities->GetEntityIDForComponent(other);
+		if (otherID == character.entityID)
+			continue;
+		const BoxColliderComponent* box       = FrameEntities->GetComponent<BoxColliderComponent>(otherID);
+		const TransformComponent*   transform = FrameEntities->GetComponent<TransformComponent>(otherID);
+		if (!box || !transform || box->isTrigger)
+			continue;
+		const glm::vec3 toOther = KeepOnlyHorizontalPart(transform->position - character.transform->position);
+		const float radii = ownRadius + GetBoxRadius(*box, *transform);
+		const float gap = glm::length(toOther) - radii;
+		if (gap < nearest)
+		{
+			nearest    = gap;
+			outToOther = toOther;
+			outRadii   = radii;
+		}
+	}
+	return nearest < 1e5f;
 }
 
 // Where each character's clip was the frame before (the step is from there to where it is now)
 struct RootProgress
 {
 	std::string clip;
-	float       progress = 0.0f;
+	float       progress  = 0.0f;
+	float       slideSide = 0.0f; // which way a roll goes round a fighter: chosen once per roll (0: not yet)
 };
 std::unordered_map<unsigned int, RootProgress>& RootProgressOf()
 {
@@ -462,7 +506,18 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	if (last.clip != actions.currentAnimation || progress < last.progress)
 		last = { actions.currentAnimation, 0.0f };
 	const glm::vec2 step = curve->Sample(progress) - curve->Sample(last.progress);
+	const float progressStep = progress - last.progress;
 	last.progress = progress;
+
+	// The step becomes a speed over the time the clip itself took for it, not over the frame: in a hit-stop frame the
+	// frame's time is tiny while physics still runs a whole fixed step, and a step divided by that time threw the king
+	// 1.48 m into the knight in one frame (the second review of his blows)
+	const Animation& animation = character.animations->at(actions.currentAnimation);
+	const float clipSeconds   = animation.GetTicksPerSecond() > 0.0f ? animation.GetDuration() / animation.GetTicksPerSecond() : 0.0f;
+	const float playbackSpeed = character.animator->animator.GetPlaybackSpeed();
+	float stepSeconds = FrameSeconds;
+	if (clipSeconds > 0.0f && playbackSpeed > 0.01f && progressStep > 0.0f)
+		stepSeconds = progressStep * clipSeconds / playbackSpeed;
 
 	// A roll and a dodge go as far as the character's own settings say (rollSpeed / backstepSpeed over their old
 	// windows): the clip gives only how the travel goes over time - Mixamo's roll carried the king 6 m
@@ -483,11 +538,43 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	const float size = character.transform->scale.y;
 	// (a blow's step - the clip's and the lunge at a locked-on enemy alike - stops at a fighter in its way, where it would
 	// push into it)
-	const bool isBlocked = actions.currentAction != CharacterAction::Roll && GetRoomAhead(character, forward) < StepStopsShortOf;
+	const float stopsShortOf = actions.isRunningAttack ? RunningStepStopsShortOf : StepStopsShortOf;
+	// (a roll too: rolled at a foe 3.5 m away the king ended inside him - the reviews of his roll)
+	glm::vec3 toBlocker(0.0f);
+	const bool isBlocked = GetRoomAhead(character, forward, &toBlocker) < stopsShortOf;
+	const bool isRoll = actions.currentAction == CharacterAction::Roll;
 	float ahead = step.x * scale * size;
-	if (ahead > 0.0f && isBlocked)
+	if (ahead > 0.0f && isBlocked && !isRoll)
 		ahead = 0.0f;
-	outVelocity = (forward * ahead + right * (step.y * scale * size)) / glm::max(FrameSeconds, 1e-4f);
+	outVelocity = (forward * ahead + right * (step.y * scale * size)) / glm::max(stepSeconds, 1e-4f);
+
+	// A roll at a fighter slides past him instead of stopping dead or sinking into him (the third and fourth reviews of
+	// the king's roll: stopped, it tumbled on the spot; switched aside all at once, it kinked and then sank in): the part
+	// of the step into him is turned round his side more and more as the gap closes, all of it at the blows' spacing
+	glm::vec3 toFighter(0.0f);
+	float radii = 0.0f;
+	if (isRoll && GetNearestFighter(character, toFighter, radii) && glm::length(toFighter) > 1e-3f)
+	{
+		const float gap = glm::length(toFighter) - radii;
+		const float share = 1.0f - glm::smoothstep(stopsShortOf, stopsShortOf + RollSlideBeginsAt, gap);
+		const glm::vec3 into = glm::normalize(toFighter);
+		const float speedInto = glm::dot(outVelocity, into);
+		if (share > 0.0f && speedInto > 0.0f)
+		{
+			// (round the side the roll leans to when it first bends, head-on round his right; kept for the whole roll, so
+			// it never flips between frames)
+			glm::vec3 aside = glm::cross(into, glm::vec3(0.0f, 1.0f, 0.0f));
+			float& side = RootProgressOf()[character.entityID].slideSide;
+			if (side == 0.0f)
+			{
+				const float lean = glm::dot(aside, outVelocity);
+				const bool isHeadOn = glm::abs(lean) < 0.15f * glm::length(outVelocity);
+				side = (isHeadOn ? glm::dot(aside, right) : lean) < 0.0f ? -1.0f : 1.0f;
+			}
+			aside *= side;
+			outVelocity += (aside - into) * (speedInto * share);
+		}
+	}
 
 	// A blow at a locked-on enemy further away still closes in (the lunge: what it adds over the usual step)
 	if ((actions.currentAction == CharacterAction::LightAttack || actions.currentAction == CharacterAction::HeavyAttack)

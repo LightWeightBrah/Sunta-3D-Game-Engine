@@ -32,6 +32,401 @@ enemies_generator.ENEMIES_FOLDER = os.path.join(BLENDER, "Generated", "GraveCrow
 # The blows, rolls and dodges carry the character by root motion (root_motion.py: <name>_root.json beside each model)
 root_motion.ENABLED = True
 
+import character_from_mesh  # noqa: E402
+
+# The knights' capes (the user, 2026-12-05: "the enemy knights' capes mix with the bones / armor"). The shared
+# add_cloth_bones gives the cape chain every vertex far enough behind the spine below the chest - on these Meshy knights
+# that was ~45% of the mesh: the backs of the arms, of the thighs, the calves and the boots' greaves went with the cape
+# and tore off the limbs in every stride and blow. Here the chains are made the same way, but a vertex goes to them only
+# if it is cloth: outside the limbs' armor (capsules around the arm and leg bones, their radii measured on the limbs'
+# own front and sides); the share is blurred over the mesh so the cloth's edge has no seam. Where Meshy welded the cape
+# to the legs' sides, the strip between them blends from the leg to the cape over ~10 cm instead of tearing
+_shared_cloth_bones = character_from_mesh.add_cloth_bones
+
+
+def _smooth(value, low, high):
+    t = min(max((value - low) / max(high - low, 1e-6), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _neighbours(mesh):
+    """Each vertex's neighbours, the vertices glTF split along UV seams joined (by position)"""
+    import bmesh
+    from mathutils import kdtree
+    vertices = mesh.data.vertices
+    tree = kdtree.KDTree(len(vertices))
+    for vertex in vertices:
+        tree.insert(vertex.co, vertex.index)
+    tree.balance()
+    same = list(range(len(vertices)))
+    for vertex in vertices:
+        for _, other, _ in tree.find_range(vertex.co, 1e-5):
+            same[vertex.index] = min(same[vertex.index], other)
+    links = [set() for _ in vertices]
+    for edge in mesh.data.edges:
+        a, b = (same[i] for i in edge.vertices)
+        links[a].add(b)
+        links[b].add(a)
+    return same, links
+
+
+def _in_hues(hue, hues):
+    low, high = hues
+    return low <= hue <= high if low <= high else (hue >= low or hue <= high)
+
+
+def _paint_faces(image, pixels, uv_layer, faces, hues):
+    """The texels under 'faces' (their UV triangles) painted the texture's own armor color: the median of the texels
+    that are not of the cloth's hues. The image is changed in place (make_engine_textures reads it after)"""
+    import colorsys
+    import numpy
+    height, width = pixels.shape[:2]
+    sample = pixels[::16, ::16, :3].reshape(-1, 3)
+    keep = [p for p in sample if p.max() > 0.02 and not (_in_hues(colorsys.rgb_to_hsv(*map(float, p))[0], hues)
+                                                          and colorsys.rgb_to_hsv(*map(float, p))[1] > 0.2)]
+    armor = numpy.median(numpy.array(keep), axis=0) if keep else numpy.array([0.04, 0.04, 0.045])
+    for face in faces:
+        uvs = [(loop[uv_layer].uv.x % 1.0 * width, loop[uv_layer].uv.y % 1.0 * height) for loop in face.loops]
+        for k in range(1, len(uvs) - 1):
+            (x0, y0), (x1, y1), (x2, y2) = uvs[0], uvs[k], uvs[k + 1]
+            left, right = int(max(min(x0, x1, x2) - 1, 0)), int(min(max(x0, x1, x2) + 2, width))
+            bottom, up = int(max(min(y0, y1, y2) - 1, 0)), int(min(max(y0, y1, y2) + 2, height))
+            if right <= left or up <= bottom:
+                continue
+            xs, ys = numpy.meshgrid(numpy.arange(left, right) + 0.5, numpy.arange(bottom, up) + 0.5)
+            area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+            if abs(area) < 1e-9:
+                continue
+            a = ((x1 - xs) * (y2 - ys) - (x2 - xs) * (y1 - ys)) / area
+            b = ((x2 - xs) * (y0 - ys) - (x0 - xs) * (y2 - ys)) / area
+            c = 1.0 - a - b
+            # (a texel's margin round the triangle, so no red line stays at its edges)
+            inside = (a > -0.08) & (b > -0.08) & (c > -0.08)
+            pixels[bottom:up, left:right, :3][inside] = armor
+    image.pixels.foreach_set(pixels.ravel())
+
+
+def _vertex_cloth_color(mesh, hues):
+    """Each vertex's share of its corners whose texel is of the cloth's hues (0..1), or None without a texture"""
+    import colorsys
+    material = mesh.data.materials[0] if mesh.data.materials else None
+    image = character_from_mesh.find_texture(material, "Base Color") if material and material.use_nodes else None
+    uv_layer = mesh.data.uv_layers.active
+    if image is None or uv_layer is None:
+        return None
+    pixels = character_from_mesh.image_pixels(image)
+    height, width = pixels.shape[:2]
+    total = [0.0] * len(mesh.data.vertices)
+    count = [0] * len(mesh.data.vertices)
+    for loop in mesh.data.loops:
+        u, v = uv_layer.data[loop.index].uv
+        r, g, b = pixels[min(max(int((v % 1.0) * height), 0), height - 1), min(max(int((u % 1.0) * width), 0), width - 1), :3]
+        hue, sat, value = colorsys.rgb_to_hsv(float(r), float(g), float(b))
+        total[loop.vertex_index] += 1.0 if _in_hues(hue, hues) and sat > 0.35 and value > 0.04 else 0.0
+        count[loop.vertex_index] += 1
+    return [t / c if c else 0.0 for t, c in zip(total, count)]
+
+
+def _split_cape_from_legs(mesh, cloth, loin, top, fade, hues, behind_y):
+    """Meshy welded the hollow knight's cape to the sides of its legs: a kicked-back leg dragged the cape round it like
+    a sack. Below 'top' the faces that are mostly cloth are cut off the rest along the weld (their vertices doubled),
+    the cape's side becoming wholly cloth and the leg's side wholly leg (eased in over 'fade' below 'top', where
+    nothing is cut). Returns the cloth and loin shares of the new vertices"""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    bm.verts.ensure_lookup_table()
+    cloth_layer = bm.verts.layers.float.new("cloth_share")
+    loin_layer = bm.verts.layers.float.new("loin_share")
+    for vertex in bm.verts:
+        vertex[cloth_layer] = cloth[vertex.index]
+        vertex[loin_layer] = loin[vertex.index]
+
+    # (the second round: the strip of the weld left on the leg was the cape's red - a red band along the kicked-back
+    # leg: a face of the cloth's color goes with the cape though it lies near the leg; the steel is grey)
+    import colorsys
+    material = mesh.data.materials[0] if mesh.data.materials else None
+    image = character_from_mesh.find_texture(material, "Base Color") if material and material.use_nodes else None
+    pixels = character_from_mesh.image_pixels(image) if image else None
+    uv_layer = bm.loops.layers.uv.active
+
+    def cloth_color(face, least_saturation=0.35):
+        if pixels is None or uv_layer is None:
+            return False
+        u = sum(loop[uv_layer].uv.x for loop in face.loops) / len(face.loops)
+        v = sum(loop[uv_layer].uv.y for loop in face.loops) / len(face.loops)
+        height, width = pixels.shape[:2]
+        r, g, b = pixels[min(max(int((v % 1.0) * height), 0), height - 1), min(max(int((u % 1.0) * width), 0), width - 1), :3]
+        hue, sat, value = colorsys.rgb_to_hsv(float(r), float(g), float(b))
+        return _in_hues(hue, hues) and sat > least_saturation and value > 0.04
+
+    def share(face):
+        return sum(v[cloth_layer] for v in face.verts) / len(face.verts)
+
+    cape_faces = {face for face in bm.faces
+                  if share(face) >= 0.5 or (share(face) >= 0.05 and max(v.co.z for v in face.verts) < top
+                                            and cloth_color(face))}
+
+    def is_cape(face):
+        return face in cape_faces
+
+    # (the third review: a thin red strip stayed on the back of the kicked-back thigh and shin - Meshy painted the
+    # cape's color on the legs' backs where they were welded: those texels painted the armor's color)
+    def loose_color(face):
+        return cloth_color(face, 0.2)
+
+    strip = [face for face in bm.faces if face not in cape_faces and max(v.co.z for v in face.verts) < top
+             and face.calc_center_median().y < behind_y and loose_color(face)]
+    if strip and pixels is not None:
+        _paint_faces(image, pixels, uv_layer, strip, hues)
+    print("CAPE_STRIP_PAINTED {} faces".format(len(strip)))
+
+    cut = [edge for edge in bm.edges if len(edge.link_faces) >= 2 and max(v.co.z for v in edge.verts) < top
+           and len({is_cape(face) for face in edge.link_faces}) == 2]
+    bmesh.ops.split_edges(bm, edges=cut)
+    side = {}
+    for face in bm.faces:
+        cape_face = is_cape(face)
+        for vertex in face.verts:
+            side[vertex.index] = side.get(vertex.index, False) or cape_face
+    for vertex in bm.verts:
+        ramp = _smooth(top - vertex.co.z, 0.0, fade)
+        share = vertex[cloth_layer]
+        vertex[cloth_layer] = share + ((1.0 if side.get(vertex.index) else 0.0) - share) * ramp
+    bm.to_mesh(mesh.data)
+    new_cloth = [v[cloth_layer] for v in bm.verts]
+    new_loin = [v[loin_layer] for v in bm.verts]
+    bm.free()
+    mesh.data.update()
+    print("CAPE_SPLIT {} edges cut, {} vertices now".format(len(cut), len(mesh.data.vertices)))
+    return new_cloth, new_loin
+
+
+# Whose cape is cut off its legs (set for each character as it is made, see make_enemy below)
+# (name -> the cloth's hues, 0..1 round the color wheel: the hollow knight's red, the court knight's violet - the
+# rusty steel is orange-brown)
+SPLIT_CAPE = {"hollow_knight": (0.93, 0.03), "court_knight": (0.68, 0.93)}
+_split_cape_now = None
+_making = None
+# Whose cape is drawn back from the front of the body (see knight_cloth_bones)
+PULL_BACK_CAPE = ("court_knight",)
+_shared_make_enemy = enemies_generator.make_enemy
+
+
+def _make_enemy(enemy, arguments):
+    global _split_cape_now, _making
+    _split_cape_now = SPLIT_CAPE.get(enemy.name)
+    _making = enemy.name
+    return _shared_make_enemy(enemy, arguments)
+
+
+enemies_generator.make_enemy = _make_enemy
+
+
+def knight_cloth_bones(armature, mesh, cape_bones=3, loin_bones=2):
+    bones = armature.data.bones
+    vertices = mesh.data.vertices
+    groups = mesh.vertex_groups
+    # The skin as it was (the shared function's weighting is undone: only its chains of bones are kept)
+    before = [[(slot.group, slot.weight) for slot in vertex.groups] for vertex in vertices]
+    _shared_cloth_bones(armature, mesh, cape_bones, loin_bones)
+    for vertex in vertices:
+        for slot in list(vertex.groups):
+            groups[slot.group].remove([vertex.index])
+    for index, slots in enumerate(before):
+        for group, weight in slots:
+            groups[group].add([index], weight, "REPLACE")
+    name_of = {group.index: group.name for group in groups}
+
+    hips, chest = bones["Hips"].head_local.copy(), bones["Chest"].head_local.copy()
+    scale = chest.z - hips.z
+    half = (abs(bones["Thigh_L"].head_local.x - hips.x) + abs(bones["Thigh_R"].head_local.x - hips.x)) * 0.5
+
+    # The limbs: a capsule along each bone, its radius how far the limb's own vertices lie from it in front and at the
+    # sides (80%: the cape is behind, a loincloth or a plate's flare is not the limb; Meshy's shin bones run near the
+    # shin's front, so a front-only measure was half the leg)
+    limb_chains = [("UpperArm_L", "LowerArm_L", "Hand_L"), ("UpperArm_R", "LowerArm_R", "Hand_R"),
+                   ("Thigh_L", "Shin_L", "Foot_L"), ("Thigh_R", "Shin_R", "Foot_R")]
+    segments = []
+    for chain in limb_chains:
+        for name in chain:
+            if name in bones:
+                bone = bones[name]
+                segments.append((name, bone.head_local.copy(), bone.tail_local.copy(), name.startswith(("Thigh", "Shin", "Foot"))))
+
+    def closest(co, head, tail):
+        axis = tail - head
+        along = min(max((co - head).dot(axis) / max(axis.dot(axis), 1e-9), 0.0), 1.0)
+        return head + axis * along
+
+    reach = {name: [] for name, _, _, _ in segments}
+    behind = {name: [] for name, _, _, _ in segments}
+    for index, slots in enumerate(before):
+        if not slots:
+            continue
+        top = name_of[max(slots, key=lambda slot: slot[1])[0]]
+        for name, head, tail, _ in segments:
+            if name == top:
+                co = vertices[index].co
+                away = co - closest(co, head, tail)
+                if away.length > 1e-6:
+                    (reach if away.y >= -0.5 * away.length else behind)[name].append(away.length)
+    radius, back_radius = {}, {}
+    for name, distances in reach.items():
+        distances.sort()
+        radius[name] = distances[int(len(distances) * 0.8)] if distances else 0.08 * scale / 0.4
+        # The calves and the heels stand out behind the shin and the foot bones (the ankle is the foot's head): their
+        # own reach behind, the cape hanging further back left out
+        near = sorted(d for d in behind[name] if d < 1.6 * radius[name])
+        back_radius[name] = max(radius[name], near[int(len(near) * 0.9)]) if name.startswith(("Shin", "Foot")) and near else radius[name]
+    print("LIMB_RADII", {name: (round(radius[name], 3), round(back_radius[name], 3)) for name in radius})
+
+    band = 0.1 * scale / 0.4  # (meters at the knight's size: the cloth's share rises over this beyond the armor)
+
+    def outside(co, legs_only=False):
+        gaps = []
+        for name, head, tail, is_leg in segments:
+            if is_leg or not legs_only:
+                away = co - closest(co, head, tail)
+                length = away.length
+                back = min(max(-away.y / length, 0.0), 1.0) if length > 1e-6 else 0.0
+                gaps.append(length - (radius[name] + (back_radius[name] - radius[name]) * back))
+        return min(gaps, default=1.0)
+
+    same, links = _neighbours(mesh)
+
+    def blurred(values, rounds):
+        # over the welded mesh, vertices split by seams kept equal
+        values = list(values)
+        for index in range(len(values)):
+            values[index] = values[same[index]] if same[index] != index else values[index]
+        for _ in range(rounds):
+            nxt = list(values)
+            for index, near in enumerate(links):
+                if near and same[index] == index:
+                    nxt[index] = 0.5 * values[index] + 0.5 * sum(values[k] for k in near) / len(near)
+            values = [nxt[same[index]] for index in range(len(values))]
+        return values
+
+    # (the second review: the cape slid off the shoulders in a quick cut - its top ~27% is pinned to the spine, no swing:
+    # the chain takes the cloth only below that, fully a little lower)
+    low = min(vertex.co.z for vertex in vertices)
+    pin = chest.z - 0.27 * (chest.z - low)
+
+    def behind_share(co):
+        return _smooth(chest.y - co.y, 0.12 * scale, 0.26 * scale)
+
+    def cape_share(co):
+        return 1.0 - _smooth(co.z, pin - 0.25 * scale, pin)
+
+    # The cloth's own weights: the spine bone at its height (not the Meshy rig's shoulders, arms or thighs)
+    spine = [(bones[name].head_local.z, name) for name in ("Hips", "Spine02", "Spine", "Chest") if name in bones]
+    spine.sort()
+
+    def spine_weights(z):
+        if z <= spine[0][0]:
+            return [(spine[0][1], 1.0)]
+        for (z0, n0), (z1, n1) in zip(spine, spine[1:]):
+            if z <= z1:
+                t = (z - z0) / max(z1 - z0, 1e-6)
+                return [(n0, 1.0 - t), (n1, t)]
+        return [(spine[-1][1], 1.0)]
+
+    def loin_share(co):
+        return ((1.0 - _smooth(abs(co.x - hips.x) / max(half, 1e-4), 0.35, 0.8))
+                * _smooth(co.y - hips.y, 0.06 * scale, 0.14 * scale)
+                * (1.0 - _smooth(co.z, hips.z - 0.2 * scale, hips.z - 0.02 * scale)))
+
+    cloth_raw, loin_raw = [], []
+    for index, vertex in enumerate(vertices):
+        co = vertex.co
+        # (over the shoulder blades the cape lies on the plates: the rig's weights, the shoulders still lift them)
+        cloth_raw.append(behind_share(co) * _smooth(outside(co), 0.0, band)
+                         * (1.0 - _smooth(co.z, chest.z - 0.15 * scale, chest.z + 0.05 * scale)))
+        loin_raw.append(loin_share(co) * _smooth(outside(co, legs_only=True), 0.0, band))
+    # (the third review: the court knight's cape panels hang down the sides of the body, beside the arms and the
+    # thighs, where the limbs' capsules kept the rig's weights - in a cut the left one swung with the arm round to the
+    # front of the torso and the thigh: the cloth's color, at the sides or behind, below the shoulders, is cloth)
+    colors = _vertex_cloth_color(mesh, _split_cape_now) if _split_cape_now else None
+    if colors:
+        colors = blurred(colors, 1)
+        for index, vertex in enumerate(vertices):
+            co = vertex.co
+            side_share = (colors[index] * (1.0 - _smooth(co.y, chest.y + 0.0 * scale, chest.y + 0.08 * scale))
+                          * (1.0 - _smooth(co.z, chest.z - 0.15 * scale, chest.z + 0.05 * scale))
+                          * _smooth(abs(co.x - hips.x), half * 0.9, half * 1.3))
+            cloth_raw[index] = max(cloth_raw[index], side_share)
+        # (the fourth review: still a purple panel down the front of the chest and the thigh - the cape wraps round
+        # the sides to the front: its cloth from the hips to the shoulders drawn back round the body to within ~65 degrees of the back)
+        import math
+        center_x, center_y = hips.x, chest.y
+        pulled = 0
+        for index, vertex in enumerate(vertices if _making in PULL_BACK_CAPE else ()):
+            co = vertex.co
+            share = colors[index] * _smooth(co.z, hips.z - 0.1 * scale, hips.z + 0.1 * scale)
+            if share <= 0.01:
+                continue
+            dx, dy = co.x - center_x, co.y - center_y
+            angle = math.degrees(math.atan2(abs(dx), -dy))
+            if angle <= 50.0 or angle >= 140.0:
+                continue
+            wanted = 50.0 + 15.0 * (1.0 - math.exp(-(angle - 50.0) / 15.0))
+            turned = math.radians(angle + (wanted - angle) * share)
+            radius = math.hypot(dx, dy)
+            co.x = center_x + math.copysign(radius * math.sin(turned), dx)
+            co.y = center_y - radius * math.cos(turned)
+            pulled += 1
+        if _making in PULL_BACK_CAPE:
+            print("CAPE_PULLED_BACK", pulled, "vertices")
+    cloth = blurred(cloth_raw, 2)
+    loin = blurred(loin_raw, 2)
+    if _split_cape_now:
+        cloth, loin = _split_cape_from_legs(mesh, cloth, loin, hips.z - 0.05 * scale, 0.25 * scale, _split_cape_now, hips.y)
+        vertices = mesh.data.vertices
+    cape = [c * cape_share(vertices[index].co) for index, c in enumerate(cloth)]
+
+    # The cloth goes from the rig's weights to the spine's, as much as it is cloth (the strip welded to a leg blends)
+    spine_groups = {name: groups.get(name) or groups.new(name=name) for _, name in spine}
+    for index, share in enumerate(cloth):
+        if share <= 0.01:
+            continue
+        vertex = vertices[index]
+        for slot in vertex.groups:
+            slot.weight *= 1.0 - share
+        for name, weight in spine_weights(vertex.co.z):
+            if weight > 0.0:
+                spine_groups[name].add([index], share * weight, "ADD")
+    print("CAPE_ON_SPINE {} vertices".format(sum(1 for share in cloth if share > 0.01)))
+
+    def chain_weights(prefix, shares):
+        names = sorted((g.name for g in groups if g.name.startswith(prefix + "_")), key=lambda n: int(n.split("_")[-1]))
+        if not names:
+            return 0
+        top, bottom = bones[names[0]].head_local, bones[names[-1]].tail_local
+        moved = 0
+        for index, share in enumerate(shares):
+            if share <= 0.01:
+                continue
+            vertex = vertices[index]
+            for slot in vertex.groups:
+                slot.weight *= 1.0 - share
+            t = min(max((top.z - vertex.co.z) / max(top.z - bottom.z, 1e-4), 0.0), 1.0) * len(names)
+            first = min(int(t), len(names) - 1)
+            second = min(first + 1, len(names) - 1)
+            blend = min(max(t - first, 0.0), 1.0) if second != first else 0.0
+            groups[names[first]].add([index], share * (1.0 - blend), "ADD")
+            if blend > 0.0:
+                groups[names[second]].add([index], share * blend, "ADD")
+            moved += 1
+        return moved
+
+    print("CAPE_BONES {} vertices (of {})".format(chain_weights("Cape", cape), len(vertices)))
+    print("LOIN_BONES {} vertices".format(chain_weights("Loin", loin)))
+
+
+# (only this generator's knights have cloth bones made by enemies_generator.make_enemy; the king is finished apart)
+character_from_mesh.add_cloth_bones = knight_cloth_bones
+
 GREAT_SWORD = "Mixamo/GreatSword/great sword "
 
 # The dead king: Mixamo's Auto-Rigger rigged him (2026-11-27; Meshy's rig twisted his shoulders and wrists in every
@@ -67,11 +462,17 @@ KING = {
     # (the user, 2026-12-04 evening: attacking with the left button "he starts to levitate a little" - slash.fbx opens
     # with a hop, a knee high and both feet off the ground: the stable outward cut, a diagonal cut from guard with the
     # feet planted; no blow lifts the hips above the stance any more: hips_rise_limit)
-    "Attack_Light_1": king("new/StableOutward", speed=1.15, hips_rise_limit=0.03),
+    # (an independent animation audit, 2026-12-05: the stable outward cut missed a foe at any distance - its blade
+    # arced out to the right and behind in the hit window - with a double wind-up and a deep squat: a short diagonal
+    # cut keyed by hand over his guard (keyed_moves.diagonal_cut), from the right shoulder down through the foe's
+    # middle, the front foot stepping 0.35 m in)
+    "Attack_Light_1": king("GS_Idle", 0, 33),
     "Attack_Light_2": king("GS_Downward_Slash", speed=1.3, hips_rise_limit=0.03),
     # (the combo's third cut swings his shoulders round ~240 degrees, the pack's GS_Hilt is a pommel jab, not a
     # cut: the low sweeping cut, quicker than the heavy follow-up that also uses it)
-    "Attack_Light_3": king("GS_Low_Slash", speed=1.1, hips_rise_limit=0.03),
+    # (the second review of his clips: the sweep crossed the foe's left at 1.2 m, the hilt on his shoulder - turned
+    # 25 degrees to the right so it crosses the centreline further out, at ~1.5 m)
+    "Attack_Light_3": king("GS_Low_Slash", speed=1.1, hips_rise_limit=0.03, turn_degrees=-25.0),
     # (the fourth review: the power slash "ends raised, a pose, not an impact" - the heavy and the riposte chop down
     # into the ground in front of him)
     "Attack_Heavy":   king("GS_Downward_Slash", speed=0.8, hips_rise_limit=0.03),
@@ -80,15 +481,32 @@ KING = {
     # (the heavy follow-up a wide level swing with the feet planted, not slash.fbx's hop; the running blow - Shift with
     # the left button, which "doesn't fit at all", the user, 2026-12-04: a leap with the sword over the head - a lunging
     # thrust carried by the run)
-    "Attack_Heavy_2": king("new/HeavySwing", speed=1.0, hips_rise_limit=0.03),
-    "Attack_Running": king("new/ThrustSlash", speed=1.15, hips_rise_limit=0.03),
+    # (the audit, 2026-12-05: the level swing lasted 4.3 s, two of them standing square to the camera with the
+    # sword across the shoulders: an overhead two-handed chop keyed by hand, 1.8 s, chest to the foe all through -
+    # keyed_moves.overhead_chop; the library's chops whirl round, hop, or swing an axe in one hand)
+    "Attack_Heavy_2": king("GS_Idle", 0, 54),
+    # (the audit: the thrust passed at head height, carried him only ~0.45 m out of a 5 m/s run, and the recovery
+    # swung twice more - a running thrust keyed by hand: two quick steps and a lunge, the blade driven in at the chest,
+    # ~1.9 m along the ground, one return to guard: keyed_moves.running_thrust, 1.2 s)
+    "Attack_Running": king("GS_Idle", 0, 36),
     # (the fourth review: the riposte was the heavy chop again - a thrust through the staggered foe, the left hand
     # off the grip as it drives the blade in)
-    "Riposte":        king("new/ThrustSlash"),
-    "Roll":           king("Roll", 4, 36, speed=1.1),
+    # (the audit, 2026-12-05: its step-in closed to 1.06 m between the bodies and the blade crossed the chest sideways
+    # - a two-handed thrust keyed by hand, straight in from the front at the chest: keyed_moves.thrust, 1.8 s)
+    "Riposte":        king("GS_Idle", 0, 54),
+    # (the audit, 2026-12-05: the roll dived 0.5 m through the air upside down and ended 0.12 m above his stance - a
+    # roll from standing kept on the ground every frame (keyed_moves.grounded: the shoulder, back and hips touch down
+    # in turn, the hips never above the Idle's), the heavy-armoured "fat" roll, eased into his guard at the end)
+    # (the second review of his clips: still a head-first dive, both feet off the ground, the hips popping 0.3 m in a
+    # frame and the blade stuck into the ground - a shoulder roll keyed by hand over his guard (keyed_moves.keyed_roll):
+    # a crouch, the right shoulder down, curled up over the back, on his feet in a crouch by 0.7 s and up into the
+    # stance; the sword along the roll's axis, the tip back and out, so it never sweeps the ground)
+    "Roll":           king("GS_Idle", 0, 30),
     # (the review of the moves in a fight, 2026-12-04: 2.2 s and 4 m, standing still a while before and after a
     # skipping hop - its push-off and landing only, quicker)
-    "Backstep":       king("Dodge_Back", 12, 62, speed=1.6),
+    # (the audit, 2026-12-05: still a leap with a hip-high kick, the trunk turned 60 degrees away - a low dodge back
+    # on both feet, facing the foe, the hips never above his stance)
+    "Backstep":       MotionClip("Mixamo/Standing Dodge Backward.fbx", speed=1.5, hips_rise_limit=0.0),
     # The guard is his own stance with the blade brought across the front of the chest (the pack's block crouched
     # deep and side-on with the blade over the head: in the game he turned his back to the enemy, and the parry,
     # the first frames of raising that guard, showed nothing - the user found both "very strange", 2026-12-02): the
@@ -334,7 +752,9 @@ for _character in CHARACTERS:
         _character.recoil = {"Block_Impact": (-32.0, 0.12, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0)))}
         # (the user, 2026-12-04 evening: the knights have capes of their own, swung with the legs as if part of the
         # body - they hang on bones the engine swings, as the king's: build_scene's spring bones)
-        _character.cape = True
+        # (not cape_follows_hips: it put the backs of the legs on the hips, torn from the legs' fronts in a stride;
+        # knight_cloth_bones keeps the legs on the legs and gives the cape only to the cloth)
+        _character.cape = False
         _character.cloth_bones = True
     if _character.name == "court_knight":
         # (the user: the knights of the crypt "stand so unnaturally" - an honour guard: the sword planted point down
@@ -367,13 +787,24 @@ ATTACK_TIMING = {"wind_scale": 0.9, "strike_scale": 0.85, "hold": 1, "recovery_s
 # (the third review: the heavy's wind-up read twice over, its strike "held at mid-height" - a shorter wind-up, a faster
 # strike, and the trunk bending into it: lean; the block "a plank held sideways" - now across the front of the chest)
 HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.75, "strike_scale": 0.7, "hold": 2}}
+# Blows keyed by hand over his guard, and passes over clips made otherwise (Tools/Blender/keyed_moves.py; the audit,
+# 2026-12-05): their timing is keyed, not retimed
+KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhead_chop", {}),
+              "Riposte": ("thrust", {"step": 0.2}), "Attack_Running": ("running_thrust", {}), "Roll": ("keyed_roll", {}),
+              "Backstep": ("grounded", {})}
 KING_FINISHED = finish_character.FinishedCharacter(
     model="Tools/Blender/Generated/GraveCrown/grave_king_parts_rigged.glb",
     folder="GraveKing", name="grave_king", clips=KING,
     weapon="Projects/GraveCrown/res/Models/Characters/GraveKing/grave_greatsword.gltf",
     # (not the combo: retiming finds one strike, and the combo has three)
-    polished={name: dict(ATTACK_TIMING, **HEAVY_TIMING.get(name, {})) for name in KING if name.startswith("Attack") or name == "Riposte"},
-    one_hand=RIDING + ("Drink", "Death", "Riposte", "Attack_Running"), in_guard=("Roll", "Backstep"), brightness=0.9,
+    polished={name: dict(ATTACK_TIMING, **HEAVY_TIMING.get(name, {})) for name in KING
+              if (name.startswith("Attack") or name == "Riposte") and name not in KING_KEYED},
+    keyed=KING_KEYED,
+    # (the audit, 2026-12-05: the third light cut stepped on 0.77 m after the second's lunge)
+    # (the second review of his clips: the combo's steps still closed to 1.1-1.2 m between the bodies by the third cut,
+    # heads clashing - the second cut steps half as far, the third ~0.1 m)
+    root_scale={"Attack_Light_2": 0.5, "Attack_Light_3": 0.15},
+    one_hand=RIDING + ("Drink", "Death"), in_guard=("Backstep",), brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
     # (the fists side by side on the grip: a hand's width apart, as a long sword is held)
@@ -382,15 +813,19 @@ KING_FINISHED = finish_character.FinishedCharacter(
     wrist_most=115.0,
     # (the combo's cuts turn him 75 and 160 degrees: each cut starts and ends facing the enemy, the swing between stays)
     # (the diagonal cut's wind-up turns his back to the enemy: it starts and ends facing ahead)
-    face_ahead=("Attack_Light_1", "Attack_Light_3", "Attack_Heavy_2", "Attack_Running"),
+    # (the audit, 2026-12-05: the dodge back turned the trunk 60 degrees away, the riposte's blade crossed the chest)
+    face_ahead=("Attack_Light_3", "Backstep"),
     # (and its turn held within ~75 degrees in the middle: no whole turns to take out, the arms keep their swing)
     # (the fourth review: the dodge back turned him side-on mid-hop - held within ~55 degrees of ahead)
-    unspin=("Attack_Light_1", "Attack_Light_3", "Attack_Heavy_2", "Attack_Running", "Backstep"),
+    unspin=("Attack_Light_3", "Backstep"),
     # (the third review: rising from the grave shrine ended with the sword in one fist across his hips - eased into
     # his guard over the last 40%)
     # (the fourth review: the light cuts ended cocked, the blade level behind his shoulder, and snapped into guard -
     # their recoveries eased into it over the last 30%)
-    settle={"Stand_Up": 0.5, "Attack_Light_1": 0.3, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3},
+    # (the audit, 2026-12-05: clips ended off his stance and the game blended into it in a few frames - the roll and
+    # the dodge back end on it too)
+    settle={"Stand_Up": 0.5, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3, "Backstep": 0.3,
+            },
     lean=("Attack_Heavy",),
     across=("Block", "Block_Impact", "Parry", "Rest", "Stand_Up"),
     # (the fourth review: kneeling at the grave shrine the blade lay across his knees, through the thigh - planted

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 namespace Sunta
 {
@@ -21,6 +22,11 @@ public:
 	// The camera glides in towards the player by 'amount' (0..1) of its distance for 'seconds', then back out:
 	// the big moments of a fight (a finisher) seen closer
 	static void PunchIn(EntityManager& entityManager, float amount, float seconds);
+
+	// After a cutscene: the camera turns to look the way 'rotation' looks (so it stays on the same side of the player;
+	// a view into the player's face swings round behind him) and flies from 'position' and 'rotation' (the cutscene's
+	// last view) to its own place over 'seconds'
+	static void TakeOverFrom(EntityManager& entityManager, const glm::vec3& position, const glm::quat& rotation, float seconds);
 
 	// A shake from something that happens at 'worldPosition' (a slam into the ground): full next to it, none beyond 'radius'
 	static void ShakeFrom(EntityManager& entityManager, float strength, const glm::vec3& worldPosition, float radius);

@@ -21,6 +21,7 @@ import anim_polish
 import character_from_mesh
 import clip_finish
 import hand_pinning
+import keyed_moves
 import motion_retarget
 import root_motion
 import strike_windows
@@ -53,6 +54,8 @@ class FinishedCharacter:
     recoil: dict = field(default_factory=dict)       # name -> (degrees, drop, keys): a blow taken on the guard (clip_finish.recoil)
     settle: dict = field(default_factory=dict)       # name -> share: the clip's end eased into the reference pose (clip_finish.settle_into)
     across_settings: dict = field(default_factory=dict)  # name -> guard_across's settings (where the grip is, where the blade points)
+    keyed: dict = field(default_factory=dict)        # name -> (blow or pass of keyed_moves, its settings): applied after retargeting
+    root_scale: dict = field(default_factory=dict)   # name -> factor: how much farther (or less far) the clip carries the character
 
 
 def remove_actions():
@@ -99,6 +102,9 @@ def make(character, out_root):
         last = motion_retarget.retarget(armature, clip, action)
         action.frame_range = (0, last)
         key_fists(armature, action, fists)
+        if name in character.keyed:
+            blow, settings = character.keyed[name]
+            print(f"KEYED {name}: {blow} {keyed_moves.apply(armature, action, blow, **settings)}", flush=True)
         if name in character.polished:
             polished, _, _ = anim_polish.polish(armature, action, FPS, **character.polished[name])
             bpy.data.actions.remove(action)
@@ -152,6 +158,11 @@ def make(character, out_root):
     with open(os.path.join(folder, character.name + "_clips.json"), "w", encoding="utf-8") as file:
         json.dump(report, file, indent=2)
 
+    for name, factor in character.root_scale.items():
+        for curve in root_motion.curves_of(bpy.data.actions[name]).values():
+            for point in curve.keyframe_points:
+                point.co.y *= factor
+            curve.update()
     if root_motion.ENABLED:
         root_motion.write_root_file(armature, actions, os.path.join(folder, character.name + "_root.json"), FPS)
     armature.animation_data.action = None

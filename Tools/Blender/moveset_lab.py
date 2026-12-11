@@ -8,7 +8,7 @@ haft) and measured before and after, each rendered as a video, a strip of six st
         --sources "Attack_Light_1:action,Mixamo/GreatSword/great sword slash (4).fbx:mixamo@0.95" \
         --out out/moveset/try1 [--polish Attack] [--zones out/rig_parts/S2/zones.npy]
 
-A source is '<clip of the character>:action' or '<file from Tools/Blender>:<rig>[@speed][#first-last]' (rig: mixamo,
+A source is '<clip of the character>:action', '<blow of keyed_moves>:keyed#0-<last frame>' or '<file from Tools/Blender>:<rig>[@speed][#first-last][^hips rise limit]' (rig: mixamo,
 mixamo_native, soma, smpl). --polish <prefix>: clips whose name starts with it also get Sekiro timing (anim_polish)
 before finishing. Writes <out>/report.json, <out>/index.html and <out>/finished.gltf (the finished clips only)
 """
@@ -26,6 +26,7 @@ import anim_lab  # noqa: E402
 import anim_polish  # noqa: E402
 import clip_finish  # noqa: E402
 import hand_pinning  # noqa: E402
+import keyed_moves  # noqa: E402
 import motion_retarget  # noqa: E402
 from motion_retarget import MotionClip  # noqa: E402
 
@@ -49,6 +50,7 @@ def arguments():
     parser.add_argument("--lean", default="", help="clips (name prefixes, ;) whose strike chops down (lean_into_strike)")
     parser.add_argument("--unspin-most", type=float, default=55.0, help="0: only whole turns taken out")
     parser.add_argument("--wrist-most", type=float, default=90.0, help="0: the weapon wrist left as the clip bends it")
+    parser.add_argument("--passes", default="", help="'<clip>=<pass of keyed_moves>;...': applied after retargeting")
     parser.add_argument("--as-is", action="store_true", help="the clips already finished (a game's model): only measured and rendered")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 
@@ -57,13 +59,17 @@ def parse_source(item):
     path, _, rest = item.rpartition(":")
     rig, frames = rest, None
     speed = 1.0
+    limit = None
+    if "^" in rig:
+        rig, _, limit = rig.partition("^")
+        limit = float(limit)
     if "#" in rig:
         rig, _, frames = rig.partition("#")
     if "@" in rig:
         rig, _, speed = rig.partition("@")
         speed = float(speed)
     first, last = (int(v) for v in frames.split("-")) if frames else (None, None)
-    return path, rig, speed, first, last
+    return path, rig, speed, first, last, limit
 
 
 def fist_pose(armature, clip="Idle"):
@@ -122,18 +128,28 @@ def main():
     finished = []
     sources = [s.strip() for s in options.sources.split(",") if s.strip()]
     for item in sources:
-        path, rig, speed, first, last_frame = parse_source(item)
+        path, rig, speed, first, last_frame, limit = parse_source(item)
         if rig == "action":
             name = path
             raw = copy_action(bpy.data.actions[path], name + "_raw")
+        elif rig == "keyed":
+            # a blow keyed by hand over the character's Idle (keyed_moves.py), as long as '#0-<last>' says
+            name = path
+            raw = copy_action(bpy.data.actions["Idle"], name + "_raw")
+            raw.frame_range = (0, last_frame or 54)
+            keyed_moves.apply(armature, raw, path)
         else:
             name = anim_lab.candidate_name(path)
             raw = bpy.data.actions.new(name + "_raw")
             raw.use_fake_user = True
-            clip = MotionClip(path, first, last_frame, speed=speed, rig=anim_lab.RIGS[rig])
+            clip = MotionClip(path, first, last_frame, speed=speed, rig=anim_lab.RIGS[rig], hips_rise_limit=limit)
             last = motion_retarget.retarget(armature, clip, raw)
             raw.frame_range = (0, last)
             key_fists(armature, raw, fists)
+        for item in [p for p in options.passes.split(";") if "=" in p]:
+            clip_name, _, pass_name = item.partition("=")
+            if clip_name == name:
+                print("[moveset] pass", name, pass_name, keyed_moves.apply(armature, raw, pass_name), flush=True)
         work = raw
         if options.polish and name.startswith(tuple(p for p in options.polish.split(";") if p)):
             work, _, info = anim_polish.polish(armature, raw, FPS)

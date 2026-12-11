@@ -23,8 +23,9 @@ public:
 	// True while some cutscene plays: enemies don't think and the player's keys do nothing
 	static bool IsPlaying(EntityManager& entityManager);
 
-	// True for a moment after a shot ended: a script that starts the next shot of a scene a frame later doesn't flash
-	// the HUD between the two
+	// True after a shot ended while its black bars are still on the screen (they linger, then slide out): a script
+	// that starts the next shot of a scene a frame later doesn't flash the HUD between the two, and the HUD comes
+	// back only once the bars are gone
 	static bool IsBetweenShots();
 
 	// For the editor's gizmos: every shot of the scene as the line its camera flies along (the points of its children

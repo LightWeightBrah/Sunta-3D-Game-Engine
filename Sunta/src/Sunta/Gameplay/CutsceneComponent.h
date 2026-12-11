@@ -31,8 +31,20 @@ namespace Sunta
 // bar under the prompt shows how far the player got (getting up off the ground, breaking free)
 // 'blendInSeconds' above 0: the camera doesn't cut to the first point, it flies there from wherever it was (the shot
 // before it, or the game's camera) over that long - shots of one sequence flow into each other
-// 'fadeSeconds' above 0: no sudden cut - the game fades to black, the cutscene comes out of the black, and when it
-// ends the game comes back out of the black (each fade that long)
+// 'fadeSeconds' above 0: no sudden cut - the game fades to black, the cutscene comes out of the black, goes back into
+// it over its last seconds, and when it ends the game comes back out of the black (each fade that long). A cutscene
+// started in the first moments of the game (an opening scene) doesn't fade the game out first: it starts in the black
+// 'nextShot' (the name of another cutscene): when this one ends, that one follows at once - a cut to the next shot of
+// one scene (a crane down the hall, a close shot of the hero rising, a reveal over his shoulder). The bars stay, the
+// game isn't seen between them, the next shot doesn't fade in again (only the last one fades out), E skips them all
+// 'lookAtBone' (e.g. Head): the camera looks at that bone of 'lookAtEntity' instead ('lookAtHeight' then lifts the
+// point above the bone): a character who kneels and rises stays framed the same
+// 'holdAnimationFirstFrame': the animation's first frame is held from the start of the shot until 'animationAtSeconds'
+// (a king kneeling until he rises - no idle before it, no pop into the first frame). It carries on into a 'nextShot'
+// that plays the same animation of the same entity
+// 'crowdAnimationEntity': every entity with that name plays 'crowdAnimationName' once at 'crowdAnimationAtSeconds'
+// (a court kneeling as its king rises); a character as a special action, anything else with an Animator stays on the
+// animation's last frame
 struct CutsceneComponent
 {
 	// Limits of the sliders in the Inspector
@@ -69,6 +81,14 @@ struct CutsceneComponent
 
 	float       fadeSeconds = 0.0f;
 
+	std::string nextShot;
+	std::string lookAtBone;
+	bool        holdAnimationFirstFrame = false;
+
+	std::string crowdAnimationEntity;
+	std::string crowdAnimationName;
+	float       crowdAnimationAtSeconds = 1.0f;
+
 	// ========== Filled while the game plays, not saved with the scene ==========
 
 	bool  isPlaying           = false;
@@ -78,6 +98,13 @@ struct CutsceneComponent
 	unsigned int soundVoice   = 0;
 	bool  hasPlayed           = false;
 	bool  hasStartedAnimation = false;
+	// The animation's first frame is held now (see holdAnimationFirstFrame)
+	bool  isHoldingAnimation  = false;
+	bool  hasStartedCrowdAnimation = false;
+	// Started by the shot before it (see nextShot): it doesn't come out of the black
+	bool  isContinuation      = false;
+	// The fade of the shots before it in the scene (a skip comes back out of the black even if this one has none)
+	float chainFadeSeconds    = 0.0f;
 	bool  isVideo             = false;
 	float seconds             = 0.0f;
 	// How far the presses got (see waitPresses), draining while the player doesn't press
@@ -115,7 +142,13 @@ struct CutsceneComponent
 				ADD_PROPERTY_RANGED(CutsceneComponent, waitPresses, PropertyDataType::Int, 1, 30),
 				ADD_PROPERTY_RANGED(CutsceneComponent, pressWindowSeconds, PropertyDataType::Float, 0.1f, 3.0f),
 				ADD_PROPERTY_RANGED(CutsceneComponent, blendInSeconds, PropertyDataType::Float, 0.0f, 10.0f),
-				ADD_PROPERTY_RANGED(CutsceneComponent, fadeSeconds, PropertyDataType::Float, 0.0f, 5.0f)
+				ADD_PROPERTY_RANGED(CutsceneComponent, fadeSeconds, PropertyDataType::Float, 0.0f, 5.0f),
+				ADD_PROPERTY(CutsceneComponent, nextShot, PropertyDataType::String),
+				ADD_PROPERTY(CutsceneComponent, lookAtBone, PropertyDataType::String),
+				ADD_PROPERTY(CutsceneComponent, holdAnimationFirstFrame, PropertyDataType::Bool),
+				ADD_PROPERTY(CutsceneComponent, crowdAnimationEntity, PropertyDataType::String),
+				ADD_PROPERTY(CutsceneComponent, crowdAnimationName, PropertyDataType::String),
+				ADD_PROPERTY_RANGED(CutsceneComponent, crowdAnimationAtSeconds, PropertyDataType::Float, 0.0f, MaxSeconds)
 			});
 	}
 };

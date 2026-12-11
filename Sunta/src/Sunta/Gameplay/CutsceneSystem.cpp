@@ -44,8 +44,21 @@ constexpr float BarFadeSeconds = 0.6f;
 constexpr float SoundFadeOutSeconds = 0.4f;
 // After a cutscene the bars wait this long before sliding out: the next shot of a sequence keeps them
 constexpr float BarLingerSeconds = 0.9f;
-// How long after a shot the HUD still stays away (the next shot of a scene may start a frame or two later)
-constexpr float BetweenShotsSeconds = 0.25f;
+// A cutscene started this soon after the game started opens the game: it starts in the black (there is no game yet to
+// fade out of, a frame of it before the black would flash)
+constexpr float OpeningSeconds = 0.2f;
+// When a cutscene ends, the game's camera flies on from where the cutscene's camera was (no jump to wherever it was
+// before) over this long
+constexpr float HandOffSeconds = 0.5f;
+// A crowd (see crowdAnimationEntity) without Character Actions changes into its animation over this long
+constexpr float CrowdBlendSeconds = 0.4f;
+
+// Seconds since the game started (see OpeningSeconds)
+float& GetSecondsSinceStart()
+{
+	static float seconds = 0.0f;
+	return seconds;
+}
 
 // How far the bars are in (0..1), shared by every cutscene so a sequence of shots shows them once
 struct Letterbox
@@ -61,7 +74,9 @@ Letterbox& GetLetterbox()
 	return letterbox;
 }
 
-constexpr float     TitleHeight = 64.0f;
+constexpr float     TitleHeight = 84.0f;
+// The title comes out of nothing over this long
+constexpr float     TitleFadeInSeconds = 1.5f;
 const glm::vec4     TitleColor  = glm::vec4(0.92f, 0.78f, 0.52f, 1.0f);
 constexpr float     HintHeight  = 18.0f;
 constexpr float     PromptHeight = 30.0f;
@@ -153,9 +168,21 @@ bool IsProjectileBody(EntityManager& entityManager, unsigned int entityID)
 		&& entityManager.GetComponent<ProjectileComponent>(parentID) != nullptr;
 }
 
+// What a character holds or wears (a sword in his hand: the child of a model with bones) hides no shot, as the
+// character himself doesn't (the king's greatsword swung across the line pulled the camera in front of him)
+bool IsHeldByCharacter(EntityManager& entityManager, unsigned int entityID)
+{
+	unsigned int parentID = 0;
+	if (!EntityHierarchy::TryGetParent(entityManager, entityID, parentID))
+		return false;
+	const ModelComponent* parentModel = entityManager.GetComponent<ModelComponent>(parentID);
+	return parentModel && parentModel->modelData && parentModel->modelData->model && parentModel->modelData->model->HasBones();
+}
+
 // How far from 'target' towards 'camera' the view is free of scenery: the closest triangle of a visible model without
 // bones (ruins, rubble, walls) on the line between them. A model the target is inside (a temple whose heart the camera
-// looks at: the line leaves it instead of entering it) doesn't count, nor small things and the bodies of projectiles
+// looks at: the line leaves it instead of entering it) doesn't count, nor small things, the bodies of projectiles and
+// what characters hold
 // Where the camera of a cutscene looks: its entity, or the middle between it and 'lookAlsoAtEntity' (a two-shot)
 bool TryGetLookAtPoint(EntityManager& entityManager, const CutsceneComponent& cutscene, glm::vec3& outPoint)
 {
@@ -163,6 +190,10 @@ bool TryGetLookAtPoint(EntityManager& entityManager, const CutsceneComponent& cu
 	if (!TryFindEntityByName(entityManager, cutscene.lookAtEntity, targetID))
 		return false;
 	glm::vec3 point = GetWorldPosition(entityManager, targetID);
+	// (a bone of it: the head of a kneeling king is a metre lower than when he stands)
+	glm::mat4 bone;
+	if (!cutscene.lookAtBone.empty() && EntityHierarchy::TryGetBoneWorldTransform(entityManager, targetID, cutscene.lookAtBone, bone))
+		point = glm::vec3(bone[3]);
 	unsigned int secondID = 0;
 	if (!cutscene.lookAlsoAtEntity.empty() && TryFindEntityByName(entityManager, cutscene.lookAlsoAtEntity, secondID))
 		point = (point + GetWorldPosition(entityManager, secondID)) * 0.5f;
@@ -197,7 +228,8 @@ float GetClearDistance(EntityManager& entityManager, const glm::vec3& target, co
 		const glm::vec3 boundsMax = shape.GetLocalBoundsMax();
 		const OBB box = MakeWorldOBB(world->matrix, (boundsMin + boundsMax) * 0.5f, (boundsMax - boundsMin) * 0.5f);
 
-		if (glm::length(box.halfExtents) * 2.0f < SmallestHidingSize || IsProjectileBody(entityManager, entityID))
+		if (glm::length(box.halfExtents) * 2.0f < SmallestHidingSize || IsProjectileBody(entityManager, entityID)
+		    || IsHeldByCharacter(entityManager, entityID))
 			continue;
 
 		float boxDistance = 0.0f;
@@ -215,6 +247,59 @@ float GetClearDistance(EntityManager& entityManager, const glm::vec3& target, co
 			clear = hitDistance;
 	}
 	return clear;
+}
+
+// The animation (once) on an entity: a character's special action, or straight on its Animator (a statue, a knight
+// standing guard without Character Actions), staying on the last frame
+void PlayAnimationOn(EntityManager& entityManager, unsigned int entityID, const std::string& animationName)
+{
+	if (entityManager.GetComponent<CharacterActionsComponent>(entityID))
+	{
+		CharacterActionsSystem::PlaySpecial(entityManager, entityID, animationName);
+		return;
+	}
+
+	AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(entityID);
+	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID);
+	if (!animator || !model || !model->modelData)
+		return;
+	auto found = model->modelData->animations.find(animationName);
+	if (found == model->modelData->animations.end())
+		return;
+	animator->animator.CrossFadeTo(&found->second, CrowdBlendSeconds, false);
+	animator->currentAnimationName = animationName;
+}
+
+// The animation's first frame, held (see holdAnimationFirstFrame): played as the special action at once (no fading in
+// from what it did before), standing still. False while the character can't play it yet (its model not loaded)
+bool HoldFirstFrame(EntityManager& entityManager, const CutsceneComponent& cutscene)
+{
+	unsigned int actorID = 0;
+	if (!TryFindEntityByName(entityManager, cutscene.animationEntity, actorID) || cutscene.animationName.empty()
+	    || !CharacterActionsSystem::PlaySpecial(entityManager, actorID, cutscene.animationName))
+		return false;
+
+	AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(actorID);
+	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(actorID);
+	if (animator && model && model->modelData)
+	{
+		auto found = model->modelData->animations.find(cutscene.animationName);
+		if (found != model->modelData->animations.end())
+			animator->animator.PlayAnimation(&found->second, false);
+		animator->animator.SetPlaybackSpeed(0.0f);
+	}
+	return true;
+}
+
+// The held animation goes on (its time came, or the cutscene ended before it did)
+void ReleaseHeldAnimation(EntityManager& entityManager, CutsceneComponent& cutscene)
+{
+	cutscene.isHoldingAnimation = false;
+	unsigned int actorID = 0;
+	if (!TryFindEntityByName(entityManager, cutscene.animationEntity, actorID))
+		return;
+	if (AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(actorID))
+		animator->animator.SetPlaybackSpeed(1.0f);
 }
 
 void PlaceCamera(EntityManager& entityManager, unsigned int cutsceneID, CutsceneComponent& cutscene, float deltaTime)
@@ -286,9 +371,64 @@ void Finish(EntityManager& entityManager, CutsceneComponent& cutscene)
 		Audio::Stop(cutscene.soundVoice, SoundFadeOutSeconds);
 	cutscene.soundVoice = Audio::NoVoice;
 
-	// The game comes back out of the black
-	if (cutscene.fadeSeconds > 0.0f)
-		HUDSystem::FlashScreen(glm::vec3(0.0f), cutscene.fadeSeconds);
+	// Skipped before its animation's time: the held first frame goes on (the king still rises, the player waits)
+	if (cutscene.isHoldingAnimation)
+		ReleaseHeldAnimation(entityManager, cutscene);
+
+	// The game's camera goes on from where the cutscene left it, looking the same way (it jumped back to where it
+	// had been: the scene ended behind the hero, the game started in front of him)
+	if (!cutscene.isVideo)
+	{
+		if (const TransformComponent* camera = FindActiveCamera(entityManager))
+			FollowCameraSystem::TakeOverFrom(entityManager, camera->position, camera->rotationQuaternion, HandOffSeconds);
+	}
+
+	// The game comes back out of the black - also when a later shot of a scene that faded in is skipped (it cut
+	// straight to the game) - and the bars are gone at once under it (they slid out over the game, the HUD under them)
+	const float fade = glm::max(cutscene.fadeSeconds, cutscene.chainFadeSeconds);
+	if (fade > 0.0f)
+	{
+		HUDSystem::FlashScreen(glm::vec3(0.0f), fade);
+		GetLetterbox().shown = 0.0f;
+	}
+}
+
+// The next shot of the scene (see nextShot) follows this one at once: a cut. False when there is none
+bool ContinueWithNextShot(EntityManager& entityManager, CutsceneComponent& cutscene)
+{
+	unsigned int nextID = 0;
+	if (cutscene.nextShot.empty() || !TryFindEntityByName(entityManager, cutscene.nextShot, nextID))
+		return false;
+	CutsceneComponent* next = entityManager.GetComponent<CutsceneComponent>(nextID);
+	if (!next || next == &cutscene)
+		return false;
+
+	// (its sound goes on under the next shot, unless that one has its own)
+	unsigned int voice = cutscene.soundVoice;
+	if (next->sound.empty())
+		cutscene.soundVoice = Audio::NoVoice;
+
+	next->hasPlayed = false;
+	CutsceneSystem::Play(entityManager, nextID);
+	next->fadeToBlackLeft = 0.0f;
+	next->isContinuation  = true;
+	next->chainFadeSeconds = glm::max(cutscene.chainFadeSeconds, cutscene.fadeSeconds);
+	if (next->sound.empty() && voice != Audio::NoVoice)
+	{
+		next->soundVoice      = voice;
+		next->hasStartedSound = true;
+	}
+
+	// A first frame held for the same animation of the same entity stays held into it
+	if (cutscene.isHoldingAnimation)
+	{
+		if (next->animationEntity == cutscene.animationEntity && next->animationName == cutscene.animationName)
+			next->isHoldingAnimation = true;
+		else
+			ReleaseHeldAnimation(entityManager, cutscene);
+		cutscene.isHoldingAnimation = false;
+	}
+	return true;
 }
 
 }
@@ -317,10 +457,15 @@ void CutsceneSystem::Play(EntityManager& entityManager, unsigned int cutsceneEnt
 	cutscene->isPlaying           = true;
 	cutscene->hasPlayed           = true;
 	cutscene->hasStartedAnimation = false;
+	cutscene->isHoldingAnimation  = false;
+	cutscene->hasStartedCrowdAnimation = false;
+	cutscene->isContinuation      = false;
+	cutscene->chainFadeSeconds    = 0.0f;
 	cutscene->seconds             = 0.0f;
 	cutscene->clearDistance       = -1.0f;
 	cutscene->wasAnswered         = false;
-	cutscene->fadeToBlackLeft     = cutscene->fadeSeconds;
+	// (opening the game it starts in the black: there is nothing to fade out of)
+	cutscene->fadeToBlackLeft     = GetSecondsSinceStart() < OpeningSeconds ? 0.0f : cutscene->fadeSeconds;
 	cutscene->hasStartedSound     = false;
 	cutscene->pressProgress       = 0.0f;
 	cutscene->pressPop            = 0.0f;
@@ -374,8 +519,9 @@ std::vector<CutsceneSystem::ShotPath> CutsceneSystem::GetShotPaths(EntityManager
 
 bool CutsceneSystem::IsBetweenShots()
 {
+	// (and while the bars still slide out: the HUD came back over them, the scene not yet over)
 	const Letterbox& letterbox = GetLetterbox();
-	return letterbox.shown > 0.0f && letterbox.secondsWithout < BetweenShotsSeconds;
+	return letterbox.shown > 0.0f;
 }
 
 bool CutsceneSystem::IsPlaying(EntityManager& entityManager)
@@ -395,6 +541,8 @@ void CutsceneSystem::HoldLetterbox(bool isHeld)
 
 void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 {
+	GetSecondsSinceStart() += glm::min(deltaTime, MaxStepSeconds);
+
 	// The bars: in while a shot (not a video) plays or a script holds them, out a little after the last shot
 	Letterbox& letterbox = GetLetterbox();
 	bool isShotPlaying = false;
@@ -412,6 +560,10 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 	{
 		if (!cutscene.isPlaying)
 			continue;
+
+		// The first frame of its animation, held from the very start (also under the fade to black)
+		if (cutscene.holdAnimationFirstFrame && !cutscene.hasStartedAnimation && !cutscene.isHoldingAnimation && !cutscene.isVideo)
+			cutscene.isHoldingAnimation = HoldFirstFrame(entityManager, cutscene);
 
 		// First the game fades to black (everyone already waits): the cutscene itself hasn't started
 		if (cutscene.fadeToBlackLeft > 0.0f)
@@ -487,13 +639,34 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 		{
 			cutscene.hasStartedAnimation = true;
 
+			// (held at its first frame until now: it just goes on)
 			unsigned int actorID = 0;
-			if (TryFindEntityByName(entityManager, cutscene.animationEntity, actorID) && !cutscene.animationName.empty())
+			if (cutscene.isHoldingAnimation)
+				ReleaseHeldAnimation(entityManager, cutscene);
+			else if (TryFindEntityByName(entityManager, cutscene.animationEntity, actorID) && !cutscene.animationName.empty())
 				CharacterActionsSystem::PlaySpecial(entityManager, actorID, cutscene.animationName);
+		}
+
+		// Everyone of the crowd's name (a court kneeling)
+		if (!cutscene.hasStartedCrowdAnimation && !cutscene.crowdAnimationEntity.empty() && cutscene.seconds >= cutscene.crowdAnimationAtSeconds)
+		{
+			cutscene.hasStartedCrowdAnimation = true;
+			std::vector<unsigned int> crowd;
+			for (TagComponent& tag : entityManager.GetAllComponents<TagComponent>())
+			{
+				if (tag.name == cutscene.crowdAnimationEntity)
+					crowd.push_back(entityManager.GetEntityIDForComponent(tag));
+			}
+			for (unsigned int memberID : crowd)
+				PlayAnimationOn(entityManager, memberID, cutscene.crowdAnimationName);
 		}
 
 		PlaceCamera(entityManager, cutsceneID, cutscene, deltaTime);
 
+		// At its end the next shot follows (a cut); skipped, the whole scene ends
+		if (!isSkipped && cutscene.seconds >= cutscene.durationSeconds && cutscene.waitForKey.empty()
+		    && ContinueWithNextShot(entityManager, cutscene))
+			continue;
 		if (isSkipped || cutscene.seconds >= cutscene.durationSeconds)
 			Finish(entityManager, cutscene);
 	}
@@ -547,7 +720,7 @@ void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& 
 		const float titleStart = cutscene.durationSeconds - cutscene.titleSeconds;
 		if (!cutscene.title.empty() && cutscene.seconds >= titleStart)
 		{
-			const float fade = glm::clamp((cutscene.seconds - titleStart) / 1.0f, 0.0f, 1.0f) * out;
+			const float fade = glm::clamp((cutscene.seconds - titleStart) / TitleFadeInSeconds, 0.0f, 1.0f) * out;
 			UIRenderer::DrawTextCentered(cutscene.title, areaTopLeft + glm::vec2(areaSize.x * 0.5f, areaSize.y * 0.78f), TitleHeight,
 				glm::vec4(glm::vec3(TitleColor), fade));
 		}
@@ -597,8 +770,13 @@ void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& 
 		if (!cutscene.isPlaying || cutscene.fadeSeconds <= 0.0f)
 			continue;
 
+		// (out of the black at its start - not a shot that follows another one - and back into it over its last
+		// seconds, unless another shot follows it or it waits for a key)
+		const float fadeIn  = cutscene.isContinuation ? 0.0f : 1.0f - cutscene.seconds / cutscene.fadeSeconds;
+		const bool  fadesOut = cutscene.nextShot.empty() && cutscene.waitForKey.empty() && !cutscene.isVideo;
+		const float fadeOut = fadesOut ? (cutscene.seconds - (cutscene.durationSeconds - cutscene.fadeSeconds)) / cutscene.fadeSeconds : 0.0f;
 		const float black = cutscene.fadeToBlackLeft > 0.0f ? 1.0f - cutscene.fadeToBlackLeft / cutscene.fadeSeconds
-		                                                    : 1.0f - cutscene.seconds / cutscene.fadeSeconds;
+		                                                    : glm::max(fadeIn, fadeOut);
 		if (black <= 0.0f)
 			continue;
 
@@ -611,12 +789,14 @@ void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& 
 void CutsceneSystem::PrepareForPlay(EntityManager& entityManager)
 {
 	GetLetterbox() = Letterbox();
+	GetSecondsSinceStart() = 0.0f;
 
 	for (CutsceneComponent& cutscene : entityManager.GetAllComponents<CutsceneComponent>())
 	{
 		cutscene.isPlaying           = false;
 		cutscene.hasPlayed           = false;
 		cutscene.hasStartedAnimation = false;
+		cutscene.isHoldingAnimation  = false;
 		cutscene.seconds             = 0.0f;
 	}
 }

@@ -1,7 +1,9 @@
 #pragma once
 
 #include <cstddef>
+#include <vector>
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 #include "ECS/ComponentLayout.h"
 #include "Core/EngineAssets.h"
@@ -17,7 +19,8 @@ namespace Sunta
 // Walls between the player and the camera push the camera closer, so the player is never hidden behind a wall
 //
 // With a Lock On on the player the camera turns on its own to the locked enemy, so the player and the enemy are both in view
-// The Transform of the camera entity is the starting view: the camera begins looking the way the entity looks
+// It starts behind the player, the way the player faces; the Transform of the camera entity gives how far down it looks
+// After a cutscene it goes on from where the cutscene's camera was, looking the same way (FollowCameraSystem::TakeOverFrom)
 //
 // Every number below shows up in the Inspector, so the feel of the camera is tuned there
 struct FollowCameraComponent
@@ -93,6 +96,14 @@ struct FollowCameraComponent
 	float     shakeSeconds    = 0.0f; // runs on while shaking, the noise of the shake follows it
 	float     punchInLeft     = 0.0f; // seconds the camera still stays drawn in (see FollowCameraSystem::PunchIn)
 	float     punchInAmount   = 0.0f; // the part of 'distance' it comes in by
+	// Flying on from where a cutscene's camera was (see FollowCameraSystem::TakeOverFrom): seconds still left of it,
+	// how long it takes in all, and the view it comes from
+	float     closeRise       = 0.0f; // meters it rose over the player's head because it was pushed in very close
+	std::vector<unsigned int> hiddenModels; // the player's models it hides while it is right at him
+	float     handOffLeft     = 0.0f;
+	float     handOffSeconds  = 0.0f;
+	glm::vec3 handOffPosition = glm::vec3(0.0f);
+	glm::quat handOffRotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 
 	static void RegisterToInspector()
 	{

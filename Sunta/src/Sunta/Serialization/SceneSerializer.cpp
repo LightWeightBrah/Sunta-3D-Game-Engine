@@ -36,6 +36,15 @@ namespace SceneKeys
 	constexpr const char* SpringColliders           = "spring_colliders";
 	constexpr const char* SpringColliderRadius      = "spring_collider_radius";
 	constexpr const char* SpringMostTurn            = "spring_most_turn";
+	constexpr const char* SpringSwing               = "spring_swing";
+	constexpr const char* SpringSwingStep           = "spring_swing_step";
+	constexpr const char* SpringStiffnessFalloff    = "spring_stiffness_falloff";
+	constexpr const char* SpringMaxSpeed            = "spring_max_speed";
+	constexpr const char* SpringPlaneNode           = "spring_plane_node";
+	constexpr const char* SpringHang                = "spring_hang";
+	constexpr const char* SpringColliderWidth       = "spring_collider_width";
+	constexpr const char* SpringPlaneNodeTop        = "spring_plane_node_top";
+	constexpr const char* SpringPlaneBlendBones     = "spring_plane_blend_bones";
 	constexpr const char* BoxColliderComponent      = "box_collider";
 	constexpr const char* PhysicsBodyComponent      = "physics_body";
 	constexpr const char* DirectionalLightComponent = "directional_light";
@@ -637,6 +646,12 @@ namespace SceneKeys
 	constexpr const char* BlendInSeconds            = "blend_in_seconds";
 	constexpr const char* FadeSeconds               = "fade_seconds";
 	constexpr const char* CutsceneSound             = "cutscene_sound";
+	constexpr const char* NextShot                  = "next_shot";
+	constexpr const char* LookAtBone                = "look_at_bone";
+	constexpr const char* HoldAnimationFirstFrame   = "hold_animation_first_frame";
+	constexpr const char* CrowdAnimationEntity      = "crowd_animation_entity";
+	constexpr const char* CrowdAnimationName        = "crowd_animation_name";
+	constexpr const char* CrowdAnimationAtSeconds   = "crowd_animation_at_seconds";
 
 	constexpr const char* MaxPoise                  = "max_poise";
 	constexpr const char* MaxPosture                = "max_posture";
@@ -872,6 +887,15 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			data[SceneKeys::SpringColliders]      = animator->springBones.colliders;
 			data[SceneKeys::SpringColliderRadius] = animator->springBones.colliderRadius;
 			data[SceneKeys::SpringMostTurn]       = animator->springBones.mostTurn;
+			data[SceneKeys::SpringSwing]          = animator->springBones.swing;
+			data[SceneKeys::SpringSwingStep]      = animator->springBones.swingStep;
+			data[SceneKeys::SpringStiffnessFalloff] = animator->springBones.stiffnessFalloff;
+			data[SceneKeys::SpringMaxSpeed]       = animator->springBones.maxSpeed;
+			data[SceneKeys::SpringPlaneNode]      = animator->springBones.planeNode;
+			data[SceneKeys::SpringHang]           = animator->springBones.hang;
+			data[SceneKeys::SpringColliderWidth]  = animator->springBones.colliderWidth;
+			data[SceneKeys::SpringPlaneNodeTop]   = animator->springBones.planeNodeTop;
+			data[SceneKeys::SpringPlaneBlendBones] = animator->springBones.planeBlendBones;
 		}
 	}
 
@@ -1265,7 +1289,13 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::PressSound,            cutscene->pressSound         },
 			{ SceneKeys::BlendInSeconds,        cutscene->blendInSeconds     },
 			{ SceneKeys::FadeSeconds,           cutscene->fadeSeconds        },
-			{ SceneKeys::CutsceneSound,         cutscene->sound              }
+			{ SceneKeys::CutsceneSound,         cutscene->sound              },
+			{ SceneKeys::NextShot,              cutscene->nextShot           },
+			{ SceneKeys::LookAtBone,            cutscene->lookAtBone         },
+			{ SceneKeys::HoldAnimationFirstFrame, cutscene->holdAnimationFirstFrame },
+			{ SceneKeys::CrowdAnimationEntity,  cutscene->crowdAnimationEntity },
+			{ SceneKeys::CrowdAnimationName,    cutscene->crowdAnimationName },
+			{ SceneKeys::CrowdAnimationAtSeconds, cutscene->crowdAnimationAtSeconds }
 		};
 	}
 
@@ -1912,6 +1942,15 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		springs.colliders      = animatorData.value(SceneKeys::SpringColliders,      springs.colliders);
 		springs.colliderRadius = animatorData.value(SceneKeys::SpringColliderRadius, springs.colliderRadius);
 		springs.mostTurn       = animatorData.value(SceneKeys::SpringMostTurn,       springs.mostTurn);
+		springs.swing          = animatorData.value(SceneKeys::SpringSwing,          springs.swing);
+		springs.swingStep      = animatorData.value(SceneKeys::SpringSwingStep,      springs.swingStep);
+		springs.stiffnessFalloff = animatorData.value(SceneKeys::SpringStiffnessFalloff, springs.stiffnessFalloff);
+		springs.maxSpeed       = animatorData.value(SceneKeys::SpringMaxSpeed,       springs.maxSpeed);
+		springs.planeNode      = animatorData.value(SceneKeys::SpringPlaneNode,      springs.planeNode);
+		springs.hang           = animatorData.value(SceneKeys::SpringHang,           springs.hang);
+		springs.colliderWidth  = animatorData.value(SceneKeys::SpringColliderWidth,  springs.colliderWidth);
+		springs.planeNodeTop   = animatorData.value(SceneKeys::SpringPlaneNodeTop,   springs.planeNodeTop);
+		springs.planeBlendBones = animatorData.value(SceneKeys::SpringPlaneBlendBones, springs.planeBlendBones);
 	}
 
 	if (entityJson.contains(SceneKeys::BoxColliderComponent))
@@ -2338,6 +2377,12 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		cutscene.blendInSeconds     = cutsceneData.value(SceneKeys::BlendInSeconds,        cutscene.blendInSeconds);
 		cutscene.fadeSeconds        = cutsceneData.value(SceneKeys::FadeSeconds,           cutscene.fadeSeconds);
 		cutscene.sound              = cutsceneData.value(SceneKeys::CutsceneSound,         cutscene.sound);
+		cutscene.nextShot           = cutsceneData.value(SceneKeys::NextShot,              cutscene.nextShot);
+		cutscene.lookAtBone         = cutsceneData.value(SceneKeys::LookAtBone,            cutscene.lookAtBone);
+		cutscene.holdAnimationFirstFrame = cutsceneData.value(SceneKeys::HoldAnimationFirstFrame, cutscene.holdAnimationFirstFrame);
+		cutscene.crowdAnimationEntity    = cutsceneData.value(SceneKeys::CrowdAnimationEntity,    cutscene.crowdAnimationEntity);
+		cutscene.crowdAnimationName      = cutsceneData.value(SceneKeys::CrowdAnimationName,      cutscene.crowdAnimationName);
+		cutscene.crowdAnimationAtSeconds = cutsceneData.value(SceneKeys::CrowdAnimationAtSeconds, cutscene.crowdAnimationAtSeconds);
 	}
 
 	if (entityJson.contains(SceneKeys::EnvironmentComponent))
