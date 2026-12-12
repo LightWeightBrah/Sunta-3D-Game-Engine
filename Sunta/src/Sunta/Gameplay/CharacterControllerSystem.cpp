@@ -142,8 +142,10 @@ void MoveBody(PhysicsBodyComponent& body, const CharacterControllerComponent& co
 // Just after an action lets go of the character (a roll, a dodge, a blow), it turns back the way it wants to face no
 // faster than this share of its turn speed, growing to all of it over ReleaseTurnSeconds: the king whipped 100 degrees
 // back to his locked-on foe in 3 frames at the end of a roll (the second review of the moves in a fight)
-constexpr float ReleaseTurnSeconds = 0.3f;
-constexpr float ReleaseTurnShare   = 0.25f;
+// (0.45 / 0.15: at 0.3 / 0.25 he still turned 63-105 degrees to his foe in 4-6 frames after a roll - the review of
+// the roll at a foe)
+constexpr float ReleaseTurnSeconds = 0.45f;
+constexpr float ReleaseTurnShare   = 0.15f;
 std::unordered_map<unsigned int, float>& SecondsSinceAction()
 {
 	static std::unordered_map<unsigned int, float> seconds;

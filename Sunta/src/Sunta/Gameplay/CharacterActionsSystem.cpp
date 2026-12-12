@@ -397,6 +397,8 @@ constexpr float StepStopsShortOf = 0.55f;
 constexpr float RunningStepStopsShortOf = 0.75f;
 // How far before that a roll at a fighter starts to bend round his side (meters)
 constexpr float RollSlideBeginsAt = 0.9f;
+// How fast a roll bent round a fighter turns the body after its path (degrees a second)
+constexpr float RollBendTurnSpeed = 360.0f;
 
 float GetBoxRadius(const BoxColliderComponent& box, const TransformComponent& transform)
 {
@@ -594,6 +596,23 @@ void MoveBody(Character& character, float progress)
 
 	character.body->velocity.x = velocity.x;
 	character.body->velocity.z = velocity.z;
+
+	// A roll bent round a fighter turns the body halfway along its new path, so it doesn't slide sideways (the review of
+	// the roll at a foe); the roll's own path stays where it was aimed
+	const glm::vec3 along = KeepOnlyHorizontalPart(velocity);
+	if (actions.currentAction == CharacterAction::Roll && glm::length(along) > 0.5f)
+	{
+		const glm::vec3 wanted = GetHorizontalDirectionOrDefault(actions.actionDirection + glm::normalize(along));
+		const float wantedYaw = WrapDegrees(GetYawToFace(wanted) + character.controller->facingOffsetDegrees);
+		const float turn = glm::clamp(WrapDegrees(wantedYaw - character.transform->rotation.y),
+		                              -RollBendTurnSpeed * FrameSeconds, RollBendTurnSpeed * FrameSeconds);
+		if (glm::abs(turn) > 0.01f)
+		{
+			character.transform->rotation = glm::vec3(0.0f, WrapDegrees(character.transform->rotation.y + turn), 0.0f);
+			character.transform->SyncQuaternionFromEuler();
+			character.transform->isDirty = true;
+		}
+	}
 
 	PhysicsSystem::WakeUp(*character.body);
 }
