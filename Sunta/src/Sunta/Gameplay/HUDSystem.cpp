@@ -94,6 +94,11 @@ const glm::vec4 PostureBrokenColor   = glm::vec4(1.0f, 0.96f, 0.86f, 1.0f);
 const glm::vec4 PostureBackground    = glm::vec4(0.0f, 0.0f, 0.0f, 0.55f);
 
 constexpr float NotificationSeconds = 3.5f;
+constexpr size_t MostHeldNotifications = 4; // (more waiting than this: the newest are dropped)
+// A held message shows this long after the screen is free again (it came in under the banner's last fade)
+constexpr float  HeldNotificationGap   = 0.6f;
+// A fallen boss's bar drains away over this long
+constexpr float  BossBarDrainSeconds   = 0.5f;
 constexpr float NotificationFadeOut = 1.2f;
 constexpr float NotificationHeight  = 72.0f;
 constexpr float NotificationAreaY   = 0.3f; // part of the HUD area from the top
@@ -244,6 +249,13 @@ glm::vec2 DrawStyledCorner(const HUDStyle& style, const HUDArea& area, bool isOn
 
 // ========== The player ==========
 
+// The screen belongs to something else: a cutscene (or its black between shots), or a boss's fall and the banner of the
+// victory after it - a message then waits (HUDSystem::ShowNotification)
+bool IsScreenBusy(EntityManager& entityManager, const PlayerHUDComponent& hud)
+{
+	return CutsceneSystem::IsPlaying(entityManager) || CutsceneSystem::IsBetweenShots() || !hud.victoryText.empty();
+}
+
 void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 {
 	unsigned int playerID = 0;
@@ -260,6 +272,22 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 	// Back to zero once the player is alive again (brought back at a bonfire)
 	hud->secondsSinceDeath = health->isDead ? hud->secondsSinceDeath + deltaTime : 0.0f;
 
+	// (a message held while the screen was busy shows once it is free, the next after the one before has gone)
+	const bool isBusy = IsScreenBusy(entityManager, *hud);
+	hud->freeScreenSeconds = isBusy ? 0.0f : hud->freeScreenSeconds + deltaTime;
+	if (isBusy)
+	{
+		// (one showing when the screen got busy is shown again after)
+		if (hud->notificationSecondsLeft > NotificationFadeOut)
+			hud->heldNotifications.push_front(hud->notificationText);
+		hud->notificationSecondsLeft = 0.0f;
+	}
+	else if (hud->notificationSecondsLeft <= 0.0f && !hud->heldNotifications.empty() && hud->freeScreenSeconds >= HeldNotificationGap)
+	{
+		hud->notificationText        = hud->heldNotifications.front();
+		hud->notificationSecondsLeft = NotificationSeconds;
+		hud->heldNotifications.pop_front();
+	}
 	hud->notificationSecondsLeft = glm::max(hud->notificationSecondsLeft - deltaTime, 0.0f);
 	hud->readingSecondsLeft      = glm::max(hud->readingSecondsLeft - deltaTime, 0.0f);
 
@@ -803,18 +831,24 @@ void DrawPlayer(EntityManager& entityManager, const glm::mat4& viewProjection, c
 
 	if (const CurrencyComponent* currency = entityManager.GetComponent<CurrencyComponent>(playerID))
 	{
+		// (over a boss's fall the gain waits for the victory banner, as "Pick up" does: see HUDSystem::IsVictoryWaiting)
+		CurrencyComponent shown = *currency;
+		if (HUDSystem::IsVictoryWaiting(entityManager))
+			shown.lastGainSecondsLeft = 0.0f;
 		if (style && style->isCurrencyPlain)
-			DrawPlainCurrency(*style, area, *currency);
+			DrawPlainCurrency(*style, area, shown);
 		else if (hasStyledCorners)
-			DrawStyledCurrency(*style, area, *currency);
+			DrawStyledCurrency(*style, area, shown);
 		else
-			DrawCurrency(area, *currency);
+			DrawCurrency(area, shown);
 	}
 
 	DrawSpells(entityManager, playerID, area, barsBottom);
 
 	LevelUpSystem::DrawMenu(entityManager, area);
-	DrawPrompt(area, *hud);
+	// (not over a boss's fall: "Pick up" waits until the victory banner shows)
+	if (hud->victoryText.empty() || hud->victorySeconds >= 0.0f)
+		DrawPrompt(area, *hud);
 	const CharacterActionsComponent* playerActions = entityManager.GetComponent<CharacterActionsComponent>(playerID);
 	DrawNotification(area, *hud, playerActions && playerActions->IsResting());
 	DrawReading(area, *hud);
@@ -838,6 +872,20 @@ void UpdateEnemyBar(EntityManager& entityManager, EnemyHealthBarComponent& bar, 
 	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(enemyID);
 	if (!health)
 		return;
+
+	// A boss's fall: its bar drains away from what it showed (see BossBarDrainSeconds), then is gone
+	if (health->isDead)
+	{
+		if (bar.isBoss && bar.isEngaged && bar.healthLastFrame > 0.0f)
+		{
+			bar.drainFrom        = glm::max(bar.healthLastFrame, bar.trailingHealth);
+			bar.drainSecondsLeft = BossBarDrainSeconds;
+		}
+		bar.drainSecondsLeft = glm::max(bar.drainSecondsLeft - deltaTime, 0.0f);
+		bar.healthLastFrame  = 0.0f;
+		bar.isEngaged        = false;
+		return;
+	}
 
 	const bool wasHit = health->currentHealth < bar.healthLastFrame;
 
@@ -974,8 +1022,23 @@ void DrawEnemies(EntityManager& entityManager, const glm::mat4& viewProjection, 
 		const unsigned int enemyID = entityManager.GetEntityIDForComponent(bar);
 		const HealthComponent* health = entityManager.GetComponent<HealthComponent>(enemyID);
 
-		if (!health || health->isDead)
+		if (!health)
 			continue;
+		if (health->isDead)
+		{
+			// (a fallen boss's bar drains away, eased)
+			if (bar.isBoss && bar.drainSecondsLeft > 0.0f)
+			{
+				const float left = bar.drainSecondsLeft / BossBarDrainSeconds;
+				HealthComponent drained = *health;
+				drained.currentHealth = bar.drainFrom * left * left * (3.0f - 2.0f * left);
+				EnemyHealthBarComponent shown = bar;
+				shown.isEngaged      = true;
+				shown.trailingHealth = drained.currentHealth;
+				bossBarsDrawn += DrawBossBar(entityManager, area, shown, enemyID, drained, style, bossBarsDrawn) ? 1 : 0;
+			}
+			continue;
+		}
 
 		if (bar.isBoss)
 			bossBarsDrawn += DrawBossBar(entityManager, area, bar, enemyID, *health, style, bossBarsDrawn) ? 1 : 0;
@@ -1024,6 +1087,8 @@ void HUDSystem::PrepareForPlay(EntityManager& entityManager)
 		hud.secondsSinceDeath = 0.0f;
 		hud.victoryText.clear();
 		hud.victorySeconds = -1.0f;
+		hud.heldNotifications.clear();
+		hud.freeScreenSeconds = HeldNotificationGap;
 	}
 
 	for (EnemyHealthBarComponent& bar : entityManager.GetAllComponents<EnemyHealthBarComponent>())
@@ -1035,6 +1100,7 @@ void HUDSystem::PrepareForPlay(EntityManager& entityManager)
 		bar.healthLastFrame = maxHealth;
 		bar.secondsSinceHit = EnemyHealthBarComponent::MaxSeconds;
 		bar.isEngaged       = false;
+		bar.drainSecondsLeft = 0.0f;
 	}
 }
 
@@ -1130,6 +1196,12 @@ void HUDSystem::ShowVictory(EntityManager& entityManager, const std::string& tex
 	}
 }
 
+bool HUDSystem::IsVictoryWaiting(EntityManager& entityManager)
+{
+	const PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager);
+	return hud && !hud->victoryText.empty() && hud->victorySeconds < 0.0f;
+}
+
 void HUDSystem::ShowReading(EntityManager& entityManager, const std::string& title, const std::string& text, float seconds)
 {
 	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
@@ -1144,6 +1216,14 @@ void HUDSystem::ShowNotification(EntityManager& entityManager, const std::string
 {
 	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
 	{
+		// (a hint over a boss's intro or over his fall waits for it, the user doesn't read two things at once)
+		if (IsScreenBusy(entityManager, *hud) || hud->freeScreenSeconds < HeldNotificationGap
+		    || hud->notificationSecondsLeft > 0.0f && !hud->heldNotifications.empty())
+		{
+			if (hud->heldNotifications.size() < MostHeldNotifications)
+				hud->heldNotifications.push_back(text);
+			return;
+		}
 		hud->notificationText        = text;
 		hud->notificationSecondsLeft = NotificationSeconds;
 	}

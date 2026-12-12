@@ -652,6 +652,13 @@ namespace SceneKeys
 	constexpr const char* CrowdAnimationEntity      = "crowd_animation_entity";
 	constexpr const char* CrowdAnimationName        = "crowd_animation_name";
 	constexpr const char* CrowdAnimationAtSeconds   = "crowd_animation_at_seconds";
+	constexpr const char* PointsAroundEntity        = "points_around_entity";
+	constexpr const char* PointsTowardEntity        = "points_toward_entity";
+	constexpr const char* BeatAtSeconds             = "beat_at_seconds";
+	constexpr const char* BeatShake                 = "beat_shake";
+	constexpr const char* BeatFlash                 = "beat_flash";
+	constexpr const char* BeatEffect                = "beat_effect";
+	constexpr const char* BeatEffectCount           = "beat_effect_count";
 
 	constexpr const char* MaxPoise                  = "max_poise";
 	constexpr const char* MaxPosture                = "max_posture";
@@ -1295,7 +1302,14 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::HoldAnimationFirstFrame, cutscene->holdAnimationFirstFrame },
 			{ SceneKeys::CrowdAnimationEntity,  cutscene->crowdAnimationEntity },
 			{ SceneKeys::CrowdAnimationName,    cutscene->crowdAnimationName },
-			{ SceneKeys::CrowdAnimationAtSeconds, cutscene->crowdAnimationAtSeconds }
+			{ SceneKeys::CrowdAnimationAtSeconds, cutscene->crowdAnimationAtSeconds },
+			{ SceneKeys::PointsAroundEntity,    cutscene->pointsAroundEntity },
+			{ SceneKeys::PointsTowardEntity,    cutscene->pointsTowardEntity },
+			{ SceneKeys::BeatAtSeconds,         cutscene->beatAtSeconds },
+			{ SceneKeys::BeatShake,             cutscene->beatShake },
+			{ SceneKeys::BeatFlash,             cutscene->beatFlash },
+			{ SceneKeys::BeatEffect,            cutscene->beatEffect },
+			{ SceneKeys::BeatEffectCount,       cutscene->beatEffectCount }
 		};
 	}
 
@@ -2383,6 +2397,13 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		cutscene.crowdAnimationEntity    = cutsceneData.value(SceneKeys::CrowdAnimationEntity,    cutscene.crowdAnimationEntity);
 		cutscene.crowdAnimationName      = cutsceneData.value(SceneKeys::CrowdAnimationName,      cutscene.crowdAnimationName);
 		cutscene.crowdAnimationAtSeconds = cutsceneData.value(SceneKeys::CrowdAnimationAtSeconds, cutscene.crowdAnimationAtSeconds);
+		cutscene.pointsAroundEntity      = cutsceneData.value(SceneKeys::PointsAroundEntity,      cutscene.pointsAroundEntity);
+		cutscene.pointsTowardEntity      = cutsceneData.value(SceneKeys::PointsTowardEntity,      cutscene.pointsTowardEntity);
+		cutscene.beatAtSeconds           = cutsceneData.value(SceneKeys::BeatAtSeconds,           cutscene.beatAtSeconds);
+		cutscene.beatShake               = cutsceneData.value(SceneKeys::BeatShake,               cutscene.beatShake);
+		cutscene.beatFlash               = cutsceneData.value(SceneKeys::BeatFlash,               cutscene.beatFlash);
+		cutscene.beatEffect              = cutsceneData.value(SceneKeys::BeatEffect,              cutscene.beatEffect);
+		cutscene.beatEffectCount         = cutsceneData.value(SceneKeys::BeatEffectCount,         cutscene.beatEffectCount);
 	}
 
 	if (entityJson.contains(SceneKeys::EnvironmentComponent))

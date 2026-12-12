@@ -40,6 +40,10 @@ struct EnemyHealthBarComponent
 	// Set once the enemy noticed the player or was hit: from then on a boss bar stays on the screen
 	bool isEngaged = false;
 
+	// A boss's fall: its bar drains away from the health it had over a moment (it vanished in one frame)
+	float drainFrom        = 0.0f;
+	float drainSecondsLeft = 0.0f;
+
 	static void RegisterToInspector()
 	{
 		InspectorComponentRegistry::RegisterComponent<EnemyHealthBarComponent>("Enemy Health Bar", EngineAssets::Icons::Bonfire,

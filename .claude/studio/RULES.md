@@ -31,3 +31,6 @@ The game is Grave Crown, the third sample game of the Sunta engine (a souls-like
   - judge like a demanding AAA director: concretely, frame by frame, with severity (blocker / important / polish) and a proposed fix;
   - never praise for the sake of it: "fine" only when it really is fine.
 - **Quality bar:** a work counts as done only after a review by a reviewer other than its maker.
+
+## Skipping cutscenes in test scripts (from 2026-12-13)
+A cutscene is skipped only by HOLDING E for 0.6 s (taps and mashing no longer skip). In input scripts use `hold E 1.0` (e.g. `1.0 hold E 1.0` skips the Awakening); old scripts with `tap E` will sit through the cutscenes.

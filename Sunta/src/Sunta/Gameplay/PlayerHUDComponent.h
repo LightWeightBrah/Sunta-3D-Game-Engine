@@ -1,5 +1,6 @@
 #pragma once
 
+#include <deque>
 #include <string>
 
 #include "ECS/ComponentLayout.h"
@@ -40,9 +41,14 @@ struct PlayerHUDComponent
 	// What the player can do right here (e.g. "Rest at the bonfire [E]"), shown at the bottom. Set every frame, cleared after drawing
 	std::string promptText;
 
-	// A big message in the middle that fades away (e.g. "BONFIRE LIT")
+	// A big message in the middle that fades away (e.g. "BONFIRE LIT"). Messages that come while the screen belongs to
+	// something else (a cutscene, a boss's fall and its victory banner) wait here and are shown one by one after it
 	std::string notificationText;
 	float notificationSecondsLeft = 0.0f;
+	std::deque<std::string> heldNotifications;
+	// How long the screen has been free of them (a held message waits a moment more: it came while the banner still
+	// faded out)
+	float freeScreenSeconds = 0.0f;
 
 	// A book or a letter read aloud (see PickupComponent): its title and words on a panel while it is read
 	std::string readingTitle;

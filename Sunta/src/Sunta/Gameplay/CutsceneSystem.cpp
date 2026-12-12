@@ -24,6 +24,7 @@
 #include "Core/ResourceManager.h"
 #include "Physics/CollisionShapes.h"
 #include "Renderer/Model.h"
+#include "Effects/ParticleSystem.h"
 
 namespace Sunta
 {
@@ -32,9 +33,28 @@ namespace
 {
 
 constexpr int         SkipKey          = SUNTA_KEY_E;
-constexpr float       SkipAfterSeconds = 0.5f;
-constexpr float       MaxStepSeconds   = 0.1f;   // a key held from the fog doesn't skip it at once
-constexpr const char* SkipHint         = "[E] skip";
+// A scene is skipped by holding E this long, a ring filling beside the hint (a tap skipped it: the E that crossed a fog
+// gate, mashed in the walk through it, skipped the boss's intro - the reviews of 2026-12-11/12). A key already down
+// when the scene starts counts only once it was let go; the shots of a chain share the hold
+constexpr float       SkipHoldSeconds  = 0.6f;
+constexpr float       MaxStepSeconds   = 0.1f;   // a long frame doesn't jump the scene (or the hold) on
+constexpr const char* SkipHint         = "Hold [E] to skip";
+constexpr float       SkipRingRadius   = 7.0f;
+constexpr float       SkipHintMargin   = 18.0f;  // from the right edge of the screen
+
+// The hold of the skip key (see SkipHoldSeconds). Skipped, the scene ends on the next frame (see IsSkipping)
+struct SkipHold
+{
+	float heldSeconds = 0.0f;
+	bool  isArmed     = false;   // the key was seen up since the scene started
+	bool  isSkipping  = false;
+};
+
+SkipHold& GetSkipHold()
+{
+	static SkipHold hold;
+	return hold;
+}
 
 // The black bars: part of the screen's height each, and how long they take to slide in and out
 constexpr float BarHeight      = 0.12f;
@@ -84,6 +104,14 @@ constexpr float     PromptHeight = 30.0f;
 constexpr float     PressButtonRadiusOfHeight = 0.065f;
 constexpr float     PressPopFadePerSecond     = 7.0f;
 constexpr float     PressShake                = 0.15f;
+
+// A beat (see CutsceneComponent::beatAtSeconds): how far the view trembles at full strength (degrees), how fast, for how
+// long it dies away; the flash's color and length
+constexpr float     BeatShakeDegrees = 2.2f;
+constexpr float     BeatShakeSpeed   = 38.0f;
+constexpr float     BeatShakeSeconds = 0.6f;
+const glm::vec3     BeatFlashColor   = glm::vec3(1.0f, 0.93f, 0.85f);
+constexpr float     BeatFlashSeconds = 0.35f;
 const glm::vec4     HintColor   = glm::vec4(0.7f, 0.7f, 0.7f, 0.6f);
 const glm::vec3     WorldUp     = glm::vec3(0.0f, 1.0f, 0.0f);
 
@@ -302,15 +330,52 @@ void ReleaseHeldAnimation(EntityManager& entityManager, CutsceneComponent& cutsc
 		animator->animator.SetPlaybackSpeed(1.0f);
 }
 
+// Where the points of a shot around an entity are placed now (see pointsAroundEntity): at it, turned to face the other
+void PlacePointsAround(EntityManager& entityManager, CutsceneComponent& cutscene)
+{
+	cutscene.pointsOrigin   = glm::vec3(0.0f);
+	cutscene.pointsRotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+
+	unsigned int aroundID = 0;
+	if (cutscene.pointsAroundEntity.empty() || !TryFindEntityByName(entityManager, cutscene.pointsAroundEntity, aroundID))
+		return;
+	cutscene.pointsOrigin = GetWorldPosition(entityManager, aroundID);
+
+	unsigned int towardID = 0;
+	if (cutscene.pointsTowardEntity.empty() || !TryFindEntityByName(entityManager, cutscene.pointsTowardEntity, towardID))
+		return;
+	glm::vec3 toward = GetWorldPosition(entityManager, towardID) - cutscene.pointsOrigin;
+	toward.y = 0.0f;
+	if (glm::length(toward) > 0.001f)
+		cutscene.pointsRotation = glm::angleAxis(std::atan2(toward.x, toward.z), WorldUp);
+}
+
+// The points the camera flies through, in the world
+std::vector<glm::vec3> GetPoints(EntityManager& entityManager, unsigned int cutsceneID, const CutsceneComponent& cutscene)
+{
+	std::vector<glm::vec3> points;
+	for (unsigned int childID : EntityHierarchy::GetChildren(entityManager, cutsceneID))
+	{
+		if (cutscene.pointsAroundEntity.empty())
+		{
+			points.push_back(GetWorldPosition(entityManager, childID));
+			continue;
+		}
+		// (x is to the right looking along z: the turn takes z to the other entity, and its x to the left)
+		const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(childID);
+		const glm::vec3 local = transform ? transform->position : glm::vec3(0.0f);
+		points.push_back(cutscene.pointsOrigin + cutscene.pointsRotation * glm::vec3(-local.x, local.y, local.z));
+	}
+	return points;
+}
+
 void PlaceCamera(EntityManager& entityManager, unsigned int cutsceneID, CutsceneComponent& cutscene, float deltaTime)
 {
 	TransformComponent* camera = FindActiveCamera(entityManager);
 	if (!camera)
 		return;
 
-	std::vector<glm::vec3> points;
-	for (unsigned int childID : EntityHierarchy::GetChildren(entityManager, cutsceneID))
-		points.push_back(GetWorldPosition(entityManager, childID));
+	std::vector<glm::vec3> points = GetPoints(entityManager, cutsceneID, cutscene);
 	if (points.empty())
 		return;
 
@@ -343,6 +408,16 @@ void PlaceCamera(EntityManager& entityManager, unsigned int cutsceneID, Cutscene
 
 	glm::quat rotation = MakeRotationLookingAlong(glm::normalize(lookDirection));
 
+	// A beat's shake (see beatShake): the view trembles, dying away
+	if (cutscene.beatShakeLeft > 0.0f)
+	{
+		const float strength = cutscene.beatShake * BeatShakeDegrees * (cutscene.beatShakeLeft / BeatShakeSeconds);
+		const float t        = cutscene.seconds * BeatShakeSpeed;
+		const glm::vec3 right = rotation * glm::vec3(1.0f, 0.0f, 0.0f);
+		rotation = glm::angleAxis(glm::radians(strength * std::sin(t * 1.3f)), right)
+		         * glm::angleAxis(glm::radians(strength * 0.7f * std::sin(t + 1.7f)), WorldUp) * rotation;
+	}
+
 	// Flying in from where the camera was (eased), instead of a cut
 	if (cutscene.canBlend && cutscene.seconds < cutscene.blendInSeconds)
 	{
@@ -365,6 +440,7 @@ void Finish(EntityManager& entityManager, CutsceneComponent& cutscene)
 
 	SUNTA_ENGINE_LOG_INFO("Cutscene: finished after {0} s", cutscene.seconds);
 	cutscene.isPlaying = false;
+	GetSkipHold() = SkipHold();
 	HoldEveryone(entityManager, false);
 
 	if (cutscene.soundVoice != Audio::NoVoice)
@@ -391,6 +467,35 @@ void Finish(EntityManager& entityManager, CutsceneComponent& cutscene)
 		HUDSystem::FlashScreen(glm::vec3(0.0f), fade);
 		GetLetterbox().shown = 0.0f;
 	}
+}
+
+// A skipped scene ends where its last shot does: the game's camera takes over from the pose the scene was made to hand
+// on from (skipped in its first shot, it went on from wherever that shot was - behind a fog gate, the player inside)
+void PlaceAtSceneEnd(EntityManager& entityManager, unsigned int cutsceneID, CutsceneComponent& cutscene)
+{
+	unsigned int       lastID = cutsceneID;
+	CutsceneComponent* last   = &cutscene;
+	for (int shot = 0; shot < 32 && !last->nextShot.empty(); ++shot)
+	{
+		unsigned int nextID = 0;
+		if (!TryFindEntityByName(entityManager, last->nextShot, nextID))
+			break;
+		CutsceneComponent* next = entityManager.GetComponent<CutsceneComponent>(nextID);
+		if (!next || next == last || next == &cutscene)
+			break;
+		last   = next;
+		lastID = nextID;
+	}
+
+	// (its points around an entity placed where it is now, the camera at the end of the path without a shake)
+	const float seconds = last->seconds;
+	if (last != &cutscene)
+		PlacePointsAround(entityManager, *last);
+	last->seconds       = last->durationSeconds;
+	last->clearDistance = -1.0f;
+	last->beatShakeLeft = 0.0f;
+	PlaceCamera(entityManager, lastID, *last, 0.0f);
+	last->seconds = seconds;
 }
 
 // The next shot of the scene (see nextShot) follows this one at once: a cut. False when there is none
@@ -459,6 +564,9 @@ void CutsceneSystem::Play(EntityManager& entityManager, unsigned int cutsceneEnt
 	cutscene->hasStartedAnimation = false;
 	cutscene->isHoldingAnimation  = false;
 	cutscene->hasStartedCrowdAnimation = false;
+	cutscene->hasPlayedBeat       = false;
+	cutscene->beatShakeLeft       = 0.0f;
+	PlacePointsAround(entityManager, *cutscene);
 	cutscene->isContinuation      = false;
 	cutscene->chainFadeSeconds    = 0.0f;
 	cutscene->seconds             = 0.0f;
@@ -501,8 +609,10 @@ std::vector<CutsceneSystem::ShotPath> CutsceneSystem::GetShotPaths(EntityManager
 	{
 		const unsigned int cutsceneID = entityManager.GetEntityIDForComponent(cutscene);
 		ShotPath path;
-		for (unsigned int childID : EntityHierarchy::GetChildren(entityManager, cutsceneID))
-			path.points.push_back(GetWorldPosition(entityManager, childID));
+		// (a shot around somebody is drawn where it would be placed now)
+		if (!cutscene.isPlaying)
+			PlacePointsAround(entityManager, cutscene);
+		path.points = GetPoints(entityManager, cutsceneID, cutscene);
 		if (path.points.empty())
 			continue;
 
@@ -522,6 +632,11 @@ bool CutsceneSystem::IsBetweenShots()
 	// (and while the bars still slide out: the HUD came back over them, the scene not yet over)
 	const Letterbox& letterbox = GetLetterbox();
 	return letterbox.shown > 0.0f;
+}
+
+bool CutsceneSystem::IsSkipping()
+{
+	return GetSkipHold().isSkipping;
 }
 
 bool CutsceneSystem::IsPlaying(EntityManager& entityManager)
@@ -587,6 +702,16 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 		// A long frame (loading something) must not skip the cutscene
 		cutscene.seconds += glm::min(deltaTime, MaxStepSeconds);
 
+		// Skipped the frame before: the game has finished what it carried on under the scene (see IsSkipping), the
+		// camera cuts to the scene's last pose and the game takes over from there
+		SkipHold& skipHold = GetSkipHold();
+		if (skipHold.isSkipping && !cutscene.isVideo)
+		{
+			PlaceAtSceneEnd(entityManager, cutsceneID, cutscene);
+			Finish(entityManager, cutscene);
+			continue;
+		}
+
 		// A moment the player answers: it holds at its end until the key (letters and digits are their characters)
 		if (!cutscene.isVideo && !cutscene.waitForKey.empty())
 		{
@@ -625,7 +750,15 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 			cutscene.seconds = glm::min(cutscene.seconds, cutscene.durationSeconds - 0.001f);
 		}
 
-		const bool isSkipped = cutscene.canBeSkipped && cutscene.seconds > SkipAfterSeconds && InputManager::IsKeyDown(SkipKey);
+		// The skip key held (see SkipHoldSeconds): let go, the hold starts again
+		if (!InputManager::IsKeyPressed(SkipKey))
+		{
+			skipHold.isArmed     = true;
+			skipHold.heldSeconds = 0.0f;
+		}
+		else if (skipHold.isArmed && cutscene.canBeSkipped)
+			skipHold.heldSeconds += glm::min(deltaTime, MaxStepSeconds);
+		const bool isSkipped = cutscene.canBeSkipped && skipHold.heldSeconds >= SkipHoldSeconds;
 
 		if (cutscene.isVideo)
 		{
@@ -661,15 +794,53 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 				PlayAnimationOn(entityManager, memberID, cutscene.crowdAnimationName);
 		}
 
+		// The beat (see beatAtSeconds): a shake, a flash, sparks where the camera looks
+		cutscene.beatShakeLeft = glm::max(cutscene.beatShakeLeft - glm::min(deltaTime, MaxStepSeconds), 0.0f);
+		if (!cutscene.hasPlayedBeat && cutscene.seconds >= cutscene.beatAtSeconds)
+		{
+			cutscene.hasPlayedBeat = true;
+			if (cutscene.beatShake > 0.0f)
+				cutscene.beatShakeLeft = BeatShakeSeconds;
+			if (cutscene.beatFlash > 0.0f)
+				HUDSystem::FlashScreen(BeatFlashColor, BeatFlashSeconds, 0.0f, cutscene.beatFlash);
+			glm::vec3 target;
+			if (!cutscene.beatEffect.empty() && TryGetLookAtPoint(entityManager, cutscene, target))
+				ParticleSystem::BurstAt(entityManager, cutscene.beatEffect, target, cutscene.beatEffectCount);
+		}
+
 		PlaceCamera(entityManager, cutsceneID, cutscene, deltaTime);
 
-		// At its end the next shot follows (a cut); skipped, the whole scene ends
-		if (!isSkipped && cutscene.seconds >= cutscene.durationSeconds && cutscene.waitForKey.empty()
+		// Skipped, the whole scene ends on the next frame (see IsSkipping); at its end the next shot follows (a cut)
+		if (isSkipped)
+		{
+			skipHold.isSkipping = true;
+			continue;
+		}
+		if (cutscene.seconds >= cutscene.durationSeconds && cutscene.waitForKey.empty()
 		    && ContinueWithNextShot(entityManager, cutscene))
 			continue;
-		if (isSkipped || cutscene.seconds >= cutscene.durationSeconds)
+		if (cutscene.seconds >= cutscene.durationSeconds)
 			Finish(entityManager, cutscene);
 	}
+}
+
+namespace
+{
+
+// The skip hint at the right of the lower bar (its top right here), a ring beside it filling while the key is held
+void DrawSkipHint(const glm::vec2& topRight)
+{
+	const float     width    = UIRenderer::MeasureText(SkipHint, HintHeight);
+	const glm::vec2 textLeft = topRight - glm::vec2(width, 0.0f);
+	const float     held     = glm::clamp(GetSkipHold().heldSeconds / SkipHoldSeconds, 0.0f, 1.0f);
+
+	UIRenderer::DrawTextAt(SkipHint, textLeft, HintHeight, glm::mix(HintColor, TitleColor, held));
+	const glm::vec2 center = textLeft + glm::vec2(-SkipRingRadius - 8.0f, HintHeight * 0.5f);
+	UIRenderer::DrawRing(center, SkipRingRadius, 2.0f, 1.0f, glm::vec4(glm::vec3(HintColor), 0.35f));
+	if (held > 0.0f)
+		UIRenderer::DrawRing(center, SkipRingRadius, 2.5f, held, TitleColor);
+}
+
 }
 
 void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& screenSize, const glm::vec2& areaTopLeft, const glm::vec2& areaSize)
@@ -705,7 +876,7 @@ void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& 
 			}
 
 			if (cutscene.canBeSkipped)
-				UIRenderer::DrawTextAt(SkipHint, areaTopLeft + glm::vec2(areaSize.x - 110.0f, areaSize.y - 30.0f), HintHeight, HintColor);
+				DrawSkipHint(areaTopLeft + glm::vec2(areaSize.x - SkipHintMargin, areaSize.y - 30.0f));
 
 			UIRenderer::End();
 			continue;
@@ -726,7 +897,7 @@ void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& 
 		}
 
 		if (cutscene.canBeSkipped)
-			UIRenderer::DrawTextAt(SkipHint, bottomLeft + glm::vec2(areaSize.x - 110.0f, 8.0f), HintHeight, HintColor);
+			DrawSkipHint(bottomLeft + glm::vec2(areaSize.x - SkipHintMargin, 8.0f));
 
 		// What the player is asked to press, pulsing over the lower bar once the camera has come to rest
 		if (!cutscene.waitForKey.empty() && !cutscene.waitPrompt.empty())

@@ -165,7 +165,9 @@ void CurrencySystem::Update(EntityManager& entityManager, float deltaTime)
 	for (CurrencyComponent& currency : entityManager.GetAllComponents<CurrencyComponent>())
 	{
 		OfferRetrieve(entityManager, entityManager.GetEntityIDForComponent(currency), currency);
-		UpdateShownAmount(currency, deltaTime);
+		// (a boss's gain counts up with its victory banner, not under its fall)
+		if (!HUDSystem::IsVictoryWaiting(entityManager))
+			UpdateShownAmount(currency, deltaTime);
 	}
 }
 

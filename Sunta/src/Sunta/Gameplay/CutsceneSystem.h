@@ -23,6 +23,11 @@ public:
 	// True while some cutscene plays: enemies don't think and the player's keys do nothing
 	static bool IsPlaying(EntityManager& entityManager);
 
+	// True for the one frame between a scene being skipped and its end: the game finishes at once what it carried on
+	// under it (a walk through a fog gate), so the scene's last pose - where the game's camera takes over - is placed
+	// where the player really is
+	static bool IsSkipping();
+
 	// True after a shot ended while its black bars are still on the screen (they linger, then slide out): a script
 	// that starts the next shot of a scene a frame later doesn't flash the HUD between the two, and the HUD comes
 	// back only once the bars are gone

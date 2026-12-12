@@ -7,6 +7,7 @@
 #include "Audio/Audio.h"
 #include "Audio/AudioSystem.h"
 #include "CutsceneSystem.h"
+#include "TimeScaleSystem.h"
 #include "FollowCameraSystem.h"
 #include "CharacterControllerSystem.h"
 #include "GameplayMath.h"
@@ -42,11 +43,15 @@ constexpr int   PhaseTwoBurst    = 80;
 constexpr int         CrossKey           = SUNTA_KEY_E;
 constexpr const char* CrossPrompt        = "Traverse the white fog   [E]";
 constexpr float       CrossReachDistance = 2.5f;
-constexpr float       CrossSeconds       = 1.2f;
-constexpr float       CrossBehindFog     = 1.5f;
+// (4 m in, at the same pace as before: 1.5 m left the player in the doorway, and the camera behind him in the fog)
+constexpr float       CrossSeconds       = 2.6f;
+constexpr float       CrossBehindFog     = 4.0f;
 
 // A defeated boss goes out like a fire: no new embers, the glow fades away in this time
 constexpr float GoingOutSeconds  = 3.0f;
+
+// The slowest the game's time is taken to run when the real time is worked out from it (a hit stop nearly stops it)
+constexpr float MinTimeScale = 0.05f;
 
 // The music of a fight comes in quickly when the fog closes, dies away slowly after a death and after a victory
 constexpr float BattleMusicFadeInSeconds  = 1.5f;
@@ -328,7 +333,8 @@ void UpdateFogWall(EntityManager& entityManager, unsigned int fogID, const FogGa
 }
 
 // How long after the last boss falls its banner may show (its slow motion; a cutscene after it is waited for too)
-constexpr float VictoryBannerAfterSeconds = 7.0f;
+// (2 s: the killing blow's slow motion; a defeat cutscene is waited for as well. 7 s left the player in dead time)
+constexpr float VictoryBannerAfterSeconds = 2.0f;
 
 void SetFogClosed(EntityManager& entityManager, unsigned int fogID, FogGateComponent& fog, bool isClosed)
 {
@@ -415,8 +421,9 @@ void UpdateCrossing(EntityManager& entityManager, unsigned int fogID, FogGateCom
 		return;
 	}
 
+	// (a scene playing over the walk skipped: the player is through at once, the game's camera takes over inside)
 	fog.crossingSeconds += deltaTime;
-	const float done = glm::clamp(fog.crossingSeconds / CrossSeconds, 0.0f, 1.0f);
+	const float done = CutsceneSystem::IsSkipping() ? 1.0f : glm::clamp(fog.crossingSeconds / CrossSeconds, 0.0f, 1.0f);
 
 	transform->position = glm::mix(fog.crossingFrom, fog.crossingTo, done);
 	transform->isDirty  = true;
@@ -509,7 +516,8 @@ void StartDefeatCutsceneWhenDue(EntityManager& entityManager, BossComponent& bos
 	if (boss.defeatCutscene.empty() || boss.hasStartedDefeatCutscene)
 		return;
 
-	boss.secondsSinceDefeat += deltaTime;
+	// (in real seconds: counted in the game's time, the killing blow's slow motion held it back 2.4 s)
+	boss.secondsSinceDefeat += deltaTime / glm::max(TimeScaleSystem::GetScale(), MinTimeScale);
 	if (boss.secondsSinceDefeat < boss.defeatCutsceneDelay)
 		return;
 

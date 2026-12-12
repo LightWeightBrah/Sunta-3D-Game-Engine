@@ -298,10 +298,15 @@ def add_player(builder):
                     "swing_effect": "", "heavy_swing_effect": "",
                     # (the second review of his clips: a 3.4 m roll at a foe 3.5 m away ended inside him - the hand-keyed
                     # shoulder roll carries him ~2.6 m)
-                    "roll_speed": 4.2})
+                    "roll_speed": 4.2,
+                    # (the review of the roll in play: with W held the walk cut the roll at 0.77 s and the hips popped
+                    # 0.2 m in a frame - he is back on his feet only at 0.9)
+                    "dodge_cancel_from": 0.9})
     # (the clips' strides, measure_strides.py: walk 1.36, run 4.20 m/s; the moves only a little faster, so the clips play
     # at ~1.2x - at 0.95 the walk ran at the engine's 1.6x cap, a hurried shuffle with sliding feet)
-    entity["character_animation"].update({"walk_animation_speed": 1.36, "run_animation_speed": 4.2})
+    # (2026-12-12: the walks re-strided - keyed_moves.restride - longer, even steps: walk 1.70, back 1.62, aside 1.62 /
+    # 1.79 m/s; the walk at 1.9 m/s plays at ~1.1x, no longer a skip)
+    entity["character_animation"].update({"walk_animation_speed": 1.70, "run_animation_speed": 4.2})
     # (the user, 2026-12-04: since the walk was slowed to 1.55 and the turn to 720 degrees/s he "moves differently" -
     # back nearer to how it was: walk 1.9 (the clip at 1.4x, under the engine's 1.6x cap), run 5.0, turn 1000)
     entity["character_controller"].update({"walk_speed": 1.9, "run_speed": 5.0, "turn_speed": 1000.0})
@@ -637,7 +642,8 @@ def add_boss(builder):
     entity["boss"].update({"phase_two_glow": 5.0, "phase_two_animation": "Taunt", "phase_two_light_attack_1_animation": "Attack_Light_1",
                            "phase_two_light_attack_2_animation": "Attack_Light_2",
                            "phase_two_light_attack_3_animation": "Attack_Light_3",
-                           "phase_two_heavy_attack_animation": "Attack_Heavy_2", "defeat_cutscene": "",
+                           "phase_two_heavy_attack_animation": "Attack_Heavy_2", "defeat_cutscene": "Chain Warden Defeat",
+                           "defeat_cutscene_delay": 0.6,
                            "phase_two_light_hit_from": 0.33, "phase_two_light_hit_to": 0.56,
                            "phase_two_heavy_hit_from": 0.15, "phase_two_heavy_hit_to": 0.29})
     entity["character_animation"].update({"walk_animation_speed": 1.29, "run_animation_speed": 4.15})
@@ -1091,7 +1097,9 @@ def add_plains(builder, rng):
     hollow_knight(builder, (-16.0, 0.0, -74.0), 40.0, "Hollow Knight 3")
     gods_cultist(builder, (-21.0, 0.0, -81.0), 20.0)
     hollow_knight(builder, (2.0, 0.0, -60.0), 0.0, "Road Knight")
-    hollow_knight(builder, (14.0, 0.0, -100.0), 300.0, "Hollow Knight 4")
+    # (off the road to the arena: by the fog it followed the king to the gate and stood in lock-on reach of the court
+    # when the fog cleared - the review of the boss scenes, 2026-12-11)
+    hollow_knight(builder, (24.0, 0.0, -80.0), 300.0, "Hollow Knight 4")
     gods_cultist(builder, (19.0, 0.0, -93.0), 250.0)
     # A pack of wolves roaming the west of the plains
     for i, (x, z) in enumerate(((-30.0, -40.0), (-33.0, -44.0), (-27.0, -46.0))):
@@ -1152,26 +1160,84 @@ def add_arena(builder):
             child["particle_emitter"].update({"start_color": [0.5, 0.38, 0.62], "intensity": 0.3})
     builder.get(fog)["fog_gate"].update({"arena_center": list(ARENA_CENTER), "arena_half_extents": [h, 8.0, h],
                                          "cutscene": "Chain Warden Intro", "victory_message": "A GOD'S HAND SEVERED"})
-    # Through the fog: the camera flies across the court to the Warden, low before him as he raises the great sword;
-    # his name over the last seconds, then back behind the king
-    intro = builder.add(named("Chain Warden Intro", cutscene={
-        "duration_seconds": 7.5, "look_at_entity": "Chain Warden", "look_at_height": 2.4, "animation_entity": "Chain Warden",
-        "animation_name": "Taunt", "animation_at_seconds": 1.8, "title": "Chain Warden, Hand of the Gods",
-        "title_seconds": 3.0, "can_be_skipped": True, "video_file": "", "blend_in_seconds": 0.6}))
-    for i, point in enumerate(((cx, 2.4, cz + h + 3.0), (cx + 4.5, 3.4, cz + 13.0), (cx + 3.5, 2.4, cz - 1.0),
-                               (cx + 1.2, 1.5, cz - 5.5), (cx - 1.6, 1.8, cz - 6.0), (cx, 2.6, cz + h + 2.0))):
-        builder.add(named("Camera Point {}".format(i + 1), point), parent=intro)
     add_boss(builder)
+    add_boss_scenes(builder)
     # Beyond the court, over the southern mountains: the chained titan the gods built on (scenery_models.py), every
     # chain of the plains pulling towards him; the fog lies only lightly over him, a silhouette in the haze
     builder.add(named("Chained Titan", (cx + 18.0, -6.0, cz - 110.0), 200.0,
                       model={"is_visible": True, "model_name": "chained_titan", "fog_amount": 0.55, "emissive_strength": 0.0}))
 
 
+def add_cut_shots(builder, shots):
+    """Shots cut one after the other (next_shot): (name, seconds, cutscene settings, camera points); points of a shot
+    with 'points_around_entity' are placed around that entity when the shot starts (x right, y up, z towards
+    'points_toward_entity')"""
+    for i, (name, seconds, settings, points) in enumerate(shots):
+        cutscene = {"duration_seconds": seconds, "can_be_skipped": True, "video_file": ""}
+        cutscene.update(settings)
+        if i + 1 < len(shots):
+            cutscene["next_shot"] = shots[i + 1][0]
+        shot = builder.add(named(name, cutscene=cutscene))
+        for j, point in enumerate(points):
+            builder.add(named("Camera Point {}".format(j + 1), point), parent=shot)
+
+
+def add_boss_scenes(builder):
+    """The Chain Warden's intro (played when the fog closes behind the king) and his fall (BossComponent.defeatCutscene).
+    Every shot is placed around the two of them, wherever they stand (points_around_entity), and every camera stays on
+    the king's right of the line between them (the 180-degree rule: +x around the king, -x around the Warden).
+    The review, 2026-12-11: one 7.5 s flight through the king, past the Warden to 1.3 m from his helmet, the raise of the
+    sword out of the picture, an 18 m whip into play - and no scene at all when he fell"""
+    king_to_warden = {"points_around_entity": "Player", "points_toward_entity": "Chain Warden"}
+    warden_to_king = {"points_around_entity": "Chain Warden", "points_toward_entity": "Player"}
+    add_cut_shots(builder, (
+        # (a) 2.4 s, in the court before him, the king stepping out of the fog (still walking through it - BossSystem)
+        ("Chain Warden Intro", 2.4, dict(king_to_warden, look_at_entity="Player", look_at_bone="Chest", look_at_height=0.2),
+         ((1.4, 1.4, 8.6), (1.1, 1.4, 7.9))),  # (0.5 m in from the near column: it blacked out a fifth of the right)
+        # (b) 5.2 s, the Warden: low and 6-7 m before him, a slow drift across as he raises the great sword (Taunt); at
+        # its height the beat - a shake, a flash, embers; his name lands over it. The drift ends low and almost on the
+        # line between them, the lit window of the court's far wall behind the raised blade (the dark sword was lost
+        # against the dark arcade - the review, 2026-12-12)
+        ("Chain Warden Reveal", 5.2, dict(warden_to_king, look_at_entity="Chain Warden", look_at_height=2.0,
+                                          animation_entity="Chain Warden", animation_name="Taunt", animation_at_seconds=0.9,
+                                          beat_at_seconds=2.6, beat_shake=0.6, beat_flash=0.3, beat_effect="Hit Embers",
+                                          beat_effect_count=140, title="Chain Warden, Hand of the Gods", title_seconds=3.2),
+         ((-2.6, 1.1, 7.0), (-1.5, 1.1, 6.4), (-0.1, 1.1, 5.8), (0.1, 1.1, 5.8))),
+        # (c) 1.5 s, behind the king's right shoulder, the Warden far down the court: where the game's camera takes over
+        ("Chain Warden Intro End", 1.5, dict(king_to_warden, look_at_entity="Chain Warden", look_at_height=1.6),
+         ((0.9, 2.1, -3.2), (0.8, 2.0, -2.9))),
+    ))
+    add_cut_shots(builder, (
+        # (D1) 1.3 s in the killing blow's slow motion (Health.deathSlowMotion): from the side, 4 m off the line between
+        # them, the two of them in the picture
+        ("Chain Warden Defeat", 1.3, dict(warden_to_king, look_at_entity="Chain Warden", look_also_at_entity="Player",
+                                          look_at_height=1.5),
+         ((-4.2, 1.6, 1.4), (-3.8, 1.5, 1.3))),
+        # (D2) 2.0 s, low and wide behind the Warden's shoulder, the king beyond him as the Warden falls; a shake as
+        # he hits the ground (1.5 m further back and higher: his helmet and horns stay in the picture as he falls)
+        ("Chain Warden Defeat Fall", 2.0, dict(warden_to_king, look_at_entity="Player", look_also_at_entity="Chain Warden",
+                                               look_at_height=1.0, beat_at_seconds=1.2, beat_shake=0.3),
+         ((-2.5, 1.3, -4.4), (-2.2, 1.2, -3.9))),
+        # (D3) 1.8 s, a slow push on his helmet on the ground, from his side (he falls towards the king), the last
+        # embers thrown up as his glow goes out
+        ("Chain Warden Defeat Close", 1.8, dict(warden_to_king, look_at_entity="Chain Warden", look_at_bone="Head",
+                                                look_at_height=0.1, beat_at_seconds=0.5, beat_shake=0.2,
+                                                beat_effect="Hit Embers", beat_effect_count=90),
+         ((-3.0, 1.1, 1.7), (-2.4, 0.8, 1.5))),
+        # (D4) 1.6 s, rising up and back behind the king over the court, darkening at the end; the game takes over from
+        # behind him and the victory banner follows (BossSystem). It looks just over the body: the fallen Warden lies in
+        # the lower third beside the king to the end (looking at his standing height lost him under the picture), the
+        # crane drifting out to the king's right so his body doesn't hide the one at his feet
+        ("Chain Warden Defeat End", 1.6, dict(king_to_warden, look_at_entity="Chain Warden", look_at_height=0.9,
+                                              fade_seconds=0.5),
+         ((1.3, 2.0, -2.4), (2.9, 3.4, -5.0))),
+    ))
+
+
 def stand_on_terrain(builder):
     """Everything placed on the plains rises to the ground's height where it stands (the floors, the borders and the
     templates far below the world stay where they are)"""
-    keep = ("Floor", "Border", "Ash Plains", "Falling Ash", "Ash Grass", "Dead Grass", "Grave Flowers", "Thistles", "Gate Pier", "Gate Lintel", "Gate Portal", "Arena", "Chained Titan", "Camera Point", "Chain Warden Intro")
+    keep = ("Floor", "Border", "Ash Plains", "Falling Ash", "Ash Grass", "Dead Grass", "Grave Flowers", "Thistles", "Gate Pier", "Gate Lintel", "Gate Portal", "Arena", "Chained Titan", "Camera Point", "Chain Warden ")
     half_x, half_z = terrain_map.SIZE_X * 0.5, terrain_map.SIZE_Z * 0.5
     for entity in builder.entities:
         if "parent" in entity or entity["tag"]["name"].startswith(keep):

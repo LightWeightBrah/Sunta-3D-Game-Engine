@@ -38,6 +38,8 @@ public:
 
 	// A won boss fight: a gold banner across the screen, after 'afterSeconds' and once no cutscene plays
 	static void ShowVictory(EntityManager& entityManager, const std::string& text, float afterSeconds);
+	// True from a boss's fall until its banner shows: what the fall won (the currency counting up) waits for it
+	static bool IsVictoryWaiting(EntityManager& entityManager);
 
 	// The whole screen turns to a color and fades back in 'seconds' (a blinding explosion, a blackout).
 	// 'holdSeconds' keeps it full before it starts to fade. Drawn over everything, also over a cutscene

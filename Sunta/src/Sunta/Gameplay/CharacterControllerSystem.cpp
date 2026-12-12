@@ -144,8 +144,10 @@ void MoveBody(PhysicsBodyComponent& body, const CharacterControllerComponent& co
 // back to his locked-on foe in 3 frames at the end of a roll (the second review of the moves in a fight)
 // (0.45 / 0.15: at 0.3 / 0.25 he still turned 63-105 degrees to his foe in 4-6 frames after a roll - the review of
 // the roll at a foe)
-constexpr float ReleaseTurnSeconds = 0.45f;
-constexpr float ReleaseTurnShare   = 0.15f;
+// (0.6 / 0.1, eased in twice over: at 0.45 / 0.15 the king still turned 80 degrees in 0.23 s after a roll - the review
+// of the knights' blows and the roll)
+constexpr float ReleaseTurnSeconds = 0.6f;
+constexpr float ReleaseTurnShare   = 0.1f;
 std::unordered_map<unsigned int, float>& SecondsSinceAction()
 {
 	static std::unordered_map<unsigned int, float> seconds;
@@ -157,7 +159,8 @@ float GetTurnShare(unsigned int entityID)
 	auto found = SecondsSinceAction().find(entityID);
 	if (found == SecondsSinceAction().end() || found->second >= ReleaseTurnSeconds)
 		return 1.0f;
-	return glm::mix(ReleaseTurnShare, 1.0f, glm::smoothstep(0.0f, ReleaseTurnSeconds, found->second));
+	const float eased = glm::smoothstep(0.0f, ReleaseTurnSeconds, found->second);
+	return glm::mix(ReleaseTurnShare, 1.0f, eased * eased);
 }
 
 void TurnTowards(TransformComponent& transform, const CharacterControllerComponent& controller, const glm::vec3& direction, float deltaTime)

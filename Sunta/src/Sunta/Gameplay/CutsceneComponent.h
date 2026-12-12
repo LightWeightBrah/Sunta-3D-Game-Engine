@@ -17,7 +17,8 @@ namespace Sunta
 // named 'lookAtEntity' ('lookAtHeight' above its feet), or along its path when it is empty
 // At 'animationAtSeconds' the entity named 'animationEntity' plays its animation 'animationName' once (a roar)
 // During the last 'titleSeconds' the 'title' fades in over the picture (the boss's name). Black bars frame the picture
-// While it plays nobody fights: the enemies wait and the player's keys do nothing; E skips it ('canBeSkipped')
+// While it plays nobody fights: the enemies wait and the player's keys do nothing; E held for a moment skips it
+// ('canBeSkipped'), the camera cutting to where the scene would have ended
 // It starts from a Fog Gate (its 'cutscene': played the first time the fog closes behind the player) or from a script:
 // this.cutscene:play()
 // With 'videoFile' (e.g. @game/Videos/intro.mpg) a video plays instead of the engine's camera: a cutscene made elsewhere,
@@ -36,7 +37,7 @@ namespace Sunta
 // started in the first moments of the game (an opening scene) doesn't fade the game out first: it starts in the black
 // 'nextShot' (the name of another cutscene): when this one ends, that one follows at once - a cut to the next shot of
 // one scene (a crane down the hall, a close shot of the hero rising, a reveal over his shoulder). The bars stay, the
-// game isn't seen between them, the next shot doesn't fade in again (only the last one fades out), E skips them all
+// game isn't seen between them, the next shot doesn't fade in again (only the last one fades out), holding E skips them all
 // 'lookAtBone' (e.g. Head): the camera looks at that bone of 'lookAtEntity' instead ('lookAtHeight' then lifts the
 // point above the bone): a character who kneels and rises stays framed the same
 // 'holdAnimationFirstFrame': the animation's first frame is held from the start of the shot until 'animationAtSeconds'
@@ -45,6 +46,12 @@ namespace Sunta
 // 'crowdAnimationEntity': every entity with that name plays 'crowdAnimationName' once at 'crowdAnimationAtSeconds'
 // (a court kneeling as its king rises); a character as a special action, anything else with an Animator stays on the
 // animation's last frame
+// 'pointsAroundEntity': the camera points are not places in the world but around that entity, wherever it stands when
+// the shot starts (a boss falling anywhere in his arena): x to the right, y up, z towards 'pointsTowardEntity' (the
+// player; empty = the world's axes). A point (4, 1.6, 1) is then 4 m to the side of the line between them, 1 m along it
+// A beat at 'beatAtSeconds' (a sword raised high, a body hitting the ground): the camera shakes ('beatShake', 0..1),
+// the screen flashes white ('beatFlash', 0..1) and the effect 'beatEffect' (a Particle Emitter's name, e.g. sparks)
+// throws 'beatEffectCount' specks where the camera looks
 struct CutsceneComponent
 {
 	// Limits of the sliders in the Inspector
@@ -89,6 +96,15 @@ struct CutsceneComponent
 	std::string crowdAnimationName;
 	float       crowdAnimationAtSeconds = 1.0f;
 
+	std::string pointsAroundEntity;
+	std::string pointsTowardEntity;
+
+	float       beatAtSeconds   = 1.0f;
+	float       beatShake       = 0.0f;
+	float       beatFlash       = 0.0f;
+	std::string beatEffect;
+	int         beatEffectCount = 60;
+
 	// ========== Filled while the game plays, not saved with the scene ==========
 
 	bool  isPlaying           = false;
@@ -101,6 +117,11 @@ struct CutsceneComponent
 	// The animation's first frame is held now (see holdAnimationFirstFrame)
 	bool  isHoldingAnimation  = false;
 	bool  hasStartedCrowdAnimation = false;
+	bool  hasPlayedBeat       = false;
+	float beatShakeLeft       = 0.0f;
+	// Where its points are placed this time (see pointsAroundEntity): the origin and the turn of the points around it
+	glm::vec3 pointsOrigin    = glm::vec3(0.0f);
+	glm::quat pointsRotation  = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 	// Started by the shot before it (see nextShot): it doesn't come out of the black
 	bool  isContinuation      = false;
 	// The fade of the shots before it in the scene (a skip comes back out of the black even if this one has none)
@@ -148,7 +169,14 @@ struct CutsceneComponent
 				ADD_PROPERTY(CutsceneComponent, holdAnimationFirstFrame, PropertyDataType::Bool),
 				ADD_PROPERTY(CutsceneComponent, crowdAnimationEntity, PropertyDataType::String),
 				ADD_PROPERTY(CutsceneComponent, crowdAnimationName, PropertyDataType::String),
-				ADD_PROPERTY_RANGED(CutsceneComponent, crowdAnimationAtSeconds, PropertyDataType::Float, 0.0f, MaxSeconds)
+				ADD_PROPERTY_RANGED(CutsceneComponent, crowdAnimationAtSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
+				ADD_PROPERTY(CutsceneComponent, pointsAroundEntity, PropertyDataType::String),
+				ADD_PROPERTY(CutsceneComponent, pointsTowardEntity, PropertyDataType::String),
+				ADD_PROPERTY_RANGED(CutsceneComponent, beatAtSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
+				ADD_PROPERTY_RANGED(CutsceneComponent, beatShake, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(CutsceneComponent, beatFlash, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY(CutsceneComponent, beatEffect, PropertyDataType::String),
+				ADD_PROPERTY_RANGED(CutsceneComponent, beatEffectCount, PropertyDataType::Int, 1, 500)
 			});
 	}
 };

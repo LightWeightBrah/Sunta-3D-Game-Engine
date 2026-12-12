@@ -202,7 +202,12 @@ float GetFreeDistanceAlong(const FrameInfo& frame, const FollowCameraComponent& 
 		// (and a trigger is nothing to see past)
 		// (nor does any character: by the throne the camera rose over the court's butler and looked down on the king's
 		// head, the user, 2026-12-04 - a body in front of the lens is seen through, as in souls-likes)
-		return frame.entityManager.GetComponent<FogGateComponent>(entityID) || (collider && (!collider->blocksCamera || collider->isTrigger))
+		// (but once it has closed behind him the camera stays in the arena: from out in the fog the view was its mist,
+		// blotches over the fight - the review 2026-12-11; fighting by the gate, the camera swings to the room instead)
+		const FogGateComponent* fog = frame.entityManager.GetComponent<FogGateComponent>(entityID);
+		if (fog)
+			return !(fog->isClosed && fog->crossingSeconds < 0.0f);
+		return (collider && (!collider->blocksCamera || collider->isTrigger))
 			|| frame.entityManager.GetComponent<CharacterControllerComponent>(entityID) || frame.entityManager.GetComponent<CharacterActionsComponent>(entityID);
 	};
 	const float reach = wantedLength + WallMargin;
