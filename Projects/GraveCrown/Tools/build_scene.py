@@ -446,7 +446,8 @@ def hollow_knight(builder, position, yaw, name="Hollow Knight"):
     return index
 
 
-GOLEM_FIST_HITBOX = {"local_offset": [0.0, 0.0, 0.0], "half_extents": [0.55, 0.55, 0.55]}
+# (the review of the enemies' round 1, 2026-12-13: 1.1 m cubes hurt through 0.5-0.8 m of air - a fist's own size now)
+GOLEM_FIST_HITBOX = {"local_offset": [0.0, 0.0, 0.0], "half_extents": [0.3, 0.3, 0.3]}
 
 
 def obsidian_golem(builder, position, yaw):
@@ -460,12 +461,25 @@ def obsidian_golem(builder, position, yaw):
         # (STRIKE lines after the punches were unspun, 2026-12-04)
         # (the review of the enemies, 2026-12-13: the punch chambered longer - its fist across the chest at 0.38-0.52;
         # the swipe is the left arm's, across the front at 0.45-0.57; the leap's fists come down at 0.40-0.52)
+        # (the review of round 1, 2026-12-13: the leap hurt while it was still ~1 m in the air - it hurts as it crashes
+        # down (its hips hit the ground at 0.44), and a hit in the air no longer snaps it to the ground (its armor from
+        # the take-off to the crash); the crash's shockwave below is its real damage)
         "attack_moves": [{"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.52, "damage_multiplier": 1.0},
                          {"animation": "Attack_Light_2", "hit_from": 0.45, "hit_to": 0.57, "damage_multiplier": 1.1},
-                         {"animation": "Attack_Heavy", "hit_from": 0.40, "hit_to": 0.52, "damage_multiplier": 1.0}],
+                         # (the review of round 2: its crouched landing ended ~0.1 m from the king - its leap's own
+                         # step stops while less than 0.82 m lies between the boxes, ~2.1 m between the centres)
+                         {"animation": "Attack_Heavy", "hit_from": 0.44, "hit_to": 0.52, "damage_multiplier": 1.0,
+                          "armor_from": 0.08, "armor_to": 0.47, "step_stops_short_of": 0.82}],
+        "heavy_hit_from": 0.44, "heavy_hit_to": 0.52,
         "heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint",
         "light_attack_3_animation": "", "block_animation": "", "parry_animation": "", "roll_animation": "",
-        "backstep_animation": "", "attack_reach": 1.6})
+        # (the same review: the king stood inside its chest - its leap carried it 3.1 m, its swipe 1.2 m; they carry it
+        # 0.3 and 0.5 m now (characters_generator root_scale) and it steps in to 2.2 m between the centres, where its
+        # punch and swipe reach the king and its crouched landing ends ~0.2 m before him)
+        # (no step of its own besides its clips': the lunge makes up all the rest of the way)
+        "backstep_animation": "", "attack_reach": 2.2, "attack_lunge_speed": 3.0, "attack_step_speed": 0.0,
+        "shockwave_radius": 1.6, "shockwave_damage": 45.0, "shockwave_distance": 1.2, "shockwave_effect": "Shockwave Burst",
+        "shockwave_camera_shake": 0.6})
     # (the review of the enemies, 2026-12-13: its crouched idle and upright walk changed in a blink - a giant's weight
     # shifts slower)
     entity["character_animation"].update({"walk_animation_speed": 2.3, "run_animation_speed": 3.08, "blend_seconds": 0.4})
@@ -474,8 +488,15 @@ def obsidian_golem(builder, position, yaw):
     # its 0.8 m wide body and the fist's reach meet the king)
     entity["melee_enemy"].update({"attack_distance": 2.4, "run_distance": 10.0, "max_light_combo": 2, "heavy_attack_chance": 0.35,
                                   # (it has no steps aside - the mutant pack has none: it circles only briefly, 2026-12-04)
-                                  "attack_cooldown_seconds": 1.8, "recover_seconds": 0.4, "give_up_distance": 26.0})
-    entity["box_collider"].update({"half_extents": [0.8, 1.6, 0.8], "local_offset": [0.0, 1.6, 0.0]})
+                                  # (the review of round 1: 0.4 s of a step aside, a frame of walking, then the Idle - a
+                                  # stutter: it stands its ground, breathing, between its blows)
+                                  "attack_cooldown_seconds": 1.8, "recover_seconds": 0.0, "give_up_distance": 26.0})
+    # (the same review: wider, so others keep off its arms and crouch)
+    entity["box_collider"].update({"half_extents": [0.95, 1.6, 0.95], "local_offset": [0.0, 1.6, 0.0]})
+    wave = copy.deepcopy(builder.source[builder.find_source("Shockwave Burst")])
+    wave.pop("parent", None)
+    wave["transform"] = transform((0.0, 0.1, -1.2), 0.0)
+    builder.add(wave, parent=index)
     entity["lock_on_target"]["aim_height"] = 2.2
     entity["enemy"]["eye_height"] = 2.8
     entity["poise"] = dict(entity.get("poise", {}), max_poise=400.0)
@@ -489,7 +510,8 @@ def obsidian_golem(builder, position, yaw):
     # (the review of the enemies, 2026-12-13: its swipe is the left arm's and its leap comes down on both fists - only the
     # right one hurt, and both missed: the left fist hurts too)
     left = named("Obsidian Golem Left Fist")
-    left["hitbox"] = dict(GOLEM_FIST_HITBOX, damage=40.0, poise_damage=60.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
+    # (its box on the fist, not the wrist)
+    left["hitbox"] = dict(GOLEM_FIST_HITBOX, local_offset=[0.0, 0.15, 0.0], damage=40.0, poise_damage=60.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
                           hit_stop_seconds=0.07, camera_shake=0.25)
     builder.add(left, parent=index, bone="Hand_L")
     return index
@@ -548,23 +570,39 @@ def ash_wolf(builder, position, yaw, name="Ash Wolf"):
                     # in no more than it must (no least step: 0.1 m a blow crept it to 1.08 m in a free fight); the
                     # bite winds up for 0.45 s, the jaws snap at 0.45-0.7 s of 1.13; the pounce takes off at 0.3 s and
                     # is down by 0.82 of 1.4, the jaws at chest height 0.42-0.8)
-                    "light_hit_from": 0.4, "light_hit_to": 0.7, "heavy_hit_from": 0.3, "heavy_hit_to": 0.58,
-                    "attack_reach": 1.5, "attack_lunge_speed": 7.0, "attack_step_speed": 0.0})
+                    # (the review of round 1, 2026-12-13: the bite wound up too little and its snout ended in the
+                    # king's thigh, the pounce's head sank into his waist as it landed. The bite crouches and holds,
+                    # the jaws snap at 0.48-0.72 of 1.2 s, and it ends 1.62 m away; the pounce's flight (0.36 m) and its
+                    # hop back (0.66 m) are root motion (wolf_moves), its flight stopping 0.36 m short of the king's
+                    # box (~1.45 m between the centres), coming down already going back, the hop leaving it ~2 m away)
+                    # (the review of round 2: the pounce hurt at 0.33, the snout still 0.27 m short - its jaws reach the
+                    # king at 0.40; the bite's lunge slid it 0.27 m during the planted crouch - it steps only with the
+                    # snap, from 0.42)
+                    "light_hit_from": 0.48, "light_hit_to": 0.72, "heavy_hit_from": 0.4, "heavy_hit_to": 0.6,
+                    "attack_moves": [{"animation": "Attack_Light_1", "hit_from": 0.48, "hit_to": 0.72, "damage_multiplier": 1.0,
+                                      "step_from": 0.42},
+                                     {"animation": "Attack_Heavy", "hit_from": 0.4, "hit_to": 0.6, "damage_multiplier": 1.8,
+                                      "step_stops_short_of": 0.36}],
+                    "attack_reach": 1.62, "attack_lunge_speed": 7.0, "attack_step_speed": 0.0})
     entity["character_animation"].update({"idle_animation": "Idle", "walk_animation": "Walk", "run_animation": "Run",
                                           "walk_back_animation": "Walk", "strafe_left_animation": "Walk",
                                           "strafe_right_animation": "Walk", "walk_animation_speed": 1.2,
                                           "run_animation_speed": 6.5})
-    entity["character_controller"].update({"run_speed": 7.5, "walk_speed": 1.4})
+    # (the review of round 1: circling after a blow it slid sideways playing its walk forward - a wolf has no steps
+    # aside: it turns along its path and circles, facing the king only when it stands)
+    entity["character_controller"].update({"run_speed": 7.5, "walk_speed": 1.4, "faces_target_while_walking": False})
     # (it sees 12 m and ran only from 12 m: it walked in - it runs from 5 m, as a wolf closes on its prey)
+    # (round 2: it circles a little longer - 1.0 s was mostly the turn onto its path)
     entity["melee_enemy"].update({"attack_distance": 1.7, "run_distance": 5.0, "max_light_combo": 1,
-                                  "heavy_attack_chance": 0.35, "attack_cooldown_seconds": 1.2})
+                                  "heavy_attack_chance": 0.35, "attack_cooldown_seconds": 1.2, "recover_seconds": 1.5})
     entity["box_collider"].update({"half_extents": [0.3, 0.55, 0.75], "local_offset": [0.0, 0.55, 0.0]})
     entity["lock_on_target"]["aim_height"] = 0.7
     entity["enemy"]["eye_height"] = 0.9
     entity["posture"] = {"max_posture": 35.0, "from_hits": 1.5, "recover_per_second": 10.0, "broken_seconds": 2.0,
                          "finisher_damage": 1.0, "break_effect": "Posture Break", "finisher_effect": "Finisher Burst"}
     jaws = named(name + " Jaws")
-    jaws["hitbox"] = {"damage": 14.0, "poise_damage": 12.0, "local_offset": [0.0, 0.1, 0.0], "half_extents": [0.18, 0.2, 0.25],
+    # (round 2: the bite ends 1.62 m away and the pounce's flight 1.45 m - the jaws' box reaches to the nose's tip)
+    jaws["hitbox"] = {"damage": 14.0, "poise_damage": 12.0, "local_offset": [0.0, 0.16, 0.0], "half_extents": [0.18, 0.26, 0.25],
                       "layer": ENEMY_HITBOX_LAYER, "show_gizmos": False, "hit_stop_seconds": 0.05, "camera_shake": 0.15}
     builder.add(jaws, parent=index, bone="head")
     return index

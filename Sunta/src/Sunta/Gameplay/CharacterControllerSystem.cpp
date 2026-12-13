@@ -122,11 +122,28 @@ glm::vec3 GetWantedHorizontalVelocity(const CharacterControllerComponent& contro
 	return direction * GetTopSpeed(controller);
 }
 
+// One that turns to where it walks (facesTargetWhileWalking off) only creeps along until it faces its path: within
+// 'FullSpeedWithin' degrees of it at full speed, from 'CreepBeyond' at 'CreepShare' of it (a wolf circling its prey
+// walked 88 degrees off its own nose for half a second, a crab's walk - the review of the enemies' round 2)
+constexpr float FullSpeedWithin = 30.0f;
+constexpr float CreepBeyond     = 60.0f;
+constexpr float CreepShare      = 0.2f;
+
+float GetPathFacingShare(const TransformComponent& transform, const CharacterControllerComponent& controller)
+{
+	const glm::vec3 horizontalMove = KeepOnlyHorizontalPart(controller.moveDirection);
+	if (controller.facesTargetWhileWalking || glm::length(horizontalMove) < SmallestMoveToTurn)
+		return 1.0f;
+
+	const float offPath = std::abs(WrapDegrees(GetYawToFace(horizontalMove) + controller.facingOffsetDegrees - transform.rotation.y));
+	return glm::mix(1.0f, CreepShare, glm::smoothstep(FullSpeedWithin, CreepBeyond, offPath));
+}
+
 // Only the speed along the ground is set here. Falling (the speed up and down) stays in the hands of gravity
-void MoveBody(PhysicsBodyComponent& body, const CharacterControllerComponent& controller, float deltaTime)
+void MoveBody(PhysicsBodyComponent& body, const TransformComponent& transform, const CharacterControllerComponent& controller, float deltaTime)
 {
 	const glm::vec3 currentVelocity = KeepOnlyHorizontalPart(body.velocity);
-	const glm::vec3 wantedVelocity  = GetWantedHorizontalVelocity(controller);
+	const glm::vec3 wantedVelocity  = GetWantedHorizontalVelocity(controller) * GetPathFacingShare(transform, controller);
 	const float maxSpeedChange      = controller.acceleration * deltaTime;
 
 	const glm::vec3 newVelocity = MoveTowards(currentVelocity, wantedVelocity, maxSpeedChange);
@@ -208,9 +225,12 @@ void TurnTowardsPoint(TransformComponent& transform, const CharacterControllerCo
 }
 
 // The enemy the character is locked on to. While running the character faces the way it runs instead, so it can run away
+// (and one that doesn't face its target while walking turns to where it walks: facesTargetWhileWalking)
 bool TryGetPointToFace(EntityManager& entityManager, unsigned int entityID, const CharacterControllerComponent& controller, glm::vec3& outPoint)
 {
 	if (controller.wantsToRun)
+		return false;
+	if (!controller.facesTargetWhileWalking && glm::length(KeepOnlyHorizontalPart(controller.moveDirection)) > 0.05f)
 		return false;
 
 	const LockOnComponent* lockOn = entityManager.GetComponent<LockOnComponent>(entityID);
@@ -423,7 +443,7 @@ void CharacterControllerSystem::Update(EntityManager& entityManager, float delta
 		if (auto since = SecondsSinceAction().find(entityID); since != SecondsSinceAction().end())
 			since->second += deltaTime;
 
-		MoveBody(*body, controller, deltaTime);
+		MoveBody(*body, *transform, controller, deltaTime);
 		// (the enemies too: knights fighting each other closed to 1.1 m and their bodies and capes passed into each other)
 		glm::vec3 lockedPoint;
 		KeepOffFighters(entityManager, entityID, *transform, *body,

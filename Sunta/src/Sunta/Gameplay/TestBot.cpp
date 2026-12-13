@@ -408,8 +408,13 @@ void KeepCalm(EntityManager& entityManager)
 			if (EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(entityID); enemy && enemy->isDormant)
 				EnemySystem::SetDormant(entityManager, entityID, false);
 		}
-		else
-			calmEnemies.erase(entityID);
+		else if (calmEnemies.erase(entityID) > 0)
+		{
+			// (no longer calm: the long cooldown it was kept under goes too - it stood 5 s in reach before its first
+			// blow, and a review took that for the enemy's own passivity)
+			if (EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(entityID))
+				enemy->attackCooldownLeft = 0.0f;
+		}
 	}
 	calmRequests.clear();
 

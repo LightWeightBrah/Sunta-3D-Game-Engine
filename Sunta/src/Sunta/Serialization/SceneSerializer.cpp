@@ -338,6 +338,7 @@ namespace SceneKeys
 	constexpr const char* Acceleration              = "acceleration";
 	constexpr const char* TurnSpeed                 = "turn_speed";
 	constexpr const char* FacingOffsetDegrees       = "facing_offset_degrees";
+	constexpr const char* FacesTargetWhileWalking   = "faces_target_while_walking";
 	constexpr const char* IsPlayerControlled        = "is_player_controlled";
 
 	constexpr const char* Distance                  = "distance";
@@ -488,6 +489,9 @@ namespace SceneKeys
 	constexpr const char* MoveCancelFrom            = "cancel_from";
 	constexpr const char* MoveStrikeHeight          = "strike_height";
 	constexpr const char* MoveStepStopsShortOf      = "step_stops_short_of";
+	constexpr const char* MoveArmorFrom             = "armor_from";
+	constexpr const char* MoveArmorTo               = "armor_to";
+	constexpr const char* MoveStepFrom              = "step_from";
 	constexpr const char* ExtraHitReactionAnimations = "extra_hit_reaction_animations";
 	constexpr const char* HeavyHitReactionAnimation = "heavy_hit_reaction_animation";
 	constexpr const char* KnockbackAnimation        = "knockback_animation";
@@ -995,6 +999,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::Acceleration,        characterController->acceleration        },
 			{ SceneKeys::TurnSpeed,           characterController->turnSpeed           },
 			{ SceneKeys::FacingOffsetDegrees, characterController->facingOffsetDegrees },
+			{ SceneKeys::FacesTargetWhileWalking, characterController->facesTargetWhileWalking },
 			{ SceneKeys::IsPlayerControlled,  characterController->isPlayerControlled  }
 		};
 	}
@@ -1183,6 +1188,9 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 				{ SceneKeys::MoveCancelFrom,       move.cancelFrom       },
 				{ SceneKeys::MoveStrikeHeight,     move.strikeHeight     },
 				{ SceneKeys::MoveStepStopsShortOf, move.stepStopsShortOf },
+				{ SceneKeys::MoveArmorFrom,        move.armorFrom        },
+				{ SceneKeys::MoveArmorTo,          move.armorTo          },
+				{ SceneKeys::MoveStepFrom,         move.stepFrom         },
 				{ SceneKeys::MoveIsPerilous,       move.isPerilous       }
 			});
 		}
@@ -2079,6 +2087,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		controller.acceleration         = controllerData.value(SceneKeys::Acceleration,        controller.acceleration);
 		controller.turnSpeed            = controllerData.value(SceneKeys::TurnSpeed,           controller.turnSpeed);
 		controller.facingOffsetDegrees  = controllerData.value(SceneKeys::FacingOffsetDegrees, controller.facingOffsetDegrees);
+		controller.facesTargetWhileWalking = controllerData.value(SceneKeys::FacesTargetWhileWalking, controller.facesTargetWhileWalking);
 		controller.isPlayerControlled   = controllerData.value(SceneKeys::IsPlayerControlled,  controller.isPlayerControlled);
 	}
 
@@ -2272,6 +2281,9 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 				move.cancelFrom       = moveData.value(SceneKeys::MoveCancelFrom,       move.cancelFrom);
 				move.strikeHeight     = moveData.value(SceneKeys::MoveStrikeHeight,     move.strikeHeight);
 				move.stepStopsShortOf = moveData.value(SceneKeys::MoveStepStopsShortOf, move.stepStopsShortOf);
+				move.armorFrom        = moveData.value(SceneKeys::MoveArmorFrom,        move.armorFrom);
+				move.armorTo          = moveData.value(SceneKeys::MoveArmorTo,          move.armorTo);
+				move.stepFrom         = moveData.value(SceneKeys::MoveStepFrom,         move.stepFrom);
 				move.isPerilous       = moveData.value(SceneKeys::MoveIsPerilous,       move.isPerilous);
 				actions.attackMoves.push_back(move);
 			}

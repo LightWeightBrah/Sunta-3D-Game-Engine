@@ -344,6 +344,16 @@ float GetMoveFactor(const MoveWindow& window, float progress)
 	return 1.0f - (progress - window.fullUntil) / (window.to - window.fullUntil);
 }
 
+// The step of the blow playing now: the usual window, or moved to start at the move's own 'stepFrom'
+MoveWindow GetAttackStepWindow(const CharacterActionsComponent& actions)
+{
+	const AttackMove* move = actions.FindCurrentMove();
+	if (!move || move->stepFrom < 0.0f)
+		return AttackStepMove;
+	const float shift = move->stepFrom - AttackStepMove.from;
+	return { AttackStepMove.from + shift, AttackStepMove.fullUntil + shift, AttackStepMove.to + shift };
+}
+
 float GetActionSpeed(const CharacterActionsComponent& actions, CharacterAction action, float progress)
 {
 	switch (action)
@@ -353,7 +363,7 @@ float GetActionSpeed(const CharacterActionsComponent& actions, CharacterAction a
 
 	case CharacterAction::LightAttack:
 	case CharacterAction::HeavyAttack:
-		return actions.currentAttackStepSpeed * GetMoveFactor(AttackStepMove, progress);
+		return actions.currentAttackStepSpeed * GetMoveFactor(GetAttackStepWindow(actions), progress);
 
 	case CharacterAction::LeapAttack:
 		return actions.currentLeapSpeed * GetMoveFactor(LeapMove, progress);
@@ -583,7 +593,7 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	// A blow at a locked-on enemy further away still closes in (the lunge: what it adds over the usual step)
 	if ((actions.currentAction == CharacterAction::LightAttack || actions.currentAction == CharacterAction::HeavyAttack)
 	    && !actions.isRunningAttack && actions.currentAttackStepSpeed > actions.attackStepSpeed && !isBlocked)
-		outVelocity += actions.actionDirection * ((actions.currentAttackStepSpeed - actions.attackStepSpeed) * GetMoveFactor(AttackStepMove, progress));
+		outVelocity += actions.actionDirection * ((actions.currentAttackStepSpeed - actions.attackStepSpeed) * GetMoveFactor(GetAttackStepWindow(actions), progress));
 	return true;
 }
 

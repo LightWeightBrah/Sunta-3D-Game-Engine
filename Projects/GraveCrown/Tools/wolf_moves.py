@@ -98,12 +98,90 @@ def turned_about(matrix, pivot, rotation):
     return Matrix.Translation(pivot) @ rotation.to_matrix().to_4x4() @ Matrix.Translation(-pivot) @ matrix
 
 
-def bake(armature, name, seconds, pose_at):
-    """A new action 'seconds' long: pose_at(t) gives every bone's matrix_basis at time t"""
+# How far each move carries the wolf along the ground (meters forward per frame, from its first frame): the engine moves
+# the capsule by it and the body stays on the capsule (root_motion.py's <model>_root.json, written by beasts_generator)
+# (the review of the enemies' round 1, 2026-12-13: the pounce's body flew on 0.35 m ahead of its capsule, which stopped
+# 1.52 m from the king - the head and neck sank into his waist as it landed)
+ROOT_FORWARD = {}
+
+# The legs, each a chain bent by plant_feet (the thigh and the shin: bent too, the pastern folded under the ground) and
+# the bone whose head is the foot
+LEGS = [(("back_leg_upper_" + side, "back_leg_lower_" + side), "back_leg_foot_" + side) for side in ("l", "r")] + \
+       [(("front_leg_upper_" + side, "front_leg_lower_" + side), "front_leg_foot_" + side) for side in ("l", "r")]
+
+
+def feet_of(matrices, floor=None, flat=False):
+    """Where the feet are (armature space, with their turn), none lower than 'floor' (the rest pose's feet: the fox's
+    own bite already pushed the paws 10 cm into the ground); 'flat': turned as the floor's (the paws flat on the ground
+    - the bite's front toes dug 13 cm into it)"""
+    feet = {}
+    for _, foot in LEGS:
+        if foot in matrices:
+            matrix = matrices[foot].copy()
+            if floor and foot in floor:
+                if flat:
+                    location = matrix.translation.copy()
+                    matrix = floor[foot].copy()
+                    matrix.translation = location
+                if matrix.translation.z < floor[foot].translation.z:
+                    matrix.translation.z = floor[foot].translation.z
+            feet[foot] = matrix
+    return feet
+
+
+def plant_feet(armature, basis, targets, weight=1.0, rounds=8, most_turn=math.radians(25.0)):
+    """Each foot brought back to where it stood ('targets': armature-space points, feet_of before the body moved) by
+    bending its leg in the body's own plane (turns about the armature's X axis, from the ankle up to the thigh - cyclic
+    coordinate descent): the body crouches, draws back or lands over planted paws instead of pushing them through the
+    ground or sliding them"""
+    if weight <= 0.0:
+        return
+    for chain, foot in LEGS:
+        if foot not in targets or any(name not in armature.data.bones for name in chain):
+            continue
+        target = targets[foot].translation
+        for _ in range(rounds):
+            for name in reversed(chain):
+                matrices = posed(armature, basis)
+                now = matrices[foot].translation
+                goal = now.lerp(target, weight)
+                pivot = matrices[name].translation.copy()
+                a, b = now - pivot, goal - pivot
+                angle = math.atan2(a.y * b.z - a.z * b.y, a.y * b.y + a.z * b.z)
+                angle = max(-most_turn, min(most_turn, angle))
+                if abs(angle) < 1e-4:
+                    continue
+                set_posed(armature, basis, matrices, name,
+                          turned_about(matrices[name], pivot, Quaternion((1.0, 0.0, 0.0), angle)))
+        # the paw keeps the turn it had (flat on the ground), wherever the leg brought it
+        matrices = posed(armature, basis)
+        now = matrices[foot]
+        kept = targets[foot].to_quaternion().slerp(now.to_quaternion(), 1.0 - weight)
+        set_posed(armature, basis, matrices, foot, Matrix.Translation(now.translation) @ kept.to_matrix().to_4x4())
+
+
+def bake(armature, name, seconds, pose_at, smooth_root=None):
+    """A new action 'seconds' long: pose_at(t) gives every bone's matrix_basis at time t. 'smooth_root': (from, to,
+    most) - between those seconds the hips rise at most 'most' meters a frame (a take-off that rose 0.25 m in one)"""
     action = bpy.data.actions.new(name)
     animation = armature.animation_data
     count = int(round(seconds * fps())) + 1
     poses = [pose_at(k / fps()) for k in range(count)]
+    if smooth_root:
+        # (the hips' height in the armature's space, the whole body moved by the root: going up it rises at most
+        # 'most' a frame - 0.1 m at 30 fps, 3 m/s, a strong spring - so it lags behind the fox's rise and catches up near the top;
+        # a smoothing both ways lifted the crouch off the ground before the push)
+        start, end, most = smooth_root
+        heights = [posed(armature, pose)["hips"].translation.z for pose in poses]
+        kept = list(heights)
+        for k in range(1, count):
+            if start <= k / fps() <= end:
+                kept[k] = min(heights[k], kept[k - 1] + most)
+        for pose, height, was in zip(poses, kept, heights):
+            if abs(height - was) < 1e-5:
+                continue
+            matrices = posed(armature, pose)
+            set_posed(armature, pose, matrices, "root", Matrix.Translation((0.0, 0.0, height - was)) @ matrices["root"])
     animation.action = action
     for pose in armature.pose.bones:
         pose.rotation_mode = "QUATERNION"
@@ -128,54 +206,86 @@ def pitch_of(hips, head):
 
 def light_bite(armature, source):
     """The fox's bite with a wind-up the player can read: its first 0.17 s (the head lifting, the weight going back)
-    drawn out to 0.45 s and pushed further - the body drawn back 8 cm, the chest lowered, the head cocked - then the
-    snap as it was taken. 0.83 s -> 1.12 s; the jaws close at about 0.55-0.75 s"""
-    segments = [(0.0, 0.45, 0.0, 0.17), (0.45, 1.12, 0.17, 0.83)]
+    drawn out to 0.42 s and pushed much further - the weight drawn back 15 cm and down 17 cm onto bent legs, the
+    front low, the head low and forward-cocked - held 0.1 s (2-3 frames), then the snap as it was taken. The paws
+    stay planted (plant_feet). 0.83 s -> 1.2 s; the jaws close at about 0.62-0.85 s
+    (the review of the enemies' round 1, 2026-12-13: the wind-up dropped 8 cm and drew back 6 - unreadable; the snout
+    ended in the king's thigh - the engine stops the bite 1.62 m from him now, build_scene's attack_reach)"""
+    segments = [(0.0, 0.42, 0.0, 0.17), (0.42, 0.52, 0.17, 0.17), (0.52, 1.2, 0.17, 0.83)]
     rest = posed(armature, sample(armature, source, 0.0))
     hips0, head0 = body_points(rest)
+    floor = feet_of(rest)
 
     def pose_at(t):
         basis = sample(armature, source, remapped(segments, t))
         matrices = posed(armature, basis)
-        crouch = keyed(((0.0, 0.0), (0.42, 1.0), (0.55, 0.0), (1.12, 0.0)), t)
+        feet = feet_of(matrices, floor, flat=True)
+        crouch = keyed(((0.0, 0.0), (0.40, 1.0), (0.52, 1.0), (0.62, 0.0), (1.2, 0.0)), t)
         root = matrices["root"]
         # weight back and down onto the hind legs, the front lowered: the body turned nose-down about the hips
-        moved = Matrix.Translation((0.0, -0.08 * crouch, -0.03 * crouch)) @ turned_about(
-            root, hips0, Quaternion((1.0, 0.0, 0.0), math.radians(-5.0) * crouch))
+        moved = Matrix.Translation((0.0, -0.15 * crouch, -0.17 * crouch)) @ turned_about(
+            root, hips0, Quaternion((1.0, 0.0, 0.0), math.radians(-6.0) * crouch))
         set_posed(armature, basis, matrices, "root", moved)
-        # the head drawn up and back, the lips over the teeth: then it snaps down and forward
+        # the head low and drawn in, the lips over the teeth: then it snaps forward
         matrices = posed(armature, basis)
         pivot = matrices["spine_4"].translation.copy()
         set_posed(armature, basis, matrices, "spine_4", turned_about(
-            matrices["spine_4"], pivot, Quaternion((1.0, 0.0, 0.0), math.radians(14.0) * crouch)))
+            matrices["spine_4"], pivot, Quaternion((1.0, 0.0, 0.0), math.radians(-10.0) * crouch)))
+        plant_feet(armature, basis, feet)
         return basis
     return bake(armature, "Attack_Light_1", segments[-1][1], pose_at)
 
 
-def pounce(armature, source, rise_most=0.5, level=0.85, reach_ahead=0.35):
+def pounce(armature, source, rise_most=0.5, level=0.85):
     """A pounce forward out of the fox's jump: its crouch kept, its flight (straight up, rearing to 3 m in the fox's
     own scale) turned back towards level ('level' of the rearing taken out while in the air), its rise held to
-    'rise_most' meters and its drift along the ground taken out (the engine's lunge carries it forward), the flight and
-    the landing quicker. 2.1 s -> 1.4 s: the take-off at ~0.22, the jaws at chest height ~0.35-0.6, down by ~0.6"""
+    'rise_most' meters and its drift along the ground taken out, the flight and the landing quicker. 2.1 s -> 1.4 s:
+    the take-off at ~0.3, the jaws at chest height ~0.42-0.8, down by ~0.82, then a hop back.
+    The body stays over its capsule; the flight forward (0.36 m) and the hop back (0.66 m) are root motion
+    (ROOT_FORWARD), so the engine stops the flight at the king and the landing never sinks into him"""
     # (the fox's own way down is a nose-dive with the hind legs kicked up - levelled, they went through the ground: it
     # comes down the way it went up, the take-off played backwards - the legs reach for the ground and fold into the
     # crouch it rises out of)
-    segments = [(0.0, 0.30, 0.0, 0.333), (0.30, 0.56, 0.333, 0.70), (0.56, 0.82, 0.70, 0.333), (0.82, 1.0, 0.333, 0.25),
-                (1.0, 1.4, 0.25, 0.0)]
+    # (the review: the hips rose 0.22 m in one frame at the take-off - the flight's start eased in: 'ease' below)
+    # (the review of round 2: it read as a rear-up - it springs up fast and slows into the top, hangs there two frames,
+    # then falls)
+    segments = [(0.0, 0.30, 0.0, 0.333), (0.30, 0.54, 0.333, 0.70), (0.54, 0.61, 0.70, 0.70), (0.61, 0.82, 0.70, 0.333),
+                (0.82, 1.0, 0.333, 0.25), (1.0, 1.4, 0.25, 0.0)]
+    # (the first tries in the game: landed, the head stayed 0.2-0.3 s at the king's hips as he flinched - it pushes
+    # off his chest after the bite and comes down already going back; the review of round 2: the hop back was a skate,
+    # the root going back 0.66 m with the paws down - the capsule now goes back only while the paws are off the ground:
+    # on the way down from the bite, then in a real hop)
+    forward_keys = ((0.0, 0.0), (0.30, 0.0), (0.54, 0.36), (0.61, 0.36), (0.79, 0.12), (0.94, 0.12), (1.14, -0.30),
+                    (1.4, -0.30))
+
+    def hop_height(t):
+        """A dip on planted paws, a spring 0.17 m up and back off the ground (0.94-1.14 s), a dip as it lands"""
+        if 0.94 <= t <= 1.14:
+            return 0.17 * math.sin(math.pi * (t - 0.94) / 0.20)
+        return (-0.05 * keyed(((0.86, 0.0), (0.91, 1.0), (0.94, 0.0)), t) if t < 0.94
+                else -0.04 * keyed(((1.14, 0.0), (1.19, 1.0), (1.28, 0.0)), t))
+
+    def source_time(t):
+        if 0.30 < t < 0.54:
+            u = (t - 0.30) / 0.24
+            return 0.333 + (0.70 - 0.333) * (1.0 - (1.0 - u) ** 2)
+        return remapped(segments, t)
+
     rest = posed(armature, sample(armature, source, 0.0))
+    floor = feet_of(rest)
     hips0, head0 = body_points(rest)
     pitch0 = pitch_of(hips0, head0)
     middle0 = (hips0 + head0) * 0.5
     # the highest the middle of the body gets once levelled (for the scale of the rise)
     peak = 0.0
     for k in range(int(segments[-1][1] * fps()) + 1):
-        hips, head = body_points(posed(armature, sample(armature, source, remapped(segments, k / fps()))))
+        hips, head = body_points(posed(armature, sample(armature, source, source_time(k / fps()))))
         peak = max(peak, (hips + head).z * 0.5 - middle0.z)
     shrink = min(1.0, rise_most / max(peak, 1e-3))
     print("POUNCE peak rise {:.2f} m, kept {:.2f}".format(peak, shrink))
 
     def pose_at(t):
-        basis = sample(armature, source, remapped(segments, t))
+        basis = sample(armature, source, source_time(t))
         matrices = posed(armature, basis)
         hips, head = body_points(matrices)
         middle = (hips + head) * 0.5
@@ -185,15 +295,15 @@ def pounce(armature, source, rise_most=0.5, level=0.85, reach_ahead=0.35):
         root = turned_about(matrices["root"], middle, rotation)
         rise = middle.z - middle0.z
         drop = rise - rise * shrink if rise > 0.0 else 0.0
-        # (the fox goes back as it rears and lands ahead: the drift along the ground is left to the engine's lunge)
+        # (the fox goes back as it rears and lands ahead: that drift is taken out - the root motion carries it)
         drift = (middle.y - middle0.y) * air
-        # (in the game its lunge stops 1.5 m from the foe, as the bite's: the jaws came 0.37 m short - the body flies on
-        # 'reach_ahead' meters ahead of its place and is drawn back to it as it gets up)
-        ahead = reach_ahead * keyed(((0.0, 0.0), (0.3, 0.0), (0.56, 1.0), (0.82, 1.0), (1.3, 0.0), (1.4, 0.0)), t)
-        root = Matrix.Translation((0.0, ahead - drift, -drop)) @ root
+        # the hop back off the king: a short spring up while the capsule goes back
+        hop = hop_height(t)
+        root = Matrix.Translation((0.0, -drift, hop - drop)) @ root
         set_posed(armature, basis, matrices, "root", root)
         # a pounce reaches: the forelegs thrown forward at the foe, the hind legs stretched back from the push
-        reach = keyed(((0.0, 0.0), (0.32, 0.0), (0.46, 1.0), (0.62, 1.0), (0.8, 0.0), (1.4, 0.0)), t)
+        # (from 0.36, off the ground: thrown back from 0.32 the hind paws pushed 14 cm into it at the take-off)
+        reach = keyed(((0.0, 0.0), (0.36, 0.0), (0.48, 1.0), (0.62, 1.0), (0.78, 0.0), (1.4, 0.0)), t)
         if reach > 0.0:
             matrices = posed(armature, basis)
             for name, degrees in (("front_leg_upper_l", 45.0), ("front_leg_upper_r", 45.0),
@@ -202,8 +312,21 @@ def pounce(armature, source, rise_most=0.5, level=0.85, reach_ahead=0.35):
                     pivot = matrices[name].translation.copy()
                     rotation = Quaternion((1.0, 0.0, 0.0), math.radians(degrees) * reach)
                     set_posed(armature, basis, matrices, name, turned_about(matrices[name], pivot, rotation))
+        # landing, the head is held up off the ground (it dived nose-first into the king's legs) and lifts into the hop
+        lift = keyed(((0.0, 0.0), (0.70, 0.0), (0.82, 1.0), (1.1, 1.0), (1.3, 0.0), (1.4, 0.0)), t)
+        if lift > 0.0:
+            matrices = posed(armature, basis)
+            pivot = matrices["spine_4"].translation.copy()
+            set_posed(armature, basis, matrices, "spine_4", turned_about(
+                matrices["spine_4"], pivot, Quaternion((1.0, 0.0, 0.0), math.radians(22.0) * lift)))
+        # no paw below the ground (the landing and the crouch: the legs bend instead)
+        matrices = posed(armature, basis)
+        if any(matrices[foot].translation.z < floor[foot].translation.z - 0.01 for foot in floor):
+            plant_feet(armature, basis, feet_of(matrices, floor))
         return basis
-    return bake(armature, "Attack_Heavy", segments[-1][1], pose_at)
+    ROOT_FORWARD["Attack_Heavy"] = [round(keyed(forward_keys, k / fps()), 4)
+                                    for k in range(int(round(segments[-1][1] * fps())) + 1)]
+    return bake(armature, "Attack_Heavy", segments[-1][1], pose_at, smooth_root=(0.3, 0.75, 0.1))
 
 
 def flinch(armature, idle, seconds=0.55):
@@ -229,6 +352,15 @@ def flinch(armature, idle, seconds=0.55):
             matrices = posed(armature, basis)
         return basis
     return bake(armature, "Hit", seconds, pose_at)
+
+
+def write_root_file(path):
+    """The moves' travel along the ground for the engine (RootMotion: '<model>_root.json' beside the model)"""
+    import json
+    clips = {name: {"forward": values, "right": [0.0] * len(values)} for name, values in ROOT_FORWARD.items()}
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump({"fps": fps(), "clips": clips}, file, indent=1)
+    print("WOLF_ROOT", path, {name: (min(v), v[-1]) for name, v in ROOT_FORWARD.items()})
 
 
 def make(armature):

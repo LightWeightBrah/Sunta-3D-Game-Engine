@@ -469,6 +469,14 @@ def make_enemy(enemy, arguments):
     reach = weapon.length * (1.0 - weapon.grip)
     strike_windows.print_strike_windows(armature, weapon_bone, held[0][2], reach, actions)
     strike_windows.print_stride_speeds(armature, actions)
+    # How much farther (or less far) a clip carries the character than its motion capture did: 'root_scale' set on the
+    # enemy by its game's generator (name -> factor), as finish_character's
+    for name, factor in (getattr(enemy, "root_scale", None) or {}).items():
+        if name in bpy.data.actions:
+            for curve in root_motion.curves_of(bpy.data.actions[name]).values():
+                for point in curve.keyframe_points:
+                    point.co.y *= factor
+                curve.update()
     if root_motion.ENABLED:
         root_motion.write_root_file(armature, actions, os.path.join(out_folder, enemy.name + "_root.json"),
                                     bpy.context.scene.render.fps)

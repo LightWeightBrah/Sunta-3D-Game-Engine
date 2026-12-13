@@ -56,6 +56,15 @@ struct AttackMove
 	// How far short of a fighter in its way the blow's own step stops (meters between the boxes; below 0: the usual
 	// 0.55). A big blade swung over a long step needs more room (the Chain Warden's overhead chop)
 	float stepStopsShortOf = -1.0f;
+	// A window of hyper armor of this move alone (0..1 of it; below 0: none): hits taken in it neither stagger the
+	// character nor break its posture (the posture fills up to just short of breaking). For the part of a blow that
+	// a flinch would ruin - a leap in the air that a hit snapped back to the ground in a blink
+	float armorFrom        = -1.0f;
+	float armorTo          = -1.0f;
+	// Where the blow's step (and its lunge at a locked-on foe) starts, 0..1 of it (below 0: the usual 0.2); it goes on
+	// for as long as the usual step. A long, planted wind-up steps only with the strike: a wolf's crouch before its bite
+	// slid along the ground with its paws planted
+	float stepFrom         = -1.0f;
 };
 
 // Rolls and attacks of a character, no script needed (the Dark Souls style of combat)
@@ -434,10 +443,20 @@ struct CharacterActionsComponent
 	{
 		if (currentAction == CharacterAction::Cast && isCastUninterruptible)
 			return true;
+		if (IsInArmorWindow())
+			return true;
 		if (hyperArmor >= 2)
 			return IsAttacking();
 		return hyperArmor == 1 && (currentAction == CharacterAction::HeavyAttack || currentAction == CharacterAction::LeapAttack
 		                           || (currentAction == CharacterAction::JumpAttack && isPlunging));
+	}
+
+	// In the armor window of the attack playing now (see AttackMove::armorFrom)
+	bool IsInArmorWindow() const
+	{
+		const AttackMove* move = FindCurrentMove();
+		return move && move->armorFrom >= 0.0f && move->armorTo > move->armorFrom
+		    && actionProgress >= move->armorFrom && actionProgress <= move->armorTo;
 	}
 
 	// Where it ends (0..1 of the attack), below 0 when no attack is going on

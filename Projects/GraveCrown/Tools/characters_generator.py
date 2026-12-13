@@ -925,6 +925,12 @@ for _character in CHARACTERS:
             _character.passes[_name] = ("golem_upper_body_from", {})
         # (the fourth review: its flinch and stagger start upright, arms crossed, off its hunched stance)
         _character.settle = {"Hit": (0.2, 0.25), "Parried": (0.2, 0.25)}
+        # (the review of the enemies' round 1, 2026-12-13: its leap carried it 3.1 m and its swipe 1.2 m - from its
+        # attack distance both ended with the king inside its chest. They carry it a little now (0.3 and 0.5 m), and the
+        # engine's lunge brings it to its reach from wherever the king stands: build_scene's attack_reach)
+        # (the review of round 2: the swipe still stepped in 0.36 m and its forearm passed through the king's chest - it
+        # steps ~0.15 m, its follow-through ~0.25 m further out)
+        _character.root_scale = {"Attack_Heavy": 0.1, "Attack_Light_2": 0.126}
 for _character in CHARACTERS:
     _character.straight_spine = True
     # (brighter textures went pink and pale under the game's violet light and painted grade)

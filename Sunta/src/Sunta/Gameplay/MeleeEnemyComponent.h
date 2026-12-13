@@ -38,7 +38,7 @@ struct MeleeEnemyComponent
 	// The chance (0..1) that a combo of light attacks ends with a heavy one (a finisher the player has to read)
 	float finisherChance = 0.0f;
 
-	// How long it circles the player after attacking before it comes in again
+	// How long it circles the player after attacking before it comes in again (0: it doesn't circle, it stands its ground)
 	float recoverSeconds = 1.0f;
 
 	// Getting out of the way: with this chance (0..1) it dodges a blow the player starts within 'dodgeDistance'

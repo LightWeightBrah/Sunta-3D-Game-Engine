@@ -46,6 +46,10 @@ struct CharacterControllerComponent
 	// On: reads the keyboard. Off: a script decides where the character goes
 	bool isPlayerControlled = true;
 
+	// Locked on to a target, the character keeps facing it as it walks (stepping aside and back). Off: it turns to where
+	// it walks and faces the target only when it stands - a four-legged beast has no steps aside, it circles its prey
+	bool facesTargetWhileWalking = true;
+
 	// Where the character wants to go, in the world (the height is ignored)
 	// The length is how much of the full speed is used: 0 = stand still, 1 = full speed
 	// Filled from the keyboard when 'isPlayerControlled' is on. Not saved with the scene
@@ -77,7 +81,8 @@ struct CharacterControllerComponent
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, acceleration,        PropertyDataType::Float, 0.0f, MaxAcceleration),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, turnSpeed,           PropertyDataType::Float, 0.0f, MaxTurnSpeed),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, facingOffsetDegrees, PropertyDataType::Float, -MaxFacingOffset, MaxFacingOffset),
-				ADD_PROPERTY(CharacterControllerComponent, isPlayerControlled, PropertyDataType::Bool)
+				ADD_PROPERTY(CharacterControllerComponent, isPlayerControlled, PropertyDataType::Bool),
+				ADD_PROPERTY(CharacterControllerComponent, facesTargetWhileWalking, PropertyDataType::Bool)
 			});
 	}
 };

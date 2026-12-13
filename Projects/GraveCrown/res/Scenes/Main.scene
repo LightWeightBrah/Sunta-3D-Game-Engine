@@ -22659,8 +22659,8 @@
     "death_animation": "Death",
     "heavy_attack_animation": "Attack_Heavy",
     "heavy_damage_multiplier": 1.8,
-    "heavy_hit_from": 0.3,
-    "heavy_hit_to": 0.58,
+    "heavy_hit_from": 0.4,
+    "heavy_hit_to": 0.6,
     "hit_reaction_animation": "Hit",
     "input_buffer_from": 0.3,
     "invulnerable_from": 0.1,
@@ -22668,8 +22668,8 @@
     "light_attack_1_animation": "Attack_Light_1",
     "light_attack_2_animation": "Attack_Light_1",
     "light_attack_3_animation": "Attack_Light_1",
-    "light_hit_from": 0.4,
-    "light_hit_to": 0.7,
+    "light_hit_from": 0.48,
+    "light_hit_to": 0.72,
     "parried_animation": "Hit",
     "parry_animation": "",
     "rest_animation": "",
@@ -22678,10 +22678,26 @@
     "stand_up_animation": "",
     "attack_turn_degrees_per_second": 140.0,
     "attack_lunge_speed": 7.0,
-    "attack_reach": 1.5,
+    "attack_reach": 1.62,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.48,
+      "hit_to": 0.72,
+      "damage_multiplier": 1.0,
+      "step_from": 0.42
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.4,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.8,
+      "step_stops_short_of": 0.36
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -22700,7 +22716,8 @@
     "is_player_controlled": false,
     "run_speed": 7.5,
     "turn_speed": 720.0,
-    "walk_speed": 1.4
+    "walk_speed": 1.4,
+    "faces_target_while_walking": false
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -22755,7 +22772,7 @@
     "give_up_distance": 18.0,
     "heavy_attack_chance": 0.35,
     "max_light_combo": 1,
-    "recover_seconds": 1.0,
+    "recover_seconds": 1.5,
     "run_distance": 5.0,
     "finisher_chance": 0.0
    },
@@ -22857,12 +22874,12 @@
     "poise_damage": 12.0,
     "local_offset": [
      0.0,
-     0.1,
+     0.16,
      0.0
     ],
     "half_extents": [
      0.18,
-     0.2,
+     0.26,
      0.25
     ],
     "layer": 16,
@@ -22905,8 +22922,8 @@
     "death_animation": "Death",
     "heavy_attack_animation": "Attack_Heavy",
     "heavy_damage_multiplier": 1.8,
-    "heavy_hit_from": 0.3,
-    "heavy_hit_to": 0.58,
+    "heavy_hit_from": 0.4,
+    "heavy_hit_to": 0.6,
     "hit_reaction_animation": "Hit",
     "input_buffer_from": 0.3,
     "invulnerable_from": 0.1,
@@ -22914,8 +22931,8 @@
     "light_attack_1_animation": "Attack_Light_1",
     "light_attack_2_animation": "Attack_Light_1",
     "light_attack_3_animation": "Attack_Light_1",
-    "light_hit_from": 0.4,
-    "light_hit_to": 0.7,
+    "light_hit_from": 0.48,
+    "light_hit_to": 0.72,
     "parried_animation": "Hit",
     "parry_animation": "",
     "rest_animation": "",
@@ -22924,10 +22941,26 @@
     "stand_up_animation": "",
     "attack_turn_degrees_per_second": 140.0,
     "attack_lunge_speed": 7.0,
-    "attack_reach": 1.5,
+    "attack_reach": 1.62,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.48,
+      "hit_to": 0.72,
+      "damage_multiplier": 1.0,
+      "step_from": 0.42
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.4,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.8,
+      "step_stops_short_of": 0.36
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -22946,7 +22979,8 @@
     "is_player_controlled": false,
     "run_speed": 7.5,
     "turn_speed": 720.0,
-    "walk_speed": 1.4
+    "walk_speed": 1.4,
+    "faces_target_while_walking": false
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -23001,7 +23035,7 @@
     "give_up_distance": 18.0,
     "heavy_attack_chance": 0.35,
     "max_light_combo": 1,
-    "recover_seconds": 1.0,
+    "recover_seconds": 1.5,
     "run_distance": 5.0,
     "finisher_chance": 0.0
    },
@@ -23103,12 +23137,12 @@
     "poise_damage": 12.0,
     "local_offset": [
      0.0,
-     0.1,
+     0.16,
      0.0
     ],
     "half_extents": [
      0.18,
-     0.2,
+     0.26,
      0.25
     ],
     "layer": 16,
@@ -23151,8 +23185,8 @@
     "death_animation": "Death",
     "heavy_attack_animation": "Attack_Heavy",
     "heavy_damage_multiplier": 1.8,
-    "heavy_hit_from": 0.3,
-    "heavy_hit_to": 0.58,
+    "heavy_hit_from": 0.4,
+    "heavy_hit_to": 0.6,
     "hit_reaction_animation": "Hit",
     "input_buffer_from": 0.3,
     "invulnerable_from": 0.1,
@@ -23160,8 +23194,8 @@
     "light_attack_1_animation": "Attack_Light_1",
     "light_attack_2_animation": "Attack_Light_1",
     "light_attack_3_animation": "Attack_Light_1",
-    "light_hit_from": 0.4,
-    "light_hit_to": 0.7,
+    "light_hit_from": 0.48,
+    "light_hit_to": 0.72,
     "parried_animation": "Hit",
     "parry_animation": "",
     "rest_animation": "",
@@ -23170,10 +23204,26 @@
     "stand_up_animation": "",
     "attack_turn_degrees_per_second": 140.0,
     "attack_lunge_speed": 7.0,
-    "attack_reach": 1.5,
+    "attack_reach": 1.62,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.48,
+      "hit_to": 0.72,
+      "damage_multiplier": 1.0,
+      "step_from": 0.42
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.4,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.8,
+      "step_stops_short_of": 0.36
+     }
+    ]
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -23192,7 +23242,8 @@
     "is_player_controlled": false,
     "run_speed": 7.5,
     "turn_speed": 720.0,
-    "walk_speed": 1.4
+    "walk_speed": 1.4,
+    "faces_target_while_walking": false
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -23247,7 +23298,7 @@
     "give_up_distance": 18.0,
     "heavy_attack_chance": 0.35,
     "max_light_combo": 1,
-    "recover_seconds": 1.0,
+    "recover_seconds": 1.5,
     "run_distance": 5.0,
     "finisher_chance": 0.0
    },
@@ -23349,12 +23400,12 @@
     "poise_damage": 12.0,
     "local_offset": [
      0.0,
-     0.1,
+     0.16,
      0.0
     ],
     "half_extents": [
      0.18,
-     0.2,
+     0.26,
      0.25
     ],
     "layer": 16,
@@ -23373,9 +23424,9 @@
    },
    "box_collider": {
     "half_extents": [
-     0.8,
+     0.95,
      1.6,
-     0.8
+     0.95
     ],
     "is_trigger": false,
     "layer": 4,
@@ -23387,7 +23438,7 @@
     "show_gizmos": false
    },
    "character_actions": {
-    "attack_step_speed": 1.5,
+    "attack_step_speed": 0.0,
     "backstep_animation": "",
     "backstep_speed": 4.0,
     "blend_seconds": 0.13,
@@ -23397,8 +23448,8 @@
     "death_animation": "Death",
     "heavy_attack_animation": "Attack_Heavy",
     "heavy_damage_multiplier": 1.8,
-    "heavy_hit_from": 0.45,
-    "heavy_hit_to": 0.66,
+    "heavy_hit_from": 0.44,
+    "heavy_hit_to": 0.52,
     "hit_reaction_animation": "Hit",
     "input_buffer_from": 0.3,
     "invulnerable_from": 0.1,
@@ -23415,8 +23466,8 @@
     "roll_speed": 5.5,
     "stand_up_animation": "Stand_Up",
     "attack_turn_degrees_per_second": 140.0,
-    "attack_lunge_speed": 0.0,
-    "attack_reach": 1.6,
+    "attack_lunge_speed": 3.0,
+    "attack_reach": 2.2,
     "attack_delay_chance": 0.0,
     "attack_delay_seconds": 0.3,
     "attack_delay_at": 0.7,
@@ -23435,13 +23486,21 @@
      },
      {
       "animation": "Attack_Heavy",
-      "hit_from": 0.4,
+      "hit_from": 0.44,
       "hit_to": 0.52,
-      "damage_multiplier": 1.0
+      "damage_multiplier": 1.0,
+      "armor_from": 0.08,
+      "armor_to": 0.47,
+      "step_stops_short_of": 0.82
      }
     ],
     "heavy_attacks_are_perilous": true,
-    "perilous_warning_effect": "Perilous Glint"
+    "perilous_warning_effect": "Perilous Glint",
+    "shockwave_radius": 1.6,
+    "shockwave_damage": 45.0,
+    "shockwave_distance": 1.2,
+    "shockwave_effect": "Shockwave Burst",
+    "shockwave_camera_shake": 0.6
    },
    "character_animation": {
     "blend_seconds": 0.4,
@@ -23515,7 +23574,7 @@
     "give_up_distance": 26.0,
     "heavy_attack_chance": 0.35,
     "max_light_combo": 2,
-    "recover_seconds": 0.4,
+    "recover_seconds": 0.0,
     "run_distance": 10.0,
     "finisher_chance": 0.0
    },
@@ -23627,9 +23686,9 @@
      0.0
     ],
     "half_extents": [
-     0.55,
-     0.55,
-     0.55
+     0.3,
+     0.3,
+     0.3
     ],
     "damage": 40.0,
     "poise_damage": 60.0,
@@ -23641,6 +23700,73 @@
    "parent": {
     "index": 480,
     "bone_name": "Weapon_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Shockwave Burst"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.1,
+     -1.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 1.0,
+    "spawn_half_extents": [
+     0.7,
+     0.05,
+     0.7
+    ],
+    "velocity": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "velocity_randomness": 3.2,
+    "gravity": [
+     0.0,
+     -3.0,
+     0.0
+    ],
+    "start_size": 0.28,
+    "end_size": 0.03,
+    "start_color": [
+     1.0,
+     0.5,
+     0.12
+    ],
+    "end_color": [
+     0.4,
+     0.04,
+     0.0
+    ],
+    "intensity": 2.6,
+    "max_particles": 320
+   },
+   "parent": {
+    "index": 480,
+    "bone_name": ""
    }
   },
   {
@@ -23673,13 +23799,13 @@
    "hitbox": {
     "local_offset": [
      0.0,
-     0.0,
+     0.15,
      0.0
     ],
     "half_extents": [
-     0.55,
-     0.55,
-     0.55
+     0.3,
+     0.3,
+     0.3
     ],
     "damage": 40.0,
     "poise_damage": 60.0,
@@ -26368,7 +26494,7 @@
     ]
    },
    "parent": {
-    "index": 551
+    "index": 552
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -26714,7 +26840,7 @@
     ]
    },
    "parent": {
-    "index": 553
+    "index": 554
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -26786,7 +26912,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 553,
+    "index": 554,
     "bone_name": "Hand_L"
    }
   },
@@ -26840,7 +26966,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 553,
+    "index": 554,
     "bone_name": "Weapon_R"
    }
   },
@@ -26911,7 +27037,7 @@
     ]
    },
    "parent": {
-    "index": 557,
+    "index": 558,
     "bone_name": ""
    }
   },
@@ -26943,7 +27069,7 @@
     ]
    },
    "parent": {
-    "index": 557,
+    "index": 558,
     "bone_name": ""
    }
   },
@@ -27023,7 +27149,7 @@
     ]
    },
    "parent": {
-    "index": 560,
+    "index": 561,
     "bone_name": ""
    }
   },
@@ -27055,7 +27181,7 @@
     ]
    },
    "parent": {
-    "index": 560,
+    "index": 561,
     "bone_name": ""
    }
   },
@@ -27087,7 +27213,7 @@
     ]
    },
    "parent": {
-    "index": 560,
+    "index": 561,
     "bone_name": ""
    }
   },
@@ -27119,7 +27245,7 @@
     ]
    },
    "parent": {
-    "index": 560,
+    "index": 561,
     "bone_name": ""
    }
   },
@@ -27188,7 +27314,7 @@
     ]
    },
    "parent": {
-    "index": 565,
+    "index": 566,
     "bone_name": ""
    }
   },
@@ -27220,7 +27346,7 @@
     ]
    },
    "parent": {
-    "index": 565,
+    "index": 566,
     "bone_name": ""
    }
   },
@@ -27291,7 +27417,7 @@
     ]
    },
    "parent": {
-    "index": 568,
+    "index": 569,
     "bone_name": ""
    }
   },
@@ -27323,7 +27449,7 @@
     ]
    },
    "parent": {
-    "index": 568,
+    "index": 569,
     "bone_name": ""
    }
   },
@@ -27396,7 +27522,7 @@
     ]
    },
    "parent": {
-    "index": 571,
+    "index": 572,
     "bone_name": ""
    }
   },
@@ -27428,7 +27554,7 @@
     ]
    },
    "parent": {
-    "index": 571,
+    "index": 572,
     "bone_name": ""
    }
   },
@@ -27506,7 +27632,7 @@
     ]
    },
    "parent": {
-    "index": 574,
+    "index": 575,
     "bone_name": ""
    }
   },
@@ -27538,7 +27664,7 @@
     ]
    },
    "parent": {
-    "index": 574,
+    "index": 575,
     "bone_name": ""
    }
   },
@@ -27608,7 +27734,7 @@
     ]
    },
    "parent": {
-    "index": 577,
+    "index": 578,
     "bone_name": ""
    }
   },
@@ -27640,7 +27766,7 @@
     ]
    },
    "parent": {
-    "index": 577,
+    "index": 578,
     "bone_name": ""
    }
   },

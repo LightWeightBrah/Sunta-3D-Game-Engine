@@ -420,6 +420,12 @@ bool FillPosture(EntityManager& entityManager, unsigned int entityID, float amou
 	posture->currentPosture   = glm::min(posture->currentPosture + amount, posture->maxPosture);
 	posture->secondsSinceFill = 0.0f;
 
+	// In an attack's armor window the posture fills only to the edge of breaking: the break comes with a later blow
+	// (see AttackMove::armorFrom)
+	if (const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);
+	    actions && actions->IsInArmorWindow())
+		posture->currentPosture = glm::min(posture->currentPosture, posture->maxPosture * 0.99f);
+
 	if (posture->currentPosture < posture->maxPosture)
 		return false;
 

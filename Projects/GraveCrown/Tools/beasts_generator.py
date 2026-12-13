@@ -261,6 +261,8 @@ def make_beast(beast, arguments):
     if hasattr(armature.animation_data, "action_slot") and armature.animation_data.action and armature.animation_data.action.slots:
         armature.animation_data.action_slot = armature.animation_data.action.slots[0]
     export_gltf(os.path.join(out_folder, beast.name + ".gltf"), [armature, mesh], with_animations=True)
+    if beast.name == "ash_wolf":
+        wolf_moves.write_root_file(os.path.join(out_folder, beast.name + "_root.json"))
     if arguments.preview:
         render_previews(os.path.abspath(arguments.preview), armature, mesh, beast)
 

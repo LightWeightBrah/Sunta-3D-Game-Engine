@@ -421,6 +421,13 @@ public:
 		if (WantsToGuard(context))
 			return Guard;
 
+		// No time to circle: it stands its ground (a step aside for one frame flicked the legs into a strafe and back)
+		if (GetSettings(context).recoverSeconds <= 0.0f)
+		{
+			context.Stop();
+			return Chase;
+		}
+
 		context.CircleTarget(side);
 
 		return context.GetSecondsInState() >= GetSettings(context).recoverSeconds ? Chase : "";
