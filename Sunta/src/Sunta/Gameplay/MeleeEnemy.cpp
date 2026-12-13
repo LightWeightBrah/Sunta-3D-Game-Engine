@@ -289,6 +289,14 @@ private:
 	float stoodSeconds = 0.0f;
 };
 
+// The pause after an attack: the same every time, or drawn between the two (see attackCooldownMaxSeconds)
+float ChooseAttackCooldown(const MeleeEnemyComponent& settings)
+{
+	if (settings.attackCooldownMaxSeconds <= settings.attackCooldownSeconds)
+		return settings.attackCooldownSeconds;
+	return glm::mix(settings.attackCooldownSeconds, settings.attackCooldownMaxSeconds, EnemyContext::GetRandomFraction());
+}
+
 // One heavy attack, or a few light ones in a row (each next one is asked for while the previous plays, like a player's combo)
 class AttackState : public EnemyState
 {
@@ -296,15 +304,24 @@ public:
 	void Enter(EnemyContext& context) override
 	{
 		const MeleeEnemyComponent& settings = GetSettings(context);
-		const bool isHeavy = EnemyContext::GetRandomFraction() < settings.heavyAttackChance;
+		// (a heavy blow that wants room - AttackMove::minDistance - either steps back for it first (makeRoomChance) or
+		// gives way to the light ones closer in)
+		const bool wantsHeavy = EnemyContext::GetRandomFraction() < settings.heavyAttackChance;
+		const bool hasRoom    = context.IsHeavyAttackInRange();
+		makesRoom = wantsHeavy && !hasRoom && context.HasBackstep() && EnemyContext::GetRandomFraction() < settings.makeRoomChance;
+		const bool isHeavy = wantsHeavy && hasRoom;
 
-		lightAttacksLeft      = isHeavy ? 0 : RandomLightCombo(settings.maxLightCombo) - 1;
-		endsWithFinisher      = !isHeavy && EnemyContext::GetRandomFraction() < settings.finisherChance;
+		lightAttacksLeft      = (isHeavy || makesRoom) ? 0 : RandomLightCombo(settings.maxLightCombo) - 1;
+		endsWithFinisher      = !isHeavy && !makesRoom && EnemyContext::GetRandomFraction() < settings.finisherChance;
 		lastAttackNumber      = context.GetAttackNumber();
 		hasStartedFirstAttack = false;
+		waitsUntil            = AttackStartGraceSeconds;
 
 		context.Stop();
-		context.RequestAction(isHeavy ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
+		if (makesRoom)
+			context.Dodge(glm::vec3(0.0f)); // with no direction held: a backstep, played to its end
+		else
+			context.RequestAction(isHeavy ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
 	}
 
 	std::string Update(EnemyContext& context) override
@@ -313,14 +330,30 @@ public:
 
 		if (context.IsBusy())
 		{
-			AskForNextLightAttack(context);
+			// (the heavy blow is asked for while the step back plays, so it follows it at once: asked for after it, a
+			// frame of walking flickered between the two)
+			// (only once there is the room: a target that followed it in gets a light blow after it instead)
+			if (makesRoom && context.GetSecondsInState() >= AttackStartGraceSeconds && context.IsHeavyAttackInRange())
+				context.RequestAction(CharacterAction::HeavyAttack);
+			else if (!makesRoom)
+				AskForNextLightAttack(context);
 			return "";
 		}
 
-		if (context.GetSecondsInState() < AttackStartGraceSeconds)
+		if (context.GetSecondsInState() < waitsUntil)
 			return "";
 
-		context.StartAttackCooldown(GetSettings(context).attackCooldownSeconds);
+		// The step back is over (or was cut short by a hit) and no blow followed it: the heavy one when there is room
+		// now, a light one when the target followed it in
+		if (makesRoom)
+		{
+			makesRoom  = false;
+			waitsUntil = context.GetSecondsInState() + AttackStartGraceSeconds;
+			context.RequestAction(context.IsHeavyAttackInRange() ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
+			return "";
+		}
+
+		context.StartAttackCooldown(ChooseAttackCooldown(GetSettings(context)));
 		return Recover;
 	}
 
@@ -329,6 +362,8 @@ private:
 	bool         endsWithFinisher      = false;
 	unsigned int lastAttackNumber      = 0;
 	bool         hasStartedFirstAttack = false;
+	bool         makesRoom             = false;
+	float        waitsUntil            = 0.0f;
 
 	// The first attack that starts is the one asked for in Enter, every next one is a link of the combo
 	void CountStartedAttacks(EnemyContext& context)
@@ -340,6 +375,8 @@ private:
 		// The finisher is the last link: once a heavy attack started after the light ones nothing more is asked for
 		if (hasStartedFirstAttack && lightAttacksLeft == 0)
 			endsWithFinisher = false;
+		// (the blow a step back made room for has started)
+		makesRoom = false;
 		if (hasStartedFirstAttack)
 			lightAttacksLeft = std::max(lightAttacksLeft - 1, 0);
 
@@ -353,9 +390,13 @@ private:
 		if (!isTargetClose)
 			return;
 
+		// (a next blow that wants more room than there is ends the combo - AttackMove::minDistance)
+		if (lightAttacksLeft > 0 && !context.IsNextLightAttackInRange())
+			lightAttacksLeft = 0;
+
 		if (lightAttacksLeft > 0)
 			context.RequestAction(CharacterAction::LightAttack);
-		else if (endsWithFinisher && hasStartedFirstAttack)
+		else if (endsWithFinisher && hasStartedFirstAttack && context.IsHeavyAttackInRange())
 			context.RequestAction(CharacterAction::HeavyAttack);
 	}
 };
@@ -375,7 +416,7 @@ public:
 		if (context.IsBusy() || context.GetSecondsInState() < AttackStartGraceSeconds)
 			return "";
 
-		context.StartAttackCooldown(GetSettings(context).attackCooldownSeconds);
+		context.StartAttackCooldown(ChooseAttackCooldown(GetSettings(context)));
 		return Recover;
 	}
 };
@@ -395,7 +436,7 @@ public:
 		if (hasCast && (context.IsBusy() || context.GetSecondsInState() < AttackStartGraceSeconds))
 			return "";
 
-		context.StartAttackCooldown(GetSettings(context).attackCooldownSeconds);
+		context.StartAttackCooldown(ChooseAttackCooldown(GetSettings(context)));
 		return hasCast ? Recover : Chase;
 	}
 

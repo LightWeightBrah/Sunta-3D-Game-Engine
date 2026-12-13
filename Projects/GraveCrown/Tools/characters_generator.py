@@ -591,6 +591,10 @@ GOLEM = {
     # quarter as high (the hips ~2.5 m), a little quicker, the body turned into the target through the wind-up (passes))
     "Attack_Heavy":   MotionClip(MUTANT + "Jump Attack.fbx", speed=1.15, hips_rise_scale=0.25),
     "Taunt":          MotionClip(MUTANT + "Roaring.fbx"),
+    # (the review of round 4: with the king too close for its leap it takes one slow, heavy step back first, to make
+    # room - the walk's first 0.3 s played backwards at a third of its pace, ~1 s, a committed move (a backstep) and not
+    # a walk that flickered on and off)
+    "Backstep":       MotionClip(MUTANT + "Walking.fbx", 0, 9, speed=0.3),
     # (the great sword pack's "impact" is a still crouch: its flinch)
     "Hit":            MotionClip(GREAT_SWORD + "impact (2).fbx"),
     "Parried":        MotionClip(GREAT_SWORD + "impact (3).fbx", speed=0.6),
@@ -920,11 +924,11 @@ for _character in CHARACTERS:
         import keyed_moves
         keyed_moves.PASSES["golem_upper_body_from"] = golem_upper_body_from
         keyed_moves.PASSES["golem_eased_rise"] = golem_eased_rise
-        _character.reverse = ("Walk_Back",)
+        _character.reverse = ("Walk_Back", "Backstep")
         for _name in ("Strafe_Left", "Strafe_Right"):
             _character.passes[_name] = ("golem_upper_body_from", {})
         # (the fourth review: its flinch and stagger start upright, arms crossed, off its hunched stance)
-        _character.settle = {"Hit": (0.2, 0.25), "Parried": (0.2, 0.25)}
+        _character.settle = {"Hit": (0.2, 0.25), "Parried": (0.2, 0.25), "Backstep": (0.25, 0.3)}
         # (the review of the enemies' round 1, 2026-12-13: its leap carried it 3.1 m and its swipe 1.2 m - from its
         # attack distance both ended with the king inside its chest. They carry it a little now (0.3 and 0.5 m), and the
         # engine's lunge brings it to its reach from wherever the king stands: build_scene's attack_reach)

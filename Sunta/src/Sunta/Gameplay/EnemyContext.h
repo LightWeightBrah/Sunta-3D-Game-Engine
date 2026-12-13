@@ -53,6 +53,10 @@ public:
 
 	float GetSecondsInState() const;
 	bool  IsAttackReady()     const;
+	// Whether its heavy blow may be chosen at this distance from the target (see AttackMove::minDistance)
+	bool  IsHeavyAttackInRange() const;
+	// Whether the next light blow of the combo playing now may be chosen at this distance (see AttackMove::minDistance)
+	bool  IsNextLightAttackInRange() const;
 
 	// Grows with every attack the enemy starts (see CharacterActionsComponent::attackNumber)
 	unsigned int GetAttackNumber() const;

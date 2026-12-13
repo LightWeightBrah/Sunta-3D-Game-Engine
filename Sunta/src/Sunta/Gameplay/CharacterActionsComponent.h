@@ -65,6 +65,9 @@ struct AttackMove
 	// for as long as the usual step. A long, planted wind-up steps only with the strike: a wolf's crouch before its bite
 	// slid along the ground with its paws planted
 	float stepFrom         = -1.0f;
+	// An enemy chooses this blow only from at least this far (meters between the centres; 0: from anywhere) - closer it
+	// picks another. A giant's leap started 1.76 m from the king came down with its shoulders in his legs
+	float minDistance      = 0.0f;
 };
 
 // Rolls and attacks of a character, no script needed (the Dark Souls style of combat)
@@ -400,6 +403,15 @@ struct CharacterActionsComponent
 
 	// Staggering after its attack was parried: the next hit it takes is a riposte
 	bool IsOpenToRiposte() const { return currentAction == CharacterAction::Parried; }
+
+	// The settings of one attack animation, when it has them (see AttackMove)
+	const AttackMove* FindMove(const std::string& animation) const
+	{
+		for (const AttackMove& move : attackMoves)
+			if (move.animation == animation)
+				return &move;
+		return nullptr;
+	}
 
 	// The timing of the attack playing now, when its animation has one (see AttackMove)
 	const AttackMove* FindCurrentMove() const

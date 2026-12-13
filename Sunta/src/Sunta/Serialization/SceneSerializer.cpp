@@ -391,6 +391,8 @@ namespace SceneKeys
 	constexpr const char* LeapHitTo                 = "leap_hit_to";
 	constexpr const char* LeapAttackDistance        = "leap_attack_distance";
 	constexpr const char* MinAttackDistance         = "min_attack_distance";
+	constexpr const char* AttackCooldownMaxSeconds  = "attack_cooldown_max_seconds";
+	constexpr const char* MakeRoomChance            = "make_room_chance";
 	constexpr const char* RollSpeed                 = "roll_speed";
 	constexpr const char* BackstepSpeed             = "backstep_speed";
 	constexpr const char* AttackStepSpeed           = "attack_step_speed";
@@ -492,6 +494,7 @@ namespace SceneKeys
 	constexpr const char* MoveArmorFrom             = "armor_from";
 	constexpr const char* MoveArmorTo               = "armor_to";
 	constexpr const char* MoveStepFrom              = "step_from";
+	constexpr const char* MoveMinDistance           = "min_distance";
 	constexpr const char* ExtraHitReactionAnimations = "extra_hit_reaction_animations";
 	constexpr const char* HeavyHitReactionAnimation = "heavy_hit_reaction_animation";
 	constexpr const char* KnockbackAnimation        = "knockback_animation";
@@ -1191,6 +1194,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 				{ SceneKeys::MoveArmorFrom,        move.armorFrom        },
 				{ SceneKeys::MoveArmorTo,          move.armorTo          },
 				{ SceneKeys::MoveStepFrom,         move.stepFrom         },
+				{ SceneKeys::MoveMinDistance,      move.minDistance      },
 				{ SceneKeys::MoveIsPerilous,       move.isPerilous       }
 			});
 		}
@@ -1818,7 +1822,9 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::GuardChance,           meleeEnemy->guardChance           },
 			{ SceneKeys::GuardSeconds,          meleeEnemy->guardSeconds          },
 			{ SceneKeys::LeapAttackDistance,    meleeEnemy->leapAttackDistance    },
-			{ SceneKeys::MinAttackDistance,     meleeEnemy->minAttackDistance     }
+			{ SceneKeys::MinAttackDistance,     meleeEnemy->minAttackDistance     },
+			{ SceneKeys::AttackCooldownMaxSeconds, meleeEnemy->attackCooldownMaxSeconds },
+			{ SceneKeys::MakeRoomChance,        meleeEnemy->makeRoomChance        }
 		};
 	}
 
@@ -2284,6 +2290,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 				move.armorFrom        = moveData.value(SceneKeys::MoveArmorFrom,        move.armorFrom);
 				move.armorTo          = moveData.value(SceneKeys::MoveArmorTo,          move.armorTo);
 				move.stepFrom         = moveData.value(SceneKeys::MoveStepFrom,         move.stepFrom);
+				move.minDistance      = moveData.value(SceneKeys::MoveMinDistance,      move.minDistance);
 				move.isPerilous       = moveData.value(SceneKeys::MoveIsPerilous,       move.isPerilous);
 				actions.attackMoves.push_back(move);
 			}
@@ -2964,6 +2971,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		meleeEnemy.guardSeconds          = meleeData.value(SceneKeys::GuardSeconds,          meleeEnemy.guardSeconds);
 		meleeEnemy.leapAttackDistance    = meleeData.value(SceneKeys::LeapAttackDistance,    meleeEnemy.leapAttackDistance);
 		meleeEnemy.minAttackDistance     = meleeData.value(SceneKeys::MinAttackDistance,     meleeEnemy.minAttackDistance);
+		meleeEnemy.attackCooldownMaxSeconds = meleeData.value(SceneKeys::AttackCooldownMaxSeconds, meleeEnemy.attackCooldownMaxSeconds);
+		meleeEnemy.makeRoomChance        = meleeData.value(SceneKeys::MakeRoomChance,        meleeEnemy.makeRoomChance);
 	}
 
 	if (entityJson.contains(SceneKeys::SpellCasterComponent))

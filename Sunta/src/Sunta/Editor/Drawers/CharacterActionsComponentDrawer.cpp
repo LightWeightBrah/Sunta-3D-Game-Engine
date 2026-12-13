@@ -136,6 +136,7 @@ bool DrawMoreAttacks(CharacterActionsComponent& actions, const std::map<std::str
 		edited |= ImGui::SliderFloat("Armor From", &move.armorFrom, -1.0f, 1.0f);
 		edited |= ImGui::SliderFloat("Armor To",   &move.armorTo,   -1.0f, 1.0f);
 		edited |= ImGui::SliderFloat("Step From",  &move.stepFrom,  -1.0f, 1.0f);
+		edited |= ImGui::SliderFloat("Min Distance", &move.minDistance, 0.0f, 10.0f);
 		edited |= ImGui::Checkbox("Perilous", &move.isPerilous);
 		if (ImGui::SmallButton("Remove Move"))
 		{

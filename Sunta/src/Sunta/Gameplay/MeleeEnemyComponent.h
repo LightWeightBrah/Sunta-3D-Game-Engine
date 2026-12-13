@@ -35,6 +35,15 @@ struct MeleeEnemyComponent
 	float heavyAttackChance     = 0.25f;
 	int   maxLightCombo         = 2;
 
+	// Above 'attackCooldownSeconds': every pause after an attack is drawn between the two, so its rhythm can't be
+	// counted (a giant stood exactly 1.84 s after every blow - the review of the enemies' round 4). 0: always the same
+	float attackCooldownMaxSeconds = 0.0f;
+
+	// Making room: a heavy blow chosen with the target closer than the blow wants (AttackMove::minDistance) is, with
+	// this chance (0..1), taken after a step back (its Backstep animation) instead of being swapped for light ones.
+	// 0: closer in it only ever swings its light blows
+	float makeRoomChance = 0.0f;
+
 	// The chance (0..1) that a combo of light attacks ends with a heavy one (a finisher the player has to read)
 	float finisherChance = 0.0f;
 
@@ -71,6 +80,8 @@ struct MeleeEnemyComponent
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, leapAttackDistance,    PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, minAttackDistance,     PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, attackCooldownSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, attackCooldownMaxSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, makeRoomChance,        PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, heavyAttackChance,     PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY(MeleeEnemyComponent, maxLightCombo, PropertyDataType::Int),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, finisherChance,        PropertyDataType::Float, 0.0f, 1.0f),

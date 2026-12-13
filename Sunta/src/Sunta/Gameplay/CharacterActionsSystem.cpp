@@ -560,6 +560,17 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	float ahead = step.x * scale * size;
 	if (ahead > 0.0f && isBlocked && !isRoll)
 		ahead = 0.0f;
+	// A blow that wants room (AttackMove::minDistance) and finds its locked-on target closer than that - the target
+	// walked in during the wind-up - turns its own step forward into one back, up to what it lacks: a giant's leap at a
+	// king who followed it in came down with its shoulders in his legs (the review of the enemies' round 4)
+	glm::vec3 targetPoint;
+	if (ahead > 0.0f && move && move->minDistance > 0.0f && FrameEntities && character.lockOn
+	    && LockOnSystem::TryGetTargetAimPoint(*FrameEntities, *character.lockOn, targetPoint))
+	{
+		const float lacks = move->minDistance - glm::length(KeepOnlyHorizontalPart(targetPoint - character.transform->position));
+		if (lacks > 0.0f)
+			ahead = -glm::min(ahead, lacks);
+	}
 	outVelocity = (forward * ahead + right * (step.y * scale * size)) / glm::max(stepSeconds, 1e-4f);
 
 	// A roll at a fighter slides past him instead of stopping dead or sinking into him (the third and fourth reviews of

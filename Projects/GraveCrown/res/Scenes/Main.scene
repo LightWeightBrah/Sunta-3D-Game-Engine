@@ -22695,7 +22695,7 @@
       "hit_from": 0.4,
       "hit_to": 0.6,
       "damage_multiplier": 1.8,
-      "step_stops_short_of": 0.36
+      "step_stops_short_of": 0.42
      }
     ]
    },
@@ -22958,7 +22958,7 @@
       "hit_from": 0.4,
       "hit_to": 0.6,
       "damage_multiplier": 1.8,
-      "step_stops_short_of": 0.36
+      "step_stops_short_of": 0.42
      }
     ]
    },
@@ -23221,7 +23221,7 @@
       "hit_from": 0.4,
       "hit_to": 0.6,
       "damage_multiplier": 1.8,
-      "step_stops_short_of": 0.36
+      "step_stops_short_of": 0.42
      }
     ]
    },
@@ -23439,7 +23439,7 @@
    },
    "character_actions": {
     "attack_step_speed": 0.0,
-    "backstep_animation": "",
+    "backstep_animation": "Backstep",
     "backstep_speed": 4.0,
     "blend_seconds": 0.13,
     "block_animation": "",
@@ -23480,9 +23480,10 @@
      },
      {
       "animation": "Attack_Light_2",
-      "hit_from": 0.45,
+      "hit_from": 0.42,
       "hit_to": 0.57,
-      "damage_multiplier": 1.1
+      "damage_multiplier": 1.1,
+      "min_distance": 1.95
      },
      {
       "animation": "Attack_Heavy",
@@ -23491,7 +23492,8 @@
       "damage_multiplier": 1.0,
       "armor_from": 0.08,
       "armor_to": 0.47,
-      "step_stops_short_of": 0.82
+      "step_stops_short_of": 0.82,
+      "min_distance": 2.0
      }
     ],
     "heavy_attacks_are_perilous": true,
@@ -23569,14 +23571,17 @@
     "is_lockable": true
    },
    "melee_enemy": {
-    "attack_cooldown_seconds": 1.8,
+    "attack_cooldown_seconds": 1.2,
     "attack_distance": 2.4,
     "give_up_distance": 26.0,
     "heavy_attack_chance": 0.35,
     "max_light_combo": 2,
     "recover_seconds": 0.0,
     "run_distance": 10.0,
-    "finisher_chance": 0.0
+    "finisher_chance": 0.0,
+    "attack_cooldown_max_seconds": 2.4,
+    "make_room_chance": 0.85,
+    "dodge_chance": 0.0
    },
    "model": {
     "is_visible": true,

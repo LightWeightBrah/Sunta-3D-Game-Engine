@@ -199,6 +199,24 @@ bool EnemyContext::IsAttackReady() const
 	return enemy->attackCooldownLeft <= 0.0f;
 }
 
+bool EnemyContext::IsHeavyAttackInRange() const
+{
+	const AttackMove* move = actions ? actions->FindMove(actions->heavyAttackAnimation) : nullptr;
+	return !move || move->minDistance <= 0.0f || GetDistanceToTarget() >= move->minDistance;
+}
+
+bool EnemyContext::IsNextLightAttackInRange() const
+{
+	if (!actions)
+		return true;
+	// (the second and third blows of a combo; a combo that starts over begins with the first)
+	const int nextStep = actions->currentAction == CharacterAction::LightAttack ? actions->lightAttackStep + 1 : 0;
+	const std::string& next = nextStep == 1 ? actions->lightAttack2Animation
+	                        : nextStep == 2 ? actions->lightAttack3Animation : actions->lightAttack1Animation;
+	const AttackMove* move = actions->FindMove(next);
+	return !move || move->minDistance <= 0.0f || GetDistanceToTarget() >= move->minDistance;
+}
+
 unsigned int EnemyContext::GetAttackNumber() const
 {
 	return actions ? actions->attackNumber : 0;

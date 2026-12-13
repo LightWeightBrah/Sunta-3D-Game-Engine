@@ -465,11 +465,18 @@ def obsidian_golem(builder, position, yaw):
         # down (its hips hit the ground at 0.44), and a hit in the air no longer snaps it to the ground (its armor from
         # the take-off to the crash); the crash's shockwave below is its real damage)
         "attack_moves": [{"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.52, "damage_multiplier": 1.0},
-                         {"animation": "Attack_Light_2", "hit_from": 0.45, "hit_to": 0.57, "damage_multiplier": 1.1},
+                         # (the review of round 3: the swipe hurt ~3 frames after the fist reached the king's waist)
+                         # (the review of round 4: swung from 1.76 m its head, shoulder and arm covered the king for
+                         # 0.35 s - from closer than 1.95 m the combo ends with the punch)
+                         {"animation": "Attack_Light_2", "hit_from": 0.42, "hit_to": 0.57, "damage_multiplier": 1.1,
+                          "min_distance": 1.95},
                          # (the review of round 2: its crouched landing ended ~0.1 m from the king - its leap's own
                          # step stops while less than 0.82 m lies between the boxes, ~2.1 m between the centres)
                          {"animation": "Attack_Heavy", "hit_from": 0.44, "hit_to": 0.52, "damage_multiplier": 1.0,
-                          "armor_from": 0.08, "armor_to": 0.47, "step_stops_short_of": 0.82}],
+                          "armor_from": 0.08, "armor_to": 0.47, "step_stops_short_of": 0.82,
+                          # (the review of round 3: started 1.76 m from the king it came down with its shoulders in his
+                          # legs - it leaps only from 2.0 m; closer it punches)
+                          "min_distance": 2.0}],
         "heavy_hit_from": 0.44, "heavy_hit_to": 0.52,
         "heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint",
         "light_attack_3_animation": "", "block_animation": "", "parry_animation": "", "roll_animation": "",
@@ -477,7 +484,9 @@ def obsidian_golem(builder, position, yaw):
         # 0.3 and 0.5 m now (characters_generator root_scale) and it steps in to 2.2 m between the centres, where its
         # punch and swipe reach the king and its crouched landing ends ~0.2 m before him)
         # (no step of its own besides its clips': the lunge makes up all the rest of the way)
-        "backstep_animation": "", "attack_reach": 2.2, "attack_lunge_speed": 3.0, "attack_step_speed": 0.0,
+        # (the review of round 4: a king at sword range never saw its leap - closer than the leap's 2.0 m it mostly
+        # takes one heavy step back first (Backstep, ~0.5 m of root motion, characters_generator) and then leaps)
+        "backstep_animation": "Backstep", "attack_reach": 2.2, "attack_lunge_speed": 3.0, "attack_step_speed": 0.0,
         "shockwave_radius": 1.6, "shockwave_damage": 45.0, "shockwave_distance": 1.2, "shockwave_effect": "Shockwave Burst",
         "shockwave_camera_shake": 0.6})
     # (the review of the enemies, 2026-12-13: its crouched idle and upright walk changed in a blink - a giant's weight
@@ -490,7 +499,13 @@ def obsidian_golem(builder, position, yaw):
                                   # (it has no steps aside - the mutant pack has none: it circles only briefly, 2026-12-04)
                                   # (the review of round 1: 0.4 s of a step aside, a frame of walking, then the Idle - a
                                   # stutter: it stands its ground, breathing, between its blows)
-                                  "attack_cooldown_seconds": 1.8, "recover_seconds": 0.0, "give_up_distance": 26.0})
+                                  # (the review of round 4: it stood exactly 1.84 s after every blow, a clockwork
+                                  # rhythm - its pauses drawn between 1.2 and 2.4 s; with the king inside its leap's
+                                  # reach, a leap it rolls is taken after a step back 85% of the time - ~30% of its
+                                  # attacks at sword range)
+                                  "attack_cooldown_seconds": 1.2, "attack_cooldown_max_seconds": 2.4,
+                                  "make_room_chance": 0.85, "dodge_chance": 0.0,
+                                  "recover_seconds": 0.0, "give_up_distance": 26.0})
     # (the same review: wider, so others keep off its arms and crouch)
     entity["box_collider"].update({"half_extents": [0.95, 1.6, 0.95], "local_offset": [0.0, 1.6, 0.0]})
     wave = copy.deepcopy(builder.source[builder.find_source("Shockwave Burst")])
@@ -582,7 +597,8 @@ def ash_wolf(builder, position, yaw, name="Ash Wolf"):
                     "attack_moves": [{"animation": "Attack_Light_1", "hit_from": 0.48, "hit_to": 0.72, "damage_multiplier": 1.0,
                                       "step_from": 0.42},
                                      {"animation": "Attack_Heavy", "hit_from": 0.4, "hit_to": 0.6, "damage_multiplier": 1.8,
-                                      "step_stops_short_of": 0.36}],
+                                      # (0.42: its quicker take-off after the held crouch overshot 0.36 to 1.37-1.41 m)
+                                      "step_stops_short_of": 0.42}],
                     "attack_reach": 1.62, "attack_lunge_speed": 7.0, "attack_step_speed": 0.0})
     entity["character_animation"].update({"idle_animation": "Idle", "walk_animation": "Walk", "run_animation": "Run",
                                           "walk_back_animation": "Walk", "strafe_left_animation": "Walk",
