@@ -255,6 +255,18 @@ public:
 			&& SpellSystem::HasSpellReady(context.GetEntityManager(), context.GetEntityID(), distance))
 			return Cast;
 
+		// Too close for its blows: it steps back, still facing the target, before it swings
+		if (settings.minAttackDistance > 0.0f && distance < settings.minAttackDistance && context.IsAttackReady())
+		{
+			glm::vec3 away = context.GetPosition() - context.GetTargetPosition();
+			away.y = 0.0f;
+			if (glm::length(away) > 1e-3f)
+			{
+				context.MoveTowards(context.GetPosition() + glm::normalize(away) * 2.0f, false);
+				return "";
+			}
+		}
+
 		// Once stopped it stands a moment before it walks again, unless the target is well away (at the edge of its
 		// reach it switched walk - stand - walk four times a second, the body bobbing between the two: the review of
 		// the moves in a fight, 2026-12-04)

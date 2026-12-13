@@ -424,9 +424,22 @@ def keyed_roll(armature, action, distance=2.4, side_angle=-45.0, reference="Idle
     held = (Matrix.Translation(Vector((0.38, 0.10, 1.04)))
             @ (blade0.rotation_difference(tucked) @ weapon0.to_quaternion()).to_matrix().to_4x4())
     in_hips = hips0.inverted() @ held @ hand_in_weapon
-    weight = hand_pinning.curve([(0.0, 0.0), (0.12, 1.0), (0.70, 1.0), (0.92, 0.0)])
-    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin(
-        "_R", lambda armature, progress: armature.matrix_world @ bones["Hips"].matrix @ in_hips, weight)])
+    # (rising, the sword comes from the flank back up into his guard as he stands it, carried along with the hips -
+    # let go of while he still crouched, the arm's guard leaned with the trunk and the blade lay on the ground before
+    # him: the review of the hand-keyed roll)
+    guard0 = armature.matrix_world @ bones["Hand_R"].matrix
+    into_guard = hand_pinning.curve([(0.0, 0.0), (0.60, 0.0), (0.88, 1.0), (1.0, 1.0)])
+
+    def sword_at(armature, progress):
+        hips = armature.matrix_world @ bones["Hips"].matrix
+        tucked_hand = hips @ in_hips
+        guard = Matrix.Translation(hips.translation - hips0.translation) @ guard0
+        share = into_guard(progress)
+        rotation = tucked_hand.to_quaternion().slerp(guard.to_quaternion(), share)
+        place = tucked_hand.translation.lerp(guard.translation, share)
+        return Matrix.Translation(place) @ rotation.to_matrix().to_4x4()
+    weight = hand_pinning.curve([(0.0, 0.0), (0.12, 1.0), (0.94, 1.0), (1.0, 0.0)])
+    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin("_R", sword_at, weight)])
 
     # the curled body on the ground: its lowest part touching it while it rolls, never under it; the hips moving
     # at most 0.05 m a frame (raised early rather than popped)
@@ -463,7 +476,588 @@ def keyed_roll(armature, action, distance=2.4, side_angle=-45.0, reference="Idle
     return {"frames": span + 1, "hips": hips_heights}
 
 
-PASSES = {"grounded": grounded, "keyed_roll": keyed_roll}
+# ========== A standing pose over the rest pose ==========
+
+KEEP_AS_THE_CLIP = ("Shoulder", "UpperArm", "LowerArm", "Hand", "Weapon", "Shield", "Staff", "Cape", "Cloth", "Loin",
+                    "Finger", "Thumb")
+
+
+def stand_upright(armature, action, feet_in=3.0, breath=1.2, sway=0.004, slide=0.0, shoulders_down=0.0,
+                  shoulders_forward=0.0):
+    """A guard standing at attention (the crypt's honour guard): the trunk, the head and the legs straight as the rest
+    pose stands (the clip's hunch and its wide fighting stance taken out), the feet drawn in 'feet_in' degrees at the
+    hips, a slow breath ('breath' degrees of the chest over the clip, the hips 'sway' m down and up). The arms stay as
+    the clip has them, to be pinned afterwards (the sword planted before him: clip_finish.guard_across). 'slide': m the
+    weapon slides down through the fist towards its point (the fist up at the pommel: an arm hanging from a soldier's
+    shoulder does not reach down to the grip's middle of a sword planted on the floor); 'shoulders_down' /
+    '_forward': degrees the collarbones drop and come forward (the hands reach the pommel in front of the armour)"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    names = [b.name for b in bones if not b.name.startswith(KEEP_AS_THE_CLIP)]
+    # (the body's own axes, in the armature's space: an enemy's armature need not face +Y)
+    to_armature = armature.matrix_world.to_3x3().inverted()
+    right = (armature.data.bones["Thigh_R"].head_local - armature.data.bones["Thigh_L"].head_local).normalized()
+    up = (to_armature @ Vector((0, 0, 1))).normalized()
+    right = (right - up * right.dot(up)).normalized()
+    forward = up.cross(right)
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        wave = math.sin(2.0 * math.pi * (frame - first) / span)
+        for name in names:
+            bone = bones[name]
+            bone.rotation_mode = "QUATERNION"
+            bone.matrix_basis = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        for side, sign in (("_L", -1.0), ("_R", 1.0)):
+            if "Thigh" + side in bones:
+                bone = bones["Thigh" + side]
+                head = bone.matrix.translation.copy()
+                turn = Quaternion(forward, math.radians(feet_in) * sign)
+                bone.matrix = Matrix.Translation(head) @ turn.to_matrix().to_4x4() @ Matrix.Translation(-head) @ bone.matrix
+                bpy.context.view_layer.update()
+            if "Foot" + side in bones:
+                # (the soles kept flat on the floor)
+                bone = bones["Foot" + side]
+                head = bone.matrix.translation.copy()
+                turn = Quaternion(forward, -math.radians(feet_in) * sign)
+                bone.matrix = Matrix.Translation(head) @ turn.to_matrix().to_4x4() @ Matrix.Translation(-head) @ bone.matrix
+                bpy.context.view_layer.update()
+        for side, sign in (("_L", -1.0), ("_R", 1.0)):
+            if "Shoulder" + side in bones and (shoulders_down or shoulders_forward):
+                bone = bones["Shoulder" + side]
+                head = bone.matrix.translation.copy()
+                turn = (Quaternion(up, math.radians(shoulders_forward) * sign)
+                        @ Quaternion(forward, math.radians(shoulders_down) * sign))
+                bone.matrix = Matrix.Translation(head) @ turn.to_matrix().to_4x4() @ Matrix.Translation(-head) @ bone.matrix
+                bpy.context.view_layer.update()
+        if "Chest" in bones:
+            bone = bones["Chest"]
+            head = bone.matrix.translation.copy()
+            turn = Quaternion(right, math.radians(breath * 0.5 * (1.0 + wave)) * -0.5)
+            bone.matrix = Matrix.Translation(head) @ turn.to_matrix().to_4x4() @ Matrix.Translation(-head) @ bone.matrix
+            bpy.context.view_layer.update()
+        hips = bones["Hips"]
+        lowered = hips.matrix.copy()
+        lowered.translation -= up * (sway * 0.5 * (1.0 - wave) / armature.matrix_world.to_scale().z)
+        hips.matrix = lowered
+        bpy.context.view_layer.update()
+        for name in names + [n for n in ("Shoulder_L", "Shoulder_R") if n in bones]:
+            bones[name].keyframe_insert("rotation_quaternion", frame=frame)
+            bones[name].keyframe_insert("location", frame=frame)
+    if slide and WEAPON_BONE in bones:
+        bone = bones[WEAPON_BONE]
+        scene.frame_set(first)
+        slid = bone.location.copy()
+        slid.y += slide / armature.matrix_world.to_scale().y
+        for frame in range(first, last + 1):
+            bone.location = slid
+            bone.keyframe_insert("location", frame=frame)
+    return {"frames": span + 1, "bones": len(names)}
+
+
+# ========== Touches on top of a clip: an arm turned, a recovery standing on its feet ==========
+
+
+def body_axes(armature):
+    """The body's right, forward and up in the world, from the rest pose's thighs"""
+    world = armature.matrix_world
+    right = world @ armature.data.bones["Thigh_R"].head_local - world @ armature.data.bones["Thigh_L"].head_local
+    right.z = 0.0
+    right.normalize()
+    up = Vector((0.0, 0.0, 1.0))
+    return right, up.cross(right), up
+
+
+def arm_turn(armature, action, bone="UpperArm_R", about="up", degrees=30.0, keys=((0.0, 1.0), (1.0, 1.0))):
+    """A bone (the arm, from the shoulder) turned on top of the clip by 'degrees' about the body's 'about' axis (up: +
+    swings it to the left, across the front; right: + raises what points forward), by 'keys' (progress, share): a cut
+    whose sweep went out to the side brought round in front of him, a blade at the shins lifted to the waist"""
+    right, forward, up = body_axes(armature)
+    axis = {"up": up, "right": right, "forward": forward}[about]
+    in_armature = tuple((armature.matrix_world.to_3x3().inverted() @ axis).normalized())
+    amount = hand_pinning.curve(list(keys))
+    hand_pinning.add_turn(armature, action, bone, in_armature, lambda progress: degrees * amount(progress))
+    return {"bone": bone, "about": about, "degrees": degrees}
+
+
+def stand_on_feet(armature, action, hips_most=0.06, keys=((0.0, 0.0), (0.3, 0.0), (0.42, 1.0), (1.0, 1.0)),
+                  reference="Idle"):
+    """A recovery that hopped (both feet in the air, the hips 0.27 m over the stance, the rear leg kicked up) kept on
+    its feet: by 'keys' (progress, share) the feet planted where the stance ('reference', its first frame) has them and
+    the hips no more than 'hips_most' m over the stance's - the knees bend, nothing leaves the ground"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    armature.animation_data.action = bpy.data.actions[reference]
+    scene.frame_set(int(bpy.data.actions[reference].frame_range[0]))
+    stance = {foot: (world @ bones[foot].matrix).copy() for _, foot in LEGS}
+    top = (world @ bones["Hips"].head).z + hips_most
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    share = hand_pinning.curve(list(keys))
+    highest = 0.0
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        z = (world @ bones["Hips"].head).z
+        over = max(0.0, z - top) * share((frame - first) / span)
+        highest = max(highest, z)
+        if over > 1e-4:
+            hips = bones["Hips"].matrix.copy()
+            hips.translation += world.to_3x3().inverted() @ Vector((0.0, 0.0, -over))
+            key_pose_bones(armature, {"Hips": hips}, frame)
+    keep_feet(armature, action, lambda foot, progress: stance[foot], share)
+    return {"hips_before": round(highest, 3), "hips_most": round(top, 3)}
+
+
+def slow_start(armature, action, until=0.12, seconds=0.18):
+    """The clip's first 'until' (its wind-up) played slower, 'seconds' longer (every curve resampled, the root's
+    too): a cut whose blade arrived 0.2 s after it began, with nothing to read before it, given its anticipation.
+    Apply it last: the other passes' keys are in the clip's progress before it"""
+    import clip_finish
+    first, last = (int(f) for f in action.frame_range)
+    span = last - first
+    head = until * span
+    extra = int(round(seconds * bpy.context.scene.render.fps))
+    stretched = head + extra
+
+    def old_time(frame):
+        t = frame - first
+        if t <= stretched:
+            # (eased in and out of the slow part: the speed changes over its length, not in one frame)
+            u = t / stretched
+            return first + head * (u * u * (3.0 - 2.0 * u) * 0.5 + u * 0.5)
+        return first + t - extra
+    for curve in clip_finish.channel_curves(action):
+        samples = [curve.evaluate(old_time(frame)) for frame in range(first, last + extra + 1)]
+        curve.keyframe_points.clear()
+        curve.keyframe_points.add(len(samples))
+        for i, value in enumerate(samples):
+            curve.keyframe_points[i].co = (first + i, value)
+            curve.keyframe_points[i].interpolation = "LINEAR"
+        curve.update()
+    action.frame_range = (first, last + extra)
+    return {"frames": span + extra + 1, "wind_up_frames": [round(head, 1), round(stretched, 1)]}
+
+
+def free_arm(armature, action, side="_L", drop=20.0, bend=30.0, fingers=0.6,
+             keys=((0.0, 0.0), (0.04, 0.0), (0.12, 1.0), (0.26, 1.0), (0.34, 0.0), (1.0, 0.0))):
+    """The free arm of a one-handed blow eased out of a stiff pose (the knight's heavy wind-up held it straight out at
+    the shoulder, the hand clawed - a T-pose for a quarter of a second): by 'keys' (progress, share) lowered 'drop'
+    degrees at the shoulder, the elbow bent 'bend' degrees more, the fingers 'fingers' of the way back to the rest
+    pose's open hand"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    to_armature = world.inverted()
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    share = hand_pinning.curve(list(keys))
+    _, forward, _ = body_axes(armature)
+    lowering = -1.0 if side == "_L" else 1.0
+    digits = [b.name for b in bones if b.name.startswith(("Finger", "Thumb")) and b.name.endswith(side)]
+
+    def turn(name, quaternion, frame):
+        matrix = world @ bones[name].matrix
+        head = matrix.translation.copy()
+        turned = Matrix.Translation(head) @ quaternion.to_matrix().to_4x4() @ Matrix.Translation(-head) @ matrix
+        key_pose_bones(armature, {name: to_armature @ turned}, frame)
+    for frame in range(first, last + 1):
+        amount = share((frame - first) / span)
+        if amount <= 1e-4:
+            continue
+        scene.frame_set(frame)
+        turn("UpperArm" + side, Quaternion(forward, math.radians(drop) * lowering * amount), frame)
+        upper = (world @ bones["LowerArm" + side].head) - (world @ bones["UpperArm" + side].head)
+        lower = (world @ bones["Hand" + side].head) - (world @ bones["LowerArm" + side].head)
+        hinge = upper.cross(lower)
+        if hinge.length > 1e-4:
+            turn("LowerArm" + side, Quaternion(hinge.normalized(), math.radians(bend) * amount), frame)
+        for name in digits:
+            bone = bones[name]
+            bone.rotation_mode = "QUATERNION"
+            bone.rotation_quaternion = bone.rotation_quaternion.slerp(Quaternion(), fingers * amount)
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+    return {"side": side, "fingers": len(digits)}
+
+
+def lunge_limit(armature, action, lowest=0.76, pitch_most=40.0, rear_most=0.45, reference="Idle"):
+    """A lunge kept a man's (the backhand cut, put on the ground, sank to a crouching animal's: the hips 0.32 m under
+    the stance, the trunk near flat, the rear foot 0.7 m back): the hips no lower than 'lowest' m, the trunk bent at
+    most 'pitch_most' degrees forward from upright (~45 counting its lean aside), the foot behind the hips at most 'rear_most' m behind them - the feet
+    on the floor where they were otherwise"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    to_armature = world.inverted()
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    right, forward, up = body_axes(armature)
+    trunk = [name for name in ("Spine_Low", "Spine02") + TRUNK[1:] if name in bones]
+    # (a foot near the floor put down on it, as the stance stands: grounded leaves them a few cm up)
+    armature.animation_data.action = bpy.data.actions[reference]
+    scene.frame_set(int(bpy.data.actions[reference].frame_range[0]))
+    soles = {foot: (world @ bones[foot].head).z for _, foot in LEGS}
+    armature.animation_data.action = action
+
+    def turn(name, quaternion, frame):
+        matrix = world @ bones[name].matrix
+        head = matrix.translation.copy()
+        turned = Matrix.Translation(head) @ quaternion.to_matrix().to_4x4() @ Matrix.Translation(-head) @ matrix
+        key_pose_bones(armature, {name: to_armature @ turned}, frame)
+    feet = {}
+    raised, unbent = 0.0, 0.0
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        # (the feet where the clip has them, before the hips go up)
+        feet[frame] = {foot: (world @ bones[foot].matrix).copy() for _, foot in LEGS}
+        z = (world @ bones["Hips"].head).z
+        if z < lowest:
+            hips = bones["Hips"].matrix.copy()
+            hips.translation += to_armature.to_3x3() @ Vector((0.0, 0.0, lowest - z))
+            key_pose_bones(armature, {"Hips": hips}, frame)
+            raised = max(raised, lowest - z)
+        along = world @ bones["Neck"].head - world @ bones[trunk[0]].head
+        pitch = math.degrees(math.atan2(along.dot(forward), along.dot(up)))
+        if pitch > pitch_most:
+            back = math.radians(pitch - pitch_most) / len(trunk)
+            for name in trunk:
+                turn(name, Quaternion(right, back), frame)
+            unbent = max(unbent, pitch - pitch_most)
+        hips = world @ bones["Hips"].head
+        for foot, matrix in feet[frame].items():
+            behind = (hips - matrix.translation).dot(forward)
+            if behind > rear_most:
+                matrix.translation += forward * (behind - rear_most)
+            above = matrix.translation.z - soles[foot]
+            if 0.0 < above < 0.08:
+                matrix.translation.z -= above * min(1.0, (0.08 - above) / 0.03)
+    keep_feet(armature, action, lambda foot, progress: feet[first + int(round(progress * span))][foot])
+    return {"hips_raised": round(raised, 3), "trunk_unbent": round(unbent, 1)}
+
+
+# ========== A walk re-strided: longer, even steps, the standing foot on the ground ==========
+
+
+def restride(armature, action, stride=1.3, bob=0.4, ground_below=0.06, reach=0.985, crouch=0.75):
+    """A walking loop (its last frame its first) made longer in its stride and even in its beat (the king's great
+    sword walk limped: one step 19 frames, the other 14, and the standing foot 2-4 cm up as the other landed - played
+    1.4 times as fast to keep up with his walk speed, it read as a skip): the two steps retimed to take as long each,
+    the feet's travel along the way he walks scaled by 'stride' (the standing foot slides back that much faster: the
+    clip moves him that much faster at the same beat), the standing foot pulled down onto the ground (any lower than
+    'ground_below' m above it), the hips' bob kept to 'bob' of the clip's and lowered wherever a leg would not reach
+    its foot ('reach' of the leg's length): 'crouch' of the most it needs all through, the rest where it needs"""
+    import clip_finish
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    period = last - first
+    toes = {side: next((b.name for b in bones if b.name.startswith("Toe") and b.name.endswith(side)), None)
+            for side in ("_L", "_R")}
+
+    def lows():
+        result = {}
+        for side in ("_L", "_R"):
+            heights = [(world @ bones["Foot" + side].head).z]
+            if toes[side]:
+                heights.append((world @ bones[toes[side]].head).z)
+            result[side] = min(heights)
+        return result
+
+    # 1. the beat: the frames where each foot comes down, the two steps given as long each
+    planted = []
+    for frame in range(first, last):
+        scene.frame_set(frame)
+        low = lows()
+        planted.append("_L" if low["_L"] <= low["_R"] else "_R")
+    lands = [first + i for i in range(period) if planted[i] != planted[i - 1]]
+    retimed = None
+    if len(lands) == 2:
+        one, two = lands
+        steps = (two - one, period - (two - one))
+
+        def old_time(frame):
+            t = (frame - one) % period
+            half = period / 2.0
+            if t < half:
+                return one + t / half * steps[0]
+            return two + (t - half) / half * steps[1]
+        curves = clip_finish.channel_curves(action)
+        values = {curve: [curve.evaluate(first + (old_time(frame) - first) % period) for frame in range(first, last + 1)]
+                  for curve in curves}
+        for curve, samples in values.items():
+            curve.keyframe_points.clear()
+            curve.keyframe_points.add(len(samples))
+            for i, value in enumerate(samples):
+                curve.keyframe_points[i].co = (first + i, value)
+                curve.keyframe_points[i].interpolation = "LINEAR"
+            curve.update()
+        retimed = steps
+
+    # 2. the way he walks: against the standing foot's slide
+    feet = {}
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        feet[frame] = {side: (world @ bones["Foot" + side].matrix).copy() for side in ("_L", "_R")}
+        feet[frame]["low"] = lows()
+        feet[frame]["hips"] = (world @ bones["Hips"].head).copy()
+    slide = Vector((0.0, 0.0, 0.0))
+    for frame in range(first, last):
+        side = "_L" if feet[frame]["low"]["_L"] <= feet[frame]["low"]["_R"] else "_R"
+        slide += feet[frame + 1][side].translation - feet[frame][side].translation
+    slide.z = 0.0
+    way = -slide.normalized()
+    ground = min(min(feet[f]["low"].values()) for f in feet)
+
+    # 3. the hips: the bob kept to 'bob', lower where the longer stride needs it
+    thigh = (armature.data.bones["Thigh_L"].head_local - armature.data.bones["Shin_L"].head_local).length
+    shin = (armature.data.bones["Shin_L"].head_local - armature.data.bones["Foot_L"].head_local).length
+    leg = (thigh + shin) * world.to_scale().z * reach
+    mean = sum(feet[f]["hips"].z for f in feet) / len(feet)
+    targets = {}
+    wanted = []
+    for frame in range(first, last + 1):
+        hips = feet[frame]["hips"]
+        drop = (mean + (hips.z - mean) * bob) - hips.z
+        targets[frame] = {}
+        lower = 0.0
+        for side in ("_L", "_R"):
+            matrix = feet[frame][side].copy()
+            offset = matrix.translation - hips
+            along = way * offset.dot(way)
+            matrix.translation += along * (stride - 1.0)
+            lift = feet[frame]["low"][side] - ground
+            if lift < ground_below:
+                share = min(1.0, max(0.0, (ground_below - lift) / 0.02))
+                other = "_R" if side == "_L" else "_L"
+                if feet[frame]["low"][side] <= feet[frame]["low"][other]:
+                    matrix.translation.z -= lift * share
+            targets[frame][side] = matrix
+            scene.frame_set(frame)
+            joint = world @ bones["Thigh" + side].head
+            joint.z += drop
+            flat = (matrix.translation - joint)
+            level = Vector((flat.x, flat.y, 0.0)).length
+            if level < leg:
+                highest = matrix.translation.z + (leg * leg - level * level) ** 0.5
+                lower = max(lower, joint.z - highest)
+        wanted.append((drop, lower))
+    # (most of the lowering the longest step needs kept all through - knees bent under the armour's weight - and
+    # only the rest with the step: lowered only where it needs, the hips bobbed 14 cm)
+    most = max(lower for _, lower in wanted)
+    wanted = [drop - (crouch * most + (1.0 - crouch) * lower) for drop, lower in wanted]
+    for frame, by in zip(range(first, last + 1), wanted):
+        scene.frame_set(frame)
+        hips = bones["Hips"].matrix.copy()
+        hips.translation += world.inverted().to_3x3() @ Vector((0.0, 0.0, by))
+        key_pose_bones(armature, {"Hips": hips}, frame)
+    keep_feet(armature, action, lambda foot, progress: targets[first + int(round(progress * period))][foot[-2:]])
+    return {"frames": period + 1, "steps": retimed, "way": [round(v, 2) for v in way],
+            "hips_drop": [round(min(wanted), 3), round(max(wanted), 3)]}
+
+
+# ========== Beaten: down on one knee on the planted sword, then over onto the floor ==========
+
+
+def hold_last_pose(action, seconds):
+    """The action's last pose held for 'seconds' more (every curve keyed on, flat)"""
+    import clip_finish
+    first, last = (int(f) for f in action.frame_range)
+    extra = int(round(seconds * bpy.context.scene.render.fps))
+    for curve in clip_finish.channel_curves(action):
+        value = curve.evaluate(last)
+        for frame in range(last + 1, last + extra + 1):
+            curve.keyframe_points.insert(frame, value, options={"FAST"}).interpolation = "LINEAR"
+        curve.update()
+    action.frame_range = (first, last + extra)
+    return extra
+
+
+def defeat_kneel(armature, action, part="kneel", hold=0.55, bow=12.0, head_bow=34.0, front_ahead=0.55,
+                 front_aside=0.24, grip_ahead=0.62, grip_aside=0.0, lean=14.0, reach=1.64, sunk=0.14, breath=1.6,
+                 body_keys=((0.0, 0.0), (0.22, 0.0), (0.58, 1.0), (1.0, 1.0)),
+                 sword_keys=((0.0, 0.0), (0.18, 0.0), (0.60, 1.0), (1.0, 1.0)),
+                 fall_body_keys=((0.0, 1.0), (0.30, 0.0), (1.0, 0.0)),
+                 fall_sword_keys=((0.0, 1.0), (0.26, 1.0), (0.46, 0.0), (1.0, 0.0))):
+    """A beaten great-sword fighter (the chain warden's defeat), over motion capture of a two-handed sword death
+    (Mixamo: down onto both knees, then over onto the face). part "kneel" (the death's first part, down to the knees):
+    the last pose held 'hold' s with a slow heavy breath; on the way down the trunk comes upright ('bow' degrees
+    forward), the head bowed ('head_bow'), the left foot set on the floor before him ('front_ahead' / '_aside' m: down
+    on one knee, the right), the great sword turned point first down and planted before him, the tip 'sunk' m in the
+    floor, 'lean' degrees off upright with the hilt toward him ('grip_ahead' m before the hips; 'reach': m from the
+    weapon bone - the right fist - to the tip); the left fist joins on the grip afterwards (hold_with_both_hands).
+    part "fall" (the rest of the same death, starting where the kneel ends): the same pose to start with, the front
+    foot drawn back and the trunk let go as he tips over, the sword tipping over its point - the tip sliding forward,
+    the hilt down toward him - until the motion capture's own hands take it down onto the floor with him"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    to_armature = world.inverted()
+    armature.animation_data.action = action
+    held = hold_last_pose(action, hold) if part == "kneel" and hold else 0
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    hold_from = last - held
+    up = Vector((0.0, 0.0, 1.0))
+    right = world @ armature.data.bones["Thigh_R"].head_local - world @ armature.data.bones["Thigh_L"].head_local
+    right.z = 0.0
+    right.normalize()
+    forward = up.cross(right)
+    kneel = part == "kneel"
+    body = hand_pinning.curve(list(body_keys if kneel else fall_body_keys))
+
+    def rotate(name, quaternion, frame):
+        matrix = world @ bones[name].matrix
+        head = matrix.translation.copy()
+        turned = Matrix.Translation(head) @ quaternion.to_matrix().to_4x4() @ Matrix.Translation(-head) @ matrix
+        key_pose_bones(armature, {name: to_armature @ turned}, frame)
+
+    # 1. the trunk upright over the knees, bowed a little, the head hung; a heavy breath while he kneels
+    bowed = (up * math.cos(math.radians(bow)) + forward * math.sin(math.radians(bow))).normalized()
+    # (the generated rigs name the lowest spine joint otherwise)
+    trunk = [name for name in ("Spine_Low", "Spine02") + TRUNK[1:] if name in bones]
+    for frame in range(first, last + 1):
+        progress = (frame - first) / span
+        share = body(progress)
+        scene.frame_set(frame)
+        # (the hips turned back square to where he faces: the capture turns him a third round to his right as he sinks)
+        across = world @ bones["Thigh_R"].head - world @ bones["Thigh_L"].head
+        across.z = 0.0
+        yaw = math.atan2(across.cross(right).z, across.dot(right))
+        rotate("Hips", Quaternion(up, yaw * share), frame)
+        base = world @ bones[trunk[0]].head
+        along = (world @ bones["Neck"].head - base).normalized()
+        straighten = Quaternion().slerp(along.rotation_difference(bowed), share)
+        for name in trunk:
+            rotate(name, Quaternion().slerp(straighten, 1.0 / len(trunk)), frame)
+        if kneel and held and frame > hold_from:
+            wave = math.sin(math.pi * (frame - hold_from) / held)
+            rotate("Chest", Quaternion(right, math.radians(breath) * wave), frame)
+        for name in ("Neck", "Head"):
+            rotate(name, Quaternion(right, -math.radians(head_bow) * 0.5 * share), frame)
+
+    # 2. the left foot planted before him (down on the right knee), the right leg as the motion capture kneels
+    # (the foot as the rest pose stands it: the same in both parts, so the fall starts where the kneel ends)
+    sole = world @ armature.data.bones["Foot_L"].matrix_local
+    clip_feet = {}
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        clip_feet[frame] = {foot: (world @ bones[foot].matrix).copy() for _, foot in LEGS}
+
+    def foot_at(foot, progress):
+        frame = first + int(round(progress * span))
+        if foot != "Foot_L":
+            return clip_feet[frame][foot]
+        hips = world @ bones["Hips"].head
+        place = Vector((hips.x, hips.y, sole.translation.z)) + forward * front_ahead - right * front_aside
+        return Matrix.Translation(place) @ sole.to_quaternion().to_matrix().to_4x4()
+    keep_feet(armature, action, foot_at, body)
+
+    # 3. the sword: point first down, planted before him (where the kneel ends), the right fist on its grip
+    scene.frame_set(last if kneel else first)
+    weapon_end = world @ bones[WEAPON_BONE].matrix
+    hand_in_weapon = weapon_end.inverted() @ (world @ bones["Hand_R"].matrix)
+    hips = world @ bones["Hips"].head
+    down = (-up * math.cos(math.radians(lean)) + forward * math.sin(math.radians(lean))).normalized()
+    grip = Vector((hips.x, hips.y, 0.0)) + forward * grip_ahead + right * grip_aside
+    grip.z = reach * math.cos(math.radians(lean)) - sunk
+    tip = grip + down * reach
+
+    def tipped_over(rotation, blade, toward):
+        """The rotation turned so the blade goes from 'blade' to 'toward' by way of pointing ahead (never back
+        through the body)"""
+        axis = blade.cross(forward)
+        axis = axis.normalized() if axis.length > 1e-4 else right.copy()
+        turned = Quaternion(axis, blade.angle(forward) + forward.angle(toward)) @ rotation
+        return (turned @ Vector((0, 1, 0))).rotation_difference(toward) @ turned
+    blade_end = weapon_end.to_quaternion() @ Vector((0, 1, 0))
+    planted = tipped_over(weapon_end.to_quaternion(), blade_end, down)
+
+    if kneel:
+        sword = hand_pinning.curve(list(sword_keys))
+
+        def target(armature, progress):
+            weapon = world @ bones[WEAPON_BONE].matrix
+            rotation = weapon.to_quaternion()
+            blade = rotation @ Vector((0, 1, 0))
+            share = sword(progress)
+            turned = tipped_over(rotation, blade, down)
+            # (part of the way: the same turn, scaled - the blade swings forward and down, not round the back)
+            rotation = Quaternion().slerp(turned @ rotation.inverted(), share) @ rotation
+            place = weapon.translation.lerp(grip, share)
+            return Matrix.Translation(place) @ rotation.to_matrix().to_4x4() @ hand_in_weapon
+        weight = lambda progress: 1.0
+    else:
+        tilt = hand_pinning.curve([(0.0, lean), (0.30, 68.0), (1.0, 68.0)])
+        slide = hand_pinning.curve([(0.0, 0.0), (0.30, 0.75), (1.0, 0.75)])
+        axis = down.cross(forward).normalized()
+
+        def target(armature, progress):
+            angle = tilt(progress)
+            rotation = Quaternion(axis, math.radians(angle - lean)) @ planted
+            blade = rotation @ Vector((0, 1, 0))
+            place = tip + forward * slide(progress) - blade * reach
+            return Matrix.Translation(place) @ rotation.to_matrix().to_4x4() @ hand_in_weapon
+        weight = hand_pinning.curve(list(fall_sword_keys))
+    # (the fist free to turn round the grip, the arm reaching it with the straightest wrist: the sword turned point
+    # down as the fist held it pointing up bent the wrist 150 degrees back)
+    weapon_in_hand = hand_in_weapon.inverted()
+    free_turn = ((weapon_in_hand.to_quaternion() @ Vector((0, 1, 0))).normalized(), weapon_in_hand.translation.copy())
+    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin("_R", target, weight, free_turn=free_turn)])
+    scene.frame_set(last if kneel else first)
+    weapon = world @ bones[WEAPON_BONE].matrix
+    return {"frames": span + 1, "held": held, "grip": [round(v, 2) for v in weapon.translation],
+            "tip": [round(v, 2) for v in weapon @ Vector((0.0, reach, 0.0))]}
+
+
+def mirror_blade(armature, action, source, bone=WEAPON_BONE):
+    """A two-handed cut mirrored from another (clip_finish.mirror) holds the blade as the mirrored left fist turns it -
+    pointing down and back (the warden's mirrored sweep, 2026-12-13): the weapon hand pinned each frame so the blade
+    is where the source's blade is, mirrored across the body's middle (its edge flipped; the blade is symmetric)"""
+    scene = bpy.context.scene
+    world = armature.matrix_world
+    flip = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))
+    reference = bpy.data.actions[source]
+    first, last = (int(f) for f in reference.frame_range)
+    armature.animation_data.action = reference
+    scene.frame_set(first)
+    bones = armature.pose.bones
+    hand_in_weapon = (world @ bones[bone].matrix).inverted() @ (world @ bones["Hand_R"].matrix)
+    blades = []
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        local = world.inverted() @ (world @ bones[bone].matrix)
+        blades.append(world @ flip @ local @ flip)
+    span = max(len(blades) - 1, 1)
+
+    def target(armature, progress):
+        at = progress * span
+        low = min(int(at), span)
+        high = min(low + 1, span)
+        share = at - low
+        a, b = blades[low], blades[high]
+        turn = a.to_quaternion().slerp(b.to_quaternion(), share)
+        matrix = Matrix.Translation(a.translation.lerp(b.translation, share)) @ turn.to_matrix().to_4x4()
+        return matrix @ hand_in_weapon
+    # (the fist free to turn round the grip: held as the source's right fist holds it, the mirrored arm bent the wrist
+    # 159 degrees)
+    weapon_in_hand = hand_in_weapon.inverted()
+    free_turn = ((weapon_in_hand.to_quaternion() @ Vector((0, 1, 0))).normalized(), weapon_in_hand.translation.copy())
+    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin("_R", target, free_turn=free_turn)])
+    return {"source": source, "frames": len(blades)}
+
+
+PASSES = {"grounded": grounded, "keyed_roll": keyed_roll, "stand_upright": stand_upright, "defeat_kneel": defeat_kneel,
+          "restride": restride, "arm_turn": arm_turn, "stand_on_feet": stand_on_feet,
+          "slow_start": slow_start, "free_arm": free_arm, "lunge_limit": lunge_limit,
+          "mirror_blade": mirror_blade}
 
 
 def apply(armature, action, blow, **settings):

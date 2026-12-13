@@ -69,6 +69,12 @@ namespace Sunta
 	    float                  blendTime         = 0.0f;
 	    float                  blendDuration     = 0.0f;
 	    bool                   isPreviousLooping = true;
+	    // A fade asked for while another one is still going fades from the pose as it stood then (frozen), not from the
+	    // half-faded-in animation alone: Walk -> Idle for one frame -> a blow dropped the knights' hips 10 cm in a frame
+	    // (the review of the knights' blows). 'blendedLocals' keeps each node's blended local pose of the last frame
+	    std::vector<glm::mat4> blendedLocals;
+	    std::vector<glm::mat4> frozenLocals;
+	    bool                   isFadingFromFrozen = false;
 
 	    // A layer over the main animation: from 'layerRootNode' up (e.g. the spine, the arms and what they hold) the bones
 	    // follow 'layerAnimation' instead, faded in and out with 'layerWeight' (the legs keep walking while the arms block)

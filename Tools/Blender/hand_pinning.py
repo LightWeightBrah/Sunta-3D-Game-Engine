@@ -282,7 +282,8 @@ def straighten_wrist(armature, actions, side, most_degrees):
             key_rotations(armature, {hand_name: turn @ hand.to_quaternion()}, frame)
 
 
-def left_fist_on_haft(armature, item_bone, left_grip, haft_at_rest, right_fist_at_rest, spacing, reference_action, reference_frame=0):
+def left_fist_on_haft(armature, item_bone, left_grip, haft_at_rest, right_fist_at_rest, spacing, reference_action, reference_frame=0,
+                      toward_top=None):
     """Where the left hand holds a two-handed weapon, relative to the weapon's bone: the middle of the left fist on the
     haft's line 'spacing' from the right fist, on the side where the reference pose has the left hand (motion capture of
     a great sword holds it below the right one, at the pommel: put above, the arm reached up the haft into the body),
@@ -303,6 +304,11 @@ def left_fist_on_haft(armature, item_bone, left_grip, haft_at_rest, right_fist_a
     item = world_matrix(armature, item_bone)
     reference_left = world_matrix(armature, "Hand_L") @ center_in_hand
     side = 1.0 if (reference_left - item @ right_in_item).dot(item.to_quaternion() @ haft_in_item) >= 0.0 else -1.0
+    if toward_top is not None:
+        # (given: the side of the right fist that is higher in the reference pose - a sword planted point down, the
+        # left fist over the right one on the pommel)
+        higher = 1.0 if (item.to_quaternion() @ haft_in_item).z >= 0.0 else -1.0
+        side = higher if toward_top else -higher
     point_in_item = right_in_item + haft_in_item * spacing * side
     reference_rotation = world_matrix(armature, "Hand_L").to_quaternion()
     haft = item.to_quaternion() @ haft_in_item
@@ -315,13 +321,14 @@ def left_fist_on_haft(armature, item_bone, left_grip, haft_at_rest, right_fist_a
 
 
 def hold_with_both_hands(armature, item_bone, actions, left_grip, haft_at_rest, right_fist_at_rest, spacing, reference_action="Idle",
-                         aimed_actions=()):
+                         aimed_actions=(), toward_top=None):
     """Every action keeps the left fist on the haft of the two-handed weapon in the right hand (see left_fist_on_haft;
     a motion made for a sword, or by Text to Motion, would let it wander off the haft). In 'aimed_actions' (names:
     motions made by Text to Motion, whose right hand turns as if it held nothing) the haft first points at the clip's
     left hand. Motion capture keeps the weapon as its right hand holds it: aimed there too, idle, walk and run would
     each hold it differently and the weapon would jump whenever one changes into another"""
-    relative = left_fist_on_haft(armature, item_bone, left_grip, haft_at_rest, right_fist_at_rest, spacing, bpy.data.actions[reference_action])
+    relative = left_fist_on_haft(armature, item_bone, left_grip, haft_at_rest, right_fist_at_rest, spacing, bpy.data.actions[reference_action],
+                                 toward_top=toward_top)
     item_rest = rest_world_matrix(armature, item_bone)
     haft_in_item = item_rest.to_quaternion().inverted() @ haft_at_rest.normalized()
     center_in_hand = rest_world_matrix(armature, "Hand_L").inverted() @ left_grip.center

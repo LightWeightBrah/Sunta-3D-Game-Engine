@@ -4,6 +4,7 @@
 
 #include <glm/glm.hpp>
 
+#include "CharacterActionsComponent.h"
 #include "EntityName.h"
 #include "GameplayMath.h"
 #include "LockOnSystem.h"
@@ -163,13 +164,20 @@ float GetTurnShare(unsigned int entityID)
 	return glm::mix(ReleaseTurnShare, 1.0f, eased * eased);
 }
 
+// Degrees a second per degree still to turn near the end of a turn, and the slowest it gets
+constexpr float TurnSettleRate     = 10.0f;
+constexpr float SlowestSettleSpeed = 90.0f;
+
 void TurnTowards(TransformComponent& transform, const CharacterControllerComponent& controller, const glm::vec3& direction, float deltaTime)
 {
 	const float currentYaw = transform.rotation.y;
 	const float wantedYaw  = GetYawToFace(direction) + controller.facingOffsetDegrees;
 
 	const float yawLeftToTurn = WrapDegrees(wantedYaw - currentYaw);
-	const float maxTurn       = controller.turnSpeed * deltaTime;
+	// The last degrees are turned more slowly, so a turn settles instead of stopping dead at full speed (the review of
+	// the king turning back to his foe after a roll: 23 degrees in the last frame, then none)
+	const float settleSpeed   = glm::max(std::abs(yawLeftToTurn) * TurnSettleRate, SlowestSettleSpeed);
+	const float maxTurn       = glm::min(controller.turnSpeed, settleSpeed) * deltaTime;
 	const float turn          = glm::clamp(yawLeftToTurn, -maxTurn, maxTurn);
 
 	transform.rotation = glm::vec3(0.0f, WrapDegrees(currentYaw + turn), 0.0f);
@@ -294,6 +302,71 @@ bool TryFindCharacterBelow(EntityManager& entityManager, unsigned int entityID, 
 	return false;
 }
 
+// A character walking at a fighter stops short of him (as the blows do) instead of pushing his body into the other's
+// armour: the part of the walk into him fades out over the last bit of the gap, the part round him stays (the review of
+// the king's walk: locked on with W held he sank to 0.65 m between centres)
+constexpr float WalkStopsShortOf = 0.45f;
+constexpr float WalkSlowsFrom    = 0.4f;
+
+// Locked on he stops there (he walks AT the foe); walking freely the part into him is turned round his side instead, so a
+// walk past a foe flows round his body (the sixth review: with only the sideways part kept he stalled beside a knight on
+// his path, treading on the spot)
+void KeepOffFighters(EntityManager& entityManager, unsigned int entityID, const TransformComponent& transform, PhysicsBodyComponent& body,
+	bool goesRound)
+{
+	const BoxColliderComponent* ownBox = entityManager.GetComponent<BoxColliderComponent>(entityID);
+	if (!ownBox || ownBox->isTrigger)
+		return;
+	const float ownRadius = glm::max(ownBox->halfExtents.x * transform.scale.x, ownBox->halfExtents.z * transform.scale.z);
+	const float speedAsked = glm::length(glm::vec2(body.velocity.x, body.velocity.z));
+
+	for (CharacterActionsComponent& other : entityManager.GetAllComponents<CharacterActionsComponent>())
+	{
+		const unsigned int otherID = entityManager.GetEntityIDForComponent(other);
+		if (otherID == entityID)
+			continue;
+		const BoxColliderComponent* box       = entityManager.GetComponent<BoxColliderComponent>(otherID);
+		const TransformComponent*   otherSpot = entityManager.GetComponent<TransformComponent>(otherID);
+		if (!box || !otherSpot || box->isTrigger)
+			continue;
+
+		const glm::vec3 toOther = KeepOnlyHorizontalPart(otherSpot->position - transform.position);
+		const float distance = glm::length(toOther);
+		if (distance < 1e-3f)
+			continue;
+		const float radii = ownRadius + glm::max(box->halfExtents.x * otherSpot->scale.x, box->halfExtents.z * otherSpot->scale.z);
+		const float gap   = distance - radii;
+		if (gap > WalkStopsShortOf + WalkSlowsFrom)
+			continue;
+
+		const glm::vec3 way = toOther / distance;
+		const float into = glm::dot(glm::vec3(body.velocity.x, 0.0f, body.velocity.z), way);
+		if (into <= 0.0f)
+			continue;
+		const float share = 1.0f - glm::smoothstep(WalkStopsShortOf, WalkStopsShortOf + WalkSlowsFrom, gap);
+		glm::vec3 change = -way * (into * share);
+		if (goesRound)
+		{
+			// Round the side he is already heading for (head-on: his right)
+			glm::vec3 aside = glm::cross(way, WorldUp);
+			const glm::vec3 flat(body.velocity.x, 0.0f, body.velocity.z);
+			if (glm::dot(flat, aside) < -0.05f * glm::length(flat))
+				aside = -aside;
+			change += aside * (into * share);
+		}
+		body.velocity.x += change.x;
+		body.velocity.z += change.z;
+	}
+
+	// Turned round a fighter he goes no faster than he was asked to (the seventh review: +37% while stepping aside)
+	const float speedNow = glm::length(glm::vec2(body.velocity.x, body.velocity.z));
+	if (speedNow > speedAsked && speedNow > 1e-4f)
+	{
+		body.velocity.x *= speedAsked / speedNow;
+		body.velocity.z *= speedAsked / speedNow;
+	}
+}
+
 void SlideOffCharacters(EntityManager& entityManager, unsigned int entityID, TransformComponent& transform, float deltaTime)
 {
 	glm::vec3 wayOff;
@@ -351,6 +424,10 @@ void CharacterControllerSystem::Update(EntityManager& entityManager, float delta
 			since->second += deltaTime;
 
 		MoveBody(*body, controller, deltaTime);
+		// (the enemies too: knights fighting each other closed to 1.1 m and their bodies and capes passed into each other)
+		glm::vec3 lockedPoint;
+		KeepOffFighters(entityManager, entityID, *transform, *body,
+			controller.isPlayerControlled && !TryGetPointToFace(entityManager, entityID, controller, lockedPoint));
 
 		const float turnSeconds = deltaTime * GetTurnShare(entityID);
 		glm::vec3 pointToFace;
@@ -359,6 +436,12 @@ void CharacterControllerSystem::Update(EntityManager& entityManager, float delta
 		else
 			TurnTowardsMoveDirection(*transform, controller, turnSeconds);
 	}
+}
+
+bool CharacterControllerSystem::TryGetLockedPoint(EntityManager& entityManager, unsigned int entityID, glm::vec3& outPoint)
+{
+	const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(entityID);
+	return controller && TryGetPointToFace(entityManager, entityID, *controller, outPoint);
 }
 
 bool CharacterControllerSystem::IsFacingLockedTarget(EntityManager& entityManager, unsigned int entityID)

@@ -100,7 +100,8 @@ STAFF_HITBOX = {"local_offset": [0.0, 0.54, 0.0], "half_extents": [0.16, 0.54, 0
 # (the gods' cultist's own clips, 2026-11-27: sweeps strike at 0.52-0.71, the slam at 0.25-0.45)
 CULTIST_WINDOWS = {"light_hit_from": 0.5, "light_hit_to": 0.72, "heavy_hit_from": 0.24, "heavy_hit_to": 0.46}
 # (2026-12-04: the third blow the two-handed spell thrown forward, the slam an area spell)
-CULTIST_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.5, "hit_to": 0.72, "damage_multiplier": 1.0},
+# (2026-12-13: the first blow a palm thrust - the palm out at 0.38-0.58)
+CULTIST_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.58, "damage_multiplier": 1.0},
                  {"animation": "Attack_Light_2", "hit_from": 0.22, "hit_to": 0.46, "damage_multiplier": 1.0},
                  {"animation": "Attack_Light_3", "hit_from": 0.1, "hit_to": 0.24, "damage_multiplier": 1.1},
                  {"animation": "Attack_Heavy", "hit_from": 0.48, "hit_to": 0.63, "damage_multiplier": 1.0}]
@@ -109,8 +110,12 @@ HOLLOW_WINDOWS = {"light_hit_from": 0.33, "light_hit_to": 0.56, "heavy_hit_from"
 # (2026-12-04: Mesh2Motion's one-handed sword cuts and thrust, the third a lunging cut - STRIKE lines of
 # characters_generator.py, narrowed to the cut seen in the frames: the measure caught the wind-up and the follow-through)
 # (the cuts are played on into their recoveries: the cut is the first third of each clip)
-HOLLOW_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.2, "hit_to": 0.33, "damage_multiplier": 1.0},
-                {"animation": "Attack_Light_2", "hit_from": 0.18, "hit_to": 0.33, "damage_multiplier": 1.0},
+# (2026-12-12: the light cut's sweep, brought round in front of the knight, flies at 0.12-0.21 - the old window
+# 0.2-0.33 caught the blade already raised over the head, and the cut missed; its wind-up then slowed by 0.18 s, the
+# sweep at 0.21-0.30. The backhand cut sweeps across his front at 0.11-0.21: its window 0.18-0.33 caught only the
+# blade held out to his right after it, and it missed 8 times in 8)
+HOLLOW_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.2, "hit_to": 0.32, "damage_multiplier": 1.0},
+                {"animation": "Attack_Light_2", "hit_from": 0.11, "hit_to": 0.23, "damage_multiplier": 1.0},
                 {"animation": "Attack_Light_3", "hit_from": 0.25, "hit_to": 0.5, "damage_multiplier": 1.1},
                 {"animation": "Attack_Heavy", "hit_from": 0.22, "hit_to": 0.36, "damage_multiplier": 1.0}]
 
@@ -429,7 +434,9 @@ def hollow_knight(builder, position, yaw, name="Hollow Knight"):
     entity["character_animation"].update({"walk_animation_speed": 1.44, "run_animation_speed": 3.14})
     entity["character_controller"].update({"walk_speed": 1.55, "run_speed": 3.5})
     # A Sekiro swordsman: it guards about one blow in three and answers at once; blocked blows wear its posture down
-    entity["melee_enemy"].update({"guard_chance": 0.35, "guard_seconds": 0.8})
+    # (1.45 m: from 2.0 m his heavy lunge - a 0.04 m step - fell 0.4 m short of the king; his blows reach ~1.35 m from
+    # his centre. Two light cuts: the third circles over his head and lands at head height - the reviews of his blows)
+    entity["melee_enemy"].update({"guard_chance": 0.35, "guard_seconds": 0.8, "attack_distance": 1.45, "max_light_combo": 2})
     unseen_guard(builder, index, name)
     entity["health"]["hit_effect"] = "Hit Sparks"  # (hollow armor: metal sparks, no blood)
     entity["box_collider"].update({"half_extents": [0.32, 0.97, 0.32], "local_offset": [0.0, 0.97, 0.0]})
@@ -451,13 +458,17 @@ def obsidian_golem(builder, position, yaw):
     entity["model"]["emissive_strength"] = 2.2
     entity["character_actions"].update({
         # (STRIKE lines after the punches were unspun, 2026-12-04)
-        "attack_moves": [{"animation": "Attack_Light_1", "hit_from": 0.17, "hit_to": 0.35, "damage_multiplier": 1.0},
-                         {"animation": "Attack_Light_2", "hit_from": 0.41, "hit_to": 0.53, "damage_multiplier": 1.1},
-                         {"animation": "Attack_Heavy", "hit_from": 0.33, "hit_to": 0.47, "damage_multiplier": 1.0}],
+        # (the review of the enemies, 2026-12-13: the punch chambered longer - its fist across the chest at 0.38-0.52;
+        # the swipe is the left arm's, across the front at 0.45-0.57; the leap's fists come down at 0.40-0.52)
+        "attack_moves": [{"animation": "Attack_Light_1", "hit_from": 0.38, "hit_to": 0.52, "damage_multiplier": 1.0},
+                         {"animation": "Attack_Light_2", "hit_from": 0.45, "hit_to": 0.57, "damage_multiplier": 1.1},
+                         {"animation": "Attack_Heavy", "hit_from": 0.40, "hit_to": 0.52, "damage_multiplier": 1.0}],
         "heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint",
         "light_attack_3_animation": "", "block_animation": "", "parry_animation": "", "roll_animation": "",
         "backstep_animation": "", "attack_reach": 1.6})
-    entity["character_animation"].update({"walk_animation_speed": 2.3, "run_animation_speed": 3.08})
+    # (the review of the enemies, 2026-12-13: its crouched idle and upright walk changed in a blink - a giant's weight
+    # shifts slower)
+    entity["character_animation"].update({"walk_animation_speed": 2.3, "run_animation_speed": 3.08, "blend_seconds": 0.4})
     entity["character_controller"].update({"walk_speed": 2.0, "run_speed": 3.4})
     # (it punched from 3.5 m and its fist stopped a meter short - the second review in a fight: from 2.4 m between centres
     # its 0.8 m wide body and the fist's reach meet the king)
@@ -475,6 +486,12 @@ def obsidian_golem(builder, position, yaw):
     for child in builder.entities:
         if child.get("tag", {}).get("name") == "Obsidian Golem Weapon":
             child["model"]["is_visible"] = False
+    # (the review of the enemies, 2026-12-13: its swipe is the left arm's and its leap comes down on both fists - only the
+    # right one hurt, and both missed: the left fist hurts too)
+    left = named("Obsidian Golem Left Fist")
+    left["hitbox"] = dict(GOLEM_FIST_HITBOX, damage=40.0, poise_damage=60.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
+                          hit_stop_seconds=0.07, camera_shake=0.25)
+    builder.add(left, parent=index, bone="Hand_L")
     return index
 
 
@@ -526,14 +543,20 @@ def ash_wolf(builder, position, yaw, name="Ash Wolf"):
                     "roll_animation": "", "backstep_animation": "", "block_animation": "", "block_impact_animation": "",
                     "parry_animation": "", "parried_animation": "Hit", "hit_reaction_animation": "Hit",
                     "death_animation": "Death", "rest_animation": "", "stand_up_animation": "",
-                    "light_hit_from": 0.3, "light_hit_to": 0.62, "heavy_hit_from": 0.35, "heavy_hit_to": 0.65,
-                    "attack_reach": 1.3, "attack_lunge_speed": 6.0})
+                    # (the review of the enemies, 2026-12-13: its bite came from 1.08 m between the centres, the head in
+                    # the king's thigh - a bite now ends ~1.5 m away (its jaws reach ~1 m ahead of its middle) and steps
+                    # in no more than it must (no least step: 0.1 m a blow crept it to 1.08 m in a free fight); the
+                    # bite winds up for 0.45 s, the jaws snap at 0.45-0.7 s of 1.13; the pounce takes off at 0.3 s and
+                    # is down by 0.82 of 1.4, the jaws at chest height 0.42-0.8)
+                    "light_hit_from": 0.4, "light_hit_to": 0.7, "heavy_hit_from": 0.3, "heavy_hit_to": 0.58,
+                    "attack_reach": 1.5, "attack_lunge_speed": 7.0, "attack_step_speed": 0.0})
     entity["character_animation"].update({"idle_animation": "Idle", "walk_animation": "Walk", "run_animation": "Run",
                                           "walk_back_animation": "Walk", "strafe_left_animation": "Walk",
                                           "strafe_right_animation": "Walk", "walk_animation_speed": 1.2,
                                           "run_animation_speed": 6.5})
     entity["character_controller"].update({"run_speed": 7.5, "walk_speed": 1.4})
-    entity["melee_enemy"].update({"attack_distance": 1.7, "run_distance": 12.0, "max_light_combo": 1,
+    # (it sees 12 m and ran only from 12 m: it walked in - it runs from 5 m, as a wolf closes on its prey)
+    entity["melee_enemy"].update({"attack_distance": 1.7, "run_distance": 5.0, "max_light_combo": 1,
                                   "heavy_attack_chance": 0.35, "attack_cooldown_seconds": 1.2})
     entity["box_collider"].update({"half_extents": [0.3, 0.55, 0.75], "local_offset": [0.0, 0.55, 0.0]})
     entity["lock_on_target"]["aim_height"] = 0.7
@@ -578,7 +601,8 @@ def gods_cultist(builder, position, yaw):
     # Close by, its hand sweeps throw fire (the review in a fight: its sweeps of the empty hand at the player, the staff
     # pinned upright, struck nothing and showed nothing - each is a flame thrown from the staff now, plain to see and
     # to roll away from)
-    for spell_name, animation, count, spread, release, cooldown in (("Palm Flame Spell", "Attack_Light_1", 1, 0.0, 0.5, 3.0),
+    # (the palm flame leaves the thrust palm at 0.42 - the review of the enemies, 2026-12-13)
+    for spell_name, animation, count, spread, release, cooldown in (("Palm Flame Spell", "Attack_Light_1", 1, 0.0, 0.42, 3.0),
                                                                    ("Flame Sweep Spell", "Attack_Light_2", 2, 18.0, 0.3, 5.0)):
         flame = copy.deepcopy(builder.source[builder.find_source("Fire Volley Spell")])
         flame["tag"]["name"] = spell_name
@@ -587,7 +611,21 @@ def gods_cultist(builder, position, yaw):
                                       "cooldown_seconds": cooldown, "charge_particles_per_second": 140.0})
         builder.add(flame, parent=staff_index)
     # (its slam was a melee blow that hit nothing: that clip is the close pillar's now)
+    # (the review of the enemies, 2026-12-13: it still came as the last blow of a combo - the finisher - and missed)
     entity["melee_enemy"]["heavy_attack_chance"] = 0.0
+    entity["melee_enemy"]["finisher_chance"] = 0.0
+    # (the same review: its blows up close were a sweep of the empty hand, nothing shown, nothing hit - its palm
+    # hurts now, and every blow bursts into flame before it as it strikes; the flame off the palm hurts a hand's
+    # length past the fingers - from 1.45 m the bare hand fell 0.24 m short, its step stopped at the king's guard)
+    palm = named("Cultist Palm")
+    palm["hitbox"] = {"damage": 16.0, "poise_damage": 14.0, "local_offset": [0.0, 0.26, 0.0], "half_extents": [0.16, 0.26, 0.16],
+                      "layer": ENEMY_HITBOX_LAYER, "show_gizmos": False, "hit_stop_seconds": 0.06, "camera_shake": 0.2}
+    builder.add(palm, parent=index, bone="Hand_R")
+    entity["character_actions"].update({"swing_effect": "Fireball Burst", "heavy_swing_effect": "Fireball Burst",
+                                        "swing_effect_height": 1.2, "swing_effect_distance": 0.8, "swing_effect_at": 0.3,
+                                        # (its palm stops ~1.2 m from its centre: from 1.45 m it fell 0.24 m short - it
+                                        # steps in to 1.15 m as it thrusts)
+                                        "attack_reach": 1.15, "attack_lunge_speed": 3.0})
     # (in a fight it swung its staff from 2.3 m and missed: the staff reaches ~1.6 m from its centre)
     entity["melee_enemy"]["attack_distance"] = 1.6
     entity["posture"] = {"max_posture": 45.0, "from_hits": 1.2, "recover_per_second": 8.0, "broken_seconds": 2.5,
@@ -625,18 +663,30 @@ def add_boss(builder):
     entity["character_actions"].update({"attack_moves": [
         # (the diagonal cut, the level sweep - its strike read from the frames: the window measure catches the wind-up
         # - and the cut from the other side)
-        {"animation": "Attack_Light_1", "hit_from": 0.36, "hit_to": 0.56, "damage_multiplier": 1.0},
-        {"animation": "Attack_Light_2", "hit_from": 0.29, "hit_to": 0.57, "damage_multiplier": 1.0},
+        # (its step - 0.45 m - carried him from 1.85 m back in to 1.35 m, the chop through the king's head: it stops
+        # ~1.75 m between centres)
+        {"animation": "Attack_Light_1", "hit_from": 0.36, "hit_to": 0.56, "damage_multiplier": 1.0, "step_stops_short_of": 0.95},
+        # (the second cut is the third mirrored since the audit of 2026-12-13: its sweep across the front)
+        {"animation": "Attack_Light_2", "hit_from": 0.39, "hit_to": 0.59, "damage_multiplier": 1.0},
         {"animation": "Attack_Light_3", "hit_from": 0.39, "hit_to": 0.59, "damage_multiplier": 1.1},
         {"animation": "Attack_Heavy", "hit_from": 0.41, "hit_to": 0.57, "damage_multiplier": 1.0},
-        {"animation": "Attack_Heavy_2", "hit_from": 0.15, "hit_to": 0.29, "damage_multiplier": 1.0}],
+        # (the spin's blow is its closing chop, high on his right down across the foe to his left shin, 0.59-0.67 - the
+        # first turn passes over the king's head once phase two has grown the warden: the audit of 2026-12-13 found
+        # 0.15-0.29, the blade above and behind him, missing every time)
+        {"animation": "Attack_Heavy_2", "hit_from": 0.57, "hit_to": 0.70, "damage_multiplier": 1.0}],
         "heavy_attack_2_animation": "Attack_Heavy_2", "block_impact_animation": "Block_Impact"})
     # His heavy blows can't be blocked or parried: a red glint warns of them, only a dodge is safe
     entity["character_actions"].update({"heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint", "block_animation": "Block",
                                         "leap_attack_animation": ""})
     # (its light cut struck at the air from 3.2 m and stepped in only after the blow - the second review in a fight)
-    entity["melee_enemy"].update({"leap_attack_distance": 0.0, "attack_distance": 2.5, "guard_chance": 0.3, "guard_seconds": 0.9})
+    # (min 1.8: 11 of 12 overhead chops started at 1.33-1.41 m and came down through the king's head - the review of
+    # his fight clips; his blows land cleanly from 1.8-1.9 m)
+    entity["melee_enemy"].update({"leap_attack_distance": 0.0, "attack_distance": 2.5, "min_attack_distance": 1.8,
+                                  "guard_chance": 0.3, "guard_seconds": 0.9})
     unseen_guard(builder, boss, "Chain Warden")
+    # The killing blow drops him to one knee on his planted sword (characters_generator: Defeat_Kneel, held at its end);
+    # his defeat scene then topples him onto his face (Defeat_Fall) and he lies so
+    entity["character_actions"]["death_animation"] = "Defeat_Kneel"
     entity["health"]["hit_effect"] = "Hit Sparks"
     # Phase two: he raises the great sword (the power-up) and fights with the spinning cleave as his heavy blow
     entity["boss"].update({"phase_two_glow": 5.0, "phase_two_animation": "Taunt", "phase_two_light_attack_1_animation": "Attack_Light_1",
@@ -645,7 +695,7 @@ def add_boss(builder):
                            "phase_two_heavy_attack_animation": "Attack_Heavy_2", "defeat_cutscene": "Chain Warden Defeat",
                            "defeat_cutscene_delay": 0.6,
                            "phase_two_light_hit_from": 0.33, "phase_two_light_hit_to": 0.56,
-                           "phase_two_heavy_hit_from": 0.15, "phase_two_heavy_hit_to": 0.29})
+                           "phase_two_heavy_hit_from": 0.57, "phase_two_heavy_hit_to": 0.70})
     entity["character_animation"].update({"walk_animation_speed": 1.29, "run_animation_speed": 4.15})
     entity["character_controller"].update({"walk_speed": 1.5, "run_speed": 4.7})
     entity["posture"] = {"max_posture": 260.0, "from_hits": 1.0, "from_blocks": 0.5, "from_being_parried": 45.0,
@@ -1213,17 +1263,22 @@ def add_boss_scenes(builder):
         ("Chain Warden Defeat", 1.3, dict(warden_to_king, look_at_entity="Chain Warden", look_also_at_entity="Player",
                                           look_at_height=1.5),
          ((-4.2, 1.6, 1.4), (-3.8, 1.5, 1.3))),
-        # (D2) 2.0 s, low and wide behind the Warden's shoulder, the king beyond him as the Warden falls; a shake as
-        # he hits the ground (1.5 m further back and higher: his helmet and horns stay in the picture as he falls)
-        ("Chain Warden Defeat Fall", 2.0, dict(warden_to_king, look_at_entity="Player", look_also_at_entity="Chain Warden",
-                                               look_at_height=1.0, beat_at_seconds=1.2, beat_shake=0.3),
-         ((-2.5, 1.3, -4.4), (-2.2, 1.2, -3.9))),
-        # (D3) 1.8 s, a slow push on his helmet on the ground, from his side (he falls towards the king), the last
-        # embers thrown up as his glow goes out
-        ("Chain Warden Defeat Close", 1.8, dict(warden_to_king, look_at_entity="Chain Warden", look_at_bone="Head",
-                                                look_at_height=0.1, beat_at_seconds=0.5, beat_shake=0.2,
+        # (D2) 2.2 s, low and wide behind the Warden's shoulder, the king beyond him as the Warden sinks to one knee
+        # (his death animation, Defeat_Kneel, begun in the slow motion of the blow): a light shake as the knee hits,
+        # then he holds, head bowed over the planted sword (his helmet and horns stay in the picture). Three-quarters
+        # behind him: straight behind his back the bent knee and the sword were hidden and the kneel read as a stoop
+        ("Chain Warden Defeat Fall", 2.2, dict(warden_to_king, look_at_entity="Player", look_also_at_entity="Chain Warden",
+                                               look_at_height=1.0, beat_at_seconds=1.3, beat_shake=0.25),
+         ((-3.9, 1.3, -3.2), (-3.5, 1.1, -2.7))),
+        # (D3) 2.4 s, from his side (he falls towards the king), a slow push following his helmet as he topples from the
+        # kneel onto his face (Defeat_Fall, played on the dead boss and held at its end); the last embers thrown up as
+        # it hits the ground
+        ("Chain Warden Defeat Close", 2.4, dict(warden_to_king, look_at_entity="Chain Warden", look_at_bone="Head",
+                                                look_at_height=0.1, animation_entity="Chain Warden",
+                                                animation_name="Defeat_Fall", animation_at_seconds=0.15,
+                                                beat_at_seconds=1.0, beat_shake=0.2,
                                                 beat_effect="Hit Embers", beat_effect_count=90),
-         ((-3.0, 1.1, 1.7), (-2.4, 0.8, 1.5))),
+         ((-3.4, 1.4, 2.2), (-2.6, 0.9, 2.0))),
         # (D4) 1.6 s, rising up and back behind the king over the court, darkening at the end; the game takes over from
         # behind him and the victory banner follows (BossSystem). It looks just over the body: the fallen Warden lies in
         # the lower third beside the king to the end (looking at his standing height lost him under the picture), the

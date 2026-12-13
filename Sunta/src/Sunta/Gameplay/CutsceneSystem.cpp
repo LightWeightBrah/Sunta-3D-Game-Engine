@@ -279,13 +279,13 @@ float GetClearDistance(EntityManager& entityManager, const glm::vec3& target, co
 
 // The animation (once) on an entity: a character's special action, or straight on its Animator (a statue, a knight
 // standing guard without Character Actions), staying on the last frame
+// (a character acts it as a special action; one that is dead - nothing comes after death - and a crowd without Character
+// Actions play it on their animator, holding its last frame: a fallen boss kneels, then falls on his face, and lies so)
 void PlayAnimationOn(EntityManager& entityManager, unsigned int entityID, const std::string& animationName)
 {
-	if (entityManager.GetComponent<CharacterActionsComponent>(entityID))
-	{
-		CharacterActionsSystem::PlaySpecial(entityManager, entityID, animationName);
+	if (entityManager.GetComponent<CharacterActionsComponent>(entityID)
+	    && CharacterActionsSystem::PlaySpecial(entityManager, entityID, animationName))
 		return;
-	}
 
 	AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(entityID);
 	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID);
@@ -777,7 +777,7 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 			if (cutscene.isHoldingAnimation)
 				ReleaseHeldAnimation(entityManager, cutscene);
 			else if (TryFindEntityByName(entityManager, cutscene.animationEntity, actorID) && !cutscene.animationName.empty())
-				CharacterActionsSystem::PlaySpecial(entityManager, actorID, cutscene.animationName);
+				PlayAnimationOn(entityManager, actorID, cutscene.animationName);
 		}
 
 		// Everyone of the crowd's name (a court kneeling)

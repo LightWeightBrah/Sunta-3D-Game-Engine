@@ -53,6 +53,9 @@ struct AttackMove
 	float strikeHeight     = 0.0f;
 	// A perilous blow (Sekiro): it can't be blocked or parried, only dodged; a warning shows as it starts
 	bool  isPerilous       = false;
+	// How far short of a fighter in its way the blow's own step stops (meters between the boxes; below 0: the usual
+	// 0.55). A big blade swung over a long step needs more room (the Chain Warden's overhead chop)
+	float stepStopsShortOf = -1.0f;
 };
 
 // Rolls and attacks of a character, no script needed (the Dark Souls style of combat)

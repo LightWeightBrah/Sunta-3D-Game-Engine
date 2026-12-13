@@ -142,6 +142,9 @@ class Enemy:
     skirt: bool = False  # a loincloth between the legs hangs from the hips (see skirt_between_legs)
     turn_ahead: tuple = ()  # clips standing side-on turned to face ahead (clip_finish.turn_ahead)
     unspin: tuple = ()  # blows whose turn is held within ~55 degrees of ahead (clip_finish.unspin: no back to the foe)
+    unspin_most: dict = None  # name -> degrees its turn is held within, where not ~55 (a heavy blow swings wider)
+    passes: dict = None  # name -> (pass of keyed_moves, its settings), or a list of them: applied before the guard is held across
+    both_hands_on: tuple = ()  # one-handed weapon: clips whose left fist joins the right on the haft (is_left_fist)
     recoil: dict = None  # name -> (degrees, drop, keys): a blow taken on the guard knocks the trunk back (clip_finish.recoil)
     reverse: tuple = ()  # clips played backwards (clip_finish.reverse: a walk forward as the walk back)
     mirror: dict = None  # name -> clip it is the mirror of (clip_finish.mirror: a step left as the step right)
@@ -385,9 +388,18 @@ def make_enemy(enemy, arguments):
         import clip_finish
         for action in actions:
             if action.name in enemy.unspin:
-                print("UNSPUN {} {}".format(action.name, clip_finish.unspin(armature, action)), flush=True)
+                most = (enemy.unspin_most or {}).get(action.name, clip_finish.MOST_BODY_TURN)
+                print("UNSPUN {} {}".format(action.name, clip_finish.unspin(armature, action, most)), flush=True)
             if enemy.recoil and action.name in enemy.recoil:
                 clip_finish.recoil(armature, action, *enemy.recoil[action.name])
+    if enemy.passes:
+        import keyed_moves
+        for action in actions:
+            if action.name in enemy.passes:
+                # (one pass, or a list of them applied in turn)
+                passes = enemy.passes[action.name]
+                for name, settings in (passes if isinstance(passes, list) else [passes]):
+                    print("PASS {} {} {}".format(action.name, name, keyed_moves.apply(armature, action, name, **settings)), flush=True)
     if enemy.across:
         import clip_finish
         for action in actions:
@@ -431,6 +443,14 @@ def make_enemy(enemy, arguments):
             weight = hand_pinning.fade(0.0, 0.35) if action.name == "Death" else (lambda progress: 1.0)
             hand_pinning.pin_hands(armature, action, [HandPin("_L", hand_pinning.staff_upright(staff_fist, "_L", point, follow),
                                                               weight, free_turn=free_turn)])
+    if enemy.both_hands_on and left is not None and not enemy.is_two_handed:
+        # (the left fist on the haft beside the right one, toward wherever the clip has the left hand: the honour
+        # guard's hands one under the other at the top of the planted sword, the right on the pommel)
+        spacing = hand_pinning.FIST_SPACING * enemy.height / 1.8
+        for action in actions:
+            if action.name in enemy.both_hands_on:
+                hand_pinning.hold_with_both_hands(armature, knight_generator.WEAPON_BONE, [action], left, right.along,
+                                                  right.center, spacing, reference_action=action.name, toward_top=False)
     shield = None
     if enemy.left_hand:
         # The shield lies along the forearm and never cuts through the body (see characters_generator, the knight)

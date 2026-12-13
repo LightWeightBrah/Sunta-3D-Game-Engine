@@ -20,6 +20,8 @@ public:
 
 	// True while the character keeps facing the enemy it is locked on to (not while it runs): it then steps sideways and backwards
 	static bool IsFacingLockedTarget(EntityManager& entityManager, unsigned int entityID);
+	// The point a locked-on character faces (false: not locked on, or running)
+	static bool TryGetLockedPoint(EntityManager& entityManager, unsigned int entityID, glm::vec3& outPoint);
 
 	// True while the character is off the ground on or against another character's body (it came down on someone's
 	// head or hangs on its side): it is then sliding off that body (see Update), so it hasn't landed yet

@@ -56,6 +56,7 @@ class FinishedCharacter:
     across_settings: dict = field(default_factory=dict)  # name -> guard_across's settings (where the grip is, where the blade points)
     keyed: dict = field(default_factory=dict)        # name -> (blow or pass of keyed_moves, its settings): applied after retargeting
     root_scale: dict = field(default_factory=dict)   # name -> factor: how much farther (or less far) the clip carries the character
+    free_wrist: tuple = ()          # clips whose weapon wrist is left as keyed (a keyed pose that holds the blade off the ground)
 
 
 def remove_actions():
@@ -132,7 +133,8 @@ def make(character, out_root):
         if action.name in character.across:
             clip_finish.guard_across(armature, action, character.reference, keys=character.across_keys.get(action.name),
                                      **character.across_settings.get(action.name, {}))
-        clip_finish.straighten_weapon_wrist(armature, action, most=character.wrist_most)
+        if action.name not in character.free_wrist:
+            clip_finish.straighten_weapon_wrist(armature, action, most=character.wrist_most)
         report[action.name]["stuck"] = clip_finish.keep_blade_out(armature, action, capsules, geometry)
     # the reference clip first (every other clip's left hand copies how it holds the haft): pinned last
     ordered = [a for a in two_handed if a.name != character.reference]

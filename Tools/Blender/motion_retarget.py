@@ -271,6 +271,9 @@ class MotionClip:
     # The hips never rise more than this above their rest height (meters of our character): a jump whose height the
     # engine's physics gives keeps the crouch and the tuck of the legs but not the take's own flight. None: as taken
     hips_rise_limit: float = None
+    # The hips' rise above their rest height scaled by this (0..1): a leap's whole arc kept, only lower - the obsidian
+    # golem's jump attack threw its hips 2.9 m up (the review of the enemies, 2026-12-13). None: as taken
+    hips_rise_scale: float = None
     # Every frame moved up or down so the lowest foot is on the ground (not only the clip's lowest step): for jumps,
     # whose height the engine's physics gives - a landing crouch or a tucked leg then never leaves the feet hanging
     feet_on_ground: bool = False
@@ -670,6 +673,8 @@ def retarget(character, clip, action, hand_frames=None):
             rotations = turned_back(rotations, first_heading - now)
         offset = hips_offset(source, clip.rig, character)
         sways.append(hips_sway_now(source, clip.rig, character))
+        if clip.hips_rise_scale is not None and offset.z > 0.0:
+            offset.z *= clip.hips_rise_scale
         if clip.hips_rise_limit is not None:
             offset.z = min(offset.z, clip.hips_rise_limit)
         key_frame(character, rotations, offset, frame, previous_rotations)

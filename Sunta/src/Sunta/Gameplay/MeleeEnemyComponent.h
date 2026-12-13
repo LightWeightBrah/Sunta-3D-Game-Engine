@@ -26,6 +26,10 @@ struct MeleeEnemyComponent
 	// Up to this far it jumps at the player (Leap Attack) instead of walking up. 0: it never leaps
 	float leapAttackDistance = 0.0f;
 
+	// Closer than this it steps back (still facing the target) before it swings: a big blade swung from too close passes
+	// through the target's head (the review of the Chain Warden: his overhead chop started at 1.35 m). 0: off
+	float minAttackDistance = 0.0f;
+
 	// Time between two attacks, the chance (0..1) that an attack is a heavy one, how many light attacks it chains at most
 	float attackCooldownSeconds = 1.4f;
 	float heavyAttackChance     = 0.25f;
@@ -65,6 +69,7 @@ struct MeleeEnemyComponent
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, runDistance,           PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, giveUpDistance,        PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, leapAttackDistance,    PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, minAttackDistance,     PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, attackCooldownSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, heavyAttackChance,     PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY(MeleeEnemyComponent, maxLightCombo, PropertyDataType::Int),

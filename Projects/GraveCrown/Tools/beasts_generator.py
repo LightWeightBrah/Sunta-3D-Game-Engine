@@ -22,8 +22,10 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLENDER = os.path.normpath(os.path.join(HERE, "..", "..", "..", "Tools", "Blender"))
 sys.path.insert(0, BLENDER)
+sys.path.insert(0, HERE)
 
 import character_from_mesh  # noqa: E402
+import wolf_moves  # noqa: E402
 from sunta_blender import clear_scene, export_gltf, select_only, place_preview_camera, setup_preview_render, show_only  # noqa: E402
 
 GENERATED = os.path.join(BLENDER, "Generated", "GraveCrown")
@@ -171,10 +173,21 @@ def fit_skeleton(armature, turn, mesh):
     return Vector((across, along, up))
 
 
+def channel_curves(action):
+    """Every F-curve of an action (Blender 5 keeps them in the layers' channel bags; 'action.fcurves' is gone)"""
+    curves = list(getattr(action, "fcurves", []))
+    for layer in getattr(action, "layers", []):
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                curves.extend(bag.fcurves)
+    return curves
+
+
 def scale_root_moves(actions, factors):
-    """The location keys of the clips move bones in their own (scaled) space: scale them like the rest pose"""
+    """The location keys of the clips move bones in their own (scaled) space: scale them like the rest pose
+    (before 2026-12-13 Blender 5 found no 'action.fcurves' and nothing was scaled: the wolf's jump rose 1.4 times as high)"""
     for action in actions:
-        for curve in getattr(action, "fcurves", []):
+        for curve in channel_curves(action):
             if curve.data_path.endswith(".location"):
                 factor = factors[curve.array_index]
                 for point in curve.keyframe_points:
@@ -236,11 +249,17 @@ def make_beast(beast, arguments):
             action.name = beast.renames[base]
         else:
             bpy.data.actions.remove(action)
-    kept = [a for a in bpy.data.actions]
-    print("BEAST_CLIPS", beast.name, [(a.name, int(a.frame_range[1])) for a in kept])
     if not armature.animation_data:
         armature.animation_data_create()
+    if beast.name == "ash_wolf":
+        # (the review of the enemies, 2026-12-13: a bite it winds up for, a pounce forward, a short flinch)
+        wolf_moves.make(armature)
+    kept = [a for a in bpy.data.actions]
+    print("BEAST_CLIPS", beast.name, [(a.name, int(a.frame_range[1])) for a in kept])
     armature.animation_data.action = bpy.data.actions.get("Idle")
+    # (with no slot the glTF exporter left the active action out: the wolf had no Idle - the review of the enemies)
+    if hasattr(armature.animation_data, "action_slot") and armature.animation_data.action and armature.animation_data.action.slots:
+        armature.animation_data.action_slot = armature.animation_data.action.slots[0]
     export_gltf(os.path.join(out_folder, beast.name + ".gltf"), [armature, mesh], with_animations=True)
     if arguments.preview:
         render_previews(os.path.abspath(arguments.preview), armature, mesh, beast)

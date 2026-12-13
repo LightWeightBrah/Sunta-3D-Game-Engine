@@ -15,7 +15,8 @@ namespace Sunta
 // How to use it: Add Component > Cutscene on an empty entity, then give it children: the points the camera flies
 // through, in order (their positions; the camera passes them smoothly in 'durationSeconds'). The camera looks at the entity
 // named 'lookAtEntity' ('lookAtHeight' above its feet), or along its path when it is empty
-// At 'animationAtSeconds' the entity named 'animationEntity' plays its animation 'animationName' once (a roar)
+// At 'animationAtSeconds' the entity named 'animationEntity' plays its animation 'animationName' once (a roar) -
+// also one already dead (a fallen boss toppling over), which then lies in the animation's last frame
 // During the last 'titleSeconds' the 'title' fades in over the picture (the boss's name). Black bars frame the picture
 // While it plays nobody fights: the enemies wait and the player's keys do nothing; E held for a moment skips it
 // ('canBeSkipped'), the camera cutting to where the scene would have ended

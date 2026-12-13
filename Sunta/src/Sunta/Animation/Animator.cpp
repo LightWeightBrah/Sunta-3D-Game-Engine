@@ -65,6 +65,7 @@ void Animator::PlayAnimation(Animation* animation, bool shouldLoop)
 	currentTime       = 0.0f;
 	isLooping         = shouldLoop;
 	previousAnimation = nullptr;
+	isFadingFromFrozen = false;
 }
 
 void Animator::CrossFadeTo(Animation* animation, float durationSeconds, bool shouldLoop)
@@ -77,6 +78,11 @@ void Animator::CrossFadeTo(Animation* animation, float durationSeconds, bool sho
 		PlayAnimation(animation, shouldLoop);
 		return;
 	}
+
+	// Still fading: the new fade starts from the pose shown last frame
+	isFadingFromFrozen = previousAnimation != nullptr && !blendedLocals.empty();
+	if (isFadingFromFrozen)
+		frozenLocals = blendedLocals;
 
 	previousAnimation = currentAnimation;
 	previousTime      = currentTime;
@@ -133,7 +139,8 @@ void Animator::AdvanceBlend(float deltaTime)
 
 	if (blendTime >= blendDuration || previousAnimation->GetDuration() <= 0.0f)
 	{
-		previousAnimation = nullptr;
+		previousAnimation  = nullptr;
+		isFadingFromFrozen = false;
 		return;
 	}
 
@@ -245,7 +252,14 @@ void Animator::CalculateBoneTransform(const AssimpNodeData* node, glm::mat4 pare
 	}
 
 	if (previousAnimation)
-		nodeTransform = BlendTransforms(GetPreviousLocalTransform(node), nodeTransform, GetBlendFactor());
+	{
+		const bool isFrozen = isFadingFromFrozen && nodeWalkIndex < frozenLocals.size();
+		const glm::mat4 from = isFrozen ? frozenLocals[nodeWalkIndex] : GetPreviousLocalTransform(node);
+		nodeTransform = BlendTransforms(from, nodeTransform, GetBlendFactor());
+	}
+	if (blendedLocals.size() <= nodeWalkIndex)
+		blendedLocals.resize(nodeWalkIndex + 1, glm::mat4(1.0f));
+	blendedLocals[nodeWalkIndex] = nodeTransform;
 
 	// The layer's root and everything below it in the tree (the bones it carries) follow the layer.
 	// The root keeps the layer's turn relative to the whole character, not to its parent: a block whose hips stand turned

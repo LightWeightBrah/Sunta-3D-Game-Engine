@@ -123,9 +123,17 @@ MoveState GetMoveState(float speed, const CharacterControllerComponent* controll
 }
 
 // Facing a locked-on enemy the character doesn't turn to where it walks: the way it steps decides the animation
-MoveState GetStepState(const CharacterControllerComponent& controller, const TransformComponent& transform)
+// The way is judged against the line to the enemy, not the body's facing: while the body still turns back to the enemy
+// (after a roll) the facing sweeps and the legs went Walk_Back -> Strafe -> Walk in 0.4 s (the review of the king's walk)
+MoveState GetStepState(const CharacterControllerComponent& controller, const TransformComponent& transform, const glm::vec3* lockedPoint)
 {
-	const glm::vec3 forward = GetDirectionFromYawAndPitch(transform.rotation.y - controller.facingOffsetDegrees, 0.0f);
+	glm::vec3 forward = GetDirectionFromYawAndPitch(transform.rotation.y - controller.facingOffsetDegrees, 0.0f);
+	if (lockedPoint)
+	{
+		const glm::vec3 toPoint = KeepOnlyHorizontalPart(*lockedPoint - transform.position);
+		if (glm::length(toPoint) > 1e-3f)
+			forward = glm::normalize(toPoint);
+	}
 	const glm::vec3 right   = glm::cross(forward, WorldUp);
 	const glm::vec3 move    = KeepOnlyHorizontalPart(controller.moveDirection);
 
@@ -231,9 +239,10 @@ void CharacterAnimationSystem::Update(EntityManager& entityManager, float deltaT
 
 		const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
 
-		const bool isFacingTarget = transform && CharacterControllerSystem::IsFacingLockedTarget(entityManager, entityID);
+		glm::vec3 lockedPoint;
+		const bool isFacingTarget = transform && CharacterControllerSystem::TryGetLockedPoint(entityManager, entityID, lockedPoint);
 		if (state == MoveState::Walk && isFacingTarget)
-			state = GetStepState(*controller, *transform);
+			state = GetStepState(*controller, *transform, &lockedPoint);
 
 		MatchPlaybackToSpeed(component, animatorComponent->animator, state, speed, deltaTime);
 

@@ -132,6 +132,7 @@ bool DrawMoreAttacks(CharacterActionsComponent& actions, const std::map<std::str
 		edited |= ImGui::SliderFloat("Damage",   &move.damageMultiplier, 0.0f, CharacterActionsComponent::MaxDamageMultiplier);
 		edited |= ImGui::SliderFloat("Cancel From", &move.cancelFrom, -1.0f, 1.0f);
 		edited |= ImGui::SliderFloat("Strike Height", &move.strikeHeight, 0.0f, 3.0f);
+		edited |= ImGui::SliderFloat("Step Stops Short Of", &move.stepStopsShortOf, -1.0f, 2.0f);
 		edited |= ImGui::Checkbox("Perilous", &move.isPerilous);
 		if (ImGui::SmallButton("Remove Move"))
 		{

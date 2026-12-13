@@ -34,3 +34,6 @@ The game is Grave Crown, the third sample game of the Sunta engine (a souls-like
 
 ## Skipping cutscenes in test scripts (from 2026-12-13)
 A cutscene is skipped only by HOLDING E for 0.6 s (taps and mashing no longer skip). In input scripts use `hold E 1.0` (e.g. `1.0 hold E 1.0` skips the Awakening); old scripts with `tap E` will sit through the cutscenes.
+
+## Testing a boss's phase two (from 2026-12-13)
+The bot's `calm` keeps an enemy at max health ≥2000 and refills it, so a boss never reaches (or drops out of) phase two. To test phase two, in your test copy's scene set the boss's `phase_two_health_fraction` to 0.99 (and e.g. `guard_chance` 0), don't `calm` it, and land one blow with `fight`.

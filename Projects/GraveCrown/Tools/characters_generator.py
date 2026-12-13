@@ -209,7 +209,9 @@ SPLIT_CAPE = {"hollow_knight": (0.93, 0.03), "court_knight": (0.68, 0.93)}
 _split_cape_now = None
 _making = None
 # Whose cape is drawn back from the front of the body (see knight_cloth_bones)
-PULL_BACK_CAPE = ("court_knight",)
+# (left, right): from what angle off the middle of the back the cape's cloth is drawn in, on each side (it ends ~13-15
+# degrees further); the sword side narrower, so a raised sword arm is not behind a broadside of cape
+PULL_BACK_CAPE = {"court_knight": (50.0, 30.0), "hollow_knight": (50.0, 30.0)}
 _shared_make_enemy = enemies_generator.make_enemy
 
 
@@ -357,20 +359,26 @@ def knight_cloth_bones(armature, mesh, cape_bones=3, loin_bones=2):
                           * _smooth(abs(co.x - hips.x), half * 0.9, half * 1.3))
             cloth_raw[index] = max(cloth_raw[index], side_share)
         # (the fourth review: still a purple panel down the front of the chest and the thigh - the cape wraps round
-        # the sides to the front: its cloth from the hips to the shoulders drawn back round the body to within ~65 degrees of the back)
+        # the sides to the front: its cloth drawn back round the body to within ~65 degrees of the back; the fifth: in
+        # the light cut the chest turns ~40 degrees and the sword arm goes up and back - from the sword side the whole
+        # knight was a sheet of cape: on that side only to ~42 degrees)
         import math
         center_x, center_y = hips.x, chest.y
+        right_sign = 1.0 if bones["UpperArm_R"].head_local.x > hips.x else -1.0
         pulled = 0
         for index, vertex in enumerate(vertices if _making in PULL_BACK_CAPE else ()):
             co = vertex.co
+            # (from the hips up only: below them the cape hides the backs of the legs, which Meshy never modelled)
             share = colors[index] * _smooth(co.z, hips.z - 0.1 * scale, hips.z + 0.1 * scale)
             if share <= 0.01:
                 continue
             dx, dy = co.x - center_x, co.y - center_y
             angle = math.degrees(math.atan2(abs(dx), -dy))
-            if angle <= 50.0 or angle >= 140.0:
+            start = PULL_BACK_CAPE[_making][1 if dx * right_sign > 0.0 else 0]
+            if angle <= start or angle >= 140.0:
                 continue
-            wanted = 50.0 + 15.0 * (1.0 - math.exp(-(angle - 50.0) / 15.0))
+            reach = 12.0 if start < 45.0 else 15.0
+            wanted = start + reach * (1.0 - math.exp(-(angle - start) / reach))
             turned = math.radians(angle + (wanted - angle) * share)
             radius = math.hypot(dx, dy)
             co.x = center_x + math.copysign(radius * math.sin(turned), dx)
@@ -546,9 +554,19 @@ WARDEN.update({
     "Attack_Light_3": MotionClip(GREAT_SWORD + "slash (3).fbx", speed=0.9),
     "Attack_Heavy_2": MotionClip(GREAT_SWORD + "high spin attack.fbx", speed=0.9),
     "Taunt":          MotionClip(GREAT_SWORD + "power up.fbx"),
-    "Attack_Light_2": MotionClip(GREAT_SWORD + "attack.fbx"),
+    # (the audit of the warden, 2026-12-13: the pack's "attack" only loaded the blade back over the right shoulder and
+    # raised it again - it never came forward, and missed the king twice beside and over him (gap 1.2-1.5 m, 0.7 m
+    # aside): the third cut's level sweep mirrored - from his right across the foe's front to his left, the third cut
+    # then sweeping back the other way; the source is the third cut's, as the mirror keys it frame by frame)
+    "Attack_Light_2": MotionClip(GREAT_SWORD + "slash (3).fbx", speed=0.9),
     # (the pack's "slash (2)" whirls him round 363 degrees: a heavy chop that stays facing the player)
     "Attack_Heavy":   MotionClip(GREAT_SWORD + "slash.fbx", speed=0.7),
+    # (his defeat, 2026-12-12: the pack's two-handed death cut at his knees - down onto them, then over onto his face -
+    # and keyed over by keyed_moves.defeat_kneel: on one knee on his planted sword, then toppling; the fall starts at
+    # the very frame the kneel ends on; the hips only rise and sink in both - their drift, taken out of each part on its
+    # own, would not meet)
+    "Defeat_Kneel":   MotionClip("Mixamo/GreatSword/two handed sword death (2).fbx", 0, 24, speed=0.85, hips_sway=False),
+    "Defeat_Fall":    MotionClip("Mixamo/GreatSword/two handed sword death (2).fbx", 24, None, speed=0.9, hips_sway=False),
 })
 
 # The obsidian golem (an optional giant on the plains): Mixamo's mutant moves - a heavy breathing idle, a lumbering walk,
@@ -559,17 +577,78 @@ GOLEM = {
     "Walk":           MotionClip(MUTANT + "Walking.fbx"),
     "Run":            MotionClip(MUTANT + "Run.fbx"),
     "Walk_Back":      MotionClip(MUTANT + "Walking.fbx"),
-    "Strafe_Left":    MotionClip(MUTANT + "Walking.fbx"),
-    "Strafe_Right":   MotionClip(MUTANT + "Walking.fbx"),
-    "Attack_Light_1": MotionClip(MUTANT + "Punch.fbx"),
+    # (the review of the enemies, 2026-12-13: its steps aside were the walk forward, the feet sliding - the mutant
+    # pack has none: the gods' cultist's own steps aside, Mixamo clips of a heavy man. Its step back walks side-on:
+    # the walk forward played backwards stays)
+    "Strafe_Left":    MotionClip("Mixamo/GraveEnemies/GC_Walk_Left.fbx"),
+    "Strafe_Right":   MotionClip("Mixamo/GraveEnemies/GC_Walk_Right.fbx"),
+    # (the same review: the punch was chambered in 0.15 s - quick for a giant -, its fist over the king's head: the
+    # chamber drawn out to ~0.47 s, the strike played on after it as taken, the arm lowered onto the chest (passes))
+    "Attack_Light_1": MotionClip(MUTANT + "Punch.fbx", 0, 7, speed=0.5),
+    "Punch_Strike":   MotionClip(MUTANT + "Punch.fbx", 7, None),
     "Attack_Light_2": MotionClip(MUTANT + "Swiping.fbx"),
-    "Attack_Heavy":   MotionClip(MUTANT + "Jump Attack.fbx"),
+    # (the same review: the leap threw the hips 4.5 m up, hung there and crashed down a meter to its right - its arc a
+    # quarter as high (the hips ~2.5 m), a little quicker, the body turned into the target through the wind-up (passes))
+    "Attack_Heavy":   MotionClip(MUTANT + "Jump Attack.fbx", speed=1.15, hips_rise_scale=0.25),
     "Taunt":          MotionClip(MUTANT + "Roaring.fbx"),
     # (the great sword pack's "impact" is a still crouch: its flinch)
     "Hit":            MotionClip(GREAT_SWORD + "impact (2).fbx"),
     "Parried":        MotionClip(GREAT_SWORD + "impact (3).fbx", speed=0.6),
     "Death":          MotionClip(MUTANT + "Dying.fbx"),
 }
+
+def golem_upper_body_from(armature, action, reference="Idle", root="Spine02"):
+    """The golem's steps aside and back are a man's (the gods' cultist's: no mutant clips step aside), his staff arm
+    raised: the upper body - 'root' and every bone it carries - keyed as the golem's own Idle has it (looped), the legs
+    and the hips stepping as taken. Its stance then stays the same from standing into stepping"""
+    import bpy
+    import clip_finish
+    source = bpy.data.actions[reference]
+    upper = {root} | {bone.name for bone in armature.data.bones[root].children_recursive}
+    by_path = {(curve.data_path, curve.array_index): curve for curve in clip_finish.channel_curves(source)}
+    first, last = (int(f) for f in action.frame_range)
+    source_first, source_last = source.frame_range
+    length = max(source_last - source_first, 1.0)
+    changed = 0
+    for curve in clip_finish.channel_curves(action):
+        if not curve.data_path.startswith('pose.bones["'):
+            continue
+        bone = curve.data_path.split('"')[1]
+        reference_curve = by_path.get((curve.data_path, curve.array_index))
+        if bone not in upper or reference_curve is None:
+            continue
+        values = [reference_curve.evaluate(source_first + (frame - first) % length) for frame in range(first, last + 1)]
+        curve.keyframe_points.clear()
+        for frame, value in zip(range(first, last + 1), values):
+            curve.keyframe_points.insert(frame, value, options={"FAST"})
+        curve.update()
+        changed += 1
+    return {"curves": changed, "bones": len(upper)}
+
+
+def golem_eased_rise(armature, action, start=0.10, end=0.20, bone="Hips"):
+    """The golem's leap left the ground in a blink (its hips 1.0 -> 1.9 m in two frames, 14 m/s - a pop in the game):
+    the hips' place between 'start' and 'end' (the clip's fractions) eased from the one to the other (smoothstep), the
+    crouch flowing into the rise"""
+    import clip_finish
+    first, last = (int(f) for f in action.frame_range)
+    a = first + round(start * (last - first))
+    b = first + round(end * (last - first))
+    changed = 0
+    for curve in clip_finish.channel_curves(action):
+        if curve.data_path != 'pose.bones["{}"].location'.format(bone):
+            continue
+        values = {frame: curve.evaluate(frame) for frame in range(first, last + 1)}
+        for frame in range(a + 1, b):
+            t = (frame - a) / (b - a)
+            values[frame] = values[a] + (values[b] - values[a]) * t * t * (3.0 - 2.0 * t)
+        curve.keyframe_points.clear()
+        for frame in range(first, last + 1):
+            curve.keyframe_points.insert(frame, values[frame], options={"FAST"})
+        curve.update()
+        changed += 1
+    return {"curves": changed, "frames": (a, b)}
+
 
 # The enemies' own moves (2026-11-27; before they had the Scrap Souls knight's and cultist's): Mixamo clips exported on
 # the king's rig (Tools/Blender/Mixamo/GraveEnemies/), retargeted like his
@@ -657,7 +736,10 @@ GODS_CULTIST.update({
     "Run":            grave_enemy("GC_Run"),
     # (its own steps aside walked side-on: the magic pack's step left, as the lich's, mirrored for the right)
     # (the review in a fight: the sweep took 2.2 s with a deep squat - quicker)
-    "Attack_Light_1": grave_enemy("GC_Sweep", speed=1.6),
+    # (the review of the enemies, 2026-12-13: the sweep stepped back and turned side-on, the empty hand passing
+    # 1.5 m short of the king: the magic pack's palm thrust straight at the foe, chest high, a step into it - the palm
+    # flame leaves the hand at ~0.36 of it)
+    "Attack_Light_1": MotionClip(enemies_generator.MAGIC + "Standing 1H Magic Attack 01.fbx", speed=1.4),
     "Attack_Light_2": grave_enemy("GC_Upward", speed=1.4),
     "Attack_Light_3": grave_enemy("GC_Sweep", speed=1.2),
     # (an independent review, 2026-12-02: its slam folded it onto one knee, head down - "a death, not an attack" - and
@@ -727,6 +809,12 @@ for _character in CHARACTERS:
         _character.settle = {name: (0.2, 0.25) for name in CASTER_BLOWS + ("Parried",)}
         # (its third blow strikes at once: eased in only briefly, not to damp the strike)
         _character.settle["Attack_Light_3"] = (0.05, 0.25)
+    if _character.name == "gods_cultist":
+        # (the review of the enemies, 2026-12-13: it charged its volley standing straight - the trunk drawn back while
+        # the fire gathers (to 0.42, the volley's release) and thrown forward into the release)
+        _character.passes = {"Cast_Spell": ("arm_turn", {"bone": "Spine02", "about": "right", "degrees": 8.0,
+                                                         "keys": ((0.0, 0.0), (0.12, 1.0), (0.38, 1.0), (0.45, -0.5),
+                                                                  (0.6, 0.0), (1.0, 0.0))})}
     if _character.name in ("hollow_knight", "court_knight"):
         # (the fourth review: the lunging third cut stood side-on throughout)
         _character.turn_ahead = SIDE_ON + ("Attack_Light_3",)
@@ -746,9 +834,49 @@ for _character in CHARACTERS:
         # (the fourth review: the great spinning blow ended turned away - it still spins, eased back into his guard;
         # easing its start damped the spin's strike)
         _character.settle = {"Attack_Heavy_2": (0.0, 0.3)}
+        _character.mirror = {"Attack_Light_2": "Attack_Light_3"}
+        _character.passes = {"Defeat_Kneel": ("defeat_kneel", {"part": "kneel"}),
+                             "Defeat_Fall": ("defeat_kneel", {"part": "fall"}),
+                             # (the mirrored sweep: the blade where the third cut's is, mirrored)
+                             "Attack_Light_2": ("mirror_blade", {"source": "Attack_Light_3"})}
     if _character.name in ("hollow_knight", "court_knight"):
         # (Mesh2Motion's cuts turn the body with the swing and back: each starts and ends facing the foe)
         _character.face_ahead = ("Attack_Light_1", "Attack_Light_2", "Attack_Heavy")
+        # (the review of the knights' capes, 2026-12-05: mid-blow the light cut turned the shoulders 160 degrees and the
+        # hips 108 from the foe, the heavy cut the shoulders 120 degrees and 85 from the hips - the back to the foe, the
+        # cape tenting over the rear leg: their turn softly held (~55 degrees; the heavy ~100, its chest ends ~60 from
+        # the foe, ~40 from the hips), the swing of the arms kept)
+        _character.unspin = ("Attack_Light_1", "Attack_Heavy")
+        # (the review of the unspun blows, 2026-12-12: the heavy's wind-up still showed the whole back, the chest 75-90
+        # degrees off: held within 65)
+        _character.unspin_most = {"Attack_Heavy": 65.0}
+        # (the same review: the light cut's recovery hopped - both feet off the ground, the hips 1.13 m, 0.27 over the
+        # stance, the rear leg kicked up - kept on its feet, the hips at most 6 cm over the stance (higher the legs no
+        # longer reach the floor); unspun, its rising cut swept out to his right and missed a foe 1.2 m before him
+        # by 0.4-0.7 m: the arm brought round in front through the cut. The heavy's chop ended with the blade in the
+        # ground by the foe's feet (contact at a fifth to a third of his height): the arm raised 25 degrees through
+        # the chop and the lunge, the point passing at the waist)
+        _character.passes = {
+            "Attack_Light_1": [("arm_turn", {"about": "up", "degrees": 40.0,
+                                             "keys": ((0.0, 0.0), (0.05, 0.0), (0.14, 1.0), (0.30, 1.0), (0.45, 0.0), (1.0, 0.0))}),
+                               ("stand_on_feet", {"keys": ((0.0, 0.0), (0.2, 0.0), (0.32, 1.0), (1.0, 1.0))}),
+                               # (the second review: the blade arrived 0.17-0.33 s in, no wind-up to read - its first
+                               # 12% played 0.18 s slower; last, the keys above are in the clip's own progress)
+                               ("slow_start", {"until": 0.12, "seconds": 0.18})],
+            # (the second review: the backhand cut missed 8 times in 8 - it sweeps across his front in two frames and
+            # is held out to his right, ~1 m beside the foe - the arm brought round in front through the cut; its
+            # recovery floated, both feet 0.2-0.3 m up, the hips 1.16 m: on the ground, the hips kept down)
+            "Attack_Light_2": [("arm_turn", {"about": "up", "degrees": 35.0,
+                                             "keys": ((0.0, 0.0), (0.12, 0.0), (0.20, 1.0), (0.42, 1.0), (0.58, 0.0), (1.0, 0.0))}),
+                               ("grounded", {"hips_most": 0.06}),
+                               # (the third review: put on the ground it sank to a crouching animal - the hips 0.63 m,
+                               # the trunk near flat, the head into the foe's waist: a man's lunge)
+                               ("lunge_limit", {})],
+            "Attack_Heavy": [("arm_turn", {"about": "right", "degrees": 25.0,
+                                           "keys": ((0.0, 0.0), (0.25, 0.0), (0.31, 1.0), (0.52, 1.0), (0.60, 0.0), (1.0, 0.0))}),
+                             # (the second review: in the wind-up the free arm stood straight out at the shoulder - a
+                             # T-pose for a quarter of a second: lowered and bent at the elbow)
+                             ("free_arm", {})]}
         _character.recoil = {"Block_Impact": (-32.0, 0.12, ((0.0, 0.0), (0.15, 1.0), (1.0, 0.0)))}
         # (the user, 2026-12-04 evening: the knights have capes of their own, swung with the legs as if part of the
         # body - they hang on bones the engine swings, as the king's: build_scene's spring bones)
@@ -760,12 +888,41 @@ for _character in CHARACTERS:
         # (the user: the knights of the crypt "stand so unnaturally" - an honour guard: the sword planted point down
         # before him, the fist on its grip, as the king kneels at the grave shrine)
         _character.across = ("Stand_Guard",)
+        # (the user again: the honour guard must stand straight, feet together, both hands on the pommel - not
+        # Idle_A's hunch: the trunk and the legs as the rest pose stands them, breathing; the left fist over the right)
+        _character.passes = dict(_character.passes or {}, Stand_Guard=("stand_upright", {
+            "feet_in": 10.0, "slide": 0.16, "shoulders_down": 10.0, "shoulders_forward": 14.0}))
+        _character.is_left_fist = True
+        _character.both_hands_on = ("Stand_Guard",)
         # (blade (0, 0.2, -1) came out 30 degrees forward, the point off the floor: aimed a little back it stands upright)
-        _character.across_settings = {"Stand_Guard": dict(ahead=0.3, aside=0.0, rise=-0.35, blade=(0.0, -0.3, -1.0))}
+        # (stood upright the chest is higher: the fist at the belt, ~1 m up, the point on the floor before his toes)
+        # (measured on the upright stance itself, not the fighting Idle: the arms near straight, the fists at the pommel)
+        _character.across_settings = {"Stand_Guard": dict(reference="Stand_Guard", ahead=0.28, aside=0.0, rise=-0.45,
+                                                          blade=(0.0, 0.2, -1.0))}
     if _character.name == "obsidian_golem":
         _character.unspin = ("Attack_Light_1", "Attack_Light_2")
-        # (the third review: its walk back was the walk forward - the mutant pack has no other: played backwards)
+        _character.append = {"Attack_Light_1": "Punch_Strike"}
+        # (the review of the enemies, 2026-12-13: the leap's two fists came down 1 m to its right, the punch over the
+        # king's head: the whole body turned 12 degrees to its left through the leap's wind-up and back as it rises
+        # from the crash, the two arms brought in together through the crash (turned 25 degrees alone, the left fist
+        # came down 0.95 m to its left and the right one wide: they straddled the king); the punching arm lowered 18
+        # degrees through the strike)
+        crash = ((0.0, 0.0), (0.3, 0.0), (0.4, 1.0), (0.55, 1.0), (0.7, 0.0), (1.0, 0.0))
+        _character.passes = {
+            "Attack_Heavy": [("arm_turn", {"bone": "Hips", "about": "up", "degrees": 12.0,
+                                           "keys": ((0.0, 0.0), (0.06, 0.0), (0.3, 1.0), (0.62, 1.0), (0.9, 0.0), (1.0, 0.0))}),
+                             ("arm_turn", {"bone": "UpperArm_R", "about": "up", "degrees": 25.0, "keys": crash}),
+                             ("arm_turn", {"bone": "UpperArm_L", "about": "up", "degrees": -25.0, "keys": crash}),
+                             ("golem_eased_rise", {"start": 0.10, "end": 0.20})],
+            "Attack_Light_1": ("arm_turn", {"bone": "UpperArm_R", "about": "right", "degrees": -18.0,
+                                            "keys": ((0.0, 0.0), (0.22, 0.0), (0.36, 1.0), (0.58, 1.0), (0.8, 0.0), (1.0, 0.0))})}
+        # (the cultist's steps hold its staff arm up and walk side-on: the golem's own hunched upper body over them)
+        import keyed_moves
+        keyed_moves.PASSES["golem_upper_body_from"] = golem_upper_body_from
+        keyed_moves.PASSES["golem_eased_rise"] = golem_eased_rise
         _character.reverse = ("Walk_Back",)
+        for _name in ("Strafe_Left", "Strafe_Right"):
+            _character.passes[_name] = ("golem_upper_body_from", {})
         # (the fourth review: its flinch and stagger start upright, arms crossed, off its hunched stance)
         _character.settle = {"Hit": (0.2, 0.25), "Parried": (0.2, 0.25)}
 for _character in CHARACTERS:
@@ -792,6 +949,12 @@ HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.75, "strike_scale": 0.7, "hold"
 KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhead_chop", {}),
               "Riposte": ("thrust", {"step": 0.2}), "Attack_Running": ("running_thrust", {}), "Roll": ("keyed_roll", {}),
               "Backstep": ("grounded", {})}
+# (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
+# the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
+# every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)
+# (the steps aside less: their feet already wide apart, the hips sank 14 cm under the Idle's)
+KING_KEYED.update({"Walk": ("restride", {"stride": 1.3}), "Walk_Back": ("restride", {"stride": 1.3}),
+                   "Strafe_Left": ("restride", {"stride": 1.15}), "Strafe_Right": ("restride", {"stride": 1.15})})
 KING_FINISHED = finish_character.FinishedCharacter(
     model="Tools/Blender/Generated/GraveCrown/grave_king_parts_rigged.glb",
     folder="GraveKing", name="grave_king", clips=KING,
@@ -800,6 +963,8 @@ KING_FINISHED = finish_character.FinishedCharacter(
     polished={name: dict(ATTACK_TIMING, **HEAVY_TIMING.get(name, {})) for name in KING
               if (name.startswith("Attack") or name == "Riposte") and name not in KING_KEYED},
     keyed=KING_KEYED,
+    # (the review of the hand-keyed roll: straightened, the wrist turned the tucked blade down into the ground)
+    free_wrist=("Roll",),
     # (the audit, 2026-12-05: the third light cut stepped on 0.77 m after the second's lunge)
     # (the second review of his clips: the combo's steps still closed to 1.1-1.2 m between the bodies by the third cut,
     # heads clashing - the second cut steps half as far, the third ~0.1 m)

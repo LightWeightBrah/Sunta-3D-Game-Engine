@@ -540,7 +540,9 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	const float size = character.transform->scale.y;
 	// (a blow's step - the clip's and the lunge at a locked-on enemy alike - stops at a fighter in its way, where it would
 	// push into it)
-	const float stopsShortOf = actions.isRunningAttack ? RunningStepStopsShortOf : StepStopsShortOf;
+	const AttackMove* move = actions.FindCurrentMove();
+	const float stopsShortOf = (move && move->stepStopsShortOf >= 0.0f) ? move->stepStopsShortOf
+		: (actions.isRunningAttack ? RunningStepStopsShortOf : StepStopsShortOf);
 	// (a roll too: rolled at a foe 3.5 m away the king ended inside him - the reviews of his roll)
 	glm::vec3 toBlocker(0.0f);
 	const bool isBlocked = GetRoomAhead(character, forward, &toBlocker) < stopsShortOf;
