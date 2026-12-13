@@ -57,6 +57,8 @@ public:
 	bool  IsHeavyAttackInRange() const;
 	// Whether the next light blow of the combo playing now may be chosen at this distance (see AttackMove::minDistance)
 	bool  IsNextLightAttackInRange() const;
+	// Whether a light blow of the combo (0: the first) may be chosen at this distance
+	bool  IsLightAttackInRange(int step) const;
 
 	// Grows with every attack the enemy starts (see CharacterActionsComponent::attackNumber)
 	unsigned int GetAttackNumber() const;

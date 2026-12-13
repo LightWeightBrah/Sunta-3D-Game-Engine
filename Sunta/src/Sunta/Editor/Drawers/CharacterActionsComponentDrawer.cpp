@@ -57,6 +57,7 @@ bool DrawSpeeds(CharacterActionsComponent& actions)
 	if (ImGui::IsItemHovered())
 		ImGui::SetTooltip("A heavy attack or a leap hurts everyone around where it lands (0 radius = no shockwave)");
 	edited |= ImGui::SliderFloat("Shockwave Camera Shake", &actions.shockwaveCameraShake, 0.0f, 1.0f);
+	edited |= ImGui::SliderFloat("Shockwave Knockback", &actions.shockwaveKnockback, 0.0f, 5.0f);
 	edited |= ImGui::SliderFloat("Attack Turn Speed", &actions.attackTurnDegreesPerSecond, 0.0f, 720.0f);
 	edited |= ImGui::Checkbox("Heavy Attacks Are Perilous", &actions.areHeavyAttacksPerilous);
 	edited |= ImGui::InputText("Perilous Warning Effect", &actions.perilousWarningEffect);
@@ -175,6 +176,7 @@ bool DrawTiming(CharacterActionsComponent& actions)
 	edited |= ImGui::SliderFloat("Input Buffer From", &actions.inputBufferFrom,  0.0f, 1.0f);
 	edited |= ImGui::SliderFloat("Cancel From",       &actions.cancelFrom,       0.0f, 1.0f);
 	edited |= ImGui::SliderFloat("Dodge Cancel From", &actions.dodgeCancelFrom,  0.0f, 1.0f);
+	edited |= ImGui::SliderFloat("Dodge Chain From",  &actions.dodgeChainFrom,  -1.0f, 1.0f);
 	edited |= ImGui::SliderFloat("Hit Reaction Dodge From", &actions.hitReactionDodgeFrom, 0.0f, 1.0f);
 	edited |= ImGui::SliderFloat("Jump Speed",        &actions.jumpSpeed,        0.0f, CharacterActionsComponent::MaxSpeed);
 	edited |= ImGui::SliderFloat("Jump Move Speed",   &actions.jumpMoveSpeed,    0.0f, CharacterActionsComponent::MaxSpeed);

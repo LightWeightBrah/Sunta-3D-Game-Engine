@@ -488,7 +488,13 @@ def obsidian_golem(builder, position, yaw):
         # takes one heavy step back first (Backstep, ~0.5 m of root motion, characters_generator) and then leaps)
         "backstep_animation": "Backstep", "attack_reach": 2.2, "attack_lunge_speed": 3.0, "attack_step_speed": 0.0,
         "shockwave_radius": 1.6, "shockwave_damage": 45.0, "shockwave_distance": 1.2, "shockwave_effect": "Shockwave Burst",
-        "shockwave_camera_shake": 0.6})
+        "shockwave_camera_shake": 0.6,
+        # (the review of round 5: a king who ran in under its leap stayed tucked against its landing crouch for 0.6 s -
+        # its shockwave throws those it hurts 0.7 m away from it)
+        "shockwave_knockback": 0.7,
+        # (the same review: the leap after its step back started from the step's middle, the feet shifting through the
+        # blend - it starts once the step has settled into the stance, 0.86 of the ~1 s step)
+        "dodge_chain_from": 0.86})
     # (the review of the enemies, 2026-12-13: its crouched idle and upright walk changed in a blink - a giant's weight
     # shifts slower)
     entity["character_animation"].update({"walk_animation_speed": 2.3, "run_animation_speed": 3.08, "blend_seconds": 0.4})
@@ -505,6 +511,9 @@ def obsidian_golem(builder, position, yaw):
                                   # attacks at sword range)
                                   "attack_cooldown_seconds": 1.2, "attack_cooldown_max_seconds": 2.4,
                                   "make_room_chance": 0.85, "dodge_chance": 0.0,
+                                  # (the review of round 5: at sword range it only ever punched once - half the time
+                                  # its two-blow combo comes after a step back too)
+                                  "combo_make_room_chance": 0.5,
                                   "recover_seconds": 0.0, "give_up_distance": 26.0})
     # (the same review: wider, so others keep off its arms and crouch)
     entity["box_collider"].update({"half_extents": [0.95, 1.6, 0.95], "local_offset": [0.0, 1.6, 0.0]})

@@ -304,14 +304,19 @@ public:
 	void Enter(EnemyContext& context) override
 	{
 		const MeleeEnemyComponent& settings = GetSettings(context);
-		// (a heavy blow that wants room - AttackMove::minDistance - either steps back for it first (makeRoomChance) or
-		// gives way to the light ones closer in)
+		// (a blow that wants room - AttackMove::minDistance - either steps back for it first (makeRoomChance) or gives
+		// way: a heavy one to the light ones, a combo ends early. The review of round 5: at sword range it only ever
+		// punched - it steps back for its whole combo too)
 		const bool wantsHeavy = EnemyContext::GetRandomFraction() < settings.heavyAttackChance;
 		const bool hasRoom    = context.IsHeavyAttackInRange();
-		makesRoom = wantsHeavy && !hasRoom && context.HasBackstep() && EnemyContext::GetRandomFraction() < settings.makeRoomChance;
+		const int  lightCombo = RandomLightCombo(settings.maxLightCombo);
+		const bool needsRoom  = wantsHeavy ? !hasRoom : (lightCombo >= 2 && !context.IsLightAttackInRange(1));
+		makesRoom   = needsRoom && context.HasBackstep()
+			&& EnemyContext::GetRandomFraction() < (wantsHeavy ? settings.makeRoomChance : settings.comboMakeRoomChance);
+		roomForHeavy = wantsHeavy;
 		const bool isHeavy = wantsHeavy && hasRoom;
 
-		lightAttacksLeft      = (isHeavy || makesRoom) ? 0 : RandomLightCombo(settings.maxLightCombo) - 1;
+		lightAttacksLeft      = wantsHeavy && (isHeavy || makesRoom) ? 0 : lightCombo - 1;
 		endsWithFinisher      = !isHeavy && !makesRoom && EnemyContext::GetRandomFraction() < settings.finisherChance;
 		lastAttackNumber      = context.GetAttackNumber();
 		hasStartedFirstAttack = false;
@@ -333,8 +338,8 @@ public:
 			// (the heavy blow is asked for while the step back plays, so it follows it at once: asked for after it, a
 			// frame of walking flickered between the two)
 			// (only once there is the room: a target that followed it in gets a light blow after it instead)
-			if (makesRoom && context.GetSecondsInState() >= AttackStartGraceSeconds && context.IsHeavyAttackInRange())
-				context.RequestAction(CharacterAction::HeavyAttack);
+			if (makesRoom && context.GetSecondsInState() >= AttackStartGraceSeconds && HasMadeRoom(context))
+				context.RequestAction(roomForHeavy ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
 			else if (!makesRoom)
 				AskForNextLightAttack(context);
 			return "";
@@ -349,7 +354,7 @@ public:
 		{
 			makesRoom  = false;
 			waitsUntil = context.GetSecondsInState() + AttackStartGraceSeconds;
-			context.RequestAction(context.IsHeavyAttackInRange() ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
+			context.RequestAction(roomForHeavy && context.IsHeavyAttackInRange() ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
 			return "";
 		}
 
@@ -363,7 +368,14 @@ private:
 	unsigned int lastAttackNumber      = 0;
 	bool         hasStartedFirstAttack = false;
 	bool         makesRoom             = false;
+	bool         roomForHeavy          = false;
 	float        waitsUntil            = 0.0f;
+
+	// Far enough now for what the step back was for: the heavy blow, or the second blow of the combo
+	bool HasMadeRoom(EnemyContext& context) const
+	{
+		return roomForHeavy ? context.IsHeavyAttackInRange() : context.IsLightAttackInRange(1);
+	}
 
 	// The first attack that starts is the one asked for in Enter, every next one is a link of the combo
 	void CountStartedAttacks(EnemyContext& context)

@@ -909,8 +909,21 @@ void UpdateShockwave(EntityManager& entityManager, unsigned int ownerID, Charact
 			continue;
 
 		const glm::vec3 offset = target->position - center;
-		if (glm::length(glm::vec2(offset.x, offset.z)) <= radius && std::abs(offset.y) <= ShockwaveHeight)
-			CombatSystem::ApplyDamage(entityManager, targetID, damage, ownerID);
+		if (glm::length(glm::vec2(offset.x, offset.z)) > radius || std::abs(offset.y) > ShockwaveHeight)
+			continue;
+		if (!CombatSystem::ApplyDamage(entityManager, targetID, damage, ownerID) || actions.shockwaveKnockback <= 0.0f)
+			continue;
+
+		// Thrown away from the character (not from the shockwave's middle: one standing between the two would be
+		// thrown into the character), unless hyper armor holds it
+		const CharacterActionsComponent* targetActions = entityManager.GetComponent<CharacterActionsComponent>(targetID);
+		if (targetActions && !targetActions->HasHyperArmor())
+		{
+			glm::vec3 away = target->position - transform->position;
+			away.y = 0.0f;
+			CharacterActionsSystem::PlayKnockback(entityManager, targetID, glm::length(away) > 0.01f ? away : forward,
+				actions.shockwaveKnockback);
+		}
 	}
 }
 

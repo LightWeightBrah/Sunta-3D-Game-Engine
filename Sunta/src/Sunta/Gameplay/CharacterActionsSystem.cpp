@@ -1059,7 +1059,8 @@ void EndOrChainAction(EntityManager& entityManager, Character& character, float 
 		return;
 
 	const AttackMove* move      = actions.FindCurrentMove();
-	const float cancelFrom      = (move && move->cancelFrom >= 0.0f) ? move->cancelFrom : actions.cancelFrom;
+	const float cancelFrom      = (move && move->cancelFrom >= 0.0f) ? move->cancelFrom
+		: (IsDodge(actions.currentAction) && actions.dodgeChainFrom >= 0.0f) ? actions.dodgeChainFrom : actions.cancelFrom;
 	const bool canBeInterrupted = CanBeInterrupted(actions.currentAction) && progress >= cancelFrom;
 
 	if (canBeInterrupted && actions.queuedAction != CharacterAction::None)
@@ -1337,6 +1338,11 @@ void CharacterActionsSystem::PlayHitReaction(EntityManager& entityManager, unsig
 	// A special animation (a boss roaring into its second phase) goes on, the hit only hurts
 	CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);
 	if (actions && actions->currentAction == CharacterAction::Special)
+		return;
+	// A throw still sliding goes on, the hit only hurts: a fist landing in the same frame as the shockwave that threw
+	// the character cancelled its slide, leaving it against the giant (the review of the enemies' round 5)
+	if (actions && actions->currentAction == CharacterAction::HitReaction && actions->knockbackStartSpeed > 0.0f
+	    && actions->knockbackElapsed < actions->knockbackSlideSeconds * 0.5f)
 		return;
 
 	if (actions)

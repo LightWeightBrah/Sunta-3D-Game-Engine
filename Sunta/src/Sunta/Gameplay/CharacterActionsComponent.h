@@ -191,6 +191,10 @@ struct CharacterActionsComponent
 	// How hard the shockwave shakes the camera (0..1) when the player stands where it lands, fading to nothing
 	// at three times its radius
 	float       shockwaveCameraShake = 0.6f;
+	// How far the shockwave throws those it hurts away from the character (meters, along the ground; 0: it only
+	// staggers them): a king who ran in under a giant's leap stayed tucked against its landing crouch for 0.6 s (the
+	// review of the enemies' round 5). The thrown play their knockback (or heavy hit reaction) animation
+	float       shockwaveKnockback   = 0.0f;
 
 	// Hits don't stagger the character while it attacks (hyper armor, as a souls boss's blows): 0 never, 1 during
 	// heavy attacks and leaps, 2 during every attack. Its health still drops: trading blows with it costs the attacker
@@ -283,6 +287,10 @@ struct CharacterActionsComponent
 	// A roll or a backstep can't be ended by walking away before this part (a held direction would cut the roll
 	// short and snap the character back to walking); the next action may still come after 'cancelFrom'
 	float dodgeCancelFrom = 0.0f;
+	// The next action asked for during a roll or a backstep comes after this part of it (below 0: after 'cancelFrom'):
+	// a heavy blow that followed a slow step back from its middle shifted the feet through the blend - from late in
+	// it, the pose it starts from is the step's settled end
+	float dodgeChainFrom = -1.0f;
 	// After this part of a stagger (a hit reaction) a roll or a backstep asked for cuts it short: the player is not
 	// pinned by every blow until its whole animation is over (1 = a stagger always plays to its end)
 	float hitReactionDodgeFrom = 1.0f;

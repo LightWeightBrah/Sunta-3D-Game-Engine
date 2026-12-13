@@ -207,13 +207,17 @@ bool EnemyContext::IsHeavyAttackInRange() const
 
 bool EnemyContext::IsNextLightAttackInRange() const
 {
+	// (the second and third blows of a combo; a combo that starts over begins with the first)
+	return !actions || IsLightAttackInRange(actions->currentAction == CharacterAction::LightAttack ? actions->lightAttackStep + 1 : 0);
+}
+
+bool EnemyContext::IsLightAttackInRange(int step) const
+{
 	if (!actions)
 		return true;
-	// (the second and third blows of a combo; a combo that starts over begins with the first)
-	const int nextStep = actions->currentAction == CharacterAction::LightAttack ? actions->lightAttackStep + 1 : 0;
-	const std::string& next = nextStep == 1 ? actions->lightAttack2Animation
-	                        : nextStep == 2 ? actions->lightAttack3Animation : actions->lightAttack1Animation;
-	const AttackMove* move = actions->FindMove(next);
+	const std::string& animation = step == 1 ? actions->lightAttack2Animation
+	                             : step == 2 ? actions->lightAttack3Animation : actions->lightAttack1Animation;
+	const AttackMove* move = actions->FindMove(animation);
 	return !move || move->minDistance <= 0.0f || GetDistanceToTarget() >= move->minDistance;
 }
 

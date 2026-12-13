@@ -601,6 +601,82 @@ GOLEM = {
     "Death":          MotionClip(MUTANT + "Dying.fbx"),
 }
 
+def weighted_backstep(armature, action, travel=0.51, dip=0.1, back_step=(0.08, 0.48), front_step=(0.55, 0.85),
+                      lift=(0.1, 0.07), body=(0.06, 0.7), dip_span=(0.25, 0.8), reference="Idle"):
+    """A heavy step back keyed by hand over the stance ('reference', its first frame): the reviews of the enemies'
+    round 5 - a walk played backwards stood the giant 0.26 m taller than its stance and glided flat. Every bone but the
+    legs as the stance has it; the back foot (the right) lifts and lands 'travel' behind during 'back_step', the body
+    following over it ('body': its travel eased, the root's curve) and sinking 'dip' meters as the weight lands on it
+    ('dip_span', deepest in its middle), then the front foot joins it during 'front_step' - both feet ending where
+    the stance has them, the knees bending (the legs by IK)"""
+    import bpy
+    import math
+    import clip_finish
+    import root_motion
+    import keyed_moves
+    from mathutils import Matrix, Vector
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    _, forward, up = keyed_moves.body_axes(armature)
+    source = bpy.data.actions[reference]
+    source_first = source.frame_range[0]
+    armature.animation_data.action = source
+    scene.frame_set(int(source_first))
+    stance = {foot: (world @ bones[foot].matrix).copy() for _, foot in keyed_moves.LEGS}
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+
+    def eased(progress, start, end):
+        t = min(max((progress - start) / max(end - start, 1e-4), 0.0), 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    def arc(progress, start, end):
+        t = min(max((progress - start) / max(end - start, 1e-4), 0.0), 1.0)
+        return math.sin(math.pi * t)
+
+    # 1. every bone but the legs as the stance has it, the hips sunk by the dip
+    by_path = {(curve.data_path, curve.array_index): curve for curve in clip_finish.channel_curves(source)}
+    legs = {b.name for b in armature.data.bones if b.name.startswith(("Thigh", "Shin", "Foot", "Toe"))}
+    for curve in clip_finish.channel_curves(action):
+        if not curve.data_path.startswith('pose.bones["'):
+            continue
+        bone = curve.data_path.split('"')[1]
+        reference_curve = by_path.get((curve.data_path, curve.array_index))
+        if bone in legs or reference_curve is None:
+            continue
+        value = reference_curve.evaluate(source_first)
+        curve.keyframe_points.clear()
+        for frame in range(first, last + 1):
+            curve.keyframe_points.insert(frame, value, options={"FAST"})
+        curve.update()
+    sunk = []
+    for frame in range(first, last + 1):
+        progress = (frame - first) / span
+        drop = dip * arc(progress, *dip_span) ** 2
+        sunk.append(drop)
+        scene.frame_set(frame)
+        hips = bones["Hips"].matrix.copy()
+        hips.translation += world.to_3x3().inverted() @ (up * -drop)
+        keyed_moves.key_pose_bones(armature, {"Hips": hips}, frame)
+
+    # 2. the body's travel back (the root), the feet planted on the ground or stepping
+    travels = [travel * eased((frame - first) / span, *body) for frame in range(first, last + 1)]
+    root_motion.ensure_properties(armature)
+    root_motion.key_curve(action, "root_forward", [travel - t for t in travels])
+    root_motion.key_curve(action, "root_right", [0.0] * len(travels))
+    steps = {"Foot_R": (back_step, lift[0]), "Foot_L": (front_step, lift[1])}
+
+    def foot_at(foot, progress):
+        (start, end), height = steps[foot]
+        moved = -travel * eased(progress, start, end) + travel * eased(progress, *body)
+        offset = forward * moved + up * (height * arc(progress, start, end))
+        return Matrix.Translation(offset) @ stance[foot]
+    keyed_moves.keep_feet(armature, action, foot_at)
+    return {"deepest": round(max(sunk), 3), "frames": span + 1}
+
+
 def golem_upper_body_from(armature, action, reference="Idle", root="Spine02"):
     """The golem's steps aside and back are a man's (the gods' cultist's: no mutant clips step aside), his staff arm
     raised: the upper body - 'root' and every bone it carries - keyed as the golem's own Idle has it (looped), the legs
@@ -924,11 +1000,15 @@ for _character in CHARACTERS:
         import keyed_moves
         keyed_moves.PASSES["golem_upper_body_from"] = golem_upper_body_from
         keyed_moves.PASSES["golem_eased_rise"] = golem_eased_rise
+        keyed_moves.PASSES["weighted_backstep"] = weighted_backstep
         _character.reverse = ("Walk_Back", "Backstep")
         for _name in ("Strafe_Left", "Strafe_Right"):
             _character.passes[_name] = ("golem_upper_body_from", {})
+        # (the review of round 5: the walk played backwards stood it 0.26 m over its stance and glided - a step back
+        # keyed over the stance, the back foot planted at its middle with a 0.1 m dip into it)
+        _character.passes["Backstep"] = ("weighted_backstep", {})
         # (the fourth review: its flinch and stagger start upright, arms crossed, off its hunched stance)
-        _character.settle = {"Hit": (0.2, 0.25), "Parried": (0.2, 0.25), "Backstep": (0.25, 0.3)}
+        _character.settle = {"Hit": (0.2, 0.25), "Parried": (0.2, 0.25), "Backstep": (0.05, 0.08)}
         # (the review of the enemies' round 1, 2026-12-13: its leap carried it 3.1 m and its swipe 1.2 m - from its
         # attack distance both ended with the king inside its chest. They carry it a little now (0.3 and 0.5 m), and the
         # engine's lunge brings it to its reach from wherever the king stands: build_scene's attack_reach)

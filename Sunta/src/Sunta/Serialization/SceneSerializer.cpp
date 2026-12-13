@@ -393,6 +393,7 @@ namespace SceneKeys
 	constexpr const char* MinAttackDistance         = "min_attack_distance";
 	constexpr const char* AttackCooldownMaxSeconds  = "attack_cooldown_max_seconds";
 	constexpr const char* MakeRoomChance            = "make_room_chance";
+	constexpr const char* ComboMakeRoomChance       = "combo_make_room_chance";
 	constexpr const char* RollSpeed                 = "roll_speed";
 	constexpr const char* BackstepSpeed             = "backstep_speed";
 	constexpr const char* AttackStepSpeed           = "attack_step_speed";
@@ -431,6 +432,7 @@ namespace SceneKeys
 	constexpr const char* SwingEffectDistance       = "swing_effect_distance";
 	constexpr const char* SwingEffectAt             = "swing_effect_at";
 	constexpr const char* ShockwaveCameraShake      = "shockwave_camera_shake";
+	constexpr const char* ShockwaveKnockback        = "shockwave_knockback";
 	constexpr const char* AttackTurnDegreesPerSecond = "attack_turn_degrees_per_second";
 	constexpr const char* AttackLungeSpeed          = "attack_lunge_speed";
 	constexpr const char* AttackReach               = "attack_reach";
@@ -482,6 +484,7 @@ namespace SceneKeys
 	constexpr const char* RiposteReach              = "riposte_reach";
 	constexpr const char* AttackLungeMaxDistance    = "attack_lunge_max_distance";
 	constexpr const char* DodgeCancelFrom           = "dodge_cancel_from";
+	constexpr const char* DodgeChainFrom            = "dodge_chain_from";
 	constexpr const char* LockedOnIdleAnimation     = "locked_on_idle_animation";
 	constexpr const char* AttackMoves               = "attack_moves";
 	constexpr const char* MoveAnimation             = "animation";
@@ -1138,6 +1141,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::SwingEffectDistance,   actions->swingEffectDistance   },
 			{ SceneKeys::SwingEffectAt,         actions->swingEffectAt         },
 			{ SceneKeys::ShockwaveCameraShake,  actions->shockwaveCameraShake  },
+			{ SceneKeys::ShockwaveKnockback,    actions->shockwaveKnockback    },
 			{ SceneKeys::AttackTurnDegreesPerSecond, actions->attackTurnDegreesPerSecond },
 			{ SceneKeys::AttackLungeSpeed,      actions->attackLungeSpeed      },
 			{ SceneKeys::AttackReach,           actions->attackReach           },
@@ -1170,6 +1174,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::RiposteReach,           actions->riposteReach           },
 			{ SceneKeys::AttackLungeMaxDistance, actions->attackLungeMaxDistance },
 			{ SceneKeys::DodgeCancelFrom,        actions->dodgeCancelFrom        },
+			{ SceneKeys::DodgeChainFrom,         actions->dodgeChainFrom         },
 			{ SceneKeys::HitReactionDodgeFrom,   actions->hitReactionDodgeFrom   },
 			{ SceneKeys::ExtraHitReactionAnimations, actions->extraHitReactionAnimations },
 			{ SceneKeys::HeavyHitReactionAnimation, actions->heavyHitReactionAnimation },
@@ -1824,7 +1829,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::LeapAttackDistance,    meleeEnemy->leapAttackDistance    },
 			{ SceneKeys::MinAttackDistance,     meleeEnemy->minAttackDistance     },
 			{ SceneKeys::AttackCooldownMaxSeconds, meleeEnemy->attackCooldownMaxSeconds },
-			{ SceneKeys::MakeRoomChance,        meleeEnemy->makeRoomChance        }
+			{ SceneKeys::MakeRoomChance,        meleeEnemy->makeRoomChance        },
+			{ SceneKeys::ComboMakeRoomChance,   meleeEnemy->comboMakeRoomChance   }
 		};
 	}
 
@@ -2234,6 +2240,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		actions.swingEffectDistance   = actionsData.value(SceneKeys::SwingEffectDistance,   actions.swingEffectDistance);
 		actions.swingEffectAt         = actionsData.value(SceneKeys::SwingEffectAt,         actions.swingEffectAt);
 		actions.shockwaveCameraShake  = actionsData.value(SceneKeys::ShockwaveCameraShake,  actions.shockwaveCameraShake);
+		actions.shockwaveKnockback    = actionsData.value(SceneKeys::ShockwaveKnockback,    actions.shockwaveKnockback);
 		actions.attackTurnDegreesPerSecond = actionsData.value(SceneKeys::AttackTurnDegreesPerSecond, actions.attackTurnDegreesPerSecond);
 		actions.attackLungeSpeed      = actionsData.value(SceneKeys::AttackLungeSpeed,      actions.attackLungeSpeed);
 		actions.attackReach           = actionsData.value(SceneKeys::AttackReach,           actions.attackReach);
@@ -2266,6 +2273,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		actions.riposteReach           = actionsData.value(SceneKeys::RiposteReach,           actions.riposteReach);
 		actions.attackLungeMaxDistance = actionsData.value(SceneKeys::AttackLungeMaxDistance, actions.attackLungeMaxDistance);
 		actions.dodgeCancelFrom        = actionsData.value(SceneKeys::DodgeCancelFrom,        actions.dodgeCancelFrom);
+		actions.dodgeChainFrom         = actionsData.value(SceneKeys::DodgeChainFrom,         actions.dodgeChainFrom);
 		actions.hitReactionDodgeFrom   = actionsData.value(SceneKeys::HitReactionDodgeFrom,   actions.hitReactionDodgeFrom);
 		actions.extraHitReactionAnimations = actionsData.value(SceneKeys::ExtraHitReactionAnimations, actions.extraHitReactionAnimations);
 		actions.heavyHitReactionAnimation = actionsData.value(SceneKeys::HeavyHitReactionAnimation, actions.heavyHitReactionAnimation);
@@ -2973,6 +2981,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		meleeEnemy.minAttackDistance     = meleeData.value(SceneKeys::MinAttackDistance,     meleeEnemy.minAttackDistance);
 		meleeEnemy.attackCooldownMaxSeconds = meleeData.value(SceneKeys::AttackCooldownMaxSeconds, meleeEnemy.attackCooldownMaxSeconds);
 		meleeEnemy.makeRoomChance        = meleeData.value(SceneKeys::MakeRoomChance,        meleeEnemy.makeRoomChance);
+		meleeEnemy.comboMakeRoomChance   = meleeData.value(SceneKeys::ComboMakeRoomChance,   meleeEnemy.comboMakeRoomChance);
 	}
 
 	if (entityJson.contains(SceneKeys::SpellCasterComponent))

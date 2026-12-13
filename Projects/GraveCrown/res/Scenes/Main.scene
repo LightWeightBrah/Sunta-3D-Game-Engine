@@ -23502,7 +23502,9 @@
     "shockwave_damage": 45.0,
     "shockwave_distance": 1.2,
     "shockwave_effect": "Shockwave Burst",
-    "shockwave_camera_shake": 0.6
+    "shockwave_camera_shake": 0.6,
+    "shockwave_knockback": 0.7,
+    "dodge_chain_from": 0.86
    },
    "character_animation": {
     "blend_seconds": 0.4,
@@ -23581,7 +23583,8 @@
     "finisher_chance": 0.0,
     "attack_cooldown_max_seconds": 2.4,
     "make_room_chance": 0.85,
-    "dodge_chance": 0.0
+    "dodge_chance": 0.0,
+    "combo_make_room_chance": 0.5
    },
    "model": {
     "is_visible": true,
