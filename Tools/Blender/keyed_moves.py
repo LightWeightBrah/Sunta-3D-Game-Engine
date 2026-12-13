@@ -266,8 +266,42 @@ def running_thrust(travel=1.6):
     ]
 
 
+def thrown_back(travel=0.65, frames=36, carried_by=0.5):
+    """Thrown back by a blow at the chest (a giant's shockwave): the trunk snapped back from the chest, the blade
+    jolted up and back, the weight onto the back foot; the front foot stumbles back past it to catch him, the knees
+    give, the back foot steps back behind it into his stance and the trunk comes forward again into guard. 'travel'
+    meters back along the ground, fast at first and slowing to a stop by 'carried_by' (as the engine's push: its root
+    curve; keyed on each of the clip's 'frames', so the travel never eases in and out between keys - stepwise it
+    stuttered), the blade held in both fists all through. (A front foot planted while the body was carried back past
+    it could no longer reach the ground: it was dragged off it - the front foot goes first)"""
+    t = -travel
+
+    def carried(progress):
+        return t * (1.0 - (1.0 - min(progress / carried_by, 1.0)) ** 2.2)
+    keys = [
+        (0.0, dict(grip=IDLE_GRIP, pitch=0.0, twist=0.0, lean=0.0, drop=0.0, ahead=0.0, front=0.0, back=0.0,
+                   lift_front=0.0, lift_back=0.0)),
+        # the blow lands: the chest thrown back, the blade jolted up, the front foot already leaving the ground
+        (0.08, dict(grip=(0.17, 0.30, 1.22), pitch=18.0, twist=-8.0, lean=-20.0, drop=0.02, ahead=-0.04,
+                    lift_front=0.07)),
+        (0.16, dict(lean=-28.0, ahead=-0.05, front=t * 0.45)),
+        # the first stumble: the front foot lands behind, the knees give
+        (0.30, dict(grip=(0.18, 0.30, 1.18), pitch=14.0, twist=-6.0, lean=-12.0, drop=0.10, ahead=-0.02, front=t,
+                    lift_front=0.0, back=0.0, lift_back=0.0)),
+        # the second: the back foot steps back behind it into his stance
+        (0.40, dict(lean=-4.0, drop=0.12, lift_back=0.06)),
+        (0.50, dict(grip=(0.16, 0.36, 1.12), pitch=6.0, twist=-2.0, lean=2.0, drop=0.13, ahead=0.03, back=t,
+                    lift_back=0.0)),
+        # caught: up into guard, the trunk coming forward over the feet
+        (0.70, dict(lean=3.0, drop=0.07)),
+        (1.0, dict(grip=IDLE_GRIP, pitch=0.0, twist=0.0, lean=0.0, drop=0.0, ahead=0.0, front=t, back=t)),
+    ]
+    keys += [(frame / frames, dict(travel=carried(frame / frames))) for frame in range(frames + 1)]
+    return sorted(keys, key=lambda key: key[0])
+
+
 BLOWS = {"overhead_chop": overhead_chop, "diagonal_cut": diagonal_cut, "thrust": thrust,
-         "running_thrust": running_thrust}
+         "running_thrust": running_thrust, "thrown_back": thrown_back}
 
 
 # ========== Passes over a clip made otherwise ==========

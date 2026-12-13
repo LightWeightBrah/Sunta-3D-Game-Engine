@@ -306,7 +306,11 @@ def add_player(builder):
                     "roll_speed": 4.2,
                     # (the review of the roll in play: with W held the walk cut the roll at 0.77 s and the hips popped
                     # 0.2 m in a frame - he is back on his feet only at 0.9)
-                    "dodge_cancel_from": 0.9})
+                    "dodge_cancel_from": 0.9,
+                    # (the review of the enemies' round 6: thrown by the golem's shockwave he slid back in his flinch -
+                    # his own throw, stumbling back on his feet, 1.2 s; the slide's dust and its guard against a
+                    # second blow over its first 0.55 s)
+                    "knockback_animation": "Knockback", "knockback_seconds": 0.55})
     # (the clips' strides, measure_strides.py: walk 1.36, run 4.20 m/s; the moves only a little faster, so the clips play
     # at ~1.2x - at 0.95 the walk ran at the engine's 1.6x cap, a hurried shuffle with sliding feet)
     # (2026-12-12: the walks re-strided - keyed_moves.restride - longer, even steps: walk 1.70, back 1.62, aside 1.62 /
@@ -514,6 +518,9 @@ def obsidian_golem(builder, position, yaw):
                                   # (the review of round 5: at sword range it only ever punched once - half the time
                                   # its two-blow combo comes after a step back too)
                                   "combo_make_room_chance": 0.5,
+                                  # (the review of round 6: a king following its step back mostly met a punch after
+                                  # it - the leap is still taken from 1.85 m, its own step backing off the rest)
+                                  "make_room_slack": 0.15,
                                   "recover_seconds": 0.0, "give_up_distance": 26.0})
     # (the same review: wider, so others keep off its arms and crouch)
     entity["box_collider"].update({"half_extents": [0.95, 1.6, 0.95], "local_offset": [0.0, 1.6, 0.0]})

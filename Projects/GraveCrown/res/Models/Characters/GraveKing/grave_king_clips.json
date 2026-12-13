@@ -490,6 +490,29 @@
       "wrist_bend_right_deg": 58
     }
   },
+  "Knockback": {
+    "before": {
+      "frames": 37,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 44,
+      "wrist_bend_right_deg": 29
+    },
+    "stuck": [],
+    "after": {
+      "frames": 37,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 15,
+      "wrist_bend_right_deg": 29
+    }
+  },
   "Parried": {
     "before": {
       "frames": 64,

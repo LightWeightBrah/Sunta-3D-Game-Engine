@@ -46,6 +46,10 @@ struct MeleeEnemyComponent
 	// The same for a light combo whose second blow wants more room than there is: with this chance the step back comes
 	// first and the whole combo after it (0: the combo just ends after its first blow)
 	float comboMakeRoomChance = 0.0f;
+	// After a step back made for a heavy blow, the blow is still taken this many meters closer than it wants (a target
+	// who follows the step in mostly met a light blow after it - the review of the enemies' round 6); the blow's own
+	// step then backs off what is missing (AttackMove::minDistance)
+	float makeRoomSlack = 0.0f;
 
 	// The chance (0..1) that a combo of light attacks ends with a heavy one (a finisher the player has to read)
 	float finisherChance = 0.0f;
@@ -86,6 +90,7 @@ struct MeleeEnemyComponent
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, attackCooldownMaxSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, makeRoomChance,        PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, comboMakeRoomChance,   PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, makeRoomSlack,         PropertyDataType::Float, 0.0f, 2.0f),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, heavyAttackChance,     PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY(MeleeEnemyComponent, maxLightCombo, PropertyDataType::Int),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, finisherChance,        PropertyDataType::Float, 0.0f, 1.0f),

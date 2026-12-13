@@ -394,6 +394,7 @@ namespace SceneKeys
 	constexpr const char* AttackCooldownMaxSeconds  = "attack_cooldown_max_seconds";
 	constexpr const char* MakeRoomChance            = "make_room_chance";
 	constexpr const char* ComboMakeRoomChance       = "combo_make_room_chance";
+	constexpr const char* MakeRoomSlack             = "make_room_slack";
 	constexpr const char* RollSpeed                 = "roll_speed";
 	constexpr const char* BackstepSpeed             = "backstep_speed";
 	constexpr const char* AttackStepSpeed           = "attack_step_speed";
@@ -1830,7 +1831,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::MinAttackDistance,     meleeEnemy->minAttackDistance     },
 			{ SceneKeys::AttackCooldownMaxSeconds, meleeEnemy->attackCooldownMaxSeconds },
 			{ SceneKeys::MakeRoomChance,        meleeEnemy->makeRoomChance        },
-			{ SceneKeys::ComboMakeRoomChance,   meleeEnemy->comboMakeRoomChance   }
+			{ SceneKeys::ComboMakeRoomChance,   meleeEnemy->comboMakeRoomChance   },
+			{ SceneKeys::MakeRoomSlack,         meleeEnemy->makeRoomSlack         }
 		};
 	}
 
@@ -2982,6 +2984,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		meleeEnemy.attackCooldownMaxSeconds = meleeData.value(SceneKeys::AttackCooldownMaxSeconds, meleeEnemy.attackCooldownMaxSeconds);
 		meleeEnemy.makeRoomChance        = meleeData.value(SceneKeys::MakeRoomChance,        meleeEnemy.makeRoomChance);
 		meleeEnemy.comboMakeRoomChance   = meleeData.value(SceneKeys::ComboMakeRoomChance,   meleeEnemy.comboMakeRoomChance);
+		meleeEnemy.makeRoomSlack         = meleeData.value(SceneKeys::MakeRoomSlack,         meleeEnemy.makeRoomSlack);
 	}
 
 	if (entityJson.contains(SceneKeys::SpellCasterComponent))

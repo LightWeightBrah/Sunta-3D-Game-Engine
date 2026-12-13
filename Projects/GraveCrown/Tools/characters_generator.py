@@ -523,6 +523,10 @@ KING = {
     "Block_Impact":   king("GS_Idle", 0, 20),
     "Parry":          king("GS_Idle", 0, 12),
     "Hit":            king("GS_Unblocked_Impact"),
+    # (the review of the enemies' round 6: thrown back by the giant's shockwave he slid back in his flinch, bent forward
+    # toward it, the feet never stepping - thrown back keyed by hand over his guard (keyed_moves.thrown_back): the chest
+    # snapped back, two stumbling steps over 0.65 m (its root curve: the engine stretches it to the throw), into guard)
+    "Knockback":      king("GS_Idle", 0, 36),
     "Parried":        king("GS_Head_Impact", speed=0.6),
     "Death":          king("Death_Forward"),
     "Rest":           king("Campfire", 50, 110, speed=1.2),
@@ -1038,7 +1042,7 @@ HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.75, "strike_scale": 0.7, "hold"
 # 2026-12-05): their timing is keyed, not retimed
 KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhead_chop", {}),
               "Riposte": ("thrust", {"step": 0.2}), "Attack_Running": ("running_thrust", {}), "Roll": ("keyed_roll", {}),
-              "Backstep": ("grounded", {})}
+              "Backstep": ("grounded", {}), "Knockback": ("thrown_back", {"travel": 0.65})}
 # (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
 # the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
 # every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)

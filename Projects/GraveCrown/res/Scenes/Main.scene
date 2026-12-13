@@ -258,7 +258,9 @@
     "riposte_animation": "Riposte",
     "swing_effect": "",
     "heavy_swing_effect": "",
-    "dodge_cancel_from": 0.9
+    "dodge_cancel_from": 0.9,
+    "knockback_animation": "Knockback",
+    "knockback_seconds": 0.55
    },
    "character_animation": {
     "blend_seconds": 0.2,
@@ -23584,7 +23586,8 @@
     "attack_cooldown_max_seconds": 2.4,
     "make_room_chance": 0.85,
     "dodge_chance": 0.0,
-    "combo_make_room_chance": 0.5
+    "combo_make_room_chance": 0.5,
+    "make_room_slack": 0.15
    },
    "model": {
     "is_visible": true,

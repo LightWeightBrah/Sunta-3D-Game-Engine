@@ -338,8 +338,10 @@ public:
 			// (the heavy blow is asked for while the step back plays, so it follows it at once: asked for after it, a
 			// frame of walking flickered between the two)
 			// (only once there is the room: a target that followed it in gets a light blow after it instead)
-			if (makesRoom && context.GetSecondsInState() >= AttackStartGraceSeconds && HasMadeRoom(context))
-				context.RequestAction(roomForHeavy ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
+			// (asked for again every frame, the latest wins: the heavy one once there is room for it - give or take
+			// makeRoomSlack -, a light one while the target keeps following it in)
+			if (makesRoom && context.GetSecondsInState() >= AttackStartGraceSeconds)
+				context.RequestAction(roomForHeavy && HasMadeRoom(context) ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
 			else if (!makesRoom)
 				AskForNextLightAttack(context);
 			return "";
@@ -354,7 +356,8 @@ public:
 		{
 			makesRoom  = false;
 			waitsUntil = context.GetSecondsInState() + AttackStartGraceSeconds;
-			context.RequestAction(roomForHeavy && context.IsHeavyAttackInRange() ? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
+			context.RequestAction(roomForHeavy && context.IsHeavyAttackInRange(GetSettings(context).makeRoomSlack)
+				? CharacterAction::HeavyAttack : CharacterAction::LightAttack);
 			return "";
 		}
 
@@ -374,7 +377,7 @@ private:
 	// Far enough now for what the step back was for: the heavy blow, or the second blow of the combo
 	bool HasMadeRoom(EnemyContext& context) const
 	{
-		return roomForHeavy ? context.IsHeavyAttackInRange() : context.IsLightAttackInRange(1);
+		return roomForHeavy ? context.IsHeavyAttackInRange(GetSettings(context).makeRoomSlack) : context.IsLightAttackInRange(1);
 	}
 
 	// The first attack that starts is the one asked for in Enter, every next one is a link of the combo

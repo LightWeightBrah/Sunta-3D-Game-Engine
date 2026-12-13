@@ -317,6 +317,11 @@ struct CharacterActionsComponent
 	std::string chosenHitReaction;
 	// The current stagger is a knockback: the speed it started with (meters a second), the dust still to come
 	float knockbackStartSpeed = 0.0f;
+	// How far the current throw carries the character (meters): a knockback animation with a root curve of its own
+	// (its stumbling steps) is carried along that curve, stretched to this, instead of the even slide
+	float knockbackMeters     = 0.0f;
+	// The next action's animation fades in over this instead of 'blendSeconds' (below 0: no override; used once)
+	float nextBlendSeconds    = -1.0f;
 	// How long the current throw slides (knockbackSeconds, or knockdownSeconds for a knockdown); a knockdown gets up after
 	float knockbackSlideSeconds = 0.7f;
 	bool  getsUpAfterThrow      = false;

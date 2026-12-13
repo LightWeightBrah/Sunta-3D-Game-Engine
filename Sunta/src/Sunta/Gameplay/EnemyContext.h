@@ -54,7 +54,8 @@ public:
 	float GetSecondsInState() const;
 	bool  IsAttackReady()     const;
 	// Whether its heavy blow may be chosen at this distance from the target (see AttackMove::minDistance)
-	bool  IsHeavyAttackInRange() const;
+	// ('slack': meters closer than the blow wants that still count)
+	bool  IsHeavyAttackInRange(float slack = 0.0f) const;
 	// Whether the next light blow of the combo playing now may be chosen at this distance (see AttackMove::minDistance)
 	bool  IsNextLightAttackInRange() const;
 	// Whether a light blow of the combo (0: the first) may be chosen at this distance

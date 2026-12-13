@@ -199,10 +199,10 @@ bool EnemyContext::IsAttackReady() const
 	return enemy->attackCooldownLeft <= 0.0f;
 }
 
-bool EnemyContext::IsHeavyAttackInRange() const
+bool EnemyContext::IsHeavyAttackInRange(float slack) const
 {
 	const AttackMove* move = actions ? actions->FindMove(actions->heavyAttackAnimation) : nullptr;
-	return !move || move->minDistance <= 0.0f || GetDistanceToTarget() >= move->minDistance;
+	return !move || move->minDistance <= 0.0f || GetDistanceToTarget() >= move->minDistance - slack;
 }
 
 bool EnemyContext::IsNextLightAttackInRange() const

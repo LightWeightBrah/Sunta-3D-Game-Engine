@@ -42,6 +42,8 @@ constexpr int JumpKey           = SUNTA_KEY_SPACE;
 // Dust under the feet of a character thrown back: a burst this often, of at most this many specks
 constexpr float KnockbackDustEverySeconds = 0.05f;
 constexpr float KnockbackDustMost         = 6.0f;
+// How long a throw's own animation fades in (a frame: it starts with the push)
+constexpr float KnockbackBlendSeconds     = 0.03f;
 
 // The upper body fades into the block (and out of it) in this time
 constexpr float BlockFadeSeconds = 0.15f;
@@ -326,7 +328,10 @@ int GetNextHeavyAttackStep(const Character& character)
 // Character Animation sees that its walking animation no longer plays, so it fades back in when the action ends
 void PlayActionAnimation(Character& character, const std::string& name)
 {
-	character.animator->animator.CrossFadeTo(&character.animations->at(name), character.actions->blendSeconds, false);
+	float& next = character.actions->nextBlendSeconds;
+	const float blend = next >= 0.0f ? next : character.actions->blendSeconds;
+	next = -1.0f;
+	character.animator->animator.CrossFadeTo(&character.animations->at(name), blend, false);
 	character.animator->animator.SetPlaybackSpeed(1.0f);
 	character.animator->currentAnimationName = name;
 }
@@ -508,7 +513,9 @@ bool UsesRootMotion(CharacterAction action)
 bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelocity)
 {
 	const CharacterActionsComponent& actions = *character.actions;
-	if (!character.modelData || !UsesRootMotion(actions.currentAction))
+	// (a throw is carried by its knockback animation's own steps, when that has a root curve - see knockbackMeters)
+	const bool isThrow = actions.currentAction == CharacterAction::HitReaction && actions.knockbackStartSpeed > 0.0f;
+	if (!character.modelData || (!UsesRootMotion(actions.currentAction) && !isThrow))
 		return false;
 	const RootCurve* curve = RootMotion::Find(character.modelData, actions.currentAnimation);
 	if (!curve)
@@ -543,6 +550,13 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 		if (travels > 0.3f)
 			scale = wanted / travels;
 	}
+	if (isThrow)
+	{
+		const float travels = glm::length(curve->End()) * character.transform->scale.y;
+		if (travels < 0.1f)
+			return false;
+		scale = actions.knockbackMeters / travels;
+	}
 
 	// A roll goes where it was aimed; the rest along the way the character faces (a dodge back steps back by itself)
 	const glm::vec3 forward = actions.currentAction == CharacterAction::Roll ? actions.actionDirection : GetFacingDirection(character);
@@ -558,7 +572,7 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	const bool isBlocked = GetRoomAhead(character, forward, &toBlocker) < stopsShortOf;
 	const bool isRoll = actions.currentAction == CharacterAction::Roll;
 	float ahead = step.x * scale * size;
-	if (ahead > 0.0f && isBlocked && !isRoll)
+	if (ahead > 0.0f && isBlocked && !isRoll && !isThrow)
 		ahead = 0.0f;
 	// A blow that wants room (AttackMove::minDistance) and finds its locked-on target closer than that - the target
 	// walked in during the wind-up - turns its own step forward into one back, up to what it lacks: a giant's leap at a
@@ -1385,7 +1399,13 @@ bool CharacterActionsSystem::PlayKnockback(EntityManager& entityManager, unsigne
 
 	actions->chosenHitReaction = knocksDown ? actions->knockdownAnimation
 		: !actions->knockbackAnimation.empty() ? actions->knockbackAnimation : actions->heavyHitReactionAnimation;
-	if (!ForceAction(entityManager, entityID, CharacterAction::HitReaction))
+	// (its own throw animation starts at once, its first frame with the push: faded in over the usual blend it glided
+	// back upright for three frames - the review of the enemies' round 6)
+	const bool hasOwnAnimation = knocksDown || !actions->knockbackAnimation.empty();
+	actions->nextBlendSeconds = hasOwnAnimation ? KnockbackBlendSeconds : -1.0f;
+	const bool isThrown = ForceAction(entityManager, entityID, CharacterAction::HitReaction);
+	actions->nextBlendSeconds = -1.0f;
+	if (!isThrown)
 		return false;
 
 	actions->knockbackSlideSeconds = knocksDown ? actions->knockdownSeconds : actions->knockbackSeconds;
@@ -1395,6 +1415,7 @@ bool CharacterActionsSystem::PlayKnockback(EntityManager& entityManager, unsigne
 		meters *= actions->knockdownDistanceMultiplier;
 	// (the distance of a speed falling to 0 as (1 - t)^2 over T seconds is speed * T / 3)
 	actions->knockbackStartSpeed = 3.0f * glm::max(meters, 0.0f) / glm::max(actions->knockbackSlideSeconds, 0.05f);
+	actions->knockbackMeters     = glm::max(meters, 0.0f);
 	actions->knockbackDustIn     = 0.0f;
 	actions->actionDirection     = along;
 	// (facing the blow: it slides back, not sideways)
