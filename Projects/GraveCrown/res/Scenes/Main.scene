@@ -8370,6 +8370,949 @@
   },
   {
    "tag": {
+    "name": "Kneeling Stone Knight"
+   },
+   "transform": {
+    "position": [
+     -7.15,
+     0.0,
+     10.0
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_kneeling_knight"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.25,
+     0.9
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.25,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Kneeling Stone Knight"
+   },
+   "transform": {
+    "position": [
+     -7.15,
+     0.0,
+     26.0
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_kneeling_knight"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.25,
+     0.9
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.25,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Ossuary"
+   },
+   "transform": {
+    "position": [
+     -8.3,
+     0.0,
+     6.0
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_ossuary_wall"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.5,
+     1.75,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.75,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Ossuary"
+   },
+   "transform": {
+    "position": [
+     -8.3,
+     0.0,
+     22.0
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_ossuary_wall"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.5,
+     1.75,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.75,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Kneeling Stone Knight"
+   },
+   "transform": {
+    "position": [
+     7.15,
+     0.0,
+     10.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_kneeling_knight"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.25,
+     0.9
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.25,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Kneeling Stone Knight"
+   },
+   "transform": {
+    "position": [
+     7.15,
+     0.0,
+     26.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_kneeling_knight"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.25,
+     0.9
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.25,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Ossuary"
+   },
+   "transform": {
+    "position": [
+     8.3,
+     0.0,
+     6.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_ossuary_wall"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.5,
+     1.75,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.75,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Ossuary"
+   },
+   "transform": {
+    "position": [
+     8.3,
+     0.0,
+     22.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_ossuary_wall"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.5,
+     1.75,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.75,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Candle Mound"
+   },
+   "transform": {
+    "position": [
+     -6.9,
+     0.0,
+     18.0
+    ],
+    "rotation": [
+     0.0,
+     30.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9659258262890683,
+     0.0,
+     0.25881904510252074,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_candle_cluster"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.7,
+     0.4,
+     0.7
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.4,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Candle Mound Light"
+   },
+   "transform": {
+    "position": [
+     -6.9,
+     1.0,
+     18.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.12,
+     "attenuation_quadratic": 0.07
+    },
+    "color": {
+     "ambient": [
+      0.012,
+      0.007,
+      0.003
+     ],
+     "diffuse": [
+      0.9,
+      0.52,
+      0.24
+     ],
+     "specular": [
+      0.35,
+      0.22,
+      0.1
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Candle Mound"
+   },
+   "transform": {
+    "position": [
+     6.9,
+     0.0,
+     34.0
+    ],
+    "rotation": [
+     0.0,
+     200.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.1736481776669303,
+     0.0,
+     0.984807753012208,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_candle_cluster"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.7,
+     0.4,
+     0.7
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.4,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Candle Mound Light"
+   },
+   "transform": {
+    "position": [
+     6.9,
+     1.0,
+     34.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.12,
+     "attenuation_quadratic": 0.07
+    },
+    "color": {
+     "ambient": [
+      0.012,
+      0.007,
+      0.003
+     ],
+     "diffuse": [
+      0.9,
+      0.52,
+      0.24
+     ],
+     "specular": [
+      0.35,
+      0.22,
+      0.1
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Candle Mound"
+   },
+   "transform": {
+    "position": [
+     -6.9,
+     0.0,
+     34.0
+    ],
+    "rotation": [
+     0.0,
+     110.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.573576436351046,
+     0.0,
+     0.8191520442889918,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_candle_cluster"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.7,
+     0.4,
+     0.7
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.4,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Candle Mound Light"
+   },
+   "transform": {
+    "position": [
+     -6.9,
+     1.0,
+     34.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.12,
+     "attenuation_quadratic": 0.07
+    },
+    "color": {
+     "ambient": [
+      0.012,
+      0.007,
+      0.003
+     ],
+     "diffuse": [
+      0.9,
+      0.52,
+      0.24
+     ],
+     "specular": [
+      0.35,
+      0.22,
+      0.1
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Hanging Chains"
+   },
+   "transform": {
+    "position": [
+     -6.9,
+     7.9,
+     14.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_hanging_chains"
+   }
+  },
+  {
+   "tag": {
+    "name": "Hanging Chains"
+   },
+   "transform": {
+    "position": [
+     6.9,
+     7.9,
+     30.0
+    ],
+    "rotation": [
+     0.0,
+     70.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8191520442889918,
+     0.0,
+     0.573576436351046,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "cr_hanging_chains"
+   }
+  },
+  {
+   "tag": {
+    "name": "Royal Tapestry"
+   },
+   "transform": {
+    "position": [
+     -5.3,
+     7.7,
+     39.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "tr_tapestry",
+    "emissive_strength": 0.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Royal Tapestry"
+   },
+   "transform": {
+    "position": [
+     5.3,
+     7.7,
+     39.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "tr_tapestry",
+    "emissive_strength": 0.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Chandelier"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     7.9,
+     22.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "tr_chandelier",
+    "emissive_strength": 1.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Chandelier Light"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     4.7,
+     22.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.12,
+     "attenuation_quadratic": 0.07
+    },
+    "color": {
+     "ambient": [
+      0.012,
+      0.007,
+      0.003
+     ],
+     "diffuse": [
+      0.7200000000000001,
+      0.41600000000000004,
+      0.192
+     ],
+     "specular": [
+      0.35,
+      0.22,
+      0.1
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Fallen Chandelier"
+   },
+   "transform": {
+    "position": [
+     6.6,
+     0.0,
+     18.0
+    ],
+    "rotation": [
+     0.0,
+     15.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9914448613738104,
+     0.0,
+     0.13052619222005157,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "tr_chandelier_fallen"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.5,
+     0.35,
+     1.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.35,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
     "name": "Court Knight"
    },
    "transform": {
@@ -8452,7 +9395,7 @@
     "model_name": "court_knight_sword"
    },
    "parent": {
-    "index": 176,
+    "index": 197,
     "bone_name": "Weapon_R"
    }
   },
@@ -8540,7 +9483,7 @@
     "model_name": "court_knight_sword"
    },
    "parent": {
-    "index": 178,
+    "index": 199,
     "bone_name": "Weapon_R"
    }
   },
@@ -8628,7 +9571,7 @@
     "model_name": "court_knight_sword"
    },
    "parent": {
-    "index": 180,
+    "index": 201,
     "bone_name": "Weapon_R"
    }
   },
@@ -8716,7 +9659,7 @@
     "model_name": "court_knight_sword"
    },
    "parent": {
-    "index": 182,
+    "index": 203,
     "bone_name": "Weapon_R"
    }
   },
@@ -9012,7 +9955,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 184,
+    "index": 205,
     "bone_name": "Weapon_R"
    }
   },
@@ -9050,7 +9993,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 184,
+    "index": 205,
     "bone_name": "Hand_L"
    }
   },
@@ -10673,7 +11616,7 @@
    "transform": {
     "position": [
      -51.16128735756799,
-     1.7464491556269341,
+     3.089871583032268,
      -32.567303221912795
     ],
     "rotation": [
@@ -18753,9 +19696,9 @@
    },
    "transform": {
     "position": [
-     -12.5,
-     1.192161467269701,
-     -28.5
+     -13.0,
+     0.8748873772005239,
+     -58.0
     ],
     "rotation": [
      0.0,
@@ -18839,6 +19782,1010 @@
      0.0
     ],
     "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Kneeling God"
+   },
+   "transform": {
+    "position": [
+     44.0,
+     1.9295718493669032,
+     -64.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_god_statue",
+    "fog_amount": 0.72
+   },
+   "box_collider": {
+    "half_extents": [
+     9.5,
+     4.0,
+     10.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     4.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Ribs"
+   },
+   "transform": {
+    "position": [
+     -44.0,
+     0.9164095197521562,
+     -104.0
+    ],
+    "rotation": [
+     0.0,
+     8.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9975640502598242,
+     0.0,
+     0.0697564737441253,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_titan_ribs",
+    "fog_amount": 0.72
+   },
+   "box_collider": {
+    "half_extents": [
+     1.5,
+     1.5,
+     20.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Skull"
+   },
+   "transform": {
+    "position": [
+     -40.0,
+     0.7766103056407725,
+     -72.0
+    ],
+    "rotation": [
+     0.0,
+     -70.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8191520442889918,
+     0.0,
+     -0.573576436351046,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_titan_skull",
+    "fog_amount": 0.72
+   },
+   "box_collider": {
+    "half_extents": [
+     6.0,
+     3.5,
+     5.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     3.5,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Cathedral of the Gods"
+   },
+   "transform": {
+    "position": [
+     -72.0,
+     7.745800021166907,
+     -196.0
+    ],
+    "rotation": [
+     0.0,
+     -150.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.25881904510252074,
+     0.0,
+     -0.9659258262890683,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_cathedral",
+    "fog_amount": 0.55,
+    "emissive_strength": 1.0
+   },
+   "box_collider": {
+    "half_extents": [
+     26.0,
+     20.0,
+     26.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     20.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Great Chain Pillar"
+   },
+   "transform": {
+    "position": [
+     30.0,
+     1.280497733776445,
+     -38.0
+    ],
+    "rotation": [
+     0.0,
+     10.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9961946980917455,
+     0.0,
+     0.08715574274765817,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_chain_pillar"
+   },
+   "box_collider": {
+    "half_extents": [
+     2.2,
+     8.0,
+     2.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     8.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Great Chain Pillar"
+   },
+   "transform": {
+    "position": [
+     44.0,
+     0.3198288627925569,
+     -104.0
+    ],
+    "rotation": [
+     0.0,
+     -15.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9914448613738104,
+     0.0,
+     -0.13052619222005157,
+     0.0
+    ],
+    "scale": [
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_chain_pillar",
+    "fog_amount": 0.72
+   },
+   "box_collider": {
+    "half_extents": [
+     2.2,
+     8.0,
+     2.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     8.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Aqueduct"
+   },
+   "transform": {
+    "position": [
+     57.0,
+     1.4601297839990879,
+     -36.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_aqueduct",
+    "fog_amount": 0.72
+   },
+   "box_collider": {
+    "half_extents": [
+     18.0,
+     8.0,
+     3.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     8.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Great Dead Tree"
+   },
+   "transform": {
+    "position": [
+     26.0,
+     2.459525478667109,
+     -8.0
+    ],
+    "rotation": [
+     0.0,
+     120.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.5000000000000001,
+     0.0,
+     0.8660254037844386,
+     0.0
+    ],
+    "scale": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_dead_tree"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.2,
+     4.0,
+     1.2
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     4.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Great Dead Tree"
+   },
+   "transform": {
+    "position": [
+     -44.0,
+     1.019483355204916,
+     -50.0
+    ],
+    "rotation": [
+     0.0,
+     40.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9396926207859084,
+     0.0,
+     0.3420201433256687,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_dead_tree"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.2,
+     4.0,
+     1.2
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     4.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Great Dead Tree"
+   },
+   "transform": {
+    "position": [
+     34.0,
+     2.32357000678118,
+     -114.0
+    ],
+    "rotation": [
+     0.0,
+     200.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.1736481776669303,
+     0.0,
+     0.984807753012208,
+     0.0
+    ],
+    "scale": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "lm_dead_tree"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.2,
+     4.0,
+     1.2
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     4.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Wrecked Trebuchet"
+   },
+   "transform": {
+    "position": [
+     34.0,
+     0.49028988954920977,
+     -84.0
+    ],
+    "rotation": [
+     0.0,
+     30.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9659258262890683,
+     0.0,
+     0.25881904510252074,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "wd_siege_engine"
+   },
+   "box_collider": {
+    "half_extents": [
+     3.5,
+     2.0,
+     2.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Spear Field"
+   },
+   "transform": {
+    "position": [
+     28.5,
+     0.525226591417256,
+     -81.0
+    ],
+    "rotation": [
+     0.0,
+     10.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9961946980917455,
+     0.0,
+     0.08715574274765817,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "wd_spear_field"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.4,
+     1.0,
+     1.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Spear Field"
+   },
+   "transform": {
+    "position": [
+     38.0,
+     -0.031985768111811114,
+     -91.0
+    ],
+    "rotation": [
+     0.0,
+     130.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.42261826174069944,
+     0.0,
+     0.9063077870366499,
+     0.0
+    ],
+    "scale": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "wd_spear_field"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.4,
+     1.0,
+     1.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Spear Field"
+   },
+   "transform": {
+    "position": [
+     31.0,
+     1.2371292242512009,
+     -90.5
+    ],
+    "rotation": [
+     0.0,
+     250.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.5735764363510462,
+     0.0,
+     0.8191520442889917,
+     0.0
+    ],
+    "scale": [
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "wd_spear_field"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.4,
+     1.0,
+     1.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Wayside Shrine"
+   },
+   "transform": {
+    "position": [
+     7.2,
+     0.24508417285607784,
+     -17.5
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "rd_wayside_shrine"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.3,
+     0.55
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.3,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Road Cairn"
+   },
+   "transform": {
+    "position": [
+     -9.8,
+     0.0,
+     -15.5
+    ],
+    "rotation": [
+     0.0,
+     -80.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.766044443118978,
+     0.0,
+     -0.6427876096865393,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "rd_cairn"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.1,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.1,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Road Cairn"
+   },
+   "transform": {
+    "position": [
+     7.8,
+     1.0369397190331093,
+     -64.0
+    ],
+    "rotation": [
+     0.0,
+     100.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6427876096865394,
+     0.0,
+     0.766044443118978,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "rd_cairn"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.1,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.1,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Wayside Shrine"
+   },
+   "transform": {
+    "position": [
+     -7.6,
+     0.7556459887078574,
+     -66.0
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "rd_wayside_shrine"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.3,
+     0.55
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.3,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Road Cairn"
+   },
+   "transform": {
+    "position": [
+     -7.6,
+     0.014720617810857435,
+     -96.0
+    ],
+    "rotation": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6427876096865394,
+     0.0,
+     -0.766044443118978,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "rd_cairn"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.1,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.1,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Wayside Shrine"
+   },
+   "transform": {
+    "position": [
+     7.2,
+     0.4453527178536226,
+     -106.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "rd_wayside_shrine"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.3,
+     0.55
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.3,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Road Cairn"
+   },
+   "transform": {
+    "position": [
+     6.6,
+     0.0,
+     -117.0
+    ],
+    "rotation": [
+     0.0,
+     80.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.766044443118978,
+     0.0,
+     0.6427876096865393,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "rd_cairn"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.1,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.1,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -18947,7 +20894,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 428
+    "index": 470
    },
    "point_light": {
     "attenuation": {
@@ -19292,7 +21239,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 430,
+    "index": 472,
     "bone_name": "Weapon_R"
    }
   },
@@ -19330,7 +21277,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 430,
+    "index": 472,
     "bone_name": "Hand_L"
    }
   },
@@ -19626,7 +21573,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 433,
+    "index": 475,
     "bone_name": "Weapon_R"
    }
   },
@@ -19664,7 +21611,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 433,
+    "index": 475,
     "bone_name": "Hand_L"
    }
   },
@@ -19959,7 +21906,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 436,
+    "index": 478,
     "bone_name": "Weapon_L"
    }
   },
@@ -19991,7 +21938,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 479,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20037,7 +21984,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 479,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20083,7 +22030,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 479,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20129,7 +22076,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 479,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20175,7 +22122,7 @@
     ]
    },
    "parent": {
-    "index": 437,
+    "index": 479,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20239,7 +22186,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 436,
+    "index": 478,
     "bone_name": "Hand_R"
    }
   },
@@ -20535,7 +22482,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 444,
+    "index": 486,
     "bone_name": "Weapon_R"
    }
   },
@@ -20573,7 +22520,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 444,
+    "index": 486,
     "bone_name": "Hand_L"
    }
   },
@@ -20863,7 +22810,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 447,
+    "index": 489,
     "bone_name": "Weapon_L"
    }
   },
@@ -20895,7 +22842,7 @@
     ]
    },
    "parent": {
-    "index": 448,
+    "index": 490,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20941,7 +22888,7 @@
     ]
    },
    "parent": {
-    "index": 448,
+    "index": 490,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20987,7 +22934,7 @@
     ]
    },
    "parent": {
-    "index": 448,
+    "index": 490,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21033,7 +22980,7 @@
     ]
    },
    "parent": {
-    "index": 448,
+    "index": 490,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21079,7 +23026,7 @@
     ]
    },
    "parent": {
-    "index": 448,
+    "index": 490,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21143,7 +23090,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 447,
+    "index": 489,
     "bone_name": "Hand_R"
    }
   },
@@ -21444,7 +23391,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 455,
+    "index": 497,
     "bone_name": "Weapon_R"
    }
   },
@@ -21482,7 +23429,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 455,
+    "index": 497,
     "bone_name": "Hand_L"
    }
   },
@@ -21778,7 +23725,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 458,
+    "index": 500,
     "bone_name": "Weapon_R"
    }
   },
@@ -21816,7 +23763,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 458,
+    "index": 500,
     "bone_name": "Hand_L"
    }
   },
@@ -22106,7 +24053,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 461,
+    "index": 503,
     "bone_name": "Weapon_L"
    }
   },
@@ -22138,7 +24085,7 @@
     ]
    },
    "parent": {
-    "index": 462,
+    "index": 504,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22184,7 +24131,7 @@
     ]
    },
    "parent": {
-    "index": 462,
+    "index": 504,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22230,7 +24177,7 @@
     ]
    },
    "parent": {
-    "index": 462,
+    "index": 504,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22276,7 +24223,7 @@
     ]
    },
    "parent": {
-    "index": 462,
+    "index": 504,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22322,7 +24269,7 @@
     ]
    },
    "parent": {
-    "index": 462,
+    "index": 504,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22386,7 +24333,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 461,
+    "index": 503,
     "bone_name": "Hand_R"
    }
   },
@@ -22573,7 +24520,7 @@
    "transform": {
     "position": [
      -30.0,
-     2.9827316741270398,
+     3.2977560271668356,
      -40.0
     ],
     "rotation": [
@@ -22649,7 +24596,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 469,
+    "index": 511,
     "bone_name": "head"
    }
   },
@@ -22912,7 +24859,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 471,
+    "index": 513,
     "bone_name": "head"
    }
   },
@@ -23175,7 +25122,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 473,
+    "index": 515,
     "bone_name": "head"
    }
   },
@@ -23468,7 +25415,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 475,
+    "index": 517,
     "bone_name": "Weapon_R"
    }
   },
@@ -23535,7 +25482,7 @@
     "max_particles": 320
    },
    "parent": {
-    "index": 475,
+    "index": 517,
     "bone_name": ""
    }
   },
@@ -23585,7 +25532,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 475,
+    "index": 517,
     "bone_name": "Hand_L"
    }
   },
@@ -26176,6 +28123,402 @@
    }
   },
   {
+   "tag": {
+    "name": "Arena Chained Statue"
+   },
+   "transform": {
+    "position": [
+     -7.0,
+     0.0,
+     -163.5
+    ],
+    "rotation": [
+     0.0,
+     -158.19859051364818,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.18910752115495133,
+     0.0,
+     -0.9819563867314218,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ar_chained_statue"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.2,
+     3.0,
+     0.9
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     3.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Arena Statue Light"
+   },
+   "transform": {
+    "position": [
+     -6.405774917833434,
+     1.0,
+     -162.0144372945836
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.22,
+     "attenuation_quadratic": 0.12
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      1.0,
+      1.02,
+      1.3
+     ],
+     "specular": [
+      0.3,
+      0.3,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Arena Chained Statue"
+   },
+   "transform": {
+    "position": [
+     7.0,
+     0.0,
+     -163.5
+    ],
+    "rotation": [
+     0.0,
+     158.19859051364818,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.18910752115495133,
+     0.0,
+     0.9819563867314218,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ar_chained_statue"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.2,
+     3.0,
+     0.9
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     3.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Arena Statue Light"
+   },
+   "transform": {
+    "position": [
+     6.405774917833434,
+     1.0,
+     -162.0144372945836
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.22,
+     "attenuation_quadratic": 0.12
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      1.0,
+      1.02,
+      1.3
+     ],
+     "specular": [
+      0.3,
+      0.3,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Arena Chained Statue"
+   },
+   "transform": {
+    "position": [
+     -18.0,
+     0.0,
+     -154.0
+    ],
+    "rotation": [
+     0.0,
+     -113.96248897457819,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.544913540823933,
+     0.0,
+     -0.838492237904874,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ar_chained_statue"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.2,
+     3.0,
+     0.9
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     3.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Arena Statue Light"
+   },
+   "transform": {
+    "position": [
+     -16.537901522207587,
+     1.0,
+     -153.3501784543145
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.22,
+     "attenuation_quadratic": 0.12
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      1.0,
+      1.02,
+      1.3
+     ],
+     "specular": [
+      0.3,
+      0.3,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Arena Chained Statue"
+   },
+   "transform": {
+    "position": [
+     18.0,
+     0.0,
+     -154.0
+    ],
+    "rotation": [
+     0.0,
+     113.96248897457819,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.544913540823933,
+     0.0,
+     0.838492237904874,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ar_chained_statue"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.2,
+     3.0,
+     0.9
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     3.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Arena Statue Light"
+   },
+   "transform": {
+    "position": [
+     16.537901522207587,
+     1.0,
+     -153.3501784543145
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.22,
+     "attenuation_quadratic": 0.12
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      1.0,
+      1.02,
+      1.3
+     ],
+     "specular": [
+      0.3,
+      0.3,
+      0.4
+     ]
+    }
+   }
+  },
+  {
    "box_collider": {
     "half_extents": [
      1.75,
@@ -26264,7 +28607,7 @@
     ]
    },
    "parent": {
-    "index": 547
+    "index": 597
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -26611,7 +28954,7 @@
     ]
    },
    "parent": {
-    "index": 549
+    "index": 599
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -26683,7 +29026,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 549,
+    "index": 599,
     "bone_name": "Hand_L"
    }
   },
@@ -26737,7 +29080,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 549,
+    "index": 599,
     "bone_name": "Weapon_R"
    }
   },
@@ -26808,7 +29151,7 @@
     ]
    },
    "parent": {
-    "index": 553,
+    "index": 603,
     "bone_name": ""
    }
   },
@@ -26840,7 +29183,7 @@
     ]
    },
    "parent": {
-    "index": 553,
+    "index": 603,
     "bone_name": ""
    }
   },
@@ -26920,7 +29263,7 @@
     ]
    },
    "parent": {
-    "index": 556,
+    "index": 606,
     "bone_name": ""
    }
   },
@@ -26952,7 +29295,7 @@
     ]
    },
    "parent": {
-    "index": 556,
+    "index": 606,
     "bone_name": ""
    }
   },
@@ -26984,7 +29327,7 @@
     ]
    },
    "parent": {
-    "index": 556,
+    "index": 606,
     "bone_name": ""
    }
   },
@@ -27016,7 +29359,7 @@
     ]
    },
    "parent": {
-    "index": 556,
+    "index": 606,
     "bone_name": ""
    }
   },
@@ -27085,7 +29428,7 @@
     ]
    },
    "parent": {
-    "index": 561,
+    "index": 611,
     "bone_name": ""
    }
   },
@@ -27117,7 +29460,7 @@
     ]
    },
    "parent": {
-    "index": 561,
+    "index": 611,
     "bone_name": ""
    }
   },
@@ -27188,7 +29531,7 @@
     ]
    },
    "parent": {
-    "index": 564,
+    "index": 614,
     "bone_name": ""
    }
   },
@@ -27220,7 +29563,7 @@
     ]
    },
    "parent": {
-    "index": 564,
+    "index": 614,
     "bone_name": ""
    }
   },
@@ -27293,7 +29636,7 @@
     ]
    },
    "parent": {
-    "index": 567,
+    "index": 617,
     "bone_name": ""
    }
   },
@@ -27325,7 +29668,7 @@
     ]
    },
    "parent": {
-    "index": 567,
+    "index": 617,
     "bone_name": ""
    }
   },
@@ -27403,7 +29746,7 @@
     ]
    },
    "parent": {
-    "index": 570,
+    "index": 620,
     "bone_name": ""
    }
   },
@@ -27435,7 +29778,7 @@
     ]
    },
    "parent": {
-    "index": 570,
+    "index": 620,
     "bone_name": ""
    }
   },
@@ -27505,7 +29848,7 @@
     ]
    },
    "parent": {
-    "index": 573,
+    "index": 623,
     "bone_name": ""
    }
   },
@@ -27537,7 +29880,7 @@
     ]
    },
    "parent": {
-    "index": 573,
+    "index": 623,
     "bone_name": ""
    }
   },
@@ -28125,7 +30468,7 @@
      0.0
     ],
     "scale": [
-     1.5,
+     1.9,
      1.5,
      1.5
     ]
@@ -28157,7 +30500,7 @@
      0.0
     ],
     "scale": [
-     1.5,
+     1.9,
      1.5,
      1.5
     ]
@@ -28200,7 +30543,7 @@
      0.0
     ],
     "scale": [
-     1.5,
+     1.9,
      1.5,
      1.5
     ]
@@ -28243,7 +30586,7 @@
      0.0
     ],
     "scale": [
-     1.5,
+     1.9,
      1.5,
      1.5
     ]
@@ -28341,7 +30684,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -28436,7 +30779,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -28484,7 +30827,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -28532,7 +30875,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -28741,7 +31084,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -28789,7 +31132,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -28837,7 +31180,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -28885,7 +31228,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29094,7 +31437,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29142,7 +31485,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29182,7 +31525,7 @@
      0.0
     ],
     "scale": [
-     1.5,
+     1.9,
      1.5,
      1.5
     ]
@@ -29214,7 +31557,7 @@
      0.0
     ],
     "scale": [
-     1.5,
+     1.9,
      1.5,
      1.5
     ]
@@ -29257,7 +31600,7 @@
      0.0
     ],
     "scale": [
-     1.5,
+     1.9,
      1.5,
      1.5
     ]
@@ -29300,7 +31643,7 @@
      0.0
     ],
     "scale": [
-     1.5,
+     1.9,
      1.5,
      1.5
     ]
@@ -29398,7 +31741,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29493,7 +31836,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29541,7 +31884,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29589,7 +31932,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29637,7 +31980,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29685,7 +32028,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29733,7 +32076,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29781,7 +32124,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29829,7 +32172,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29877,7 +32220,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29925,7 +32268,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -29973,7 +32316,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30021,7 +32364,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30069,7 +32412,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30352,7 +32695,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30400,7 +32743,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30448,7 +32791,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30496,7 +32839,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30544,7 +32887,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30592,7 +32935,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30640,7 +32983,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30688,7 +33031,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30736,7 +33079,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30784,7 +33127,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30832,7 +33175,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -30880,7 +33223,7 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_wall_window",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.2
    },
    "box_collider": {
     "half_extents": [
@@ -33145,9 +35488,9 @@
    "bonfire": {
     "interact_distance": 2.2,
     "respawn_offset": [
-     -1.4,
+     0.1999999999999993,
      0.0,
-     -1.2
+     -3.5999999999999996
     ],
     "rest_prompt": "Kneel at the grave",
     "leave_prompt": "Rise",
@@ -33238,7 +35581,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 715
+    "index": 765
    },
    "point_light": {
     "attenuation": {
@@ -33345,19 +35688,19 @@
    },
    "transform": {
     "position": [
-     -25.6,
+     -22.9,
      0.0,
-     -21.7
+     -22.6
     ],
     "rotation": [
      0.0,
-     -84.0,
+     -86.0,
      0.0
     ],
     "rotation_quaternion": [
-     0.7431448254773942,
+     0.7313537016191705,
      0.0,
-     -0.6691306063588582,
+     -0.6819983600624985,
      0.0
     ],
     "scale": [
@@ -33393,19 +35736,19 @@
    },
    "transform": {
     "position": [
-     -28.6,
+     -30.0,
      0.0,
-     -17.9
+     -17.95
     ],
     "rotation": [
      0.0,
-     -99.0,
+     -93.0,
      0.0
     ],
     "rotation_quaternion": [
-     0.6494480483301837,
+     0.6883545756937539,
      0.0,
-     -0.7604059656000309,
+     -0.7253743710122876,
      0.0
     ],
     "scale": [
@@ -33441,19 +35784,19 @@
    },
    "transform": {
     "position": [
-     -32.2,
+     -33.4,
      0.0,
-     -22.2
+     -13.0
     ],
     "rotation": [
      0.0,
-     -76.0,
+     2.0,
      0.0
     ],
     "rotation_quaternion": [
-     0.7880107536067219,
+     0.9998476951563913,
      0.0,
-     -0.6156614753256583,
+     0.01745240643728351,
      0.0
     ],
     "scale": [
@@ -33581,17 +35924,71 @@
     "start_size": 0.03,
     "end_size": 0.02,
     "start_color": [
-     0.85,
-     0.82,
+     0.8,
+     0.95,
      1.0
     ],
     "end_color": [
-     0.3,
-     0.25,
-     0.4
+     0.2,
+     0.32,
+     0.36
     ],
-    "intensity": 1.4,
+    "intensity": 1.6,
     "max_particles": 80
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Moon Shaft"
+   },
+   "transform": {
+    "position": [
+     -38.0,
+     15.0,
+     -20.0
+    ],
+    "rotation": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     -0.7071067811865476,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "spot_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.02,
+     "attenuation_quadratic": 0.002
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      0.75,
+      1.0,
+      1.15
+     ],
+     "specular": [
+      0.8,
+      1.0,
+      1.1
+     ]
+    },
+    "inner_cut_off": 14.0,
+    "outer_cut_off": 24.0
    }
   },
   {
@@ -33644,14 +36041,14 @@
     "start_size": 0.9,
     "end_size": 3.2,
     "start_color": [
-     0.5,
-     0.32,
-     0.72
+     0.4,
+     0.55,
+     0.55
     ],
     "end_color": [
+     0.1,
      0.12,
-     0.08,
-     0.16
+     0.14
     ],
     "intensity": 0.55,
     "max_particles": 140
@@ -33827,6 +36224,1326 @@
   },
   {
    "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -26.0,
+     0.08,
+     -26.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -30.0,
+     0.08,
+     -26.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -34.0,
+     0.08,
+     -26.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -38.0,
+     0.08,
+     -26.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -42.0,
+     0.08,
+     -26.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -46.0,
+     0.08,
+     -26.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -50.0,
+     0.08,
+     -26.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -54.0,
+     0.08,
+     -26.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -26.0,
+     0.08,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -30.0,
+     0.08,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -34.0,
+     0.08,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -38.0,
+     0.08,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -42.0,
+     0.08,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -46.0,
+     0.08,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -50.0,
+     0.08,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -54.0,
+     0.08,
+     -22.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -26.0,
+     0.08,
+     -18.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -30.0,
+     0.08,
+     -18.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -34.0,
+     0.08,
+     -18.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -38.0,
+     0.08,
+     -18.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -42.0,
+     0.08,
+     -18.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -46.0,
+     0.08,
+     -18.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -50.0,
+     0.08,
+     -18.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -54.0,
+     0.08,
+     -18.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -26.0,
+     0.08,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -30.0,
+     0.08,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -34.0,
+     0.08,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -38.0,
+     0.08,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -42.0,
+     0.08,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -46.0,
+     0.08,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -50.0,
+     0.08,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -54.0,
+     0.08,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -26.0,
+     0.08,
+     -10.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -30.0,
+     0.08,
+     -10.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -26.0,
+     0.08,
+     -6.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -30.0,
+     0.08,
+     -6.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -34.0,
+     0.08,
+     -30.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -38.0,
+     0.08,
+     -30.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -34.0,
+     0.08,
+     -34.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Water"
+   },
+   "transform": {
+    "position": [
+     -38.0,
+     0.08,
+     -34.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "mon_water",
+    "emissive_strength": 0.6
+   }
+  },
+  {
+   "tag": {
     "name": "Monastery Floor Mist"
    },
    "transform": {
@@ -33875,14 +37592,14 @@
     "start_size": 1.4,
     "end_size": 2.4,
     "start_color": [
+     0.2,
      0.32,
-     0.26,
-     0.4
+     0.34
     ],
     "end_color": [
+     0.06,
      0.1,
-     0.08,
-     0.12
+     0.11
     ],
     "intensity": 0.35,
     "max_particles": 80
@@ -33938,14 +37655,14 @@
     "start_size": 1.4,
     "end_size": 2.4,
     "start_color": [
+     0.2,
      0.32,
-     0.26,
-     0.4
+     0.34
     ],
     "end_color": [
+     0.06,
      0.1,
-     0.08,
-     0.12
+     0.11
     ],
     "intensity": 0.35,
     "max_particles": 80
@@ -33986,19 +37703,19 @@
     },
     "color": {
      "ambient": [
-      0.0096,
-      0.006,
-      0.015
+      0.0036,
+      0.009,
+      0.0096
      ],
      "diffuse": [
-      0.32,
-      0.2,
-      0.5
+      0.12,
+      0.3,
+      0.32
      ],
      "specular": [
-      0.192,
-      0.12,
-      0.3
+      0.072,
+      0.18,
+      0.192
      ]
     }
    }
@@ -34038,22 +37755,55 @@
     },
     "color": {
      "ambient": [
-      0.0096,
-      0.006,
-      0.015
+      0.0036,
+      0.009,
+      0.0096
      ],
      "diffuse": [
-      0.32,
-      0.2,
-      0.5
+      0.12,
+      0.3,
+      0.32
      ],
      "specular": [
-      0.192,
-      0.12,
-      0.3
+      0.072,
+      0.18,
+      0.192
      ]
     }
    }
+  },
+  {
+   "tag": {
+    "name": "Monastery Mood"
+   },
+   "transform": {
+    "position": [
+     -30.0,
+     0.0,
+     -20.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/monastery_mood.lua"
+    }
+   ]
   },
   {
    "tag": {
@@ -34121,7 +37871,7 @@
     "emissive_strength": 0.0
    },
    "parent": {
-    "index": 732,
+    "index": 824,
     "bone_name": ""
    }
   },
@@ -34158,7 +37908,74 @@
     "emissive_strength": 2.4
    },
    "parent": {
-    "index": 732,
+    "index": 824,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Swinging Censer 1 Trail"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -6.4,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 55.0,
+    "lifetime_seconds": 0.55,
+    "spawn_half_extents": [
+     0.14,
+     0.1,
+     0.14
+    ],
+    "velocity": [
+     0.0,
+     0.05,
+     0.0
+    ],
+    "velocity_randomness": 0.05,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 0.24,
+    "end_size": 0.05,
+    "start_color": [
+     0.5,
+     1.0,
+     0.8
+    ],
+    "end_color": [
+     0.04,
+     0.28,
+     0.26
+    ],
+    "intensity": 2.4,
+    "max_particles": 60
+   },
+   "parent": {
+    "index": 824,
     "bone_name": ""
    }
   },
@@ -34212,20 +38029,20 @@
     "start_size": 0.22,
     "end_size": 0.8,
     "start_color": [
-     0.55,
-     0.38,
-     0.78
+     0.34,
+     0.5,
+     0.48
     ],
     "end_color": [
-     0.1,
      0.07,
-     0.14
+     0.11,
+     0.12
     ],
     "intensity": 0.7,
     "max_particles": 60
    },
    "parent": {
-    "index": 732,
+    "index": 824,
     "bone_name": ""
    }
   },
@@ -34264,19 +38081,19 @@
     },
     "color": {
      "ambient": [
-      0.0186,
       0.010499999999999999,
-      0.03
+      0.0255,
+      0.021599999999999998
      ],
      "diffuse": [
-      0.62,
       0.35,
-      1.0
+      0.85,
+      0.72
      ],
      "specular": [
-      0.372,
       0.21,
-      0.6
+      0.51,
+      0.432
      ]
     }
    }
@@ -34347,7 +38164,7 @@
     "emissive_strength": 0.0
    },
    "parent": {
-    "index": 737,
+    "index": 830,
     "bone_name": ""
    }
   },
@@ -34384,7 +38201,74 @@
     "emissive_strength": 2.4
    },
    "parent": {
-    "index": 737,
+    "index": 830,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Swinging Censer 2 Trail"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -6.4,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 55.0,
+    "lifetime_seconds": 0.55,
+    "spawn_half_extents": [
+     0.14,
+     0.1,
+     0.14
+    ],
+    "velocity": [
+     0.0,
+     0.05,
+     0.0
+    ],
+    "velocity_randomness": 0.05,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 0.24,
+    "end_size": 0.05,
+    "start_color": [
+     0.5,
+     1.0,
+     0.8
+    ],
+    "end_color": [
+     0.04,
+     0.28,
+     0.26
+    ],
+    "intensity": 2.4,
+    "max_particles": 60
+   },
+   "parent": {
+    "index": 830,
     "bone_name": ""
    }
   },
@@ -34438,20 +38322,20 @@
     "start_size": 0.22,
     "end_size": 0.8,
     "start_color": [
-     0.55,
-     0.38,
-     0.78
+     0.34,
+     0.5,
+     0.48
     ],
     "end_color": [
-     0.1,
      0.07,
-     0.14
+     0.11,
+     0.12
     ],
     "intensity": 0.7,
     "max_particles": 60
    },
    "parent": {
-    "index": 737,
+    "index": 830,
     "bone_name": ""
    }
   },
@@ -34490,19 +38374,19 @@
     },
     "color": {
      "ambient": [
-      0.0186,
       0.010499999999999999,
-      0.03
+      0.0255,
+      0.021599999999999998
      ],
      "diffuse": [
-      0.62,
       0.35,
-      1.0
+      0.85,
+      0.72
      ],
      "specular": [
-      0.372,
       0.21,
-      0.6
+      0.51,
+      0.432
      ]
     }
    }
@@ -34574,19 +38458,19 @@
     },
     "color": {
      "ambient": [
-      0.0165,
-      0.0096,
-      0.027
+      0.009,
+      0.0186,
+      0.0198
      ],
      "diffuse": [
-      0.55,
-      0.32,
-      0.9
+      0.3,
+      0.62,
+      0.66
      ],
      "specular": [
-      0.33,
-      0.192,
-      0.54
+      0.18,
+      0.372,
+      0.396
      ]
     }
    }
@@ -34709,9 +38593,9 @@
    },
    "transform": {
     "position": [
-     -35.6,
+     -33.4,
      0.0,
-     -30.4
+     -31.4
     ],
     "rotation": [
      0.0,
@@ -34758,13 +38642,82 @@
   },
   {
    "tag": {
+    "name": "Monastery Font 1 Ring"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.5384615384615383,
+     0.04,
+     1.5384615384615383
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 1.0,
+    "spawn_half_extents": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "velocity": [
+     0.0,
+     0.35,
+     0.0
+    ],
+    "velocity_randomness": 0.05,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 0.13,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.85,
+     1.0
+    ],
+    "end_color": [
+     0.55,
+     0.2,
+     1.0
+    ],
+    "intensity": 3.2,
+    "max_particles": 500,
+    "spawn_shape": 2,
+    "spawn_radius": 1.15
+   },
+   "parent": {
+    "index": 841,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
     "name": "Monastery Font 1 Embers"
    },
    "transform": {
     "position": [
-     -35.6,
+     -33.4,
      1.05,
-     -30.4
+     -31.4
     ],
     "rotation": [
      0.0,
@@ -34825,9 +38778,9 @@
    },
    "transform": {
     "position": [
-     -33.6,
+     -36.0,
      0.0,
-     -32.8
+     -31.4
     ],
     "rotation": [
      0.0,
@@ -34874,13 +38827,82 @@
   },
   {
    "tag": {
+    "name": "Monastery Font 2 Ring"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.5384615384615383,
+     0.04,
+     1.5384615384615383
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 1.0,
+    "spawn_half_extents": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "velocity": [
+     0.0,
+     0.35,
+     0.0
+    ],
+    "velocity_randomness": 0.05,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 0.13,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.85,
+     1.0
+    ],
+    "end_color": [
+     0.55,
+     0.2,
+     1.0
+    ],
+    "intensity": 3.2,
+    "max_particles": 500,
+    "spawn_shape": 2,
+    "spawn_radius": 1.15
+   },
+   "parent": {
+    "index": 844,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
     "name": "Monastery Font 2 Embers"
    },
    "transform": {
     "position": [
-     -33.6,
+     -36.0,
      1.05,
-     -32.8
+     -31.4
     ],
     "rotation": [
      0.0,
@@ -34941,9 +38963,9 @@
    },
    "transform": {
     "position": [
-     -37.6,
+     -38.6,
      0.0,
-     -33.2
+     -31.4
     ],
     "rotation": [
      0.0,
@@ -34990,13 +39012,82 @@
   },
   {
    "tag": {
+    "name": "Monastery Font 3 Ring"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.5384615384615383,
+     0.04,
+     1.5384615384615383
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 1.0,
+    "spawn_half_extents": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "velocity": [
+     0.0,
+     0.35,
+     0.0
+    ],
+    "velocity_randomness": 0.05,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 0.13,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.85,
+     1.0
+    ],
+    "end_color": [
+     0.55,
+     0.2,
+     1.0
+    ],
+    "intensity": 3.2,
+    "max_particles": 500,
+    "spawn_shape": 2,
+    "spawn_radius": 1.15
+   },
+   "parent": {
+    "index": 847,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
     "name": "Monastery Font 3 Embers"
    },
    "transform": {
     "position": [
-     -37.6,
+     -38.6,
      1.05,
-     -33.2
+     -31.4
     ],
     "rotation": [
      0.0,
@@ -35214,24 +39305,76 @@
    "point_light": {
     "attenuation": {
      "attenuation_constant": 1.0,
-     "attenuation_linear": 0.07,
-     "attenuation_quadratic": 0.022
+     "attenuation_linear": 0.06,
+     "attenuation_quadratic": 0.016
     },
     "color": {
      "ambient": [
-      0.0225,
-      0.012,
-      0.03
+      0.034499999999999996,
+      0.018,
+      0.039
      ],
      "diffuse": [
-      0.75,
-      0.4,
-      1.0
+      1.15,
+      0.6,
+      1.3
      ],
      "specular": [
-      0.44999999999999996,
-      0.24,
-      0.6
+      0.69,
+      0.36,
+      0.78
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Hall Key Light"
+   },
+   "transform": {
+    "position": [
+     -43.0,
+     5.5,
+     -20.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.06,
+     "attenuation_quadratic": 0.02
+    },
+    "color": {
+     "ambient": [
+      0.009,
+      0.018,
+      0.0186
+     ],
+     "diffuse": [
+      0.3,
+      0.6,
+      0.62
+     ],
+     "specular": [
+      0.18,
+      0.36,
+      0.372
      ]
     }
    }
@@ -35302,7 +39445,7 @@
     "emissive_strength": 0.0
    },
    "parent": {
-    "index": 757,
+    "index": 855,
     "bone_name": ""
    }
   },
@@ -35339,7 +39482,7 @@
     "emissive_strength": 2.4
    },
    "parent": {
-    "index": 757,
+    "index": 855,
     "bone_name": ""
    }
   },
@@ -35393,20 +39536,20 @@
     "start_size": 0.22,
     "end_size": 0.8,
     "start_color": [
-     0.55,
-     0.38,
-     0.78
+     0.34,
+     0.5,
+     0.48
     ],
     "end_color": [
-     0.1,
      0.07,
-     0.14
+     0.11,
+     0.12
     ],
     "intensity": 0.7,
     "max_particles": 60
    },
    "parent": {
-    "index": 757,
+    "index": 855,
     "bone_name": ""
    }
   },
@@ -35445,19 +39588,19 @@
     },
     "color": {
      "ambient": [
-      0.0186,
       0.010499999999999999,
-      0.03
+      0.0255,
+      0.021599999999999998
      ],
      "diffuse": [
-      0.62,
       0.35,
-      1.0
+      0.85,
+      0.72
      ],
      "specular": [
-      0.372,
       0.21,
-      0.6
+      0.51,
+      0.432
      ]
     }
    }
@@ -35612,7 +39755,7 @@
     "emissive_strength": 0.0
    },
    "parent": {
-    "index": 764,
+    "index": 862,
     "bone_name": ""
    }
   },
@@ -35649,7 +39792,7 @@
     "emissive_strength": 2.4
    },
    "parent": {
-    "index": 764,
+    "index": 862,
     "bone_name": ""
    }
   },
@@ -35703,20 +39846,20 @@
     "start_size": 0.22,
     "end_size": 0.8,
     "start_color": [
-     0.55,
-     0.38,
-     0.78
+     0.34,
+     0.5,
+     0.48
     ],
     "end_color": [
-     0.1,
      0.07,
-     0.14
+     0.11,
+     0.12
     ],
     "intensity": 0.7,
     "max_particles": 60
    },
    "parent": {
-    "index": 764,
+    "index": 862,
     "bone_name": ""
    }
   },
@@ -35755,19 +39898,19 @@
     },
     "color": {
      "ambient": [
-      0.0186,
       0.010499999999999999,
-      0.03
+      0.0255,
+      0.021599999999999998
      ],
      "diffuse": [
-      0.62,
       0.35,
-      1.0
+      0.85,
+      0.72
      ],
      "specular": [
-      0.372,
       0.21,
-      0.6
+      0.51,
+      0.432
      ]
     }
    }
@@ -36018,7 +40161,7 @@
     "footstep_shake_radius": 10.0
    },
    "currency_reward": {
-    "amount": 120
+    "amount": 170
    },
    "enemy": {
     "eye_height": 1.5,
@@ -36033,7 +40176,7 @@
     "show_seconds_after_hit": 5.0
    },
    "health": {
-    "max_health": 150.0,
+    "max_health": 200.0,
     "hit_effect": "Hit Sparks",
     "death_slow_motion_seconds": 0.0,
     "death_slow_motion_scale": 0.3
@@ -36059,8 +40202,9 @@
     "recover_seconds": 1.0,
     "run_distance": 6.0,
     "finisher_chance": 0.0,
-    "guard_chance": 0.35,
-    "guard_seconds": 0.8
+    "guard_chance": 0.5,
+    "guard_seconds": 0.8,
+    "attack_cooldown_max_seconds": 1.6
    },
    "model": {
     "is_visible": true,
@@ -36097,9 +40241,9 @@
    },
    "transform": {
     "position": [
-     -37.6,
+     -35.9,
      0.0,
-     -20.0
+     -19.4
     ],
     "rotation": [
      0.0,
@@ -36119,11 +40263,11 @@
     ]
    },
    "posture": {
-    "max_posture": 70.0,
+    "max_posture": 95.0,
     "from_hits": 0.4,
     "from_blocks": 0.3,
     "from_being_parried": 35.0,
-    "recover_per_second": 10.0,
+    "recover_per_second": 13.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
     "break_effect": "Posture Break",
@@ -36180,7 +40324,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 772,
+    "index": 870,
     "bone_name": "Weapon_R"
    }
   },
@@ -36218,7 +40362,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 772,
+    "index": 870,
     "bone_name": "Hand_L"
    }
   },
@@ -36352,7 +40496,7 @@
     "footstep_shake_radius": 10.0
    },
    "currency_reward": {
-    "amount": 120
+    "amount": 170
    },
    "enemy": {
     "eye_height": 1.5,
@@ -36367,7 +40511,7 @@
     "show_seconds_after_hit": 5.0
    },
    "health": {
-    "max_health": 150.0,
+    "max_health": 200.0,
     "hit_effect": "Hit Sparks",
     "death_slow_motion_seconds": 0.0,
     "death_slow_motion_scale": 0.3
@@ -36393,8 +40537,9 @@
     "recover_seconds": 1.0,
     "run_distance": 6.0,
     "finisher_chance": 0.0,
-    "guard_chance": 0.35,
-    "guard_seconds": 0.8
+    "guard_chance": 0.5,
+    "guard_seconds": 0.8,
+    "attack_cooldown_max_seconds": 1.6
    },
    "model": {
     "is_visible": true,
@@ -36431,19 +40576,19 @@
    },
    "transform": {
     "position": [
-     -31.6,
+     -28.0,
      0.0,
-     -14.1
+     -25.9
     ],
     "rotation": [
      0.0,
-     -73.30075576600639,
+     -116.56505117707799,
      0.0
     ],
     "rotation_quaternion": [
-     0.8022929282893952,
+     0.5257311121191336,
      0.0,
-     -0.5969305296404493,
+     -0.8506508083520399,
      0.0
     ],
     "scale": [
@@ -36453,11 +40598,11 @@
     ]
    },
    "posture": {
-    "max_posture": 70.0,
+    "max_posture": 95.0,
     "from_hits": 0.4,
     "from_blocks": 0.3,
     "from_being_parried": 35.0,
-    "recover_per_second": 10.0,
+    "recover_per_second": 13.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
     "break_effect": "Posture Break",
@@ -36514,7 +40659,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 775,
+    "index": 873,
     "bone_name": "Weapon_R"
    }
   },
@@ -36552,7 +40697,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 775,
+    "index": 873,
     "bone_name": "Hand_L"
    }
   },
@@ -36842,7 +40987,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 778,
+    "index": 876,
     "bone_name": "Weapon_L"
    }
   },
@@ -36874,7 +41019,7 @@
     ]
    },
    "parent": {
-    "index": 779,
+    "index": 877,
     "bone_name": ""
    },
    "spell_caster": {
@@ -36920,7 +41065,7 @@
     ]
    },
    "parent": {
-    "index": 779,
+    "index": 877,
     "bone_name": ""
    },
    "spell_caster": {
@@ -36966,7 +41111,7 @@
     ]
    },
    "parent": {
-    "index": 779,
+    "index": 877,
     "bone_name": ""
    },
    "spell_caster": {
@@ -37012,7 +41157,7 @@
     ]
    },
    "parent": {
-    "index": 779,
+    "index": 877,
     "bone_name": ""
    },
    "spell_caster": {
@@ -37058,7 +41203,7 @@
     ]
    },
    "parent": {
-    "index": 779,
+    "index": 877,
     "bone_name": ""
    },
    "spell_caster": {
@@ -37122,7 +41267,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 778,
+    "index": 876,
     "bone_name": "Hand_R"
    }
   },
@@ -37412,7 +41557,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 786,
+    "index": 884,
     "bone_name": "Weapon_L"
    }
   },
@@ -37444,7 +41589,7 @@
     ]
    },
    "parent": {
-    "index": 787,
+    "index": 885,
     "bone_name": ""
    },
    "spell_caster": {
@@ -37490,7 +41635,7 @@
     ]
    },
    "parent": {
-    "index": 787,
+    "index": 885,
     "bone_name": ""
    },
    "spell_caster": {
@@ -37536,7 +41681,7 @@
     ]
    },
    "parent": {
-    "index": 787,
+    "index": 885,
     "bone_name": ""
    },
    "spell_caster": {
@@ -37582,7 +41727,7 @@
     ]
    },
    "parent": {
-    "index": 787,
+    "index": 885,
     "bone_name": ""
    },
    "spell_caster": {
@@ -37628,7 +41773,7 @@
     ]
    },
    "parent": {
-    "index": 787,
+    "index": 885,
     "bone_name": ""
    },
    "spell_caster": {
@@ -37692,7 +41837,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 786,
+    "index": 884,
     "bone_name": "Hand_R"
    }
   },
@@ -37785,7 +41930,7 @@
     ]
    },
    "parent": {
-    "index": 794
+    "index": 892
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -37836,7 +41981,7 @@
     "phase_two_growth": 1.06,
     "phase_two_light_attack_1_animation": "Attack_Light_1",
     "phase_two_light_attack_2_animation": "Attack_Light_2",
-    "phase_two_light_attack_3_animation": "Attack_Light_3",
+    "phase_two_light_attack_3_animation": "Attack_Spin",
     "phase_two_heavy_attack_animation": "Attack_Spin",
     "phase_two_light_hit_from": 0.28,
     "phase_two_light_hit_to": 0.46,
@@ -37912,31 +42057,47 @@
       "animation": "Attack_Light_1",
       "hit_from": 0.28,
       "hit_to": 0.4,
-      "damage_multiplier": 1.0
+      "damage_multiplier": 1.0,
+      "armor_from": 0.1,
+      "armor_to": 0.42,
+      "cancel_from": 0.58
      },
      {
       "animation": "Attack_Light_2",
       "hit_from": 0.32,
       "hit_to": 0.46,
-      "damage_multiplier": 1.0
+      "damage_multiplier": 1.0,
+      "armor_from": 0.1,
+      "armor_to": 0.48,
+      "cancel_from": 0.62
      },
      {
       "animation": "Attack_Light_3",
       "hit_from": 0.26,
       "hit_to": 0.46,
-      "damage_multiplier": 1.1
+      "damage_multiplier": 1.1,
+      "armor_from": 0.08,
+      "armor_to": 0.48,
+      "cancel_from": 0.6
      },
      {
       "animation": "Attack_Heavy",
       "hit_from": 0.58,
       "hit_to": 0.66,
-      "damage_multiplier": 1.0
+      "damage_multiplier": 1.0,
+      "armor_from": 0.12,
+      "armor_to": 0.68,
+      "cancel_from": 0.74
      },
      {
       "animation": "Attack_Spin",
       "hit_from": 0.28,
       "hit_to": 0.36,
-      "damage_multiplier": 1.0
+      "damage_multiplier": 1.0,
+      "armor_from": 0.06,
+      "armor_to": 0.4,
+      "cancel_from": 0.56,
+      "is_perilous": true
      }
     ],
     "heavy_attack_2_animation": "Attack_Spin",
@@ -38011,19 +42172,19 @@
     "aim_bone": "Chest"
    },
    "melee_enemy": {
-    "attack_cooldown_seconds": 1.4,
+    "attack_cooldown_seconds": 0.9,
     "attack_distance": 2.4,
     "give_up_distance": 30.0,
-    "heavy_attack_chance": 0.35,
+    "heavy_attack_chance": 0.3,
     "leap_attack_distance": 0.0,
-    "max_light_combo": 2,
-    "recover_seconds": 1.0,
+    "max_light_combo": 3,
+    "recover_seconds": 0.0,
     "run_distance": 9.0,
-    "finisher_chance": 0.35,
+    "finisher_chance": 0.15,
     "min_attack_distance": 1.4,
     "guard_chance": 0.0,
     "dodge_chance": 0.0,
-    "attack_cooldown_max_seconds": 2.6
+    "attack_cooldown_max_seconds": 1.8
    },
    "model": {
     "is_visible": true,
@@ -38053,9 +42214,9 @@
     ]
    },
    "poise": {
-    "max_poise": 140.0,
-    "recover_after_seconds": 2.0,
-    "stagger_immunity_seconds": 3.0
+    "max_poise": 320.0,
+    "recover_after_seconds": 2.5,
+    "stagger_immunity_seconds": 5.0
    },
    "tag": {
     "name": "Drowned Abbot"
@@ -38084,10 +42245,10 @@
     ]
    },
    "posture": {
-    "max_posture": 300.0,
-    "from_hits": 0.4,
+    "max_posture": 420.0,
+    "from_hits": 0.28,
     "from_blocks": 0.5,
-    "from_being_parried": 55.0,
+    "from_being_parried": 60.0,
     "recover_per_second": 12.0,
     "recover_delay_seconds": 1.8,
     "low_health_recover_factor": 0.4,
@@ -38098,6 +42259,11 @@
     "break_effect": "Posture Break",
     "finisher_effect": "Finisher Burst"
    },
+   "script": [
+    {
+     "script_path": "@game/Scripts/drowned_abbot.lua"
+    }
+   ],
    "loot_drop": {
     "pickup_template": "Loot Rite of the Drowned Abbot",
     "chance": 1.0,
@@ -38132,7 +42298,7 @@
     ]
    },
    "parent": {
-    "index": 796
+    "index": 894
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -38221,8 +42387,139 @@
     "camera_shake": 0.4
    },
    "parent": {
-    "index": 796,
+    "index": 894,
     "bone_name": "Weapon_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Abbot Censer Trail"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.4,
+    "spawn_half_extents": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "velocity": [
+     0.0,
+     0.1,
+     0.0
+    ],
+    "velocity_randomness": 0.1,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 0.26,
+    "end_size": 0.05,
+    "start_color": [
+     0.55,
+     1.0,
+     0.82
+    ],
+    "end_color": [
+     0.05,
+     0.3,
+     0.28
+    ],
+    "intensity": 2.6,
+    "max_particles": 90
+   },
+   "parent": {
+    "index": 896,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Abbot Roar Ring"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity_randomness": 0.0,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 1.0,
+    "end_size": 9.0,
+    "start_color": [
+     0.6,
+     1.0,
+     0.9
+    ],
+    "end_color": [
+     0.05,
+     0.25,
+     0.25
+    ],
+    "intensity": 3.0,
+    "max_particles": 4,
+    "style": 4
    }
   },
   {
@@ -38288,7 +42585,7 @@
     "max_particles": 60
    },
    "parent": {
-    "index": 798,
+    "index": 896,
     "bone_name": ""
    }
   },
@@ -38487,7 +42784,8 @@
     "is_player_controlled": false,
     "run_speed": 9.5,
     "turn_speed": 150.0,
-    "walk_speed": 3.2
+    "walk_speed": 3.2,
+    "turn_radius": 6.5
    },
    "currency_reward": {
     "amount": 900
@@ -38819,7 +43117,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 802,
+    "index": 902,
     "bone_name": "Weapon_R"
    }
   },
@@ -39191,9 +43489,9 @@
    },
    "transform": {
     "position": [
-     -39.0,
+     -36.0,
      0.15,
-     -34.6
+     -35.0
     ],
     "rotation": [
      0.0,

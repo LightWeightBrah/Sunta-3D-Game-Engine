@@ -8,13 +8,18 @@ local cycle = 3.3          -- seconds between two pillars of one font
 local turn = 1.1           -- seconds between the fonts' turns
 local wakeDistance = 14.0  -- the king is this near (meters)
 
+local warnBefore = 0.6     -- seconds before it fires its floor ring flares (and again as it fires: the pillar's fuse)
+
 local clock = 0.0
 local player = nil
+local ring = nil
 
 function OnStart()
     player = this.world:find("Player")
     local number = tonumber(string.match(this.name, "%d+")) or 0
     clock = -number * turn
+    -- (the QA, 2026-12-14: no warning one could read in a fight) a bright ring on the floor, the fire's reach
+    ring = this:findChild(this.name .. " Ring")
 end
 
 function OnUpdate(deltaTime)
@@ -27,7 +32,11 @@ function OnUpdate(deltaTime)
     end
     local before = clock
     clock = clock + deltaTime
+    if ring and before < cycle - warnBefore and clock >= cycle - warnBefore then
+        ring.particles:burst(220)
+    end
     if before < cycle and clock >= cycle then
+        if ring then ring.particles:burst(160) end
         clock = clock - cycle
         this.world:launch(projectile, this, vec3(here.x, here.y + 0.05, here.z), vec3(0.0, 0.0, 1.0))
     end

@@ -6,14 +6,19 @@
 -- (the engine's damage skips a roll). Its light follows the bowl.
 -- A censer with "Still" in its name only sways a little and hurts no one (the ones by the abbot's altar).
 
-local amplitude = 34.0     -- degrees to each side
+-- (the QA, 2026-12-14: thrown 0.5 m into a pew and struck again 1.6 s later, still stunned (1.26 s) - 56 a pass. Now
+-- it hurts a little, throws him 2.2 m out of its plane (nothing stands within 2.5 m of it, build_scene) and rests
+-- longer than the stun and a walk out; its bowl glows hottest at the bottom of its swing, a trail drawing its arc)
+local amplitude = 28.0     -- degrees to each side (the bowl ~3 m out, short of the nave's pillars)
 local period = 3.4         -- seconds for a swing there and back
 local bowlBelow = 2.1      -- meters from the censer's ring down to the middle of its bowl
 local reach = 0.85         -- how near to the king's middle line the bowl hurts (meters)
-local damage = 28.0
-local throw = 2.0          -- meters the blow throws him
-local rest = 1.6           -- seconds before it can hurt again
+local damage = 16.0
+local throw = 2.2          -- meters the blow throws him
+local rest = 3.0           -- seconds before it can hurt again
 local shake = 0.35
+local coldGlow = 0.8       -- the bowl's glow at the ends of its swing
+local hotGlow = 4.5        -- and at its bottom, fastest
 
 local chain = 0.0          -- the chain's length (the censer's place under the pivot, read at the start)
 local length = 0.0
@@ -23,6 +28,7 @@ local isStill = false
 local player = nil
 local light = nil
 local pivot = nil
+local bowlModel = nil
 
 function OnStart()
     pivot = this.transform.position
@@ -41,6 +47,7 @@ function OnStart()
     clock = number * period * 0.37
     player = this.world:find("Player")
     light = this.world:find(this.name .. " Light")
+    if not isStill and censer then bowlModel = censer.model end
 end
 
 local function Angle(time)
@@ -61,6 +68,10 @@ function OnUpdate(deltaTime)
     this.transform.rotation = vec3(degrees, 0.0, 0.0)
     local bowl = Bowl(degrees)
     if light then light.transform.position = vec3(bowl.x, bowl.y + 0.2, bowl.z) end
+    if bowlModel then
+        local swing = math.abs(math.cos(clock / period * 2.0 * math.pi))
+        bowlModel.emissiveStrength = coldGlow + (hotGlow - coldGlow) * swing * swing
+    end
     if isStill or not player or cooldown > 0.0 then return end
     if player.health.isDead then return end
 

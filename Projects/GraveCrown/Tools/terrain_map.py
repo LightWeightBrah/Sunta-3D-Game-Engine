@@ -41,6 +41,8 @@ MONASTERY_FORECOURT = (-6.6, -4.75)    # v: flat, 2 m up, as wide as the brazier
 MONASTERY_FORECOURT_SLOPE = 3.4
 MONASTERY_FORECOURT_HALF = 4.6
 MONASTERY_TOP = 2.0                    # the landing's and the forecourt's height
+MONASTERY_BANK = 4.6                   # the earth heaped against its side and back walls (m)
+MONASTERY_BANK_FRONT = 3.2             # and against its facade
 
 
 def monastery_local(x, z):
@@ -76,8 +78,11 @@ def monastery_ground(x, z, natural):
             return MONASTERY_TOP
         t = (v - landing_end) / (MONASTERY_STAIR[1] - landing_end)
         return MONASTERY_TOP * 0.92 + (0.2 - MONASTERY_TOP * 0.92) * t
-    # a bank round the walls, the natural hill where it is higher
-    bank = max(natural, 2.6 * (1.0 - smooth(1.0, 9.0, monastery_distance(x, z))))
+    # a bank of earth heaped against the walls, the natural hill where it is higher: 4.6 m up the side and back walls (the
+    # church sunk into the hill to its windows), 3.2 m against the facade either side of the stair, so the portal and
+    # its windows still read from the road (the QA, 2026-12-14: at 2.6 m it stood "a box on the sand")
+    height = MONASTERY_BANK_FRONT + (MONASTERY_BANK - MONASTERY_BANK_FRONT) * smooth(-1.0, 3.0, v)
+    bank = max(natural, height * (1.0 - smooth(1.0, 9.0, monastery_distance(x, z))))
     # the forecourt before the stair: flat, then down into the plains towards the road
     if v < MONASTERY_STAIR[0] + 0.01 and abs(u) < MONASTERY_FORECOURT_HALF + 2.0:
         court = MONASTERY_TOP if v >= MONASTERY_FORECOURT[0] else MONASTERY_TOP + (natural - MONASTERY_TOP) * smooth(MONASTERY_FORECOURT[0], MONASTERY_FORECOURT[0] - MONASTERY_FORECOURT_SLOPE, v)

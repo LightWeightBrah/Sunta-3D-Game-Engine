@@ -30,7 +30,7 @@ BOOKS = {
         "He knows the king is coming."),
     # The sunken monastery (build_scene.add_monastery): a psalm by the fonts of its reliquary, the abbot's own rite
     "psalm_of_the_flood": (
-        "Psalm of the Flood", "monastery:-14.6,19.0",
+        "Psalm of the Flood", "monastery:-15.0,16.0",
         "Brothers, the water rises and the abbot bids us sing. He says the gods are pleased when we kneel in it to "
         "the neck. He says no dead king's fire can reach a drowned man. Yet I have seen his censer burn under the "
         "water with a violet flame. That is no fire of the gods. That is the king's own, stolen from his tomb."),
