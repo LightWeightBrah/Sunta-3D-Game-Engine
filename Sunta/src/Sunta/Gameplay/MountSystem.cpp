@@ -98,7 +98,8 @@ void Mount(EntityManager& entityManager, MountComponent& mount, unsigned int mou
 		mount.savedLockedOnIdleAnimation = animation->lockedOnIdleAnimation;
 	}
 	CharacterActionsSystem::Reset(entityManager, riderID);
-	if (FollowCameraComponent* camera = FindFollowCamera(entityManager))
+	mount.isRiddenByAI = !(controller && controller->isPlayerControlled);
+	if (FollowCameraComponent* camera = FindFollowCamera(entityManager); camera && !mount.isRiddenByAI)
 	{
 		camera->pivotHeight += mount.cameraRise;
 		camera->distance    += mount.cameraPullBack;
@@ -175,6 +176,39 @@ void Trample(EntityManager& entityManager, const MountComponent& mount, unsigned
 	}
 }
 
+// The side of the mount the player is on: the rider's swing goes there
+const std::string& ChooseSwingAtPlayer(EntityManager& entityManager, const MountComponent& mount, const TransformComponent& beast)
+{
+	unsigned int playerID = 0;
+	const TransformComponent* player = CharacterControllerSystem::TryFindPlayer(entityManager, playerID)
+		? entityManager.GetComponent<TransformComponent>(playerID) : nullptr;
+	const glm::vec3 right = beast.rotationQuaternion * glm::vec3(1.0f, 0.0f, 0.0f);
+	const bool isLeft = player && glm::dot(player->position - beast.position, right) < 0.0f;
+	return isLeft ? mount.riderAttackLeftAnimation : mount.riderAttackRightAnimation;
+}
+
+// A mount the game plays, with its rider: the rider swings when the mount attacks, falls when it dies
+void UpdateRiddenByAI(EntityManager& entityManager, MountComponent& mount, unsigned int mountID, const TransformComponent& beast)
+{
+	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(mountID);
+	if (health && health->isDead)
+	{
+		const unsigned int riderID = mount.riderID;
+		MountSystem::Dismount(entityManager, mountID);
+		CharacterActionsSystem::PlayDeath(entityManager, riderID);
+		if (HealthComponent* riderHealth = entityManager.GetComponent<HealthComponent>(riderID))
+			riderHealth->isDead = true;
+		return;
+	}
+
+	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(mountID);
+	if (actions && actions->IsAttacking() && actions->attackNumber != mount.lastMountAttackNumber)
+	{
+		mount.lastMountAttackNumber = actions->attackNumber;
+		CharacterActionsSystem::Attack(entityManager, mount.riderID, ChooseSwingAtPlayer(entityManager, mount, beast));
+	}
+}
+
 void CountDownTrampled(float deltaTime)
 {
 	auto& trampled = GetTrampled();
@@ -229,13 +263,14 @@ void MountSystem::Dismount(EntityManager& entityManager, unsigned int mountID)
 		beastController->moveDirection = glm::vec3(0.0f);
 		beastController->wantsToRun    = false;
 	}
-	if (FollowCameraComponent* camera = FindFollowCamera(entityManager))
+	if (FollowCameraComponent* camera = FindFollowCamera(entityManager); camera && !mount->isRiddenByAI)
 	{
 		camera->pivotHeight -= mount->cameraRise;
 		camera->distance    -= mount->cameraPullBack;
 	}
 
-	mount->isRidden = false;
+	mount->isRidden     = false;
+	mount->isRiddenByAI = false;
 	mount->riderID  = 0;
 	SUNTA_ENGINE_LOG_INFO("Mount: '{0}' got off '{1}'", GetEntityName(entityManager, riderID), GetEntityName(entityManager, mountID));
 }
@@ -244,10 +279,19 @@ void MountSystem::PrepareForPlay(EntityManager& entityManager)
 {
 	for (MountComponent& mount : entityManager.GetAllComponents<MountComponent>())
 	{
-		mount.isRidden = false;
-		mount.riderID  = 0;
+		mount.isRidden     = false;
+		mount.isRiddenByAI = false;
+		mount.riderID      = 0;
 	}
 	GetTrampled().clear();
+
+	// The riders the scene put in the saddles from the start
+	for (MountComponent& mount : entityManager.GetAllComponents<MountComponent>())
+	{
+		unsigned int riderID = 0;
+		if (!mount.riderEntity.empty() && TryFindEntityByName(entityManager, mount.riderEntity, riderID))
+			Mount(entityManager, mount, entityManager.GetEntityIDForComponent(mount), riderID);
+	}
 }
 
 void MountSystem::Update(EntityManager& entityManager, float deltaTime, const glm::vec3& cameraForward, bool canUseMouse)
@@ -271,6 +315,11 @@ void MountSystem::Update(EntityManager& entityManager, float deltaTime, const gl
 
 		if (mount.isRidden)
 		{
+			if (mount.isRiddenByAI)
+			{
+				UpdateRiddenByAI(entityManager, mount, mountID, *beast);
+				continue;
+			}
 			if (mount.riderID != playerID)
 				continue;
 			const HealthComponent* health = entityManager.GetComponent<HealthComponent>(playerID);
@@ -288,6 +337,10 @@ void MountSystem::Update(EntityManager& entityManager, float deltaTime, const gl
 				Trample(entityManager, mount, mountID, *beast, glm::length(KeepOnlyHorizontalPart(body->velocity)));
 			continue;
 		}
+
+		// (a mount that died under its rider is no mount any more)
+		if (const HealthComponent* beastHealth = entityManager.GetComponent<HealthComponent>(mountID); beastHealth && beastHealth->isDead)
+			continue;
 
 		const float distance = glm::length(KeepOnlyHorizontalPart(beast->position - player->position));
 		if (distance > mount.mountDistance || !CanMount(entityManager, playerID) || IsRiding(entityManager, playerID))

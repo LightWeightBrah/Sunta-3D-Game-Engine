@@ -27,6 +27,10 @@ namespace Sunta
 // is). Galloping at 'trampleFromSpeed' m/s or more (0 = never) the mount runs enemies down: an enemy within
 // 'trampleReach' meters ahead of its chest and 'trampleHalfWidth' to a side takes 'trampleDamage' and is thrown
 // 'trampleKnockback' meters (knocked down), once in 'trampleCooldown' seconds
+// An enemy on horseback: 'riderEntity' names a character that sits in this mount's saddle from the start. The mount
+// is then the enemy (its Enemy AI moves it, its Health is the pair's); each time it starts an attack, the rider swings
+// its 'riderAttackLeft/RightAnimation' to the side the player is on (its weapon's Hitbox hurts as on foot). When the
+// mount dies the rider falls off and dies with it
 struct MountComponent
 {
 	// Limits of the sliders in the Inspector
@@ -53,6 +57,8 @@ struct MountComponent
 	std::string riderAttackRightAnimation = "Ride_Attack_R";
 	float       attackSideReach = 4.0f;
 
+	std::string riderEntity;
+
 	float trampleFromSpeed = 0.0f;
 	float trampleDamage    = 40.0f;
 	float trampleKnockback = 3.0f;
@@ -68,6 +74,9 @@ struct MountComponent
 
 	bool         isRidden = false;
 	unsigned int riderID  = 0;
+	// Ridden by a character the game plays (riderEntity), and the mount's attack its rider last swung at
+	bool         isRiddenByAI = false;
+	unsigned int lastMountAttackNumber = 0;
 
 	// The seat bone's average place (in the mount's own space): what its bob is measured from
 	glm::vec3 seatBoneAverage = glm::vec3(0.0f);
@@ -96,6 +105,7 @@ struct MountComponent
 				ADD_PROPERTY(MountComponent, riderAttackLeftAnimation,  PropertyDataType::String),
 				ADD_PROPERTY(MountComponent, riderAttackRightAnimation, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(MountComponent, attackSideReach,  PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY(MountComponent, riderEntity, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(MountComponent, trampleFromSpeed, PropertyDataType::Float, 0.0f, 20.0f),
 				ADD_PROPERTY_RANGED(MountComponent, trampleDamage,    PropertyDataType::Float, 0.0f, 500.0f),
 				ADD_PROPERTY_RANGED(MountComponent, trampleKnockback, PropertyDataType::Float, 0.0f, MaxDistance),

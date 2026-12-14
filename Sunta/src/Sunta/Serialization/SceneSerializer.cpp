@@ -138,6 +138,7 @@ namespace SceneKeys
 	constexpr const char* RiderAttackLeftAnimation  = "rider_attack_left_animation";
 	constexpr const char* RiderAttackRightAnimation = "rider_attack_right_animation";
 	constexpr const char* AttackSideReach           = "attack_side_reach";
+	constexpr const char* RiderEntity               = "rider_entity";
 	constexpr const char* TrampleFromSpeed          = "trample_from_speed";
 	constexpr const char* TrampleDamage             = "trample_damage";
 	constexpr const char* TrampleKnockback          = "trample_knockback";
@@ -1753,6 +1754,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::RiderAttackLeftAnimation,  mount->riderAttackLeftAnimation  },
 			{ SceneKeys::RiderAttackRightAnimation, mount->riderAttackRightAnimation },
 			{ SceneKeys::AttackSideReach,       mount->attackSideReach       },
+			{ SceneKeys::RiderEntity,           mount->riderEntity           },
 			{ SceneKeys::TrampleFromSpeed,      mount->trampleFromSpeed      },
 			{ SceneKeys::TrampleDamage,         mount->trampleDamage         },
 			{ SceneKeys::TrampleKnockback,      mount->trampleKnockback      },
@@ -2931,6 +2933,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		mount.riderAttackLeftAnimation  = data.value(SceneKeys::RiderAttackLeftAnimation,  mount.riderAttackLeftAnimation);
 		mount.riderAttackRightAnimation = data.value(SceneKeys::RiderAttackRightAnimation, mount.riderAttackRightAnimation);
 		mount.attackSideReach       = data.value(SceneKeys::AttackSideReach,       mount.attackSideReach);
+		mount.riderEntity           = data.value(SceneKeys::RiderEntity,           mount.riderEntity);
 		mount.trampleFromSpeed      = data.value(SceneKeys::TrampleFromSpeed,      mount.trampleFromSpeed);
 		mount.trampleDamage         = data.value(SceneKeys::TrampleDamage,         mount.trampleDamage);
 		mount.trampleKnockback      = data.value(SceneKeys::TrampleKnockback,      mount.trampleKnockback);
