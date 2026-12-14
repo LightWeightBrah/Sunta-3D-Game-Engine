@@ -3141,5 +3141,434 @@
     },
     "output": "Generated/GraveCrown/undead_rider_rigged.glb",
     "date": "2026-12-14T20:38:19"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-9277-736c-839e-efbe8b704569",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a ruined gothic doorway: two thick square stone piers and a tall pointed arch between them, the arch broken - its right half collapsed, voussoir stones missing, a jagged gap at the top, a few fallen blocks at the right pier's foot, cold violet-grey limestone ashlar blocks of a gothic church of cruel gods, worn and chipped, dark water stains, black-green algae and slime on the lower part, thin hanging dead waterweed, the opening wide and tall enough to walk through, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_broken_arch.png",
+    "date": "2026-12-14T22:26:34"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-9278-757d-8563-5cbbb44abad0",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a straight rectangular wall section of cold violet-grey limestone ashlar blocks of a gothic church of cruel gods, worn and chipped, dark water stains, black-green algae and slime on the lower part, thin hanging dead waterweed, twice as tall as it is wide, with one tall narrow pointed gothic lancet window opening right through the wall in the middle, broken black iron tracery and a few shards of violet stained glass in it, flat cut left and right sides so sections join, a moulded plinth at the bottom, three-quarter view showing the thickness of the wall. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_wall_window.png",
+    "date": "2026-12-14T22:26:34"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-927d-755f-8b48-023e494aa719",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, the high altar of the gods' church, a heavy rectangular block of carved violet-grey stone on a two-step stone base, its front carved with a sun bound in chains, the carving glowing with faint violet spectral light, rusted iron candle spikes with melted black wax on top, a rotten wet altar cloth hanging off one side, rusted chains draped over it, algae and silt on the base, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_altar.png",
+    "date": "2026-12-14T22:26:34"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-927e-74d4-ade4-7c0ed81a97b0",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a short wide flight of six worn stone steps rising from left to right in a solid block of cold violet-grey limestone ashlar blocks of a gothic church of cruel gods, worn and chipped, dark water stains, black-green algae and slime on the lower part, thin hanging dead waterweed, the step edges rounded and chipped by centuries, a dark wet tide line, flat vertical sides, three-quarter view from the side so the steps and the side are both visible. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_stair.png",
+    "date": "2026-12-14T22:26:35"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-9279-76b0-897d-b82a08bca134",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a square thick slab of a church floor seen from above at a steep angle: large cracked violet-grey flagstones, some sunken and tilted, with several shallow dark puddles of still black water in the hollows that reflect a little light, silt, black algae in the joints, square flat cut edges so tiles join. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_floor.png",
+    "date": "2026-12-14T22:26:35"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-9275-738b-9eff-47814103c673",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a single tall gothic clustered stone column (four round shafts bundled together) on a square moulded base, with a carved capital of thorny leaves, cold violet-grey limestone ashlar blocks of a gothic church of cruel gods, worn and chipped, dark water stains, black-green algae and slime on the lower part, thin hanging dead waterweed, a few cracks, a rusted iron band with a broken chain hanging from it, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_pillar.png",
+    "date": "2026-12-14T22:26:35"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-e72f-72e5-8eca-8d98b5b30921",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a long broken waterlogged wooden church pew, the dark rotten wood black and soaked, the backrest split and one end sunk into a heap of grey silt and fallen stone blocks, carved gothic end panels, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_pew.png",
+    "date": "2026-12-14T22:26:56"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-e7da-76ed-a417-3d9173f7ace1",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a low pile of rubble from a collapsed gothic vault: broken violet-grey ashlar blocks, a fallen carved rib of the vault, shattered roof slates, a rotten beam, silt and a dark puddle, wider than tall, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_rubble.png",
+    "date": "2026-12-14T22:26:56"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-e81b-7364-9680-55a91077f080",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a large cracked bronze church bell hanging from a heavy rusted iron yoke and a short vertical iron chain with a ring at the top, the bronze tarnished green-black with gold glints, gothic lettering of the gods around its waist, a crack up its side, front view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_bell.png",
+    "date": "2026-12-14T22:26:56"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-e7f7-73f1-be69-def2a32948ea",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "a modular level piece of a sunken flooded gothic monastery, a large hanging bronze church censer: an ornate pierced bronze sphere like a cage with gothic openings, violet spectral flame and smoke glowing inside, hanging from a long vertical rusted iron chain with a hook ring at the very top, the chain straight and vertical, tarnished green-black bronze, front view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/monastery_censer.png",
+    "date": "2026-12-14T22:26:57"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-ea30-733a-9b55-7ad1416c97c8",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The Drowned Abbot, a monastery mini-boss of a dark fantasy souls-like game: a towering bloated drowned corpse of an abbot of the cruel gods' church, very tall and heavy, a swollen belly and thick arms, waterlogged pale grey-blue skin with faint violet spectral light glowing in the veins beneath it, a sunken face with milky eyes and a slack jaw, a tall rotten bishop's mitre sagging and torn, its tarnished gold trim hanging loose, sodden heavy dark vestments: a long black and faded violet chasuble embroidered with a tarnished gold sun bound in chains, split at the front and the sides into long dripping panels, dark breeches and bare swollen feet beneath, waterweed, barnacles and rusted holy medallions on chains hanging from the neck, a rusted iron band on one wrist. Holding in the right hand a heavy bronze censer on a long rusted chain as a flail, the pierced bronze ball glowing with violet spectral fire inside. Hunched forward under his weight, the mitre tall. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, full body, plain flat light grey background, even soft lighting, no text, front view",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/drowned_abbot_v2.png",
+    "date": "2026-12-14T22:26:57"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27671-e82f-705f-8a7a-27b566247217",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The Drowned Abbot, a monastery mini-boss of a dark fantasy souls-like game: a towering bloated drowned corpse of an abbot of the cruel gods' church, very tall and heavy, a swollen belly and thick arms, waterlogged pale grey-blue skin with faint violet spectral light glowing in the veins beneath it, a sunken face with milky eyes and a slack jaw, a tall rotten bishop's mitre sagging and torn, its tarnished gold trim hanging loose, sodden heavy dark vestments: a long black and faded violet chasuble embroidered with a tarnished gold sun bound in chains, split at the front and the sides into long dripping panels, dark breeches and bare swollen feet beneath, waterweed, barnacles and rusted holy medallions on chains hanging from the neck, a rusted iron band on one wrist. Holding in the right hand a heavy bronze censer on a long rusted chain as a flail, the pierced bronze ball glowing with violet spectral fire inside. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, full body, plain flat light grey background, even soft lighting, no text, front view",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/drowned_abbot_v1.png",
+    "date": "2026-12-14T22:26:57"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a27672-9401-728d-8e11-01d01e56a128",
+    "input": "Concepts/ThirdGame/Variants/drowned_abbot_v1.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The heavy bronze censer on its chain from this picture. Show ONLY this object alone, nothing else, no character, no hands: the chain hanging straight down from an iron handle ring at the very top, the pierced bronze ball at the bottom, centered, full object visible from the ring to the bottom of the ball, front view, same materials and colors, violet fire glowing inside the ball, plain light grey background."
+    },
+    "output": "Concepts/ThirdGame/Variants/drowned_abbot_censer_flame.png",
+    "date": "2026-12-14T22:27:42",
+    "note": "renamed after the job: its flames were taken out by the next image-to-image (drowned_abbot_censer.png)"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a27672-9680-7543-96f8-fae3b680b607",
+    "input": "Concepts/ThirdGame/Variants/drowned_abbot_v1.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "Keep exactly the same character, same bloated drowned body, mitre, vestments, embroidery, materials and colors, but standing upright in a neutral A-pose: arms held straight down and out at 30 degrees from the body, the hands open with spread fingers and completely EMPTY, holding nothing: remove the censer and its chain. Legs apart and straight, both feet visible, the vestment's panels hanging between and beside the legs without covering the hands. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, full body, plain flat light grey background, even soft lighting, no text, front view"
+    },
+    "output": "Concepts/ThirdGame/Variants/drowned_abbot_body.png",
+    "date": "2026-12-14T22:27:42"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a27673-2001-74a3-8118-e195536589d2",
+    "input": "Concepts/ThirdGame/Variants/drowned_abbot_censer_flame.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The exact same censer and chain, same shape, materials and colors, but with NO flames and NO smoke outside it: only a soft violet glow visible through the pierced holes of the bronze ball. The chain hangs perfectly straight and vertical. Plain light grey background, nothing else."
+    },
+    "output": "Concepts/ThirdGame/Variants/drowned_abbot_censer.png",
+    "date": "2026-12-14T22:28:18"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27673-9b11-7071-b2f1-128c9d4035ae",
+    "input": "Concepts/ThirdGame/Variants/monastery_pillar.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 5000
+    },
+    "output": "Generated/GraveCrown/monastery_pillar.glb",
+    "date": "2026-12-14T22:30:23"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27673-9425-76f7-b431-2834f4a7d0ce",
+    "input": "Concepts/ThirdGame/Variants/monastery_broken_arch.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 8000
+    },
+    "output": "Generated/GraveCrown/monastery_broken_arch.glb",
+    "date": "2026-12-14T22:30:31"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27673-91bb-778a-9d70-7ea077333d84",
+    "input": "Concepts/ThirdGame/Variants/monastery_floor.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 6000
+    },
+    "output": "Generated/GraveCrown/monastery_floor.glb",
+    "date": "2026-12-14T22:30:42"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27673-9601-7664-bb2d-1a5607bdf95c",
+    "input": "Concepts/ThirdGame/Variants/monastery_stair.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 5000
+    },
+    "output": "Generated/GraveCrown/monastery_stair.glb",
+    "date": "2026-12-14T22:31:13"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27673-9253-73e6-984d-82667f01a0aa",
+    "input": "Concepts/ThirdGame/Variants/monastery_altar.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 6000
+    },
+    "output": "Generated/GraveCrown/monastery_altar.glb",
+    "date": "2026-12-14T22:31:22"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27673-9707-7186-8bee-c5471efeb3a2",
+    "input": "Concepts/ThirdGame/Variants/monastery_wall_window.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 8000
+    },
+    "output": "Generated/GraveCrown/monastery_wall_window.glb",
+    "date": "2026-12-14T22:31:24"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27675-85b3-7371-a396-7f3a07d6a4de",
+    "input": "Concepts/ThirdGame/Variants/monastery_rubble.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 5000
+    },
+    "output": "Generated/GraveCrown/monastery_rubble.glb",
+    "date": "2026-12-14T22:33:40"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27676-52d9-7507-9d5a-7a1e5cf1fb15",
+    "input": "Concepts/ThirdGame/Variants/drowned_abbot_censer.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 6000
+    },
+    "output": "Generated/GraveCrown/weapon_abbot_censer.glb",
+    "date": "2026-12-14T22:33:41"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27676-2920-778a-8854-5f7e1642fc34",
+    "input": "Concepts/ThirdGame/Variants/monastery_bell.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 4000
+    },
+    "output": "Generated/GraveCrown/monastery_bell.glb",
+    "date": "2026-12-14T22:33:51"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27675-6443-763b-93d9-93edcf232518",
+    "input": "Concepts/ThirdGame/Variants/monastery_pew.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 5000
+    },
+    "output": "Generated/GraveCrown/monastery_pew.glb",
+    "date": "2026-12-14T22:33:52"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27675-add9-704d-8fe3-63399e806178",
+    "input": "Concepts/ThirdGame/Variants/monastery_censer.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 4000
+    },
+    "output": "Generated/GraveCrown/monastery_censer.glb",
+    "date": "2026-12-14T22:34:01"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27676-4c05-7164-bad5-a657ed84184d",
+    "input": "Concepts/ThirdGame/Variants/drowned_abbot_body.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 30000,
+      "pose_mode": "a-pose"
+    },
+    "output": "Generated/GraveCrown/drowned_abbot.glb",
+    "date": "2026-12-14T22:34:01"
+  },
+  {
+    "task": "rigging",
+    "task_id": "01a27679-086b-77e8-8d6f-27163b359170",
+    "settings": {
+      "input_task_id": "01a27676-4c05-7164-bad5-a657ed84184d",
+      "height_meters": 2.4
+    },
+    "output": "Generated/GraveCrown/drowned_abbot_rigged.glb",
+    "date": "2026-12-14T22:34:48"
   }
 ]
