@@ -70,6 +70,17 @@ struct MeleeEnemyComponent
 	float guardChance  = 0.0f;
 	float guardSeconds = 0.9f;
 
+	// A rider's mount (a Mount with a riderEntity): it doesn't stop to fight - from 'chargeFromDistance' meters or
+	// more it gallops past the player 'chargePassSide' meters to one side, its rider cuts as the player comes level
+	// with the saddle (within 'chargeStrikeReach' to the side), it rides on 'chargeOverrun' meters past, turns and
+	// comes again after its attack cooldown. 0: off (it fights as a swordsman)
+	float chargePassSide     = 0.0f;
+	float chargeFromDistance = 9.0f;
+	float chargeOverrun      = 9.0f;
+	float chargeStrikeReach  = 3.0f;
+	// The rider's swing starts this long before the player is level with the saddle (its blow lands then)
+	float chargeStrikeLeadSeconds = 0.5f;
+
 	// ========== Filled while the game plays, not saved with the scene ==========
 
 	// The player's attack and the projectile it already made up its mind about (one throw of the dice for each)
@@ -99,7 +110,12 @@ struct MeleeEnemyComponent
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, dodgeDistance,         PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, dodgeCooldownSeconds,  PropertyDataType::Float, 0.0f, MaxSeconds),
 				ADD_PROPERTY_RANGED(MeleeEnemyComponent, guardChance,           PropertyDataType::Float, 0.0f, 1.0f),
-				ADD_PROPERTY_RANGED(MeleeEnemyComponent, guardSeconds,          PropertyDataType::Float, 0.0f, MaxSeconds)
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, guardSeconds,          PropertyDataType::Float, 0.0f, MaxSeconds),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, chargePassSide,        PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, chargeFromDistance,    PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, chargeOverrun,         PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, chargeStrikeReach,     PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MeleeEnemyComponent, chargeStrikeLeadSeconds, PropertyDataType::Float, 0.0f, 2.0f)
 			});
 	}
 };

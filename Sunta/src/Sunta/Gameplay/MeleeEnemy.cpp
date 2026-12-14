@@ -9,6 +9,7 @@
 #include "EnemySystem.h"
 #include "GameplayMath.h"
 #include "SpellSystem.h"
+#include "MountSystem.h"
 #include "CharacterActionsComponent.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
@@ -53,6 +54,14 @@ constexpr float DodgeSpellSeconds = 0.3f;
 // A spell is dodged with a roll to the side this often (the rest are backsteps), a blow this often
 constexpr float SideRollChanceFromSpell = 0.75f;
 constexpr float SideRollChanceFromBlow  = 0.35f;
+
+// A charge past the player ends this close to the point past it (or after this long: something stood in the way)
+constexpr float ChargeArrivedDistance = 2.0f;
+constexpr float ChargeMostSeconds     = 7.0f;
+// While the player is further than this, the charge keeps aiming past where the player is now (closer it holds its line)
+constexpr float ChargeSteerUntil = 7.0f;
+// The swing starts while the player will be within this far ahead of or behind the saddle when it lands
+constexpr float ChargeStrikeAlong = 1.5f;
 
 // ========== Small helpers ==========
 
@@ -239,13 +248,17 @@ public:
 		if (HasLostTarget(context))
 			return ReturnHome;
 
+		const MeleeEnemyComponent& settings = GetSettings(context);
+		const float distance = context.GetDistanceToTarget();
+
+		// A rider's mount: it comes again from far enough for a charge, riding off first when the player is too close
+		if (settings.chargePassSide > 0.0f)
+			return UpdateRider(context, settings, distance);
+
 		if (WantsToDodge(context, EvadeState::isNextFromSpell))
 			return Evade;
 		if (WantsToGuard(context))
 			return Guard;
-
-		const MeleeEnemyComponent& settings = GetSettings(context);
-		const float distance = context.GetDistanceToTarget();
 
 		if (distance > settings.attackDistance && distance <= settings.leapAttackDistance && context.IsAttackReady())
 			return Leap;
@@ -287,6 +300,28 @@ public:
 
 private:
 	float stoodSeconds = 0.0f;
+
+	std::string UpdateRider(EnemyContext& context, const MeleeEnemyComponent& settings, float distance)
+	{
+		context.LookAtTarget(false);
+		if (distance >= settings.chargeFromDistance)
+		{
+			if (context.IsAttackReady())
+				return Charge;
+			// (waiting for the next charge: it walks up to the edge of it and stands)
+			if (distance > settings.chargeFromDistance + FarEnoughToWalk + StopMargin)
+				context.MoveTowards(context.GetTargetPosition(), false);
+			else
+				context.Stop();
+			return "";
+		}
+		// Too close for a charge: it rides off, straight away from the player
+		glm::vec3 away = context.GetPosition() - context.GetTargetPosition();
+		away.y = 0.0f;
+		away = glm::length(away) > 1e-3f ? glm::normalize(away) : glm::vec3(0.0f, 0.0f, 1.0f);
+		context.MoveTowards(context.GetPosition() + away * settings.chargeFromDistance, true);
+		return "";
+	}
 };
 
 // The pause after an attack: the same every time, or drawn between the two (see attackCooldownMaxSeconds)
@@ -416,6 +451,83 @@ private:
 	}
 };
 
+// A rider's charge: it gallops to a point past the player, 'chargePassSide' meters to the side it comes from, and its
+// rider swings as the player comes level with the saddle (see MeleeEnemyComponent::chargePassSide)
+class ChargeState : public EnemyState
+{
+public:
+	void Enter(EnemyContext& context) override
+	{
+		context.LookAtTarget(false);
+		hasStruck = false;
+		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
+		toTarget.y = 0.0f;
+		heading = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : glm::vec3(0.0f, 0.0f, 1.0f);
+		// (either side, drawn each time: past the side it came from it always cut from the same flank)
+		side = RandomSide();
+		AimPast(context);
+	}
+
+	std::string Update(EnemyContext& context) override
+	{
+		if (HasLostTarget(context))
+			return ReturnHome;
+
+		const MeleeEnemyComponent& settings = GetSettings(context);
+		if (context.GetDistanceToTarget() > ChargeSteerUntil && !hasStruck)
+		{
+			glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
+			toTarget.y = 0.0f;
+			if (glm::length(toTarget) > 1e-3f)
+				heading = glm::normalize(toTarget);
+			AimPast(context);
+		}
+		context.MoveTowards(aim, true);
+
+		if (!hasStruck && IsPlayerComingLevel(context, settings))
+		{
+			MountSystem::StrikeFromSaddle(context.GetEntityManager(), context.GetEntityID());
+			hasStruck = true;
+		}
+
+		glm::vec3 toAim = aim - context.GetPosition();
+		toAim.y = 0.0f;
+		if (glm::length(toAim) > ChargeArrivedDistance && context.GetSecondsInState() < ChargeMostSeconds)
+			return "";
+		context.StartAttackCooldown(ChooseAttackCooldown(settings));
+		return Chase;
+	}
+
+private:
+	glm::vec3 heading = glm::vec3(0.0f, 0.0f, 1.0f);
+	glm::vec3 aim     = glm::vec3(0.0f);
+	float     side    = 1.0f;
+	bool      hasStruck = false;
+
+	glm::vec3 Right() const { return glm::cross(heading, glm::vec3(0.0f, 1.0f, 0.0f)); }
+
+	void AimPast(const EnemyContext& context)
+	{
+		const MeleeEnemyComponent& settings = GetSettings(context);
+		aim = context.GetTargetPosition() + Right() * side * settings.chargePassSide + heading * settings.chargeOverrun;
+		aim.y = context.GetPosition().y;
+	}
+
+	// Where the mount will be when a swing started now lands: the player then within reach beside the saddle
+	bool IsPlayerComingLevel(const EnemyContext& context, const MeleeEnemyComponent& settings) const
+	{
+		const PhysicsBodyComponent* body = context.TryGet<PhysicsBodyComponent>();
+		glm::vec3 velocity = body ? body->velocity : glm::vec3(0.0f);
+		velocity.y = 0.0f;
+		const glm::vec3 direction = glm::length(velocity) > 0.5f ? glm::normalize(velocity) : heading;
+		glm::vec3 fromSaddle = context.GetTargetPosition() - (context.GetPosition() + velocity * settings.chargeStrikeLeadSeconds);
+		fromSaddle.y = 0.0f;
+		const float along  = glm::dot(fromSaddle, direction);
+		const float across = glm::length(fromSaddle - direction * along);
+		return std::abs(along) <= ChargeStrikeAlong && across <= settings.chargeStrikeReach;
+	}
+};
+
 // One jump at the player, then the usual pause after an attack
 class LeapState : public EnemyState
 {
@@ -530,6 +642,7 @@ void MeleeEnemy::AddStates(EnemyStateMachine& stateMachine)
 	stateMachine.SetState(Guard,                 std::make_unique<GuardState>());
 	stateMachine.SetState(Recover,               std::make_unique<RecoverState>());
 	stateMachine.SetState(ReturnHome,            std::make_unique<ReturnHomeState>());
+	stateMachine.SetState(Charge,                std::make_unique<ChargeState>());
 }
 
 void MeleeEnemy::AddWithRequiredComponents(EntityManager& entityManager, unsigned int entityID)

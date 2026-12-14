@@ -226,6 +226,15 @@ void CountDownTrampled(float deltaTime)
 
 }
 
+void MountSystem::StrikeFromSaddle(EntityManager& entityManager, unsigned int mountID)
+{
+	MountComponent*           mount = entityManager.GetComponent<MountComponent>(mountID);
+	const TransformComponent* beast = entityManager.GetComponent<TransformComponent>(mountID);
+	if (!mount || !beast || !mount->isRidden || !mount->isRiddenByAI)
+		return;
+	CharacterActionsSystem::Attack(entityManager, mount->riderID, ChooseSwingAtPlayer(entityManager, *mount, *beast), mount->riderAttackFromBone);
+}
+
 void MountSystem::Dismount(EntityManager& entityManager, unsigned int mountID)
 {
 	MountComponent* mount = entityManager.GetComponent<MountComponent>(mountID);

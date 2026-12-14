@@ -17,6 +17,7 @@ namespace MeleeEnemyStateNames
 	constexpr const char* Guard      = "Guard";      // the block raised against a blow, then a blow back
 	constexpr const char* Recover    = "Recover";    // circles the player for a moment after attacking
 	constexpr const char* ReturnHome = "ReturnHome"; // lost the player: walks back to where it started
+	constexpr const char* Charge     = "Charge";     // a rider's mount gallops past the player, the rider cuts in passing
 }
 
 // The sword fighter kind of enemy (see MeleeEnemyComponent)

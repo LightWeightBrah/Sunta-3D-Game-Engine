@@ -26,6 +26,9 @@ public:
 
 	// Gets off at once (a script: a cutscene, a fall, a blow that throws the rider)
 	static void Dismount(EntityManager& entityManager, unsigned int mountID);
+
+	// A mount the game plays: its rider swings now, to the side the player is on (an enemy's charge past the player)
+	static void StrikeFromSaddle(EntityManager& entityManager, unsigned int mountID);
 };
 
 }

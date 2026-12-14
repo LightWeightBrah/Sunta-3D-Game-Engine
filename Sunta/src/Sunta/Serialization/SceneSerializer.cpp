@@ -478,6 +478,11 @@ namespace SceneKeys
 	constexpr const char* DodgeCooldownSeconds      = "dodge_cooldown_seconds";
 	constexpr const char* GuardChance               = "guard_chance";
 	constexpr const char* GuardSeconds              = "guard_seconds";
+	constexpr const char* ChargePassSide            = "charge_pass_side";
+	constexpr const char* ChargeFromDistance        = "charge_from_distance";
+	constexpr const char* ChargeOverrun             = "charge_overrun";
+	constexpr const char* ChargeStrikeReach         = "charge_strike_reach";
+	constexpr const char* ChargeStrikeLeadSeconds   = "charge_strike_lead_seconds";
 	constexpr const char* WeaponDamageTaken         = "weapon_damage_taken";
 	constexpr const char* SpellDamageTaken          = "spell_damage_taken";
 	constexpr const char* SpellImmunitySeconds      = "spell_immunity_seconds";
@@ -1889,6 +1894,11 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::DodgeCooldownSeconds,  meleeEnemy->dodgeCooldownSeconds  },
 			{ SceneKeys::GuardChance,           meleeEnemy->guardChance           },
 			{ SceneKeys::GuardSeconds,          meleeEnemy->guardSeconds          },
+			{ SceneKeys::ChargePassSide,        meleeEnemy->chargePassSide        },
+			{ SceneKeys::ChargeFromDistance,    meleeEnemy->chargeFromDistance    },
+			{ SceneKeys::ChargeOverrun,         meleeEnemy->chargeOverrun         },
+			{ SceneKeys::ChargeStrikeReach,     meleeEnemy->chargeStrikeReach     },
+			{ SceneKeys::ChargeStrikeLeadSeconds, meleeEnemy->chargeStrikeLeadSeconds },
 			{ SceneKeys::LeapAttackDistance,    meleeEnemy->leapAttackDistance    },
 			{ SceneKeys::MinAttackDistance,     meleeEnemy->minAttackDistance     },
 			{ SceneKeys::AttackCooldownMaxSeconds, meleeEnemy->attackCooldownMaxSeconds },
@@ -3073,6 +3083,11 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		meleeEnemy.dodgeCooldownSeconds  = meleeData.value(SceneKeys::DodgeCooldownSeconds,  meleeEnemy.dodgeCooldownSeconds);
 		meleeEnemy.guardChance           = meleeData.value(SceneKeys::GuardChance,           meleeEnemy.guardChance);
 		meleeEnemy.guardSeconds          = meleeData.value(SceneKeys::GuardSeconds,          meleeEnemy.guardSeconds);
+		meleeEnemy.chargePassSide        = meleeData.value(SceneKeys::ChargePassSide,        meleeEnemy.chargePassSide);
+		meleeEnemy.chargeFromDistance    = meleeData.value(SceneKeys::ChargeFromDistance,    meleeEnemy.chargeFromDistance);
+		meleeEnemy.chargeOverrun         = meleeData.value(SceneKeys::ChargeOverrun,         meleeEnemy.chargeOverrun);
+		meleeEnemy.chargeStrikeReach     = meleeData.value(SceneKeys::ChargeStrikeReach,     meleeEnemy.chargeStrikeReach);
+		meleeEnemy.chargeStrikeLeadSeconds = meleeData.value(SceneKeys::ChargeStrikeLeadSeconds, meleeEnemy.chargeStrikeLeadSeconds);
 		meleeEnemy.leapAttackDistance    = meleeData.value(SceneKeys::LeapAttackDistance,    meleeEnemy.leapAttackDistance);
 		meleeEnemy.minAttackDistance     = meleeData.value(SceneKeys::MinAttackDistance,     meleeEnemy.minAttackDistance);
 		meleeEnemy.attackCooldownMaxSeconds = meleeData.value(SceneKeys::AttackCooldownMaxSeconds, meleeEnemy.attackCooldownMaxSeconds);
