@@ -257,6 +257,8 @@ bool IsScreenBusy(EntityManager& entityManager, const PlayerHUDComponent& hud)
 }
 
 // The player's eyes are on something of its own: a menu (resting at a bonfire) or a text being read - a lesson waits
+constexpr float FightingWithinMeters = 18.0f;
+
 // In a fight: locked on to a foe, or a boss awake and not yet beaten (a lesson shown over a boss fight is noise - the
 // QA of the monastery, 2026-12-15: the hints rotated through the abbot's fight)
 bool IsPlayerFighting(EntityManager& entityManager, unsigned int playerID)
@@ -266,6 +268,19 @@ bool IsPlayerFighting(EntityManager& entityManager, unsigned int playerID)
 	for (const BossComponent& boss : entityManager.GetAllComponents<BossComponent>())
 		if (boss.isAwake && !boss.isDefeated)
 			return true;
+	// (or a foe near him that has noticed him, locked on or not: a lesson showed mid-charge of the horseman)
+	const TransformComponent* player = entityManager.GetComponent<TransformComponent>(playerID);
+	for (const EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
+	{
+		if (!player || !enemy.stateMachine)
+			continue;
+		const std::string& state = enemy.stateMachine->GetCurrentStateName();
+		if (state == EnemyStateNames::Idle || state == EnemyStateNames::Dead || state == "ReturnHome")
+			continue;
+		const TransformComponent* body = entityManager.GetComponent<TransformComponent>(entityManager.GetEntityIDForComponent(enemy));
+		if (body && glm::length(body->position - player->position) < FightingWithinMeters)
+			return true;
+	}
 	return false;
 }
 
