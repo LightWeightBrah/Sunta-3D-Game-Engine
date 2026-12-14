@@ -932,10 +932,12 @@ struct SpecialAttack
 	std::string     animation;
 	CharacterAction action    = CharacterAction::None;
 	bool            isRunning = false;
+	bool            isRiposte = false;
+	unsigned int    targetID  = 0;
 };
 
 // An enemy in front, near enough, staggering after a parry: open to a riposte
-bool HasRiposteTarget(EntityManager& entityManager, const Character& character)
+bool HasRiposteTarget(EntityManager& entityManager, const Character& character, unsigned int& outTargetID)
 {
 	const CharacterActionsComponent& actions = *character.actions;
 	const glm::vec3 position = character.transform->position;
@@ -951,7 +953,10 @@ bool HasRiposteTarget(EntityManager& entityManager, const Character& character)
 		const glm::vec3 toOther  = KeepOnlyHorizontalPart(transform->position - position);
 		const float     distance = glm::length(toOther);
 		if (distance <= actions.riposteReach && (distance < 0.01f || glm::dot(toOther / distance, facing) > RiposteFacingCosine))
+		{
+			outTargetID = entityManager.GetEntityIDForComponent(other);
 			return true;
+		}
 	}
 	return false;
 }
@@ -970,10 +975,11 @@ SpecialAttack ChooseSpecialAttack(EntityManager& entityManager, const Character&
 	const CharacterActionsComponent& actions = *character.actions;
 	SpecialAttack special;
 
-	if (HasAnimation(character, actions.riposteAnimation) && HasRiposteTarget(entityManager, character))
+	if (HasAnimation(character, actions.riposteAnimation) && HasRiposteTarget(entityManager, character, special.targetID))
 	{
 		special.animation = actions.riposteAnimation;
 		special.action    = CharacterAction::HeavyAttack;
+		special.isRiposte = true;
 	}
 	else if (HasAnimation(character, actions.dodgeAttackAnimation) && IsDodge(actions.currentAction))
 	{
@@ -1006,9 +1012,10 @@ bool TryStartAction(EntityManager& entityManager, Character& character, Characte
 	CharacterAction startedAction = action;
 	std::string animationName = GetAnimationName(actions, action);
 	bool isRunningAttack = false;
+	SpecialAttack special;
 	if (action == CharacterAction::LightAttack || action == CharacterAction::HeavyAttack)
 	{
-		const SpecialAttack special = ChooseSpecialAttack(entityManager, character);
+		special = ChooseSpecialAttack(entityManager, character);
 		if (!special.animation.empty())
 		{
 			animationName   = special.animation;
@@ -1026,7 +1033,9 @@ bool TryStartAction(EntityManager& entityManager, Character& character, Characte
 		return false;
 	}
 
-	actions.isRunningAttack = isRunningAttack;
+	actions.isRunningAttack  = isRunningAttack;
+	actions.hasRiposteTarget = special.isRiposte;
+	actions.riposteTargetID  = special.targetID;
 	StartAction(entityManager, character, startedAction, animationName);
 	return true;
 }
@@ -1059,6 +1068,7 @@ void FinishAction(Character& character)
 	actions.queuedAction                   = CharacterAction::None;
 	actions.isInvulnerable                 = false;
 	actions.isRunningAttack                = false;
+	actions.hasRiposteTarget               = false;
 	actions.isAirborne                     = false;
 	actions.isPlunging                     = false;
 	character.controller->isDrivenByAction = false;

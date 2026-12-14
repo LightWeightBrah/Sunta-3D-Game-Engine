@@ -330,6 +330,11 @@ struct CharacterActionsComponent
 	// The current attack started from a run (it lunges at 'runningAttackSpeed')
 	bool isRunningAttack = false;
 
+	// The current attack is a riposte at this enemy: it lands on it even when the blade passes over a low body
+	// (a wolf on its belly), as a riposte is a sure blow once it starts
+	bool         hasRiposteTarget = false;
+	unsigned int riposteTargetID  = 0;
+
 	// The direction the current action moves the character in (in the world, horizontal)
 	glm::vec3 actionDirection = glm::vec3(0.0f, 0.0f, -1.0f);
 
@@ -496,6 +501,21 @@ struct CharacterActionsComponent
 		case CharacterAction::LeapAttack:  return leapHitTo;
 		case CharacterAction::JumpAttack:  return leapHitTo;
 		default:                           return -1.0f;
+		}
+	}
+
+	// The middle of the current attack's hurting part (as action progress), 0 when it has none
+	float GetHitWindowMiddle() const
+	{
+		if (const AttackMove* move = FindCurrentMove())
+			return 0.5f * (move->hitFrom + move->hitTo);
+		switch (currentAction)
+		{
+		case CharacterAction::LightAttack: return 0.5f * (lightHitFrom + lightHitTo);
+		case CharacterAction::HeavyAttack: return 0.5f * (heavyHitFrom + heavyHitTo);
+		case CharacterAction::LeapAttack:
+		case CharacterAction::JumpAttack:  return 0.5f * (leapHitFrom + leapHitTo);
+		default:                           return 0.0f;
 		}
 	}
 

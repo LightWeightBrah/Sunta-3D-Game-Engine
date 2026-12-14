@@ -67,6 +67,8 @@ constexpr int   DeflectSparksBurst    = 40;
 constexpr float DeflectHitStopSeconds = 0.07f;
 constexpr float DeflectCameraShake    = 0.15f;
 constexpr float RiposteCameraShake    = 0.5f;
+// A riposte lands on its target while it is no farther than this part of the riposte reach
+constexpr float RiposteSureReachFactor = 1.5f;
 // How far (a part of its distance) and how long the camera comes in for the player's finisher
 constexpr float FinisherPunchIn        = 0.4f;
 constexpr float FinisherPunchInSeconds = 1.1f;
@@ -190,12 +192,13 @@ glm::vec3 GetContactPoint(const OBB& weapon, const OBB& target)
 	return target.center + target.orientation * inTarget;
 }
 
+void StrikeTarget(EntityManager& entityManager, HitboxComponent& hitbox, unsigned int weaponEntityID, unsigned int ownerID,
+	const CharacterActionsComponent& owner, unsigned int targetID, const OBB& box, const OBB& targetBox);
+
 void HitTargetsInReach(EntityManager& entityManager, HitboxComponent& hitbox, unsigned int weaponEntityID,
 	unsigned int ownerID, const CharacterActionsComponent& owner)
 {
-	const OBB   box         = GetWorldBox(entityManager, weaponEntityID, hitbox);
-	const float damage      = hitbox.damage      * owner.GetDamageMultiplier() * LevelUpSystem::GetDamageMultiplier(entityManager, ownerID);
-	const float poiseDamage = hitbox.poiseDamage * owner.GetDamageMultiplier();
+	const OBB box = GetWorldBox(entityManager, weaponEntityID, hitbox);
 
 	for (HealthComponent& health : entityManager.GetAllComponents<HealthComponent>())
 	{
@@ -213,29 +216,65 @@ void HitTargetsInReach(EntityManager& entityManager, HitboxComponent& hitbox, un
 		if (!Overlaps(box, targetBody->worldOBB))
 			continue;
 
-		hitbox.entitiesHitThisSwing.push_back(targetID);
-
-		if (!TryClaimHit(ownerID, owner.attackNumber, targetID))
-			continue;
-
-		const HitResult result = HitWithWeapon(entityManager, targetID, damage, poiseDamage, ownerID, DamageKind::Weapon, hitbox.knockback);
-		if (result == HitResult::Blocked || result == HitResult::Hurt || result == HitResult::Riposte)
-			hitbox.hitFlashSecondsLeft = HitFlashSeconds;
-		if (result == HitResult::Hurt || result == HitResult::Riposte)
-		{
-			Rally(entityManager, ownerID, damage);
-			WrathSystem::OnDamageDealt(entityManager, ownerID, damage);
-		}
-
-		const glm::vec3 contactPoint = GetContactPoint(box, targetBody->worldOBB);
-		if (CombatLog::IsOn())
-		{
-			const char* names[] = { "missed", "parried", "deflected", "blocked", "hurt", "riposte" };
-			CombatLog::RecordHit(entityManager, ownerID, owner.attackNumber, targetID, names[(int)result], damage, contactPoint, targetBody->worldOBB);
-		}
-
-		FeelTheHit(entityManager, result, hitbox, owner, ownerID, targetID, contactPoint);
+		StrikeTarget(entityManager, hitbox, weaponEntityID, ownerID, owner, targetID, box, targetBody->worldOBB);
 	}
+}
+
+// One blow of the weapon on one target it touched (or a riposte's sure blow)
+void StrikeTarget(EntityManager& entityManager, HitboxComponent& hitbox, unsigned int weaponEntityID, unsigned int ownerID,
+	const CharacterActionsComponent& owner, unsigned int targetID, const OBB& box, const OBB& targetBox)
+{
+	const float damage      = hitbox.damage      * owner.GetDamageMultiplier() * LevelUpSystem::GetDamageMultiplier(entityManager, ownerID);
+	const float poiseDamage = hitbox.poiseDamage * owner.GetDamageMultiplier();
+
+	hitbox.entitiesHitThisSwing.push_back(targetID);
+
+	if (!TryClaimHit(ownerID, owner.attackNumber, targetID))
+		return;
+
+	const HitResult result = HitWithWeapon(entityManager, targetID, damage, poiseDamage, ownerID, DamageKind::Weapon, hitbox.knockback);
+	if (result == HitResult::Blocked || result == HitResult::Hurt || result == HitResult::Riposte)
+		hitbox.hitFlashSecondsLeft = HitFlashSeconds;
+	if (result == HitResult::Hurt || result == HitResult::Riposte)
+	{
+		Rally(entityManager, ownerID, damage);
+		WrathSystem::OnDamageDealt(entityManager, ownerID, damage);
+	}
+
+	const glm::vec3 contactPoint = GetContactPoint(box, targetBox);
+	if (CombatLog::IsOn())
+	{
+		const char* names[] = { "missed", "parried", "deflected", "blocked", "hurt", "riposte" };
+		CombatLog::RecordHit(entityManager, ownerID, owner.attackNumber, targetID, names[(int)result], damage, contactPoint, targetBox);
+	}
+
+	FeelTheHit(entityManager, result, hitbox, owner, ownerID, targetID, contactPoint);
+}
+
+// A riposte is a sure blow: if the blade has not touched its target by the middle of the hit window
+// (it passes over a low body, a wolf on its belly), the blow lands on it there
+void LandRiposte(EntityManager& entityManager, HitboxComponent& hitbox, unsigned int weaponEntityID, unsigned int ownerID,
+	const CharacterActionsComponent& owner)
+{
+	if (!owner.hasRiposteTarget || owner.actionProgress < owner.GetHitWindowMiddle())
+		return;
+
+	const unsigned int targetID = owner.riposteTargetID;
+	const HealthComponent*      health     = entityManager.GetComponent<HealthComponent>(targetID);
+	const BoxColliderComponent* targetBody = entityManager.GetComponent<BoxColliderComponent>(targetID);
+	if (!health || health->isDead || !targetBody || WasHitThisSwing(hitbox, targetID) || !CanHurt(hitbox, *targetBody))
+		return;
+
+	// Still near: a target thrown far away (or gone) is not reached
+	const TransformComponent* ownerTransform  = entityManager.GetComponent<TransformComponent>(ownerID);
+	const TransformComponent* targetTransform = entityManager.GetComponent<TransformComponent>(targetID);
+	if (!ownerTransform || !targetTransform)
+		return;
+	const glm::vec3 apart = targetTransform->position - ownerTransform->position;
+	if (glm::length(glm::vec2(apart.x, apart.z)) > owner.riposteReach * RiposteSureReachFactor)
+		return;
+
+	StrikeTarget(entityManager, hitbox, weaponEntityID, ownerID, owner, targetID, GetWorldBox(entityManager, weaponEntityID, hitbox), targetBody->worldOBB);
 }
 
 // ========== Getting hurt ==========
@@ -996,6 +1035,7 @@ void CombatSystem::Update(EntityManager& entityManager, float deltaTime)
 
 		StartNewSwingIfNeeded(hitbox, *owner);
 		HitTargetsInReach(entityManager, hitbox, weaponEntityID, ownerID, *owner);
+		LandRiposte(entityManager, hitbox, weaponEntityID, ownerID, *owner);
 	}
 }
 
