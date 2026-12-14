@@ -596,6 +596,9 @@ RIDER.update({name: KING[name] for name in SADDLE})
 # its own Death, then leaves him where this clip put him): keyed by keyed_moves.saddle_fall over the riding pose, 1.8 s,
 # into the lying pose his on-foot Death ends on - pitched off over the horse's left flank, lying on his back ~2 m out
 RIDER["Ride_Death"] = MotionClip("Mesh2Motion/human/Mount_Idle.glb", 0, 54, rig=motion_retarget.QUATERNIUS, action="Mount_Idle")
+# (the review of the horseman, round 2: thrown always off the left flank he landed through the king on half the passes -
+# the same fall off the right flank, the glaive still in the right fist, for the engine to pick the side away from him)
+RIDER["Ride_Death_R"] = MotionClip("Mesh2Motion/human/Mount_Idle.glb", 0, 54, rig=motion_retarget.QUATERNIUS, action="Mount_Idle")
 # The glaive (weapon_rider_glaive.glb, made upright, the blade at the top): 2.3 m end to end; the right fist a little
 # under the middle of the shaft (the left one closes a fist below it in the two-handed moves)
 GLAIVE_LENGTH = 2.3
@@ -901,7 +904,7 @@ CHARACTERS = [
     # found the old one standing turned 90 degrees from its walk, and a parry that never moved)
     Enemy("undead_rider_rigged.glb", "UndeadRider", "undead_rider", 1.95, RIDER,
           Weapon("weapon_rider_glaive.glb", "undead_rider_glaive", GLAIVE_LENGTH, GLAIVE_GRIP),
-          is_left_fist=True, is_two_handed=True, one_hand_actions=SADDLE + ("Ride_Death",), brightness=1.35),
+          is_left_fist=True, is_two_handed=True, one_hand_actions=SADDLE + ("Ride_Death", "Ride_Death_R"), brightness=1.35),
 ]
 
 
@@ -1032,7 +1035,12 @@ for _character in CHARACTERS:
         _character.passes = {"Ride_Attack_L": ("saddle_cut", dict(RIDER_SADDLE_CUT, side="left")),
                              "Ride_Attack_R": ("saddle_cut", dict(RIDER_SADDLE_CUT, side="right")),
                              "Ride_Death": ("saddle_fall", {"seat_drop": SKELETON_HORSE_SEAT_DROP, "seat_height": 0.87,
-                                                            "side": "left", "source": "Death"})}
+                                                            "side": "left", "source": "Death"}),
+                             "Ride_Death_R": ("saddle_fall", {"seat_drop": SKELETON_HORSE_SEAT_DROP, "seat_height": 0.87,
+                                                              "side": "right", "source": "Death", "aside": 2.4,
+                                                              "release_aside": 0.8, "heading": 10.0, "haft_floor": 0.14})}
+        # (off the right flank he lands where the horse's legs come down as it rolls onto its left side: pushed out
+        # 0.8 m by the release, lying 2.4 m out, his body along the horse's (the head back) - not his feet to its hooves)
     if _character.name == "obsidian_golem":
         _character.unspin = ("Attack_Light_1", "Attack_Light_2")
         _character.append = {"Attack_Light_1": "Punch_Strike"}

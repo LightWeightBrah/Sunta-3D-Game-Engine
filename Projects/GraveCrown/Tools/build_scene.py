@@ -912,7 +912,9 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
                           trample_from_speed=0.0, deflect_balk_meters=2.5,
                           # (the review of the horseman: put down beside the horse in a frame, he died standing under it -
                           # thrown off its left flank as it falls, keyed against its sinking back: keyed_moves.saddle_fall)
-                          rider_death_animation="Ride_Death")
+                          rider_death_animation="Ride_Death",
+                          # (off the flank away from the king - the review, round 2: he landed through a king on the left)
+                          rider_death_right_animation="Ride_Death_R")
 
     rider = enemy_from(builder, "Hollow Ghoul", rider_name, "undead_rider", position, yaw, "", 1.0, 0,
                        ("undead_rider_glaive", RIDER_GLAIVE_HITBOX, 30.0, 35.0))

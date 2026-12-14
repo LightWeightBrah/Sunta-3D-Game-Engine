@@ -42932,7 +42932,8 @@
     "trample_cooldown": 1.5,
     "rider_entity": "Undead Rider",
     "deflect_balk_meters": 2.5,
-    "rider_death_animation": "Ride_Death"
+    "rider_death_animation": "Ride_Death",
+    "rider_death_right_animation": "Ride_Death_R"
    }
   },
   {

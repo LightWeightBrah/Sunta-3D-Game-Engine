@@ -1428,7 +1428,8 @@ def _seat_drop_at(seat_drop, seconds):
 
 def saddle_fall(armature, action, seat_drop, seat_height=0.87, source="Death", side="left", aside=1.95, ahead=0.15, heading=-30.0,
                 release=0.42, land=0.72, rest=1.3, release_height=1.03, release_fall_speed=1.6, gravity=9.81,
-                blade_reach=1.33, butt_reach=0.97, grip_floor=0.07, arm_turn_most=16.0):
+                blade_reach=1.33, butt_reach=0.97, grip_floor=0.07, arm_turn_most=16.0, release_aside=0.5,
+                haft_floor=0.0):
     """A rider thrown from the saddle as the mount falls dead under him, keyed over the riding pose (the action is the
     riding clip over the fall's length) into the lying pose that ends the on-foot 'source' death.
 
@@ -1442,7 +1443,9 @@ def saddle_fall(armature, action, seat_drop, seat_height=0.87, source="Death", s
     the head 'heading' degrees round from where the source death lays it (- turns it away from the mount). Every
     height is keyed against the seat's own at that moment, so he meets the ground wherever the mount's back is.
     The weapon stays in the right fist and is laid flat beside him ('blade_reach' / 'butt_reach': m from the fist to
-    the point and to the butt; the fist at least 'grip_floor' m over the ground); the left hand lets go of the reins."""
+    the point and to the butt; the fist at least 'grip_floor' m over the ground, the haft's ends 'haft_floor' m, the haft
+    turned round the fist out of his trunk and legs); the left hand lets go of the reins. 'release_aside': m out to the
+    side by the release (more off the right flank, where the falling mount's belly and legs roll toward him)."""
     scene = bpy.context.scene
     fps = scene.render.fps
     bones = armature.pose.bones
@@ -1506,7 +1509,10 @@ def saddle_fall(armature, action, seat_drop, seat_height=0.87, source="Death", s
 
     # the hips' way out over the side (meters out from the seat) and forward
     # (he goes down with the mount's back for a moment, slides off it, and skids and rolls out after the strike)
-    aside_keys = [(0.0, 0.0, True), (0.12, 0.05, False), (0.25, 0.2, False), (release, 0.5, False),
+    # ('release_aside': m out by the release - off the right flank, the side the mount's belly and legs roll toward,
+    # he must be pushed out sooner to clear them)
+    early = release_aside / 0.5
+    aside_keys = [(0.0, 0.0, True), (0.12, 0.05 * early, False), (0.25, 0.2 * early, False), (release, release_aside, False),
                   (land, aside - 0.55, False), (land + 0.18, aside - 0.2, False), (rest, aside, True)]
     ahead_keys = [(0.0, 0.0, True), (release, ahead * 0.4, False), (land, ahead * 0.9, False), (rest, ahead, True)]
     # the turn: seated, tipped over the side by the release, turning to lie on the back as he falls, landed
@@ -1652,8 +1658,7 @@ def saddle_fall(armature, action, seat_drop, seat_height=0.87, source="Death", s
     chest = "Chest" if "Chest" in bones else trunk_bones[-1]
     weapon_in_chest = (world @ bones[chest].matrix).inverted() @ weapon0
 
-    def weapon_target(armature, progress):
-        t = progress * span / fps
+    def carried_weapon(t):
         carried = (world @ bones[chest].matrix) @ weapon_in_chest
         grip = (world @ bones[WEAPON_BONE].matrix).translation.copy()
         grip.z = max(grip.z, ground_at(t) + grip_floor)
@@ -1665,6 +1670,75 @@ def saddle_fall(armature, action, seat_drop, seat_height=0.87, source="Death", s
         held = carried.to_quaternion()
         line = (held @ Vector((0.0, 1.0, 0.0))).normalized()
         turn = Quaternion().slerp(line.rotation_difference(flat), share) @ held
+        return place, turn
+
+    # (the haft kept out of his own body: off the right flank the butt hanging by his right leg went through the thigh
+    # and shin as he tipped over (0.17-0.42 s), and the laid glaive's point lay across his right shin (left fall,
+    # 0.9-1.0 s) - per frame the smallest turn of the haft round the fist, about one of the body's axes, that clears the
+    # trunk and the legs; held over the frames around it and smoothed, so it eases in and out)
+    body_parts = [(name, radius) for name, radius in (("Hips", 0.14), ("Spine02", 0.15), ("Spine", 0.15), ("Chest", 0.15),
+                  ("Thigh_L", 0.1), ("Thigh_R", 0.1), ("Shin_L", 0.08), ("Shin_R", 0.08)) if name in bones]
+    haft = [k * 0.05 for k in range(int(-butt_reach / 0.05), int(blade_reach / 0.05) + 1) if abs(k * 0.05) >= 0.3]
+
+    def segment_gap(p, a, b):
+        ab = b - a
+        share = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+        return (a + ab * share - p).length
+
+    def haft_hits(place, turn):
+        line = turn @ Vector((0.0, 1.0, 0.0))
+        parts = [(world @ bones[name].head, world @ bones[name].tail, radius) for name, radius in body_parts]
+        return sum(1 for d in haft for a, b, radius in parts if segment_gap(place + line * d, a, b) < radius)
+    # (one axis of the body for the whole fall - the one that clears every frame with the least turning - so the
+    # haft never swaps the way it leans; the angle held two frames either side and blurred)
+    local_axes = (right, -right, forward, -forward)
+    needs = {}
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        place, turn = carried_weapon(seconds_of(frame))
+        if haft_hits(place, turn) == 0:
+            continue
+        angles = []
+        for local in local_axes:
+            axis = body_turns[frame] @ local
+            angles.append(next((math.radians(d) for d in range(5, 95, 5)
+                                if haft_hits(place, Quaternion(axis, math.radians(d)) @ turn) == 0), math.radians(120.0)))
+        needs[frame] = angles
+    tilt_axis = right
+    tilts = [0.0] * (span + 1)
+    if needs:
+        best = min(range(len(local_axes)), key=lambda k: (max(a[k] for a in needs.values()), sum(a[k] for a in needs.values())))
+        tilt_axis = local_axes[best]
+        raw = [needs[frame][best] if frame in needs else 0.0 for frame in range(first, last + 1)]
+        held_tilts = [max(raw[max(0, i - 2):i + 3]) for i in range(len(raw))]
+        tilts = [sum(held_tilts[min(max(i + k, 0), len(raw) - 1)] * w for k, w in ((-2, 1), (-1, 2), (0, 3), (1, 2), (2, 1))) / 9.0
+                 for i in range(len(raw))]
+    scene.frame_set(first)
+
+    def weapon_target(armature, progress):
+        t = progress * span / fps
+        place, turn = carried_weapon(t)
+        index = min(max(int(round(progress * span)), 0), span)
+        if tilts[index] > 1e-4:
+            axis = (body_turns[first + index] @ tilt_axis).normalized()
+            turn = Quaternion(axis, tilts[index]) @ turn
+        # (neither end of the haft under the ground: thrown off the right flank he rolls onto his weapon side, and the
+        # carried glaive's point went 0.25 m into the ground at 0.5-0.75 s - its line tipped up round the fist just
+        # enough to keep both ends on it; 'haft_floor' m over it where the arm, turned no faster than 'arm_turn_most',
+        # lags its target as he rolls - off the right flank it lagged 0.11 m into the ground at 0.6-0.7 s)
+        line = (turn @ Vector((0.0, 1.0, 0.0))).normalized()
+        floor = ground_at(t) + haft_floor
+        lowest_z = (floor - place.z) / blade_reach  # the point's end on the ground
+        highest_z = (place.z - floor) / butt_reach  # the butt's end on the ground
+        if lowest_z <= highest_z and not lowest_z <= line.z <= highest_z:
+            level = Vector((line.x, line.y, 0.0))
+            if level.length < 1e-6:
+                level = flat.copy()
+            level.normalize()
+            z = min(max(line.z, lowest_z), highest_z)
+            z = min(max(z, -1.0), 1.0)
+            kept = (level * math.sqrt(max(0.0, 1.0 - z * z)) + Vector((0.0, 0.0, z))).normalized()
+            turn = line.rotation_difference(kept) @ turn
         return Matrix.Translation(place) @ turn.to_matrix().to_4x4() @ hand_in_weapon
     weapon_in_hand = hand_in_weapon.inverted()
     free_turn = ((weapon_in_hand.to_quaternion() @ Vector((0, 1, 0))).normalized(), weapon_in_hand.translation.copy())
@@ -1691,7 +1765,8 @@ def saddle_fall(armature, action, seat_drop, seat_height=0.87, source="Death", s
             "end_hips_below_riding_hips_world": round(rise0 - (hips_end.z - ground_at(end)), 3),
             "end_hips_over_ground": round(hips_end.z - ground_at(end), 3),
             "lowest_bone_over_ground": lowest[::4], "lowest_at_end": lowest[-1], "lifted_most": round(max(lifts), 3),
-            "weapon_ends_over_ground": weapon_low[::4]}
+            "weapon_ends_over_ground": weapon_low[::4],
+            "haft_tilt_most_deg": round(math.degrees(max(tilts)), 1), "haft_tilt_frames": sum(1 for v in tilts if v > 1e-4)}
 
 
 PASSES = {"grounded": grounded, "keyed_roll": keyed_roll, "stand_upright": stand_upright, "defeat_kneel": defeat_kneel,
