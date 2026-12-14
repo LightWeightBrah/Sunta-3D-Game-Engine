@@ -1,12 +1,13 @@
 """
-Generates the four-legged beasts of Grave Crown: the dead king's black horse (and later the undead horse of the rider and
-the wolf). Meshy made their meshes; Mesh2Motion (CC0, app.mesh2motion.org) gives a quadruped skeleton with motion
+Generates the four-legged beasts of Grave Crown: the dead king's black horse, the undead horse of the rider (the
+skeleton horse: the black horse's concept redrawn as bones, so it has its size and build and wears the same rig and
+clips) and the wolf. Meshy made their meshes; Mesh2Motion (CC0, app.mesh2motion.org) gives a quadruped skeleton with motion
 capture-like clips (horse: idle, walk, trot, gallop, rear, kick, death...; fox: for the wolf). The skeleton is fitted to the
 mesh (the length of the body and the height), the mesh is skinned to it by Blender's automatic weights and the clips
 play as they are.
 
     blender --background --factory-startup --python Projects/GraveCrown/Tools/beasts_generator.py -- --out Projects/GraveCrown/res/Models/Characters
-    (--only black_horse, --preview <folder>)
+    (--only black_horse / skeleton_horse / ash_wolf, --preview <folder>)
 
 Writes <out>/<Folder>/<name>.gltf (+ textures). The beast faces +Y in Blender (the engine's forward, -Z)
 """
@@ -33,9 +34,13 @@ MESH2MOTION = os.path.join(BLENDER, "Mesh2Motion")
 
 
 class Beast:
-    def __init__(self, source, folder, name, height, skeleton, clips, renames, brightness=1.4):
+    def __init__(self, source, folder, name, height, skeleton, clips, renames, brightness=1.4, glow=None, caparison=False):
         self.source, self.folder, self.name, self.height = source, folder, name, height
         self.skeleton, self.clips, self.renames, self.brightness = skeleton, clips, renames, brightness
+        # (hue ranges in degrees, the lowest saturation and value): the texels that shine by themselves (<name>_emissive.png)
+        self.glow = glow
+        # a cloth over the back and the hips that follows the body, never the legs (see caparison_share)
+        self.caparison = caparison
 
 
 # The clip names the engine sees: idle, walk, the trot as the run of a led horse, the gallop as the run of a ridden one
@@ -49,8 +54,17 @@ FOX = os.path.join(MESH2MOTION, "fox")
 WOLF_CLIPS = {"idle": "Idle", "walk": "Walk", "run": "Run", "bite": "Attack_Light_1", "jump": "Attack_Heavy",
               "death": "Death", "shake-off": "Hit", "howl": "Howl", "idle-alert": "Alert"}
 
+# The skeleton horse's violet fire (the eye sockets, the embers in the rib cage) shines; the faded violet trim of its
+# caparison is darker and greyer and does not
+SKELETON_HORSE_GLOW = ([(255.0, 315.0)], 0.35, 0.42)
+
 BEASTS = [
     Beast("horse.glb", "BlackHorse", "black_horse", 2.25, HORSE_CLIPS, None, HORSE_NAMES, brightness=0.9),
+    # The undead horse of the rider (QA 2026-12-14: no rider on a skeleton horse on the plains): Meshy Image to 3D of
+    # Concepts/ThirdGame/Variants/skeleton_horse_v2.png (horse_b.png redrawn as bones in the same pose), as tall as the
+    # black horse - the same Mesh2Motion horse rig and clips
+    Beast("skeleton_horse.glb", "SkeletonHorse", "skeleton_horse", 2.25, HORSE_CLIPS, None, HORSE_NAMES, brightness=1.15,
+          glow=SKELETON_HORSE_GLOW, caparison=True),
     Beast("enemy_wolf.glb", "AshWolf", "ash_wolf", 1.25, os.path.join(FOX, "skeleton.glb"),
           {os.path.join(FOX, "animations", name + ".glb"): ours for name, ours in WOLF_CLIPS.items()}, None),
 ]
@@ -196,9 +210,64 @@ def scale_root_moves(actions, factors):
                     point.handle_right.y *= factor
 
 
-def skin(armature, mesh, nearest=2, sharpness=4.0):
+# The bones a caparison may follow: the spine, the rib cage and the hips (not the legs, the neck or the tail)
+BODY_BONES = ("hips", "spine_1", "spine_2", "spine_3", "ribcage_middle", "ribcage_front", "back_leg_pelvis_l", "back_leg_pelvis_r")
+
+
+def caparison_share(mesh, dark=0.16, passes=8):
+    """Each vertex's share (0..1) of the caparison: dark or violet texels (the black cloth, its violet trim, the saddle)
+    over the trunk - from behind the hind hooves to the front ones, above the belly line. Nearest-bone weights gave its
+    hanging edge to the thighs beside it: in the gallop it swung with the hind legs and tore open under the saddle
+    (2026-12-14). The share is blurred over the mesh so the cloth's edge does not seam"""
+    import numpy
+    material = mesh.data.materials[0]
+    image = character_from_mesh.find_texture(material, "Base Color")
+    pixels = character_from_mesh.image_pixels(image)
+    height_px, width_px = pixels.shape[:2]
+    uv = mesh.data.uv_layers.active.data
+    count = len(mesh.data.vertices)
+    total, seen = numpy.zeros(count), numpy.zeros(count)
+    for loop in mesh.data.loops:
+        u, v = uv[loop.index].uv
+        texel = pixels[int(v % 1.0 * (height_px - 1)), int(u % 1.0 * (width_px - 1)), :3]
+        brightest, faintest = float(texel.max()), float(texel.min())
+        violet = texel[2] > texel[1] * 1.25 and texel[0] > texel[1] and brightest - faintest > 0.05
+        total[loop.vertex_index] += 1.0 if (brightest < dark or violet) else 0.0
+        seen[loop.vertex_index] += 1.0
+    is_dark = total / numpy.maximum(seen, 1.0)
+    points = numpy.array([v.co[:] for v in mesh.data.vertices])
+    low, high = points.min(axis=0), points.max(axis=0)
+    height = high[2] - low[2]
+    front, back = hooves([v.co for v in mesh.data.vertices], height)
+    along = numpy.clip((points[:, 1] - (back - 0.45)) / 0.15, 0.0, 1.0) * numpy.clip(((front + 0.05) - points[:, 1]) / 0.15, 0.0, 1.0)
+    above = numpy.clip((points[:, 2] - height * 0.40) / (height * 0.06), 0.0, 1.0)
+    share = is_dark * along * above
+    # blurred over the edges (the vertices glTF split along UV seams moved together)
+    keys = numpy.round(points / 1e-4).astype(numpy.int64)
+    _, same = numpy.unique(keys, axis=0, return_inverse=True)
+    same = same.ravel()
+    edges = numpy.array([e.vertices[:] for e in mesh.data.edges])
+    a, b = same[edges[:, 0]], same[edges[:, 1]]
+    groups = same.max() + 1
+    for _ in range(passes):
+        merged = numpy.zeros(groups)
+        numpy.maximum.at(merged, same, share)
+        neighbours, links = numpy.zeros(groups), numpy.zeros(groups)
+        numpy.add.at(neighbours, a, merged[b])
+        numpy.add.at(neighbours, b, merged[a])
+        numpy.add.at(links, a, 1.0)
+        numpy.add.at(links, b, 1.0)
+        merged = 0.5 * merged + 0.5 * neighbours / numpy.maximum(links, 1.0)
+        share = merged[same]
+    share = numpy.clip(share * 1.6, 0.0, 1.0)
+    print("CAPARISON {} of {} vertices follow the body".format(int((share > 0.5).sum()), count))
+    return share
+
+
+def skin(armature, mesh, nearest=2, sharpness=4.0, caparison=None):
     """Every vertex follows its 'nearest' bones, weighted by 1/distance^sharpness to each bone's segment. Blender's
-    automatic weights (bone heat) find nothing on generated meshes full of loose, overlapping pieces"""
+    automatic weights (bone heat) find nothing on generated meshes full of loose, overlapping pieces. 'caparison': each
+    vertex's share (0..1) of a cloth that follows only the BODY_BONES"""
     import numpy
     bones = [b for b in armature.data.bones if b.use_deform and not b.name.endswith(("_leaf", "_tip")) and b.name != "root"]
     points = numpy.array([v.co[:] for v in mesh.data.vertices])
@@ -216,18 +285,55 @@ def skin(armature, mesh, nearest=2, sharpness=4.0):
         is_tail = tail_distance < body_distance * 0.8
         distances[numpy.ix_(tail_rows, ~is_tail)] = 1e6
         distances[numpy.ix_(~tail_rows, is_tail)] = 1e6
-    order = numpy.argsort(distances, axis=0)[:nearest]
-    chosen = numpy.take_along_axis(distances, order, axis=0)
-    weights = 1.0 / numpy.maximum(chosen, 1e-3) ** sharpness
-    weights /= weights.sum(axis=0)
+    def nearest_weights(rows):
+        """bones x vertices: each vertex's weights to its 'nearest' bones among 'rows'"""
+        limited = numpy.where(rows[:, None], distances, 1e6)
+        order = numpy.argsort(limited, axis=0)[:nearest]
+        chosen = numpy.take_along_axis(limited, order, axis=0)
+        weights = 1.0 / numpy.maximum(chosen, 1e-3) ** sharpness
+        weights /= weights.sum(axis=0)
+        full = numpy.zeros_like(distances)
+        numpy.put_along_axis(full, order, weights, axis=0)
+        return full
+
+    everything = nearest_weights(numpy.ones(len(bones), dtype=bool))
+    if caparison is not None:
+        body = nearest_weights(numpy.array([b.name in BODY_BONES for b in bones]))
+        everything = everything * (1.0 - caparison) + body * caparison
     groups = [mesh.vertex_groups.get(b.name) or mesh.vertex_groups.new(name=b.name) for b in bones]
     for vertex in range(len(points)):
-        for k in range(nearest):
-            groups[order[k, vertex]].add([vertex], float(weights[k, vertex]), "REPLACE")
+        for row in numpy.nonzero(everything[:, vertex] > 1e-4)[0]:
+            groups[row].add([vertex], float(everything[row, vertex]), "REPLACE")
     mesh.parent = armature
     modifier = mesh.modifiers.new("Armature", "ARMATURE")
     modifier.object = armature
     print("SKIN {} vertices to {} bones".format(len(points), len(bones)))
+
+
+def make_glow(folder, name, glow):
+    """<name>_emissive.png from <name>_diffuse.png: the texels of the glow's hues, saturated and bright enough, shine
+    (the same rule as glow_maps.py, which makes the characters' glows; Blender's Python has no Pillow)"""
+    import numpy
+    hues, lowest_saturation, lowest_value = glow
+    image = bpy.data.images.load(os.path.join(folder, name + "_diffuse.png"))
+    image.colorspace_settings.name = "Non-Color"  # the file's own (sRGB) numbers, as Pillow reads them
+    rgba = character_from_mesh.image_pixels(image)
+    color = rgba[..., :3]
+    value = color.max(axis=2)
+    spread = value - color.min(axis=2)
+    saturation = numpy.where(value > 1e-6, spread / numpy.maximum(value, 1e-6), 0.0)
+    r, g, b = color[..., 0], color[..., 1], color[..., 2]
+    safe = numpy.maximum(spread, 1e-6)
+    hue = numpy.where(value == r, (g - b) / safe % 6.0, numpy.where(value == g, (b - r) / safe + 2.0, (r - g) / safe + 4.0)) * 60.0
+    in_hues = numpy.zeros(hue.shape, dtype=bool)
+    for low, high in hues:
+        in_hues |= (hue >= low) & (hue <= high)
+    mask = in_hues & (saturation > lowest_saturation) & (value > lowest_value)
+    strength = numpy.clip((value - lowest_value) / 0.3, 0.0, 1.0) * mask
+    shine = numpy.ones_like(rgba)
+    shine[..., :3] = numpy.clip(color * (2.4 * strength[..., None]), 0.0, 1.0)
+    character_from_mesh.save_image(name + "_emissive", folder, shine, is_color=True)
+    print("GLOW {}: {:.2%} of the texture shines".format(name, float(mask.mean())))
 
 
 def make_beast(beast, arguments):
@@ -238,9 +344,11 @@ def make_beast(beast, arguments):
     armature, actions, turn = load_skeleton(beast)
     factors = fit_skeleton(armature, turn, mesh)
     scale_root_moves(actions, factors)
-    skin(armature, mesh)
+    skin(armature, mesh, caparison=caparison_share(mesh) if beast.caparison else None)
     mesh.name = beast.name
     character_from_mesh.make_engine_textures(mesh, out_folder, beast.name, beast.brightness)
+    if beast.glow:
+        make_glow(out_folder, beast.name, beast.glow)
     for action in actions:
         base = action.name.split(".")[0]
         if beast.renames is None:
@@ -268,23 +376,42 @@ def make_beast(beast, arguments):
 
 
 def render_previews(folder, armature, mesh, beast):
+    """The beast standing (its Idle's first frame) from the front, the side, three quarters and behind, then frames
+    of its clips from the side and from three quarters (the skinning of the legs and the neck through the strides)"""
     os.makedirs(folder, exist_ok=True)
     show_only([mesh])
     camera = setup_preview_render(520, 400)
     scene = bpy.context.scene
+    size = max(mesh.dimensions)
+
+    def use(action):
+        armature.animation_data.action = action
+        if hasattr(armature.animation_data, "action_slot") and action.slots:
+            armature.animation_data.action_slot = action.slots[0]
+
+    def shoot(angle, file_name):
+        place_preview_camera(camera, angle, distance=size * 2.9, height=size * 0.62, target_height=size * 0.45)
+        scene.render.filepath = os.path.join(folder, file_name)
+        bpy.ops.render.render(write_still=True)
+
+    idle = bpy.data.actions.get("Idle")
+    if idle:
+        use(idle)
+        scene.frame_set(int(idle.frame_range[0]))
+        for angle, view in ((0, "front"), (90, "side"), (40, "three_quarter"), (215, "back_three_quarter")):
+            shoot(angle, "{}_view_{}.png".format(beast.name, view))
     for name in ("Idle", "Walk", "Gallop", "Rear", "Run", "Attack_Light_1", "Attack_Heavy"):
         action = bpy.data.actions.get(name)
         if not action:
             continue
-        armature.animation_data.action = action
-        if hasattr(armature.animation_data, "action_slot") and action.slots:
-            armature.animation_data.action_slot = action.slots[0]
+        use(action)
         start, end = (int(f) for f in action.frame_range)
-        for step in range(3):
-            scene.frame_set(start + round((end - start) * step / 2))
-            place_preview_camera(camera, 90, distance=6.5, height=1.4, target_height=1.1)
-            scene.render.filepath = os.path.join(folder, "{}_{}_{}.png".format(beast.name, name, step))
-            bpy.ops.render.render(write_still=True)
+        steps = 4 if name in ("Idle", "Gallop") else 3
+        for step in range(steps):
+            scene.frame_set(start + round((end - start) * step / steps))
+            shoot(90, "{}_{}_{}.png".format(beast.name, name, step))
+            if name == "Gallop":
+                shoot(40, "{}_{}_{}_three_quarter.png".format(beast.name, name, step))
 
 
 def main():

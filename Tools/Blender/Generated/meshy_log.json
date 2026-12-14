@@ -3002,5 +3002,144 @@
     },
     "output": "Generated/GraveCrown/grave_king_smart.glb",
     "date": "2026-12-01T19:30:29"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a2760a-7a10-73eb-8c5e-b8c2478728d0",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A gaunt undead lancer knight of a corrupt holy church: tall and thin, rusted dark iron plate armor with tarnished gold church filigree, a tattered dark grey hood worn over a closed rusted helm, a broken crown of iron thorns on the hood, glowing violet eyes in the helm slit, a ragged dark grey tabard with a faded violet holy sigil hanging to the knees, withered grey skin visible at the neck. Holding a long jousting lance upright in the right hand: a long iron-banded lance with a narrow steel point and a torn violet pennant. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, full body, plain flat light grey background, even soft lighting, no text, front view",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/undead_rider_v2.png",
+    "date": "2026-12-14T20:33:58"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a2760a-7a0c-71b1-86c9-ee260d2a5206",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A gaunt undead lancer knight of a corrupt holy church: tall and thin, rusted dark iron plate armor with tarnished gold church filigree, a tattered dark grey hood worn over a closed rusted helm, a broken crown of iron thorns on the hood, glowing violet eyes in the helm slit, a ragged dark grey tabard with a faded violet holy sigil hanging to the knees, withered grey skin visible at the neck. Holding a long glaive upright in the right hand: a long dark wooden shaft with iron bands and a long curved single-edged rusted blade. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, full body, plain flat light grey background, even soft lighting, no text, front view",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/undead_rider_v1.png",
+    "date": "2026-12-14T20:33:58"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a2760a-7a8c-72c8-87b2-4cd3d2a9d578",
+    "input": "Concepts/ThirdGame/Variants/horse_b.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The same horse in exactly the same pose, size, proportions and side view, but undead: a skeletal war horse. Bare yellowed-grey horse skull with empty eye sockets burning with violet fire, long bony neck vertebrae with a few ragged black mane strands, exposed rib cage with faint violet embers glowing inside, bony legs wrapped in dark dried sinew, black iron hooves, a bony tail with a few ragged black hairs. A tattered black cloth caparison with a faded royal violet trim draped over the back and hips only, short, ending well above the belly and the legs, a worn black leather saddle, a black iron chanfron on the skull. No saddle bags, no rider, legs straight. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, full body, plain flat light grey background, even soft lighting, no text, side view"
+    },
+    "output": "Concepts/ThirdGame/Variants/skeleton_horse_v1.png",
+    "date": "2026-12-14T20:34:00"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a2760a-7d2a-7658-a6de-78fce34d0b4b",
+    "input": "Concepts/ThirdGame/Variants/horse_b.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The same horse in exactly the same pose, size, proportions and side view, but undead: a skeletal war horse. Bare yellowed-grey horse skull with empty eye sockets burning with violet fire, long bony neck vertebrae with a few ragged black mane strands, exposed rib cage with faint violet embers glowing inside, bony legs wrapped in dark dried sinew, black iron hooves, a bony tail with a few ragged black hairs. A tattered black cloth caparison with a faded royal violet trim draped over the back and hips only, short, ending well above the belly and the legs, a worn black leather saddle, a black iron chanfron on the skull. No saddle bags, no rider, legs straight. Mostly bone, very little cloth. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, full body, plain flat light grey background, even soft lighting, no text, side view"
+    },
+    "output": "Concepts/ThirdGame/Variants/skeleton_horse_v2.png",
+    "date": "2026-12-14T20:34:01"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a2760b-42fd-7535-b9a5-1de69ee4c6b5",
+    "input": "Concepts/ThirdGame/Variants/undead_rider_v1.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "Keep exactly the same character, same armor, hood, broken crown of thorns, tabard, materials and colors, but standing in a neutral A-pose with arms held straight down and out at 30 degrees from the body, legs slightly apart, completely EMPTY open hands holding nothing: remove the glaive. Slightly thinner, gaunt build. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, full body, front view, plain flat light grey background, even soft lighting, no text"
+    },
+    "output": "Concepts/ThirdGame/Variants/undead_rider_body.png",
+    "date": "2026-12-14T20:34:51"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a2760b-42b5-7458-bb71-1cab92bae0b0",
+    "input": "Concepts/ThirdGame/Variants/undead_rider_v1.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The long glaive from this picture. Show ONLY this object alone, nothing else, no character, no hands, laid straight upright and centered with the blade at the top, full object visible from the blade tip to the butt of the shaft, front view, same materials and colors, plain light grey background."
+    },
+    "output": "Concepts/ThirdGame/Variants/undead_rider_glaive.png",
+    "date": "2026-12-14T20:34:51"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a2760b-427b-73bf-90ea-c3c9ec80f285",
+    "input": "Concepts/ThirdGame/Variants/skeleton_horse_v2.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 30000
+    },
+    "output": "Generated/GraveCrown/skeleton_horse.glb",
+    "date": "2026-12-14T20:36:56"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a2760b-a023-765a-ba27-4ed358a399bb",
+    "input": "Concepts/ThirdGame/Variants/undead_rider_glaive.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 8000
+    },
+    "output": "Generated/GraveCrown/weapon_rider_glaive.glb",
+    "date": "2026-12-14T20:37:09"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a2760b-9e0e-7711-a46e-300f76a24e9b",
+    "input": "Concepts/ThirdGame/Variants/undead_rider_body.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 30000,
+      "pose_mode": "a-pose"
+    },
+    "output": "Generated/GraveCrown/undead_rider.glb",
+    "date": "2026-12-14T20:37:50"
+  },
+  {
+    "task": "rigging",
+    "task_id": "01a2760e-585d-7422-979e-063aa82d9c43",
+    "settings": {
+      "input_task_id": "01a2760b-9e0e-7711-a46e-300f76a24e9b",
+      "height_meters": 1.95
+    },
+    "output": "Generated/GraveCrown/undead_rider_rigged.glb",
+    "date": "2026-12-14T20:38:19"
   }
 ]
