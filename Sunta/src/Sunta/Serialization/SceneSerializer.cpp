@@ -663,6 +663,7 @@ namespace SceneKeys
 	constexpr const char* BattleMusic               = "battle_music";
 	constexpr const char* BattleMusicVolume         = "battle_music_volume";
 	constexpr const char* VictorySound              = "victory_sound";
+	constexpr const char* CrossPrompt               = "cross_prompt";
 	constexpr const char* DurationSeconds           = "duration_seconds";
 	constexpr const char* LookAtEntity              = "look_at_entity";
 	constexpr const char* LookAtHeight              = "look_at_height";
@@ -1552,7 +1553,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::FogCutscene,                   fogGate->cutscene           },
 			{ SceneKeys::BattleMusic,                   fogGate->battleMusic        },
 			{ SceneKeys::BattleMusicVolume,             fogGate->battleMusicVolume  },
-			{ SceneKeys::VictorySound,                  fogGate->victorySound       }
+			{ SceneKeys::VictorySound,                  fogGate->victorySound       },
+			{ SceneKeys::CrossPrompt,                   fogGate->crossPrompt        }
 		};
 	}
 
@@ -2731,6 +2733,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		fogGate.battleMusic       = fogData.value(SceneKeys::BattleMusic,       fogGate.battleMusic);
 		fogGate.battleMusicVolume = fogData.value(SceneKeys::BattleMusicVolume, fogGate.battleMusicVolume);
 		fogGate.victorySound      = fogData.value(SceneKeys::VictorySound,      fogGate.victorySound);
+		fogGate.crossPrompt       = fogData.value(SceneKeys::CrossPrompt,       fogGate.crossPrompt);
 	}
 
 	if (entityJson.contains(SceneKeys::HealingFlaskComponent))

@@ -33,6 +33,8 @@ struct FogGateComponent
 	std::string victoryMessage = "GREAT ENEMY FELLED";
 
 	bool isCrossedWithKey = true;
+	// The prompt shown close to a fog crossed with the key
+	std::string crossPrompt = "Traverse the fog   [E]";
 
 	// The name of a Cutscene played the first time the fog closes behind the player (the boss shows itself). Empty: none
 	std::string cutscene;
@@ -59,6 +61,7 @@ struct FogGateComponent
 				ADD_PROPERTY(FogGateComponent, arenaHalfExtents, PropertyDataType::Float3),
 				ADD_PROPERTY(FogGateComponent, victoryMessage,   PropertyDataType::String),
 				ADD_PROPERTY(FogGateComponent, isCrossedWithKey, PropertyDataType::Bool),
+				ADD_PROPERTY(FogGateComponent, crossPrompt,      PropertyDataType::String),
 				ADD_PROPERTY(FogGateComponent, cutscene,         PropertyDataType::String),
 				ADD_PROPERTY(FogGateComponent, battleMusic,      PropertyDataType::String),
 				ADD_PROPERTY_RANGED(FogGateComponent, battleMusicVolume, PropertyDataType::Float, 0.0f, 1.0f),

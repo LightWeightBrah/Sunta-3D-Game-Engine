@@ -41,7 +41,6 @@ constexpr int   PhaseTwoBurst    = 80;
 
 // Crossing a fog gate: how close to it E works, how long the walk through takes, how far behind it the player comes out
 constexpr int         CrossKey           = SUNTA_KEY_E;
-constexpr const char* CrossPrompt        = "Traverse the white fog   [E]";
 constexpr float       CrossReachDistance = 2.5f;
 // (4 m in, at the same pace as before: 1.5 m left the player in the doorway, and the camera behind him in the fog)
 constexpr float       CrossSeconds       = 2.6f;
@@ -449,7 +448,7 @@ void OfferCrossing(EntityManager& entityManager, unsigned int fogID, FogGateComp
 	if (glm::length(toFog) > CrossReachDistance)
 		return;
 
-	HUDSystem::ShowPrompt(entityManager, CrossPrompt);
+	HUDSystem::ShowPrompt(entityManager, fog.crossPrompt);
 	if (!InputManager::IsKeyDown(CrossKey))
 		return;
 
