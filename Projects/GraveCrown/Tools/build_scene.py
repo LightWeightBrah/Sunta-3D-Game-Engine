@@ -42,7 +42,8 @@ CRYPT_FROM_Z, CRYPT_TO_Z = 0.0, 40.0
 THRONE_Z = 36.5
 # (off the nave's axis, by the west columns, off the line the awakening's cameras look along: on it, 4 m behind the king, it was the brightest thing in the awakening and
 # the first thing the player walked into - the review, 2026-12-05)
-CRYPT_BONFIRE = (-3.0, 0.0, 19.0)
+# (mid-bay, 4 m from the columns: at z 19, beside a column, resting put the camera inside it - the QA, 2026-12-14)
+CRYPT_BONFIRE = (-3.0, 0.0, 14.0)
 PLAYER_START = (0.0, 0.0, 26.0)
 PLAINS_HALF_WIDTH = 64.0
 PLAINS_TO_Z = -120.0

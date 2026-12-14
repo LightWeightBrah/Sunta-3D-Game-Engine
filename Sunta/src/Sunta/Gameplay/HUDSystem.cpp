@@ -256,6 +256,13 @@ bool IsScreenBusy(EntityManager& entityManager, const PlayerHUDComponent& hud)
 	return CutsceneSystem::IsPlaying(entityManager) || CutsceneSystem::IsBetweenShots() || !hud.victoryText.empty();
 }
 
+// The player's eyes are on something of its own: a menu (resting at a bonfire) or a text being read - a lesson waits
+bool IsPlayerBusy(EntityManager& entityManager, unsigned int playerID, const PlayerHUDComponent& hud)
+{
+	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(playerID);
+	return (actions && actions->IsResting()) || hud.readingSecondsLeft > 0.0f;
+}
+
 void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 {
 	unsigned int playerID = 0;
@@ -287,6 +294,13 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 		hud->notificationText        = hud->heldNotifications.front();
 		hud->notificationSecondsLeft = NotificationSeconds;
 		hud->heldNotifications.pop_front();
+	}
+	else if (hud->notificationSecondsLeft <= 0.0f && hud->heldNotifications.empty() && !hud->heldHints.empty()
+	         && hud->freeScreenSeconds >= HeldNotificationGap && !IsPlayerBusy(entityManager, playerID, *hud))
+	{
+		hud->notificationText        = hud->heldHints.front();
+		hud->notificationSecondsLeft = NotificationSeconds;
+		hud->heldHints.pop_front();
 	}
 	hud->notificationSecondsLeft = glm::max(hud->notificationSecondsLeft - deltaTime, 0.0f);
 	hud->readingSecondsLeft      = glm::max(hud->readingSecondsLeft - deltaTime, 0.0f);
@@ -850,8 +864,11 @@ void DrawPlayer(EntityManager& entityManager, const glm::mat4& viewProjection, c
 	if (hud->victoryText.empty() || hud->victorySeconds >= 0.0f)
 		DrawPrompt(area, *hud);
 	const CharacterActionsComponent* playerActions = entityManager.GetComponent<CharacterActionsComponent>(playerID);
-	DrawNotification(area, *hud, playerActions && playerActions->IsResting());
-	DrawReading(area, *hud);
+	const bool isMenuOpen = playerActions && playerActions->IsResting();
+	DrawNotification(area, *hud, isMenuOpen);
+	// (a book picked up just before resting is not drawn over the level up: its voice goes on)
+	if (!isMenuOpen)
+		DrawReading(area, *hud);
 	DrawVictoryMessage(area, *hud);
 
 	if (health && health->isDead)
@@ -1226,6 +1243,15 @@ void HUDSystem::ShowNotification(EntityManager& entityManager, const std::string
 		}
 		hud->notificationText        = text;
 		hud->notificationSecondsLeft = NotificationSeconds;
+	}
+}
+
+void HUDSystem::ShowHint(EntityManager& entityManager, const std::string& text)
+{
+	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
+	{
+		if (hud->heldHints.size() < MostHeldNotifications)
+			hud->heldHints.push_back(text);
 	}
 }
 

@@ -33,6 +33,10 @@ public:
 	// A big message in the middle of the screen that fades away after a few seconds
 	static void ShowNotification(EntityManager& entityManager, const std::string& text);
 
+	// A lesson for the player (a tutorial's hint): shown like a message, but only when nothing else asks for the eyes - no
+	// cutscene, no menu (resting at a bonfire), no text being read, no other message. Until then it waits its turn
+	static void ShowHint(EntityManager& entityManager, const std::string& text);
+
 	// A text read to the player (a book, a letter) on a panel for 'seconds': its title and its words, wrapped
 	static void ShowReading(EntityManager& entityManager, const std::string& title, const std::string& text, float seconds);
 

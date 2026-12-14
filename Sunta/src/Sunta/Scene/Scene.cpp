@@ -42,6 +42,8 @@
 #include "Gameplay/EnemySystem.h"
 #include "Renderer/UIRenderer.h"
 #include "Gameplay/PauseMenu.h"
+#include "Gameplay/InventoryScreen.h"
+#include "Gameplay/Narration.h"
 #include "Gameplay/HUDSystem.h"
 #include "Gameplay/RespawnSystem.h"
 #include "Gameplay/BossSystem.h"
@@ -340,8 +342,17 @@ void Scene::Update()
 	// Escape pauses the game: while its menu is open nothing in the world moves
 	if (isPlaying)
 	{
-		PauseMenu::Update(BonfireSystem::IsPlayerResting(entityManager));
+		PauseMenu::Update(BonfireSystem::IsPlayerResting(entityManager) || InventoryScreen::IsOpen());
 		if (PauseMenu::IsPaused())
+		{
+			UpdateActiveCameraData();
+			return;
+		}
+
+		// A book read aloud goes on under the inventory; the inventory stops the world's time as the pause does
+		Narration::Update(EngineTime::deltaTime);
+		InventoryScreen::Update(entityManager);
+		if (InventoryScreen::IsOpen())
 		{
 			UpdateActiveCameraData();
 			return;
@@ -811,12 +822,12 @@ void Scene::Render(Renderer& renderer)
 		// Over everything, also over a cutscene: a flash of the whole screen asked for by a script
 		HUDSystem::DrawScreenFlash(screenSize);
 
-		if (PauseMenu::IsPaused())
-		{
-			UIRenderer::Begin(screenSize);
-			PauseMenu::Draw(hudArea.topLeft, hudArea.size);
-			UIRenderer::End();
-		}
+		UIRenderer::Begin(screenSize);
+		if (!CutsceneSystem::IsPlaying(entityManager) && !InventoryScreen::IsOpen())
+			Narration::Draw(hudArea.topLeft, hudArea.size);
+		InventoryScreen::Draw(entityManager, hudArea.topLeft, hudArea.size);
+		PauseMenu::Draw(hudArea.topLeft, hudArea.size);
+		UIRenderer::End();
 	}
 
 }
@@ -921,6 +932,8 @@ glm::vec3 Scene::GetWorldPositionUnderMouse(const glm::vec2& mousePosition, floa
 void Scene::BeginPlay()
 {
 	PauseMenu::Reset();
+	InventoryScreen::Reset();
+	Narration::Reset();
 	CollisionSystem::Reset();
 	LockOnSystem::ClearSightRays();
 
@@ -1048,6 +1061,8 @@ void Scene::SetHUDArea(const glm::vec2& topLeft, const glm::vec2& size)
 void Scene::EndPlay()
 {
 	PauseMenu::Reset();
+	InventoryScreen::Reset();
+	Narration::Reset();
 	AudioSystem::StopAll(entityManager);
 	playState = PlayState::Stopped;
 }

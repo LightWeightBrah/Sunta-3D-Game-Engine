@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "PickupSystem.h"
+#include "Narration.h"
 
 #include <algorithm>
 #include <random>
@@ -63,19 +64,18 @@ void Take(EntityManager& entityManager, PickupComponent& pickup, unsigned int pi
 	if (!pickup.pickupSound.empty())
 		Audio::Play(pickup.pickupSound);
 
+	// Into the inventory, as its screen shows it (a book with its words, read there whenever the player wants)
+	float seconds = pickup.readSeconds;
+	if (seconds <= 0.0f)
+		seconds = std::max(ShortestReading, SecondsPerLetter * static_cast<float>(pickup.readText.size()));
+	InventoryComponent* inventory = entityManager.GetComponent<InventoryComponent>(playerID);
+	if (!inventory)
+		inventory = &entityManager.AddComponent<InventoryComponent>(playerID);
+	inventory->entries.push_back({ pickup.itemId, name, pickup.readText, pickup.voiceSound, seconds });
+
+	// A book is read aloud while the game goes on (no page over the screen), as in Diablo III: a small sign tells X stops it
 	if (!pickup.readText.empty())
-	{
-		float seconds = pickup.readSeconds;
-		if (!pickup.voiceSound.empty())
-		{
-			AudioPlayOptions options;
-			options.ducksMusic = true;
-			Audio::Play(pickup.voiceSound, options);
-		}
-		if (seconds <= 0.0f)
-			seconds = std::max(ShortestReading, SecondsPerLetter * static_cast<float>(pickup.readText.size()));
-		HUDSystem::ShowReading(entityManager, name, pickup.readText, seconds);
-	}
+		Narration::Start(name, pickup.voiceSound, seconds);
 
 	SUNTA_ENGINE_LOG_INFO("Pickup: '{0}' took '{1}'", GetEntityName(entityManager, playerID), name);
 }

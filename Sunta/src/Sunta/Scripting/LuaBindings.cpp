@@ -1059,6 +1059,7 @@ void LuaBindings::RegisterWorld(sol::state& lua)
 	// What a script does to the game as a whole. Usage in Lua:
 	//     local boss = this.world:find("Boss")                 (nil when there is no entity with that name)
 	//     this.world:notify("THE GREAT RITE")                   (a big message in the middle of the screen, fading away)
+	//     this.world:hint("Hold E to rest")                      (a lesson: shown like notify once no menu, reading or message is on screen)
 	//     this.world:prompt("R: answer with your own spell")   (at the bottom, only in the frames it is asked for)
 	//     this.world:shakeCamera(0.6)                          (0..1)
 	//     this.world:burst("Fireball Burst", position, 80)     (specks of the Particle Emitter with that name)
@@ -1111,6 +1112,12 @@ void LuaBindings::RegisterWorld(sol::state& lua)
 			{
 				if (world.entityManager)
 					HUDSystem::ShowNotification(*world.entityManager, text);
+			},
+
+		"hint", [](const WorldHandle& world, const std::string& text)
+			{
+				if (world.entityManager)
+					HUDSystem::ShowHint(*world.entityManager, text);
 			},
 
 		"prompt", [](const WorldHandle& world, const std::string& text)

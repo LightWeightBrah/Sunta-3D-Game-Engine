@@ -59,9 +59,24 @@ struct PickupComponent
 
 // What the player carries (see PickupComponent): item ids, one entry per item picked up. Scripts ask it
 // (this.inventory:has("crypt_key"), :count("ember")) and change it (:add, :remove)
+// What the player carries, as the inventory screen shows it: its name, and for a book its words and the voice that reads them
+struct InventoryEntry
+{
+	std::string itemId;
+	std::string name;
+	std::string text;
+	std::string voiceSound;
+	float       readSeconds = 0.0f;
+};
+
 struct InventoryComponent
 {
 	std::vector<std::string> items;
+
+	// ========== Filled while the game plays, not saved with the scene ==========
+
+	// Everything picked up, in the order it was found (InventoryScreen)
+	std::vector<InventoryEntry> entries;
 
 	static void RegisterToInspector()
 	{

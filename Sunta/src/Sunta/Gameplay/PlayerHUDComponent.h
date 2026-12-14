@@ -46,6 +46,9 @@ struct PlayerHUDComponent
 	std::string notificationText;
 	float notificationSecondsLeft = 0.0f;
 	std::deque<std::string> heldNotifications;
+	// Lessons (a tutorial's hints) wait longer: also while a menu is open (resting at a bonfire), a text is read, or another
+	// message shows. They come one by one once the player is free again
+	std::deque<std::string> heldHints;
 	// How long the screen has been free of them (a held message waits a moment more: it came while the banner still
 	// faded out)
 	float freeScreenSeconds = 0.0f;

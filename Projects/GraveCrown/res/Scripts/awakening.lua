@@ -142,6 +142,6 @@ function OnUpdate(deltaTime)
     since = since + deltaTime
     if since >= hintEvery * shown + 1.5 then
         shown = shown + 1
-        this.world:notify(hints[shown])
+        this.world:hint(hints[shown])
     end
 end
