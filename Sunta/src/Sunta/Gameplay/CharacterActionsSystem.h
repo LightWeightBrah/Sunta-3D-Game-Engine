@@ -47,6 +47,10 @@ public:
 	// hits don't stagger it. False when the character has no such animation (or is dead)
 	static bool PlaySpecial(EntityManager& entityManager, unsigned int entityID, const std::string& animationName);
 
+	// A light attack with this animation (its Attack Move, if any, gives the hit window): a swing from the saddle,
+	// a scripted blow. Only a character free to act, with the stamina for it. False otherwise
+	static bool Attack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName);
+
 	// The character's model was swapped (a new Animator): what it is doing starts again on the new body, so an action
 	// played once ends with its animation instead of waiting forever for one the new Animator never plays
 	static void RestartAction(EntityManager& entityManager, unsigned int entityID);

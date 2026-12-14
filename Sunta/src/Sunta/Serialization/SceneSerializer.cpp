@@ -121,6 +121,15 @@ namespace SceneKeys
 	constexpr const char* RunAnimationFromSpeed     = "run_animation_from_speed";
 	constexpr const char* CameraRise                = "camera_rise";
 	constexpr const char* CameraPullBack            = "camera_pull_back";
+	constexpr const char* RiderAttackLeftAnimation  = "rider_attack_left_animation";
+	constexpr const char* RiderAttackRightAnimation = "rider_attack_right_animation";
+	constexpr const char* AttackSideReach           = "attack_side_reach";
+	constexpr const char* TrampleFromSpeed          = "trample_from_speed";
+	constexpr const char* TrampleDamage             = "trample_damage";
+	constexpr const char* TrampleKnockback          = "trample_knockback";
+	constexpr const char* TrampleReach              = "trample_reach";
+	constexpr const char* TrampleHalfWidth          = "trample_half_width";
+	constexpr const char* TrampleCooldown           = "trample_cooldown";
 	constexpr const char* ParticleEmitterComponent  = "particle_emitter";
 	constexpr const char* GlowSpriteComponent       = "glow_sprite";
 	constexpr const char* LiquidOrbComponent        = "liquid_orb";
@@ -1704,7 +1713,16 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::RiderRunAnimation,     mount->riderRunAnimation     },
 			{ SceneKeys::RunAnimationFromSpeed, mount->runAnimationFromSpeed },
 			{ SceneKeys::CameraRise,            mount->cameraRise            },
-			{ SceneKeys::CameraPullBack,        mount->cameraPullBack        }
+			{ SceneKeys::CameraPullBack,        mount->cameraPullBack        },
+			{ SceneKeys::RiderAttackLeftAnimation,  mount->riderAttackLeftAnimation  },
+			{ SceneKeys::RiderAttackRightAnimation, mount->riderAttackRightAnimation },
+			{ SceneKeys::AttackSideReach,       mount->attackSideReach       },
+			{ SceneKeys::TrampleFromSpeed,      mount->trampleFromSpeed      },
+			{ SceneKeys::TrampleDamage,         mount->trampleDamage         },
+			{ SceneKeys::TrampleKnockback,      mount->trampleKnockback      },
+			{ SceneKeys::TrampleReach,          mount->trampleReach          },
+			{ SceneKeys::TrampleHalfWidth,      mount->trampleHalfWidth      },
+			{ SceneKeys::TrampleCooldown,       mount->trampleCooldown       }
 		};
 	}
 
@@ -2854,6 +2872,15 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		mount.runAnimationFromSpeed = data.value(SceneKeys::RunAnimationFromSpeed, mount.runAnimationFromSpeed);
 		mount.cameraRise            = data.value(SceneKeys::CameraRise,            mount.cameraRise);
 		mount.cameraPullBack        = data.value(SceneKeys::CameraPullBack,        mount.cameraPullBack);
+		mount.riderAttackLeftAnimation  = data.value(SceneKeys::RiderAttackLeftAnimation,  mount.riderAttackLeftAnimation);
+		mount.riderAttackRightAnimation = data.value(SceneKeys::RiderAttackRightAnimation, mount.riderAttackRightAnimation);
+		mount.attackSideReach       = data.value(SceneKeys::AttackSideReach,       mount.attackSideReach);
+		mount.trampleFromSpeed      = data.value(SceneKeys::TrampleFromSpeed,      mount.trampleFromSpeed);
+		mount.trampleDamage         = data.value(SceneKeys::TrampleDamage,         mount.trampleDamage);
+		mount.trampleKnockback      = data.value(SceneKeys::TrampleKnockback,      mount.trampleKnockback);
+		mount.trampleReach          = data.value(SceneKeys::TrampleReach,          mount.trampleReach);
+		mount.trampleHalfWidth      = data.value(SceneKeys::TrampleHalfWidth,      mount.trampleHalfWidth);
+		mount.trampleCooldown       = data.value(SceneKeys::TrampleCooldown,       mount.trampleCooldown);
 	}
 
 	if (entityJson.contains(SceneKeys::SummonComponent))

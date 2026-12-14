@@ -22,6 +22,11 @@ namespace Sunta
 // 'cameraPullBack' meters farther while riding
 // 'seatBone' (a bone of the mount's back, e.g. "spine_3"): the rider rides its motion - the back rising and falling
 // with each stride, 'seatBoneFollow' of it (its slow drift is left out: only the bob of the gait carries over)
+// Fighting from the saddle: the attack button swings 'riderAttackLeftAnimation' or 'riderAttackRightAnimation' (its
+// weapon hits as on foot), to the side of the nearest enemy within 'attackSideReach' meters (the right side when none
+// is). Galloping at 'trampleFromSpeed' m/s or more (0 = never) the mount runs enemies down: an enemy within
+// 'trampleReach' meters ahead of its chest and 'trampleHalfWidth' to a side takes 'trampleDamage' and is thrown
+// 'trampleKnockback' meters (knocked down), once in 'trampleCooldown' seconds
 struct MountComponent
 {
 	// Limits of the sliders in the Inspector
@@ -43,6 +48,17 @@ struct MountComponent
 
 	// Above this speed (m/s) the rider plays the gallop
 	float runAnimationFromSpeed = 4.5f;
+
+	std::string riderAttackLeftAnimation  = "Ride_Attack_L";
+	std::string riderAttackRightAnimation = "Ride_Attack_R";
+	float       attackSideReach = 4.0f;
+
+	float trampleFromSpeed = 0.0f;
+	float trampleDamage    = 40.0f;
+	float trampleKnockback = 3.0f;
+	float trampleReach     = 1.8f;
+	float trampleHalfWidth = 0.7f;
+	float trampleCooldown  = 1.5f;
 
 	float cameraRise = 1.1f;
 	// ...and the camera stands this much farther back (the mount fills the view)
@@ -77,6 +93,15 @@ struct MountComponent
 				ADD_PROPERTY(MountComponent, riderWalkAnimation, PropertyDataType::String),
 				ADD_PROPERTY(MountComponent, riderRunAnimation,  PropertyDataType::String),
 				ADD_PROPERTY_RANGED(MountComponent, runAnimationFromSpeed, PropertyDataType::Float, 0.0f, 20.0f),
+				ADD_PROPERTY(MountComponent, riderAttackLeftAnimation,  PropertyDataType::String),
+				ADD_PROPERTY(MountComponent, riderAttackRightAnimation, PropertyDataType::String),
+				ADD_PROPERTY_RANGED(MountComponent, attackSideReach,  PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MountComponent, trampleFromSpeed, PropertyDataType::Float, 0.0f, 20.0f),
+				ADD_PROPERTY_RANGED(MountComponent, trampleDamage,    PropertyDataType::Float, 0.0f, 500.0f),
+				ADD_PROPERTY_RANGED(MountComponent, trampleKnockback, PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MountComponent, trampleReach,     PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MountComponent, trampleHalfWidth, PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(MountComponent, trampleCooldown,  PropertyDataType::Float, 0.0f, 10.0f),
 				ADD_PROPERTY_RANGED(MountComponent, cameraRise,            PropertyDataType::Float, 0.0f, MaxRise),
 				ADD_PROPERTY_RANGED(MountComponent, cameraPullBack,        PropertyDataType::Float, 0.0f, MaxDistance)
 			});

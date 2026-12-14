@@ -14,8 +14,9 @@ public:
 	// Call when the game starts: nobody rides
 	static void PrepareForPlay(EntityManager& entityManager);
 
-	// Before the character controllers: E near a mount, and the keys steer the one ridden
-	static void Update(EntityManager& entityManager, float deltaTime, const glm::vec3& cameraForward);
+	// Before the character controllers: E near a mount, the keys steer the one ridden, the attack button swings from
+	// its saddle ('canUseMouse': the game owns the mouse), and a galloping mount tramples enemies
+	static void Update(EntityManager& entityManager, float deltaTime, const glm::vec3& cameraForward, bool canUseMouse);
 
 	// After the physics, before the animations: the rider sits in the saddle where the mount is now
 	static void PlaceRiders(EntityManager& entityManager, float deltaTime);

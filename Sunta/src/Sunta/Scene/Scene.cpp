@@ -376,7 +376,7 @@ void Scene::Update()
 		LockOnSystem::Update(entityManager, gameDeltaTime, cameraForward, lookDelta);
 		if (!isCutscene)
 			EnemySystem::Update(entityManager, gameDeltaTime);
-		MountSystem::Update(entityManager, gameDeltaTime, cameraForward);
+		MountSystem::Update(entityManager, gameDeltaTime, cameraForward, isMouseOwnedByGame);
 		CharacterControllerSystem::Update(entityManager, gameDeltaTime, cameraForward);
 		CharacterActionsSystem::Update(entityManager, isMouseOwnedByGame, gameDeltaTime);
 		HealingFlaskSystem::Update(entityManager);

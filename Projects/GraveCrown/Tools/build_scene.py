@@ -819,7 +819,12 @@ def add_horse(builder):
                   mount={"seat_offset": [0.0, 0.87, 0.05], "seat_bone": "spine_3", "seat_bone_follow": 1.0, "mount_distance": 2.8, "mount_prompt": "Ride   [E]",
                          "dismount_prompt": "Dismount   [E]", "rider_idle_animation": "Ride_Idle",
                          "rider_walk_animation": "Ride_Walk", "rider_run_animation": "Ride_Gallop",
-                         "run_animation_from_speed": 5.0, "camera_rise": 1.0, "camera_pull_back": 2.5})
+                         "run_animation_from_speed": 5.0, "camera_rise": 1.0, "camera_pull_back": 2.5,
+                         # Fighting from the saddle (QA 2026-12-14: the rider was a sitting duck): LMB swings to the
+                         # side of the nearest foe, and a gallop runs foes down
+                         "rider_attack_left_animation": "Ride_Attack_L", "rider_attack_right_animation": "Ride_Attack_R",
+                         "attack_side_reach": 4.0, "trample_from_speed": 7.0, "trample_damage": 45.0,
+                         "trample_knockback": 3.5, "trample_reach": 1.9, "trample_half_width": 0.75, "trample_cooldown": 1.5})
     horse["physics_body"]["mass"] = 450.0
     return builder.add(horse)
 

@@ -28016,7 +28016,16 @@
     "rider_run_animation": "Ride_Gallop",
     "run_animation_from_speed": 5.0,
     "camera_rise": 1.0,
-    "camera_pull_back": 2.5
+    "camera_pull_back": 2.5,
+    "rider_attack_left_animation": "Ride_Attack_L",
+    "rider_attack_right_animation": "Ride_Attack_R",
+    "attack_side_reach": 4.0,
+    "trample_from_speed": 7.0,
+    "trample_damage": 45.0,
+    "trample_knockback": 3.5,
+    "trample_reach": 1.9,
+    "trample_half_width": 0.75,
+    "trample_cooldown": 1.5
    }
   },
   {

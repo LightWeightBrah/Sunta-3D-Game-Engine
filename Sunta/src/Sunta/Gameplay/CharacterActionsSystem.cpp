@@ -1454,6 +1454,24 @@ bool CharacterActionsSystem::PlaySpecial(EntityManager& entityManager, unsigned 
 	return ForceAction(entityManager, entityID, CharacterAction::Special);
 }
 
+bool CharacterActionsSystem::Attack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName)
+{
+	CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);
+
+	Character character;
+	if (!actions || actions->IsBusy() || !TryGetCharacter(entityManager, *actions, character) || !HasAnimation(character, animationName))
+		return false;
+	if (!StaminaSystem::TrySpendForAction(entityManager, entityID, CharacterAction::LightAttack))
+		return false;
+
+	actions->lightAttackStep  = 0;
+	actions->heavyAttackStep  = 0;
+	actions->isRunningAttack  = false;
+	actions->hasRiposteTarget = false;
+	StartAction(entityManager, character, CharacterAction::LightAttack, animationName);
+	return true;
+}
+
 bool CharacterActionsSystem::UseItem(EntityManager& entityManager, unsigned int entityID, const std::string& animationName)
 {
 	CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);

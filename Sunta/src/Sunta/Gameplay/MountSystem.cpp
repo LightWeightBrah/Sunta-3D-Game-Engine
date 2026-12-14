@@ -4,6 +4,8 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include "CharacterActionsSystem.h"
+#include "CombatSystem.h"
+#include "EnemyComponent.h"
 #include "CharacterControllerSystem.h"
 #include "EntityName.h"
 #include "GameplayMath.h"
@@ -26,6 +28,7 @@ using namespace GameplayMath;
 
 constexpr int MountKey = SUNTA_KEY_E;
 constexpr int GallopKey = SUNTA_KEY_LEFT_SHIFT;
+constexpr int AttackButton = SUNTA_MOUSE_BUTTON_LEFT;
 // The rider gets off this far to the mount's side
 constexpr float DismountSideMeters = 1.3f;
 // The seat bone's average place follows it over about this long (a stride is shorter: its bob stays)
@@ -104,6 +107,84 @@ void Mount(EntityManager& entityManager, MountComponent& mount, unsigned int mou
 	SUNTA_ENGINE_LOG_INFO("Mount: '{0}' rides '{1}'", GetEntityName(entityManager, riderID), GetEntityName(entityManager, mountID));
 }
 
+// ========== Fighting from the saddle ==========
+
+// The enemies a mount ran down lately (each can be trampled again once its time is up): enemy -> seconds left
+std::unordered_map<unsigned int, float>& GetTrampled()
+{
+	static std::unordered_map<unsigned int, float> trampled;
+	return trampled;
+}
+
+bool IsLivingEnemy(EntityManager& entityManager, unsigned int entityID)
+{
+	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(entityID);
+	return entityManager.GetComponent<EnemyComponent>(entityID) && health && !health->isDead;
+}
+
+// The swing to the side of the nearest enemy (the right one when none is near)
+const std::string& ChooseSaddleSwing(EntityManager& entityManager, const MountComponent& mount, const TransformComponent& beast)
+{
+	const glm::vec3 right = beast.rotationQuaternion * glm::vec3(1.0f, 0.0f, 0.0f);
+	float nearest = mount.attackSideReach;
+	float side    = 1.0f;
+	for (EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
+	{
+		const unsigned int enemyID = entityManager.GetEntityIDForComponent(enemy);
+		const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(enemyID);
+		if (!transform || !IsLivingEnemy(entityManager, enemyID))
+			continue;
+		const glm::vec3 apart = KeepOnlyHorizontalPart(transform->position - beast.position);
+		const float distance = glm::length(apart);
+		if (distance < nearest)
+		{
+			nearest = distance;
+			side    = glm::dot(apart, right);
+		}
+	}
+	return side < 0.0f ? mount.riderAttackLeftAnimation : mount.riderAttackRightAnimation;
+}
+
+// A galloping mount runs down the enemies in front of its chest: hurt and thrown aside, knocked down
+void Trample(EntityManager& entityManager, const MountComponent& mount, unsigned int mountID, const TransformComponent& beast, float speed)
+{
+	if (mount.trampleFromSpeed <= 0.0f || speed < mount.trampleFromSpeed)
+		return;
+
+	const glm::vec3 forward = GetHorizontalDirectionOrDefault(beast.rotationQuaternion * glm::vec3(0.0f, 0.0f, -1.0f));
+	const glm::vec3 right   = glm::cross(forward, WorldUp);
+	for (EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
+	{
+		const unsigned int enemyID = entityManager.GetEntityIDForComponent(enemy);
+		const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(enemyID);
+		if (enemyID == mountID || !transform || !IsLivingEnemy(entityManager, enemyID) || GetTrampled().count(enemyID))
+			continue;
+
+		const glm::vec3 apart = KeepOnlyHorizontalPart(transform->position - beast.position);
+		const float ahead = glm::dot(apart, forward);
+		const float aside = glm::dot(apart, right);
+		if (ahead < 0.0f || ahead > mount.trampleReach || std::abs(aside) > mount.trampleHalfWidth)
+			continue;
+
+		GetTrampled()[enemyID] = mount.trampleCooldown;
+		SUNTA_ENGINE_LOG_INFO("Mount: '{0}' tramples '{1}'", GetEntityName(entityManager, mountID), GetEntityName(entityManager, enemyID));
+		// Thrown ahead and off to the side it stood on
+		const glm::vec3 away = GetHorizontalDirectionOrDefault(forward + right * (aside < 0.0f ? -1.0f : 1.0f));
+		if (CombatSystem::ApplyDamage(entityManager, enemyID, mount.trampleDamage, mount.riderID))
+			CharacterActionsSystem::PlayKnockback(entityManager, enemyID, away, mount.trampleKnockback, true);
+	}
+}
+
+void CountDownTrampled(float deltaTime)
+{
+	auto& trampled = GetTrampled();
+	for (auto it = trampled.begin(); it != trampled.end();)
+	{
+		it->second -= deltaTime;
+		it = it->second <= 0.0f ? trampled.erase(it) : std::next(it);
+	}
+}
+
 }
 
 void MountSystem::Dismount(EntityManager& entityManager, unsigned int mountID)
@@ -136,6 +217,8 @@ void MountSystem::Dismount(EntityManager& entityManager, unsigned int mountID)
 		collider->isTrigger = mount->wasRiderTrigger;
 	if (controller)
 		controller->isRiding = false;
+	// A swing from the saddle ends where it is (its whole-body clip sits on a horse that is gone)
+	CharacterActionsSystem::Reset(entityManager, riderID);
 	if (animation)
 	{
 		animation->idleAnimation         = mount->savedIdleAnimation;
@@ -164,11 +247,12 @@ void MountSystem::PrepareForPlay(EntityManager& entityManager)
 		mount.isRidden = false;
 		mount.riderID  = 0;
 	}
+	GetTrampled().clear();
 }
 
-void MountSystem::Update(EntityManager& entityManager, float deltaTime, const glm::vec3& cameraForward)
+void MountSystem::Update(EntityManager& entityManager, float deltaTime, const glm::vec3& cameraForward, bool canUseMouse)
 {
-	(void)deltaTime;
+	CountDownTrampled(deltaTime);
 	unsigned int playerID = 0;
 	if (!CharacterControllerSystem::TryFindPlayer(entityManager, playerID))
 		return;
@@ -198,6 +282,10 @@ void MountSystem::Update(EntityManager& entityManager, float deltaTime, const gl
 			HUDSystem::ShowPrompt(entityManager, mount.dismountPrompt);
 			steering->moveDirection = ReadSteering(cameraForward);
 			steering->wantsToRun    = InputManager::IsKeyPressed(GallopKey);
+			if (canUseMouse && InputManager::IsMouseButtonDown(AttackButton))
+				CharacterActionsSystem::Attack(entityManager, playerID, ChooseSaddleSwing(entityManager, mount, *beast));
+			if (const PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(mountID))
+				Trample(entityManager, mount, mountID, *beast, glm::length(KeepOnlyHorizontalPart(body->velocity)));
 			continue;
 		}
 
