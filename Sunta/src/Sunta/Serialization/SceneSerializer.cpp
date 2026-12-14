@@ -90,6 +90,20 @@ namespace SceneKeys
 	constexpr const char* WrathGlowColor            = "glow_color";
 	constexpr const char* WrathReleaseEffect        = "release_effect";
 	constexpr const char* MountComponent            = "mount";
+	constexpr const char* TetherComponent           = "tether";
+	constexpr const char* TetherReach               = "reach";
+	constexpr const char* TetherFlightSeconds       = "flight_seconds";
+	constexpr const char* TetherPullSpeed           = "pull_speed";
+	constexpr const char* TetherStopDistance        = "stop_distance";
+	constexpr const char* TetherMaxPullSeconds      = "max_pull_seconds";
+	constexpr const char* TetherHeavyMass           = "heavy_mass";
+	constexpr const char* TetherPostureDamage       = "posture_damage";
+	constexpr const char* TetherStaminaCost         = "stamina_cost";
+	constexpr const char* TetherCooldown            = "cooldown_seconds";
+	constexpr const char* TetherThrowAnimation      = "throw_animation";
+	constexpr const char* TetherHandBone            = "hand_bone";
+	constexpr const char* TetherChainEntity         = "chain_entity";
+	constexpr const char* TetherHookEffect          = "hook_effect";
 	constexpr const char* PickupComponent           = "pickup";
 	constexpr const char* TerrainComponent          = "terrain";
 	constexpr const char* Heightmap                 = "heightmap";
@@ -1698,6 +1712,26 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		};
 	}
 
+	if (auto* tether = entityManager.GetComponent<TetherComponent>(i))
+	{
+		entityJson[SceneKeys::TetherComponent] =
+		{
+			{ SceneKeys::TetherReach,          tether->reach           },
+			{ SceneKeys::TetherFlightSeconds,  tether->flightSeconds   },
+			{ SceneKeys::TetherPullSpeed,      tether->pullSpeed       },
+			{ SceneKeys::TetherStopDistance,   tether->stopDistance    },
+			{ SceneKeys::TetherMaxPullSeconds, tether->maxPullSeconds  },
+			{ SceneKeys::TetherHeavyMass,      tether->heavyMass       },
+			{ SceneKeys::TetherPostureDamage,  tether->postureDamage   },
+			{ SceneKeys::TetherStaminaCost,    tether->staminaCost     },
+			{ SceneKeys::TetherCooldown,       tether->cooldownSeconds },
+			{ SceneKeys::TetherThrowAnimation, tether->throwAnimation  },
+			{ SceneKeys::TetherHandBone,       tether->handBone        },
+			{ SceneKeys::TetherChainEntity,    tether->chainEntity     },
+			{ SceneKeys::TetherHookEffect,     tether->hookEffect      }
+		};
+	}
+
 	if (auto* mount = entityManager.GetComponent<MountComponent>(i))
 	{
 		entityJson[SceneKeys::MountComponent] =
@@ -2852,6 +2886,25 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		loot.pickupTemplate = data.value(SceneKeys::PickupTemplate, loot.pickupTemplate);
 		loot.chance         = data.value(SceneKeys::LootChance,     loot.chance);
 		loot.onlyOnce       = data.value(SceneKeys::OnlyOnce,       loot.onlyOnce);
+	}
+
+	if (entityJson.contains(SceneKeys::TetherComponent))
+	{
+		const auto& data = entityJson[SceneKeys::TetherComponent];
+		auto& tether = entityManager.AddComponent<TetherComponent>(entity);
+		tether.reach           = data.value(SceneKeys::TetherReach,          tether.reach);
+		tether.flightSeconds   = data.value(SceneKeys::TetherFlightSeconds,  tether.flightSeconds);
+		tether.pullSpeed       = data.value(SceneKeys::TetherPullSpeed,      tether.pullSpeed);
+		tether.stopDistance    = data.value(SceneKeys::TetherStopDistance,   tether.stopDistance);
+		tether.maxPullSeconds  = data.value(SceneKeys::TetherMaxPullSeconds, tether.maxPullSeconds);
+		tether.heavyMass       = data.value(SceneKeys::TetherHeavyMass,      tether.heavyMass);
+		tether.postureDamage   = data.value(SceneKeys::TetherPostureDamage,  tether.postureDamage);
+		tether.staminaCost     = data.value(SceneKeys::TetherStaminaCost,    tether.staminaCost);
+		tether.cooldownSeconds = data.value(SceneKeys::TetherCooldown,       tether.cooldownSeconds);
+		tether.throwAnimation  = data.value(SceneKeys::TetherThrowAnimation, tether.throwAnimation);
+		tether.handBone        = data.value(SceneKeys::TetherHandBone,       tether.handBone);
+		tether.chainEntity     = data.value(SceneKeys::TetherChainEntity,    tether.chainEntity);
+		tether.hookEffect      = data.value(SceneKeys::TetherHookEffect,     tether.hookEffect);
 	}
 
 	if (entityJson.contains(SceneKeys::MountComponent))

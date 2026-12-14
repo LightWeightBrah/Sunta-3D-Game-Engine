@@ -240,6 +240,7 @@ void EditorLayer::RegisterComponentsToInspector()
 	WrathComponent::RegisterToInspector();
 	SummonComponent::RegisterToInspector();
 	MountComponent::RegisterToInspector();
+	TetherComponent::RegisterToInspector();
 	PickupComponent::RegisterToInspector();
 	InventoryComponent::RegisterToInspector();
 	LootDropComponent::RegisterToInspector();

@@ -144,6 +144,7 @@ const std::vector<MenuEntry>& GetEntries()
 		Plain<SummonComponent>          ("Summon",            Character, "Allies called to the player's side with G (spirit ashes)"),
 		Plain<WrathComponent>           ("Wrath",             Character, "A rage filled by the fight, set loose with V (God of War)"),
 		Plain<MountComponent>           ("Mount",             Character, "A horse or beast the player rides (E)"),
+		Plain<TetherComponent>          ("Tether",            Character, "A chain thrown with C: pulls an enemy in, or the player to a big one"),
 		Plain<InventoryComponent>       ("Inventory",         Character, "The items the player carries"),
 		Plain<LootDropComponent>        ("Loot Drop",         Character, "Leaves an item or a book where it dies"),
 		Plain<TerrainComponent>         ("Terrain",           Character, "Hills and valleys from a heightmap: bodies stand on it"),

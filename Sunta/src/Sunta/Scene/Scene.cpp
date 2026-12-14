@@ -33,6 +33,7 @@
 #include "Physics/PhysicsSystem.h"
 #include "Gameplay/BonfireSystem.h"
 #include "Gameplay/MountSystem.h"
+#include "Gameplay/TetherSystem.h"
 #include "Gameplay/PickupSystem.h"
 #include "Gameplay/TerrainSystem.h"
 #include "Gameplay/CharacterActionsSystem.h"
@@ -383,6 +384,7 @@ void Scene::Update()
 		WrathSystem::Update(entityManager, gameDeltaTime);
 		SummonSystem::Update(entityManager, gameDeltaTime);
 		StaminaSystem::Update(entityManager, gameDeltaTime);
+		TetherSystem::Update(entityManager, gameDeltaTime);
 		PhysicsSystem::UpdatePhysics(entityManager, gameDeltaTime);
 		// The ground of open worlds holds up whatever the physics let sink into it
 		TerrainSystem::KeepBodiesOnGround(entityManager);
@@ -963,6 +965,7 @@ void Scene::BeginPlay()
 	HUDSystem::PrepareForPlay(entityManager);
 	BonfireSystem::PrepareForPlay(entityManager);
 	MountSystem::PrepareForPlay(entityManager);
+	TetherSystem::PrepareForPlay(entityManager);
 	PickupSystem::PrepareForPlay(entityManager);
 	TerrainSystem::PrepareForPlay(entityManager);
 	FoliageSystem::PrepareForPlay(entityManager);
