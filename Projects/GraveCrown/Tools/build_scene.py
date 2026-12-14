@@ -847,6 +847,62 @@ def add_horse(builder):
     return builder.add(horse)
 
 
+# ========== The undead rider of the plains (Tools/rider_generator.py, beasts_generator.py) ==========
+
+# Its glaive (2.3 m, held at 0.42 of its length): the bone sits in the fist, the shaft runs 1.33 m on up to the blade;
+# the blade and the upper shaft hurt (a cut from the saddle reaches a man on foot with the blade's low edge)
+RIDER_GLAIVE_HITBOX = {"local_offset": [0.0, 0.8, 0.0], "half_extents": [0.1, 0.55, 0.14]}
+# His cuts from the saddle (keyed_moves.saddle_cut on his rig): the blade through a man 1.5-2 m beside the horse
+RIDER_MOVES = [{"animation": "Ride_Attack_R", "hit_from": 0.34, "hit_to": 0.56, "damage_multiplier": 1.0},
+               {"animation": "Ride_Attack_L", "hit_from": 0.34, "hit_to": 0.56, "damage_multiplier": 1.0}]
+
+
+def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="Undead Rider"):
+    """A lancer of the gods' church on a skeleton horse (QA 2026-12-14: "no rider on the plains"). The horse is the
+    enemy - its Enemy AI charges past the king, its Health is the pair's (the engine's MeleeEnemy charge); the rider
+    sits in its saddle (Mount riderEntity) and cuts at the king in passing; when the horse falls, he falls with it"""
+    index = enemy_from(builder, "Hollow Ghoul", name, "skeleton_horse", position, yaw, "Undead Rider of the Church", 420.0, 900)
+    horse = builder.get(index)
+    horse["model"]["emissive_strength"] = 1.6
+    horse["animator"] = {"current_animation_name": "Idle"}
+    horse["box_collider"].update({"half_extents": [0.45, 0.85, 1.15], "local_offset": [0.0, 0.85, 0.0]})
+    horse["physics_body"]["mass"] = 450.0
+    horse["character_controller"].update({"acceleration": 7.0, "facing_offset_degrees": 0.0, "run_speed": 9.5,
+                                          "turn_speed": 150.0, "walk_speed": 3.2})
+    horse["character_animation"] = {"blend_seconds": 0.3, "idle_animation": "Idle", "run_animation": "Gallop",
+                                    "walk_animation": "Walk", "walk_back_animation": "Walk", "strafe_left_animation": "Walk",
+                                    "strafe_right_animation": "Walk", "walk_animation_speed": 1.7, "run_animation_speed": 7.5}
+    # (a horse doesn't roll, parry or block; blows don't stagger it - the rider's cuts are its attacks)
+    horse["character_actions"].update({"death_animation": "Death", "hit_reaction_animation": "", "block_animation": "",
+                                       "block_impact_animation": "", "parry_animation": "", "parried_animation": "",
+                                       "roll_animation": "", "backstep_animation": "", "stand_up_animation": "",
+                                       "rest_animation": "", "light_attack_1_animation": "", "light_attack_2_animation": "",
+                                       "light_attack_3_animation": "", "heavy_attack_animation": "", "attack_moves": []})
+    horse["melee_enemy"].update({"charge_pass_side": 1.6, "charge_from_distance": 9.0, "charge_overrun": 9.0,
+                                 "charge_strike_reach": 3.0, "charge_strike_lead_seconds": 0.5,
+                                 "attack_cooldown_seconds": 0.8, "attack_cooldown_max_seconds": 2.0,
+                                 "give_up_distance": 35.0, "dodge_chance": 0.0, "guard_chance": 0.0})
+    horse["poise"] = dict(horse.get("poise", {}), max_poise=1000.0)
+    horse.pop("posture", None)
+    horse.pop("loot_drop", None)
+    horse.pop("character_sounds", None)  # (a ghoul's grunts - no horse sounds yet: POLISH_BACKLOG, chosen by ear)
+    horse["health"]["hit_effect"] = "Hit Sparks"  # (bone and rusted barding: sparks, no blood)
+    black = next(e for e in builder.entities if e["tag"]["name"] == "Black Horse")
+    horse["mount"] = dict(black["mount"], rider_entity=rider_name, mount_prompt="", rider_attack_from_bone="Spine02",
+                          trample_from_speed=0.0)
+
+    rider = enemy_from(builder, "Hollow Ghoul", rider_name, "undead_rider", position, yaw, "", 1.0, 0,
+                       ("undead_rider_glaive", RIDER_GLAIVE_HITBOX, 30.0, 35.0))
+    entity = builder.get(rider)
+    for part in ("enemy", "melee_enemy", "health", "enemy_health_bar", "currency_reward", "lock_on", "lock_on_target",
+                 "loot_drop", "posture", "poise", "character_sounds"):
+        entity.pop(part, None)
+    entity["animator"] = {"current_animation_name": "Ride_Idle"}
+    entity["character_actions"]["attack_moves"] = RIDER_MOVES
+    entity["character_controller"]["is_player_controlled"] = False
+    return index
+
+
 # ========== Books and the court (Tools/books.py, Tools/narrate_books.py) ==========
 
 def wisp(position, color=(1.0, 0.92, 0.7)):
@@ -1070,6 +1126,28 @@ def add_crypt(builder):
     court_knight_ally(builder)
 
 
+# The rider of the church's lane along the west edge of the old road (undead_horseman at (-6, -52) charges up and down
+# it at 9.5 m/s, 9 m past the king each time; in the test he wheeled round as far as x -9.6): nothing tall or solid
+# stands in x from..to, z from..to, and what marks the road there stands 2 m back from it (the plains bonfire at x -10
+# stays: a landmark the rider wheels round)
+RIDER_LANE = (-9.0, -3.0, -62.0, -20.0)
+
+
+def in_rider_lane(x, z, margin=0.0):
+    return RIDER_LANE[0] - margin <= x <= RIDER_LANE[1] + margin and RIDER_LANE[2] - margin <= z <= RIDER_LANE[3] + margin
+
+
+def clear_of_camps(x, z, radius):
+    """A solid thing scattered on the plains moved out to 'radius' from a camp's middle: the camps keep an open ring
+    round them to ride (a boulder 9 m from the first camp's fire closed its north side, QA 2026-12-14)"""
+    for cx_, cz_ in CAMPS:
+        d = math.hypot(x - cx_, z - cz_)
+        if d < radius:
+            k = radius / max(d, 0.01)
+            return cx_ + (x - cx_) * k, cz_ + (z - cz_) * k
+    return x, z
+
+
 def scatter(rng, count, x_range, z_range, clear_road=7.0, avoid=()):
     """'count' places on the plains, off the old road (|x| < clear_road) and away from the 'avoid' points (x, z, r)"""
     places = []
@@ -1092,9 +1170,14 @@ def dress_plains(builder, rng):
     camps = [(14.0, -28.0, 9.0), (-18.0, -78.0, 9.0), (16.0, -96.0, 9.0), (-10.0, -48.0, 6.0), (-30.0, -43.0, 8.0)]
     x_range, z_range = (-PLAINS_HALF_WIDTH + 6, PLAINS_HALF_WIDTH - 6), (PLAINS_TO_Z + 6, -8.0)
     # The old road: pairs of rune stones every 22 m, leaning a little
+    # (on the rider's lane west of the road they stand back from it, out of his charge - see RIDER_LANE)
     for z in (-14.0, -36.0, -58.0, -80.0, -102.0):
         for side in (-1.0, 1.0):
-            piece(builder, "Rune Stone", "gc_runestone", (side * 5.2, 0.0, z + rng.uniform(-1.5, 1.5)), 90.0 * side + rng.uniform(-12, 12),
+            x = side * 5.2
+            z_stone = z + rng.uniform(-1.5, 1.5)
+            if in_rider_lane(x, z_stone):
+                x = RIDER_LANE[0] - 2.0
+            piece(builder, "Rune Stone", "gc_runestone", (x, 0.0, z_stone), 90.0 * side + rng.uniform(-12, 12),
                   (0.5, 1.4, 0.25), (0.0, 1.4, 0.0))
     for x, z in scatter(rng, 7, x_range, z_range, 10.0, camps):
         piece(builder, "Ruined Arch", "gc_arch_ruin", (x, 0.0, z), rng.uniform(0, 360), scale=rng.uniform(0.9, 1.25))
@@ -1102,6 +1185,7 @@ def dress_plains(builder, rng):
         piece(builder, "Chain of the Gods", "gc_chain_anchor", (x, 0.0, z), 90.0 + rng.uniform(-15, 15),
               (0.6, 1.0, 0.6), (0.0, 1.0, 0.0), scale=rng.uniform(1.4, 2.0))
     for x, z in scatter(rng, 26, x_range, z_range, 8.0, camps):
+        x, z = clear_of_camps(x, z, 12.5)
         piece(builder, "Dead Tree", "dead_quiver_trunk", (x, 0.0, z), rng.uniform(0, 360), (0.3, 2.0, 0.3), (0.0, 2.0, 0.0),
               scale=rng.uniform(2.0, 3.2))
     for model, count, sizes, half in (("namaqualand_boulder_02", 8, (1.0, 2.2), (1.1, 0.7, 0.6)),
@@ -1111,16 +1195,18 @@ def dress_plains(builder, rng):
                                       ("root_cluster_01", 5, (1.0, 1.5), None)):
         for x, z in scatter(rng, count, x_range, z_range, 8.0, camps):
             size = rng.uniform(*sizes)
-            collider_half = tuple(h * size for h in half) if half else None
-            piece(builder, model.replace("_", " ").title(), model, (x, 0.0, z), rng.uniform(0, 360), collider_half,
-                  (0.0, collider_half[1], 0.0) if half else None, scale=size)
+            if half:
+                x, z = clear_of_camps(x, z, 12.0 + max(half[0], half[2]) * size)
+            # (the half is the model's own: the transform's scale already scales the box - multiplied by the size
+            # again, a boulder of 2.2 stood in a 10 x 6 m unseen wall, QA 2026-12-14: the horse jammed on the plains)
+            piece(builder, model.replace("_", " ").title(), model, (x, 0.0, z), rng.uniform(0, 360), half,
+                  (0.0, half[1], 0.0) if half else None, scale=size)
     for x, z, _ in camps[:3]:
-        piece(builder, "Graves", "gc_graves", (x + rng.uniform(-6, 6), 0.0, z + 5.0), rng.uniform(0, 360))
-        # the gods' standards over the camp
+        # (the camps' graves and standards are laid out with the camp, dress_camps; the draws stay so that the
+        # cliffs below keep their places)
+        rng.uniform(-6, 6), rng.uniform(0, 360)
         for k in range(2):
-            angle = rng.uniform(0, 2 * math.pi)
-            piece(builder, "Standard of the Gods", "gc_banner", (x + math.cos(angle) * 4.5, 0.0, z + math.sin(angle) * 4.5),
-                  rng.uniform(0, 360), (0.3, 2.2, 0.3), (0.0, 2.2, 0.0))
+            rng.uniform(0, 2 * math.pi), rng.uniform(0, 360)
     for x, z in ((-20.0, -60.0), (26.0, -76.0)):
         piece(builder, "Sword Graves", "arena_sword_graves", (x, 0.0, z), rng.uniform(0, 360), (0.99, 0.75, 0.95))
     # Cliffs along the edges of the world
@@ -1131,32 +1217,68 @@ def dress_plains(builder, rng):
               scale=rng.uniform(2.2, 3.2))
 
 
+CAMPS = ((14.0, -28.0), (-18.0, -78.0), (16.0, -96.0))
+
+
 def dress_camps(builder, rng):
-    """The camps of the gods' faithful: tents turned to the fire, a rack of weapons, crates and a barrel, bones, and at
-    the biggest a gibbet cage; the old road gets lantern posts with violet flames and carts left broken by it"""
-    for index, (cx_, cz_) in enumerate(((14.0, -28.0), (-18.0, -78.0), (16.0, -96.0))):
-        for k, angle in enumerate((rng.uniform(0, 60), rng.uniform(150, 210))):
-            a = math.radians(angle)
-            x, z = cx_ + math.cos(a) * 5.5, cz_ + math.sin(a) * 5.5
+    """The camps of the gods' faithful, laid out to be ridden through (QA 2026-12-14: the black horse, 0.9 x 2.3 m,
+    jammed among the tents and the small props): two islands - a tent each, with its fire, its standard, the rack or
+    the table, the supplies tucked behind the tent - either side of a yard and a lane at least 5 m wide that runs from
+    the road through the camp and out of its far side; past the islands (r > 8.5 m) a ring stays open round the camp.
+    The way in from the road is framed by the two standards, a fire behind each, so the camp reads from the road.
+    Small things (stools, jugs, urns, bones, a dropped shield, a spade) have no collider; the barrels and the chest
+    share one smooth box against the tent's back. The old road gets lantern posts with violet flames and carts left
+    broken by it"""
+    for index, (cx_, cz_) in enumerate(CAMPS):
+        # The camp's own frame: u towards the road, v along it (the second camp mirrored, so no two look alike)
+        s, f = (1.0 if cx_ > 0 else -1.0), (-1.0 if index == 1 else 1.0)
+
+        def at(u, v, jitter=0.0):
+            return (cx_ - s * (u + rng.uniform(-jitter, jitter)), 0.0, cz_ + f * (v + rng.uniform(-jitter, jitter)))
+
+        def facing_u(extra=0.0):
+            return (90.0 if s > 0 else -90.0) + extra
+        for v_side in (1.0, -1.0):
+            x, _, z = at(-1.2, 5.4 * v_side, 0.3)
             # (the tent's open front faces -Y in Blender, -Z... turned towards the camp's middle)
             yaw = math.degrees(math.atan2(cx_ - x, cz_ - z)) + 180.0
             piece(builder, "Camp Tent", "gc_tent", (x, 0.0, z), yaw, (1.6, 1.1, 1.6), (0.0, 1.1, 0.0))
-        a = math.radians(rng.uniform(250, 300))
-        piece(builder, "Weapon Rack", "gc_weapon_rack", (cx_ + math.cos(a) * 4.0, 0.0, cz_ + math.sin(a) * 4.0), rng.uniform(0, 360),
-              (0.9, 0.9, 0.2), (0.0, 0.9, 0.0))
-        a = math.radians(rng.uniform(80, 130))
-        # (scanned barrels and a chest instead of the generated crates, see dress_with_scans)
-        supplies_x, supplies_z, supplies_yaw = cx_ + math.cos(a) * 6.0, cz_ + math.sin(a) * 6.0, rng.uniform(0, 360)
-        piece(builder, "Barrel", "ph_barrel_a", (supplies_x, 0.0, supplies_z), supplies_yaw, (0.3, 0.45, 0.3), (0.0, 0.45, 0.0))
-        piece(builder, "Barrel", "ph_barrel_b", (supplies_x + 0.75, 0.0, supplies_z + 0.2), supplies_yaw + 40.0, (0.3, 0.45, 0.3), (0.0, 0.45, 0.0))
-        piece(builder, "Chest", "ph_chest", (supplies_x - 0.4, 0.0, supplies_z + 0.9), supplies_yaw + 90.0, (0.45, 0.3, 0.3), (0.0, 0.3, 0.0))
-        piece(builder, "Bones", "gc_bones", (cx_ + rng.uniform(-3, 3), 0.0, cz_ + rng.uniform(-3, 3)), rng.uniform(0, 360))
+        # The way in from the road: two standards of the gods, a fire behind each (one at the road's corner, one at
+        # the far one, away from where the guards fight: a fire in the middle filled the screen in a fight)
+        for v_side in (1.0, -1.0):
+            piece(builder, "Standard of the Gods", "gc_banner", at(5.0, 3.8 * v_side, 0.15), facing_u(rng.uniform(-20, 20)),
+                  (0.3, 2.2, 0.3), (0.0, 2.2, 0.0))
+        brazier(builder, at(3.0, 6.6))
+        brazier(builder, at(-3.6, -7.0))
+        # Island one: the rack of weapons on the far side, a shield dropped by it; the supplies behind the tent
+        piece(builder, "Weapon Rack", "gc_weapon_rack", at(-4.4, 3.4), rng.uniform(-8, 8), (0.9, 0.9, 0.2), (0.0, 0.9, 0.0),
+              blocks_camera=False)
+        piece(builder, "Dropped Shield", "ph_shield", at(-3.7, 2.3, 0.2), rng.uniform(0, 360))
+        supplies_yaw = rng.uniform(0, 360)
+        piece(builder, "Barrel", "ph_barrel_a", at(-0.7, 7.7), supplies_yaw)
+        piece(builder, "Barrel", "ph_barrel_b", at(0.1, 7.9), supplies_yaw + 40.0)
+        piece(builder, "Chest", "ph_chest", at(-1.6, 8.0), facing_u(rng.uniform(-10, 10)))
+        builder.add(named("Camp Supplies", at(-0.75, 7.9), box_collider=dict(collider((1.3, 0.45, 0.5)), blocks_camera=False)))
+        # Island two: the table with its stool and jug on the far side, urns behind the tent
+        tx, _, tz = at(-4.4, -4.2)
+        piece(builder, "Camp Table", "ph_table", (tx, 0.0, tz), rng.uniform(-8, 8), (0.6, 0.4, 0.4), (0.0, 0.4, 0.0), scale=1.1,
+              blocks_camera=False)
+        piece(builder, "Camp Stool", "ph_stool", (tx, 0.0, tz + f * 0.95), rng.uniform(0, 360), scale=1.1)
+        piece(builder, "Jug", "ph_jug", (tx + rng.uniform(-0.3, 0.3), 0.8, tz), rng.uniform(0, 360), scale=1.2)
+        piece(builder, "Urn", "ph_urn", at(-0.4, -7.8, 0.2), rng.uniform(0, 360), scale=1.3)
+        piece(builder, "Urn", "ph_vase", at(-2.3, -7.6, 0.2), rng.uniform(0, 360), scale=2.0)
         if index == 0:
-            piece(builder, "Gibbet Cage", "gc_cage", (cx_ - 7.0, 0.0, cz_ + 2.0), 30.0, (0.2, 1.9, 0.2), (0.0, 1.9, 0.0))
+            piece(builder, "Gibbet Cage", "gc_cage", at(-5.8, -3.4), 30.0, (0.2, 1.9, 0.2), (0.0, 1.9, 0.0))
+        # In the yard the bones of the last fight; past the far corner of island one the camp's graves and their spade
+        piece(builder, "Bones", "gc_bones", at(0.6, -0.9, 1.0), rng.uniform(0, 360))
+        piece(builder, "Graves", "gc_graves", at(-7.6, 7.4), rng.uniform(0, 360))
+        x, _, z = at(-6.0, 5.4)
+        piece(builder, "Grave Spade", "ph_spade", (x, -0.25, z), rng.uniform(0, 360), scale=1.2)
     # The old road: a lantern every 22 m, on alternate sides, every other one lit
     for k, z in enumerate((-25.0, -47.0, -69.0, -91.0, -113.0)):
         side = -1.0 if k % 2 == 0 else 1.0
-        x = side * 6.3
+        # (on the rider's lane it stands back from the road, out of his charge)
+        x = RIDER_LANE[0] - 2.0 if in_rider_lane(side * 6.3, z) else side * 6.3
         piece(builder, "Road Lantern", "gc_lantern_post", (x, 0.0, z), 90.0 + 90.0 * side, (0.12, 1.3, 0.12), (0.0, 1.3, 0.0))
         if k % 2 == 0:
             builder.add(named("Road Lantern Light", (x - side * 0.65, 2.0, z), point_light={
@@ -1172,19 +1294,10 @@ def dress_with_scans(builder):
     dry branches and roots; broken statues of the old faith by the road. A random of its own (the rest of the scene
     keeps its places)"""
     rng = random.Random(1127)
-    for cx_, cz_ in ((14.0, -28.0), (-18.0, -78.0), (16.0, -96.0)):
-        a = rng.uniform(0, 2 * math.pi)
-        tx, tz = cx_ + math.cos(a) * 3.2, cz_ + math.sin(a) * 3.2
-        yaw = rng.uniform(0, 360)
-        piece(builder, "Camp Table", "ph_table", (tx, 0.0, tz), yaw, (0.6, 0.4, 0.4), (0.0, 0.4, 0.0), scale=1.1)
-        piece(builder, "Camp Stool", "ph_stool", (tx + math.cos(a) * 0.9, 0.0, tz + math.sin(a) * 0.9), yaw + 30.0, scale=1.1)
-        piece(builder, "Jug", "ph_jug", (tx, 0.8, tz), rng.uniform(0, 360), scale=1.2)
-        for k in range(2):
-            b = a + rng.uniform(1.5, 2.5) + k * 0.4
-            piece(builder, "Urn", "ph_urn" if k == 0 else "ph_vase", (cx_ + math.cos(b) * 4.6, 0.0, cz_ + math.sin(b) * 4.6),
-                  rng.uniform(0, 360), scale=1.3 if k == 0 else 2.0)
-        piece(builder, "Grave Spade", "ph_spade", (cx_ + rng.uniform(-5, 5), -0.25, cz_ + 5.8), rng.uniform(0, 360), scale=1.2)
-        piece(builder, "Dropped Shield", "ph_shield", (cx_ + rng.uniform(-4, 4), 0.0, cz_ - 4.5), rng.uniform(0, 360), scale=1.0)
+    # (the camps' table, stool, jug, urns, spade and shield are laid out with the camp, dress_camps; the 11 draws a
+    # camp took here stay, so the rocks and trunks below keep their places)
+    for _ in range(3 * 11):
+        rng.random()
     x_range, z_range = (-PLAINS_HALF_WIDTH + 6, PLAINS_HALF_WIDTH - 6), (PLAINS_TO_Z + 6, -8.0)
     camps = [(14.0, -28.0, 10.0), (-18.0, -78.0, 10.0), (16.0, -96.0, 10.0), (-10.0, -48.0, 7.0), (-30.0, -43.0, 9.0),
              (0.0, PLAINS_TO_Z + 10.0, 24.0)]
@@ -1196,10 +1309,13 @@ def dress_with_scans(builder):
                                       ("ph_rock_a", 16, (4.0, 8.0), None)):
         for x, z in scatter(rng, count, x_range, z_range, 7.5, camps):
             size = rng.uniform(*sizes)
-            collider_half = tuple(h * size for h in half) if half else None
+            if half:
+                x, z = clear_of_camps(x, z, 12.0 + max(half[0], half[2]) * size)
+            # (the model's own half: the transform's scale scales the box, see dress_plains)
             piece(builder, model.replace("ph_", "").replace("_", " ").title(), model, (x, 0.0, z), rng.uniform(0, 360),
-                  collider_half, (0.0, collider_half[1], 0.0) if half else None, scale=size)
-    for x, z, yaw in ((-8.0, -30.0, 60.0), (8.5, -84.0, 250.0)):
+                  half, (0.0, half[1], 0.0) if half else None, scale=size)
+    # (the first stood 1.6 m from the rider's lane, its box reaching into it: now back from the road)
+    for x, z, yaw in ((-12.5, -28.5, 60.0), (8.5, -84.0, 250.0)):
         piece(builder, "Statue of the Old Faith", "ph_statue", (x, 0.0, z), yaw, (0.7, 0.9, 0.7), (0.0, 0.9, 0.0), scale=1.5)
 
 
@@ -1245,12 +1361,7 @@ def add_plains(builder, rng):
     add_foliage(builder)
     dress_camps(builder, rng)
     dress_with_scans(builder)
-    # Camps of the faithful: fires and their guards
-    # (two fires at the edge of each camp, away from where its guards fight: one in the middle filled the screen
-    # with flame whenever the camera came close in a fight)
-    for cx_, _, cz_ in ((14.0, 0.0, -28.0), (-18.0, 0.0, -78.0), (16.0, 0.0, -96.0)):
-        for dx, dz in ((6.5, 3.0), (-5.5, -5.0)):
-            brazier(builder, (cx_ + dx, 0.0, cz_ + dz))
+    # Camps of the faithful: their guards (the fires come with the camp's layout, dress_camps)
     bonfire = builder.copy_named("Gate Bonfire")
     builder.get(bonfire)["tag"]["name"] = "Plains Bonfire"
     grave_shrine(builder, bonfire)
@@ -1442,6 +1553,9 @@ def main():
     add_plains(builder, rng)
     add_arena(builder)
     add_horse(builder)
+    # A rider of the church on the open road of the plains, between the knights (he charges past, cuts, wheels round;
+    # after the black horse: his mount is set up as it)
+    undead_horseman(builder, (-6.0, 0.0, -52.0), 160.0)
     add_court_npcs(builder)
     add_books(builder)
     stand_on_terrain(builder)

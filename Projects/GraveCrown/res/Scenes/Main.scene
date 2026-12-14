@@ -9493,8 +9493,8 @@
    },
    "transform": {
     "position": [
-     -5.2,
-     0.0029807200162033907,
+     -11.0,
+     1.343164528089649,
      -35.89235398707993
     ],
     "rotation": [
@@ -9587,8 +9587,8 @@
    },
    "transform": {
     "position": [
-     -5.2,
-     0.004416426493285708,
+     -11.0,
+     1.0602022887813782,
      -59.38751302467404
     ],
     "rotation": [
@@ -10986,9 +10986,9 @@
    },
    "transform": {
     "position": [
-     -25.703156516387935,
-     0.17425586403811658,
-     -69.97856917555995
+     -26.658158526099804,
+     0.3953256470882699,
+     -68.98410897709354
     ],
     "rotation": [
      0.0,
@@ -11174,9 +11174,9 @@
    },
    "transform": {
     "position": [
-     10.338326432941656,
-     1.1734928506910947,
-     -86.14885835435499
+     9.771370582617621,
+     1.8649477150899065,
+     -85.16237223462076
     ],
     "rotation": [
      0.0,
@@ -11577,15 +11577,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.9619310165501325,
-     1.2485015559864476,
-     1.0701441908455267
+     1.1,
+     0.7,
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     1.2485015559864476,
+     0.7,
      0.0
     ],
     "show_gizmos": false
@@ -11624,15 +11624,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.2119076021145019,
-     0.7712139286183193,
-     0.6610405102442737
+     1.1,
+     0.7,
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.7712139286183193,
+     0.7,
      0.0
     ],
     "show_gizmos": false
@@ -11671,15 +11671,15 @@
    },
    "box_collider": {
     "half_extents": [
-     2.3009058215682745,
-     1.4642127955434474,
-     1.2550395390372406
+     1.1,
+     0.7,
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     1.4642127955434474,
+     0.7,
      0.0
     ],
     "show_gizmos": false
@@ -11718,15 +11718,15 @@
    },
    "box_collider": {
     "half_extents": [
-     2.090185406976205,
-     1.330117986257585,
-     1.14010113107793
+     1.1,
+     0.7,
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     1.330117986257585,
+     0.7,
      0.0
     ],
     "show_gizmos": false
@@ -11765,15 +11765,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.335648668205597,
-     0.8499582434035617,
-     0.7285356372030529
+     1.1,
+     0.7,
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.8499582434035617,
+     0.7,
      0.0
     ],
     "show_gizmos": false
@@ -11812,15 +11812,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.5389227038212854,
-     0.9793144478862723,
-     0.8394123839025192
+     1.1,
+     0.7,
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.9793144478862723,
+     0.7,
      0.0
     ],
     "show_gizmos": false
@@ -11832,9 +11832,9 @@
    },
    "transform": {
     "position": [
-     14.391702102786908,
-     0.13701434241467964,
-     -18.567316184283897
+     14.59673776778212,
+     1.1448469413983875,
+     -13.629797123026595
     ],
     "rotation": [
      0.0,
@@ -11859,15 +11859,15 @@
    },
    "box_collider": {
     "half_extents": [
-     2.3825876214564494,
-     1.516192122745013,
-     1.299593248067154
+     1.1,
+     0.7,
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     1.516192122745013,
+     0.7,
      0.0
     ],
     "show_gizmos": false
@@ -11906,15 +11906,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.6298305995853661,
-     1.0371649270088692,
-     0.8889985088647451
+     1.1,
+     0.7,
+     0.6
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     1.0371649270088692,
+     0.7,
      0.0
     ],
     "show_gizmos": false
@@ -11926,9 +11926,9 @@
    },
    "transform": {
     "position": [
-     26.076645213568966,
-     0.20778891230787389,
-     -95.97961204297908
+     29.101587817076737,
+     0.604596826936836,
+     -95.97349171240438
     ],
     "rotation": [
      0.0,
@@ -11953,15 +11953,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.1016146340015995,
-     0.9013210641831269,
-     1.1016146340015995
+     1.1,
+     0.9,
+     1.1
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.9013210641831269,
+     0.9,
      0.0
     ],
     "show_gizmos": false
@@ -12000,15 +12000,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.0916746654513345,
-     0.893188362642001,
-     1.0916746654513345
+     1.1,
+     0.9,
+     1.1
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.893188362642001,
+     0.9,
      0.0
     ],
     "show_gizmos": false
@@ -12047,15 +12047,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.1082410198377852,
-     0.9067426525945514,
-     1.1082410198377852
+     1.1,
+     0.9,
+     1.1
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.9067426525945514,
+     0.9,
      0.0
     ],
     "show_gizmos": false
@@ -12094,15 +12094,15 @@
    },
    "box_collider": {
     "half_extents": [
-     0.9953448353230655,
-     0.8143730470825081,
-     0.9953448353230655
+     1.1,
+     0.9,
+     1.1
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.8143730470825081,
+     0.9,
      0.0
     ],
     "show_gizmos": false
@@ -12141,15 +12141,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.191329941078868,
-     0.9747244972463465,
-     1.191329941078868
+     1.1,
+     0.9,
+     1.1
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.9747244972463465,
+     0.9,
      0.0
     ],
     "show_gizmos": false
@@ -12188,15 +12188,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.3933469193968282,
-     1.140011115870132,
-     1.3933469193968282
+     1.1,
+     0.9,
+     1.1
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     1.140011115870132,
+     0.9,
      0.0
     ],
     "show_gizmos": false
@@ -12235,15 +12235,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.2501528782239777,
-     1.022852354910527,
-     1.2501528782239777
+     1.1,
+     0.9,
+     1.1
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     1.022852354910527,
+     0.9,
      0.0
     ],
     "show_gizmos": false
@@ -12282,15 +12282,15 @@
    },
    "box_collider": {
     "half_extents": [
-     1.3214510681858038,
-     1.0811872376065668,
-     1.3214510681858038
+     1.1,
+     0.9,
+     1.1
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     1.0811872376065668,
+     0.9,
      0.0
     ],
     "show_gizmos": false
@@ -12902,384 +12902,6 @@
    "model": {
     "is_visible": true,
     "model_name": "root_cluster_01"
-   }
-  },
-  {
-   "tag": {
-    "name": "Graves"
-   },
-   "transform": {
-    "position": [
-     9.792415368848939,
-     0.0,
-     -23.0
-    ],
-    "rotation": [
-     0.0,
-     330.9017430642377,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.9679325952844557,
-     0.0,
-     0.2512100535127885,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_graves"
-   }
-  },
-  {
-   "tag": {
-    "name": "Standard of the Gods"
-   },
-   "transform": {
-    "position": [
-     9.935468778170986,
-     0.0,
-     -29.931213594291723
-    ],
-    "rotation": [
-     0.0,
-     252.15028075678242,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.5888457294380297,
-     0.0,
-     0.808245449676393,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_banner"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     2.2,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     2.2,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Standard of the Gods"
-   },
-   "transform": {
-    "position": [
-     17.80760158761666,
-     0.0,
-     -25.601631773480335
-    ],
-    "rotation": [
-     0.0,
-     20.70954447874067,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.9837136613618147,
-     0.0,
-     0.17974268399613066,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_banner"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     2.2,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     2.2,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Graves"
-   },
-   "transform": {
-    "position": [
-     -15.741533143817422,
-     0.0,
-     -73.0
-    ],
-    "rotation": [
-     0.0,
-     153.11413468646015,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.23247675510695137,
-     0.0,
-     0.9726019526686869,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_graves"
-   }
-  },
-  {
-   "tag": {
-    "name": "Standard of the Gods"
-   },
-   "transform": {
-    "position": [
-     -13.957807923179267,
-     0.0,
-     -76.02245525610982
-    ],
-    "rotation": [
-     0.0,
-     337.8058952544586,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.9813025671402997,
-     0.0,
-     0.19247148288475785,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_banner"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     2.2,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     2.2,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Standard of the Gods"
-   },
-   "transform": {
-    "position": [
-     -20.98777236519165,
-     0.0,
-     -81.3649987063589
-    ],
-    "rotation": [
-     0.0,
-     288.5862929657003,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.8120137199602234,
-     0.0,
-     0.5836383457213551,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_banner"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     2.2,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     2.2,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Graves"
-   },
-   "transform": {
-    "position": [
-     11.004910314814216,
-     0.0,
-     -91.0
-    ],
-    "rotation": [
-     0.0,
-     308.2423090939736,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.899718992063337,
-     0.0,
-     0.43646962703094566,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_graves"
-   }
-  },
-  {
-   "tag": {
-    "name": "Standard of the Gods"
-   },
-   "transform": {
-    "position": [
-     20.11146192611636,
-     0.0,
-     -94.17082509581627
-    ],
-    "rotation": [
-     0.0,
-     310.59898885938463,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.9085044902880922,
-     0.0,
-     0.41787509033965387,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_banner"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     2.2,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     2.2,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Standard of the Gods"
-   },
-   "transform": {
-    "position": [
-     11.688481449258681,
-     0.0,
-     -94.71127668345238
-    ],
-    "rotation": [
-     0.0,
-     122.09463982246903,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.48408711684443706,
-     0.0,
-     0.8750198073788046,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_banner"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     2.2,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     2.2,
-     0.0
-    ],
-    "show_gizmos": false
    }
   },
   {
@@ -14095,19 +13717,19 @@
    },
    "transform": {
     "position": [
-     19.013434246803776,
+     15.257181374775895,
      0.0,
-     -25.738257960558926
+     -22.69146869190686
     ],
     "rotation": [
      0.0,
-     65.71813747758952,
+     13.323485190903881,
      0.0
     ],
     "rotation_quaternion": [
-     0.840007686081777,
+     0.9932483312447228,
      0.0,
-     0.542574499330312,
+     0.11600755354533392,
      0.0
     ],
     "scale": [
@@ -14142,19 +13764,19 @@
    },
    "transform": {
     "position": [
-     8.569937451834749,
+     15.467366877926938,
      0.0,
-     -27.125688429098016
+     -33.62210885130947
     ],
     "rotation": [
      0.0,
-     279.1468691906861,
+     165.37216275266732,
      0.0
     ],
     "rotation_quaternion": [
-     -0.7612377224507457,
+     0.1273055616109737,
      0.0,
-     0.6484729214994266,
+     0.9918635460500171,
      0.0
     ],
     "scale": [
@@ -14185,23 +13807,355 @@
   },
   {
    "tag": {
+    "name": "Standard of the Gods"
+   },
+   "transform": {
+    "position": [
+     9.128783155324797,
+     0.0,
+     -24.127733240545123
+    ],
+    "rotation": [
+     0.0,
+     80.22375507078787,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7647878563025793,
+     0.0,
+     0.6442821857323895,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_banner"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.3,
+     2.2,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Standard of the Gods"
+   },
+   "transform": {
+    "position": [
+     9.101026043917088,
+     0.0,
+     -31.92465453818762
+    ],
+    "rotation": [
+     0.0,
+     103.65075927403026,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6180602329218168,
+     0.0,
+     0.7861307451567008,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_banner"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.3,
+     2.2,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Brazier"
+   },
+   "transform": {
+    "position": [
+     11.0,
+     0.0,
+     -21.4
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "arena_brazier"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.4,
+     0.85,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 12.0
+   },
+   "tag": {
+    "name": "Arena Fire"
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.22,
+     0.05,
+     0.22
+    ],
+    "velocity": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "start_size": 0.38,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.4,
+    "max_particles": 120
+   },
+   "transform": {
+    "position": [
+     11.0,
+     1.6,
+     -21.4
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Brazier"
+   },
+   "transform": {
+    "position": [
+     17.6,
+     0.0,
+     -35.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "arena_brazier"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.4,
+     0.85,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 12.0
+   },
+   "tag": {
+    "name": "Arena Fire"
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.22,
+     0.05,
+     0.22
+    ],
+    "velocity": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "start_size": 0.38,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.4,
+    "max_particles": 120
+   },
+   "transform": {
+    "position": [
+     17.6,
+     1.6,
+     -35.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
     "name": "Weapon Rack"
    },
    "transform": {
     "position": [
-     12.81179546565157,
-     0.0,
-     -31.819446292927005
+     18.4,
+     1.5522183504991342e-08,
+     -24.6
     ],
     "rotation": [
      0.0,
-     46.734689214317825,
+     -5.479472962732709,
      0.0
     ],
     "rotation_quaternion": [
-     0.9179808287181914,
+     0.998856964886588,
      0.0,
-     0.3966247573032508,
+     -0.04779920185058908,
      0.0
     ],
     "scale": [
@@ -14227,7 +14181,40 @@
      0.9,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Dropped Shield"
+   },
+   "transform": {
+    "position": [
+     17.721670156706505,
+     0.0,
+     -25.794702773201045
+    ],
+    "rotation": [
+     0.0,
+     346.2431520105408,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.9928025117480321,
+     0.0,
+     0.1197629853786159,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_shield"
    }
   },
   {
@@ -14236,19 +14223,19 @@
    },
    "transform": {
     "position": [
-     14.67545882248518,
+     14.7,
      0.0,
-     -22.03814161698494
+     -20.3
     ],
     "rotation": [
      0.0,
-     266.7201113458539,
+     350.14427926069544,
      0.0
     ],
     "rotation_quaternion": [
-     -0.6865808050564501,
+     -0.996303643981119,
      0.0,
-     0.7270535043090273,
+     0.08590139108270364,
      0.0
     ],
     "scale": [
@@ -14260,21 +14247,6 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_a"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     0.45,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.45,
-     0.0
-    ],
-    "show_gizmos": false
    }
   },
   {
@@ -14283,19 +14255,19 @@
    },
    "transform": {
     "position": [
-     15.42545882248518,
+     13.9,
      0.0,
-     -21.83814161698494
+     -20.1
     ],
     "rotation": [
      0.0,
-     306.7201113458539,
+     390.14427926069544,
      0.0
     ],
     "rotation_quaternion": [
-     -0.8938418598339978,
+     -0.965599188401149,
      0.0,
-     0.44838234756566847,
+     -0.26003501179464733,
      0.0
     ],
     "scale": [
@@ -14307,21 +14279,6 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_b"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     0.45,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.45,
-     0.0
-    ],
-    "show_gizmos": false
    }
   },
   {
@@ -14330,19 +14287,19 @@
    },
    "transform": {
     "position": [
-     14.275458822485179,
-     0.0,
-     -21.138141616984942
+     15.6,
+     0.0019180765090769103,
+     -20.0
     ],
     "rotation": [
      0.0,
-     356.7201113458539,
+     87.63253213225164,
      0.0
     ],
     "rotation_quaternion": [
-     -0.9995904062702909,
+     0.7215637020526496,
      0.0,
-     0.028618520094421035,
+     0.6923480511130764,
      0.0
     ],
     "scale": [
@@ -14354,42 +14311,27 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_chest"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.45,
-     0.3,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.3,
-     0.0
-    ],
-    "show_gizmos": false
    }
   },
   {
    "tag": {
-    "name": "Bones"
+    "name": "Camp Supplies"
    },
    "transform": {
     "position": [
-     12.533563260618182,
+     14.75,
      0.0,
-     -30.020520878341745
+     -20.1
     ],
     "rotation": [
      0.0,
-     30.414554174855052,
+     0.0,
      0.0
     ],
     "rotation_quaternion": [
-     0.964983186267972,
+     1.0,
      0.0,
-     0.26231174243657607,
+     0.0,
      0.0
     ],
     "scale": [
@@ -14398,9 +14340,197 @@
      1.0
     ]
    },
+   "box_collider": {
+    "half_extents": [
+     1.3,
+     0.45,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Camp Table"
+   },
+   "transform": {
+    "position": [
+     18.4,
+     0.0,
+     -32.2
+    ],
+    "rotation": [
+     0.0,
+     -7.920791495936907,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9976120293325752,
+     0.0,
+     -0.06906691632714658,
+     0.0
+    ],
+    "scale": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
    "model": {
     "is_visible": true,
-    "model_name": "gc_bones"
+    "model_name": "ph_table"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     0.4,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.4,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Camp Stool"
+   },
+   "transform": {
+    "position": [
+     18.4,
+     0.0,
+     -31.250000000000004
+    ],
+    "rotation": [
+     0.0,
+     95.10072688859655,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6749418740776217,
+     0.0,
+     0.7378709010501687,
+     0.0
+    ],
+    "scale": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_stool"
+   }
+  },
+  {
+   "tag": {
+    "name": "Jug"
+   },
+   "transform": {
+    "position": [
+     18.153852038728587,
+     0.8,
+     -32.2
+    ],
+    "rotation": [
+     0.0,
+     143.82402130401329,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.3104771705440458,
+     0.0,
+     0.9505808364210608,
+     0.0
+    ],
+    "scale": [
+     1.2,
+     1.2,
+     1.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_jug"
+   }
+  },
+  {
+   "tag": {
+    "name": "Urn"
+   },
+   "transform": {
+    "position": [
+     14.583333216923538,
+     1.1547403535167062e-05,
+     -35.991002341211896
+    ],
+    "rotation": [
+     0.0,
+     109.52804168076183,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.5769453325437192,
+     0.0,
+     0.8167827638093359,
+     0.0
+    ],
+    "scale": [
+     1.3,
+     1.3,
+     1.3
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_urn"
+   }
+  },
+  {
+   "tag": {
+    "name": "Urn"
+   },
+   "transform": {
+    "position": [
+     16.406876173363678,
+     0.0,
+     -35.56576668632734
+    ],
+    "rotation": [
+     0.0,
+     190.50823738551958,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.09157320161473288,
+     0.0,
+     0.9957983474308578,
+     0.0
+    ],
+    "scale": [
+     2.0,
+     2.0,
+     2.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_vase"
    }
   },
   {
@@ -14409,9 +14539,9 @@
    },
    "transform": {
     "position": [
-     7.0,
+     19.8,
      0.0,
-     -26.0
+     -31.4
     ],
     "rotation": [
      0.0,
@@ -14452,23 +14582,119 @@
   },
   {
    "tag": {
+    "name": "Bones"
+   },
+   "transform": {
+    "position": [
+     12.968013119935378,
+     0.0,
+     -28.14181861286522
+    ],
+    "rotation": [
+     0.0,
+     140.225929581762,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.34016677471350215,
+     0.0,
+     0.9403651234393019,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_bones"
+   }
+  },
+  {
+   "tag": {
+    "name": "Graves"
+   },
+   "transform": {
+    "position": [
+     21.6,
+     0.3620262995348195,
+     -20.6
+    ],
+    "rotation": [
+     0.0,
+     53.806733655211076,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8917709419944212,
+     0.0,
+     0.45248711253955365,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_graves"
+   }
+  },
+  {
+   "tag": {
+    "name": "Grave Spade"
+   },
+   "transform": {
+    "position": [
+     20.0,
+     -0.24956717114786559,
+     -22.6
+    ],
+    "rotation": [
+     0.0,
+     15.763704008970908,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9905529480489303,
+     0.0,
+     0.1371308029276176,
+     0.0
+    ],
+    "scale": [
+     1.2,
+     1.2,
+     1.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_spade"
+   }
+  },
+  {
+   "tag": {
     "name": "Camp Tent"
    },
    "transform": {
     "position": [
-     -14.499802685704697,
+     -18.998826274059663,
      0.0,
-     -73.75752209658083
+     -83.6351654135271
     ],
     "rotation": [
      0.0,
-     39.52386108895462,
+     190.05121533144563,
      0.0
     ],
     "rotation_quaternion": [
-     0.9411056313728778,
+     -0.08760097137427875,
      0.0,
-     0.3381126892002975,
+     0.9961556453759035,
      0.0
     ],
     "scale": [
@@ -14503,19 +14729,19 @@
    },
    "transform": {
     "position": [
-     -23.09111699867358,
+     -19.123600725400845,
      0.0,
-     -80.08099200042116
+     -72.74031127408618
     ],
     "rotation": [
      0.0,
-     247.76773072513515,
+     347.9414448846402,
      0.0
     ],
     "rotation_quaternion": [
-     -0.5575113532948199,
+     -0.9944683525542316,
      0.0,
-     0.8301693146264674,
+     0.10503664012178056,
      0.0
     ],
     "scale": [
@@ -14542,6 +14768,338 @@
      0.0
     ],
     "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Standard of the Gods"
+   },
+   "transform": {
+    "position": [
+     -12.90633432528628,
+     0.0,
+     -81.69179228300577
+    ],
+    "rotation": [
+     0.0,
+     -89.04970861885931,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7129463349540162,
+     0.0,
+     -0.7012185989230718,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_banner"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.3,
+     2.2,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Standard of the Gods"
+   },
+   "transform": {
+    "position": [
+     -12.998688684623362,
+     0.0,
+     -74.30048127803111
+    ],
+    "rotation": [
+     0.0,
+     -77.81289577004917,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.778172474630362,
+     0.0,
+     -0.6280506346845441,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_banner"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.3,
+     2.2,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Brazier"
+   },
+   "transform": {
+    "position": [
+     -15.0,
+     0.0,
+     -84.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "arena_brazier"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.4,
+     0.85,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 12.0
+   },
+   "tag": {
+    "name": "Arena Fire"
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.22,
+     0.05,
+     0.22
+    ],
+    "velocity": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "start_size": 0.38,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.4,
+    "max_particles": 120
+   },
+   "transform": {
+    "position": [
+     -15.0,
+     1.6,
+     -84.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Brazier"
+   },
+   "transform": {
+    "position": [
+     -21.6,
+     0.0,
+     -71.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "arena_brazier"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.4,
+     0.85,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 12.0
+   },
+   "tag": {
+    "name": "Arena Fire"
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.22,
+     0.05,
+     0.22
+    ],
+    "velocity": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "start_size": 0.38,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.4,
+    "max_particles": 120
+   },
+   "transform": {
+    "position": [
+     -21.6,
+     1.6,
+     -71.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
    }
   },
   {
@@ -14550,19 +15108,19 @@
    },
    "transform": {
     "position": [
-     -17.064374581678234,
+     -22.4,
      0.0,
-     -81.88903652291802
+     -81.4
     ],
     "rotation": [
      0.0,
-     101.49598163038662,
+     -7.501431579367864,
      0.0
     ],
     "rotation_quaternion": [
-     0.6327324837152849,
+     0.9978581060868488,
      0.0,
-     0.774370456597801,
+     -0.06541559536354588,
      0.0
     ],
     "scale": [
@@ -14588,7 +15146,40 @@
      0.9,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Dropped Shield"
+   },
+   "transform": {
+    "position": [
+     -21.846762720831872,
+     0.0,
+     -80.2442829905734
+    ],
+    "rotation": [
+     0.0,
+     37.76992958473094,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9461703266778767,
+     0.0,
+     0.3236691411214237,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_shield"
    }
   },
   {
@@ -14597,19 +15188,19 @@
    },
    "transform": {
     "position": [
-     -18.22097641942754,
+     -18.7,
      0.0,
-     -72.004070595641
+     -85.7
     ],
     "rotation": [
      0.0,
-     105.50105732892077,
+     300.8956319279896,
      0.0
     ],
     "rotation_quaternion": [
-     0.6052866433580153,
+     -0.8699068438824202,
      0.0,
-     0.7960075875093069,
+     0.49321606114007127,
      0.0
     ],
     "scale": [
@@ -14621,21 +15212,6 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_a"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     0.45,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.45,
-     0.0
-    ],
-    "show_gizmos": false
    }
   },
   {
@@ -14644,19 +15220,19 @@
    },
    "transform": {
     "position": [
-     -17.47097641942754,
+     -17.9,
      0.0,
-     -71.804070595641
+     -85.9
     ],
     "rotation": [
      0.0,
-     145.50105732892075,
+     340.8956319279896,
      0.0
     ],
     "rotation_quaternion": [
-     0.29653276305554593,
+     -0.9861348698891185,
      0.0,
-     0.9550226805865102,
+     0.16594582968177085,
      0.0
     ],
     "scale": [
@@ -14668,21 +15244,6 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_b"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     0.45,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.45,
-     0.0
-    ],
-    "show_gizmos": false
    }
   },
   {
@@ -14691,19 +15252,19 @@
    },
    "transform": {
     "position": [
-     -18.62097641942754,
-     0.0,
-     -71.10407059564099
+     -19.6,
+     0.0003690435102299501,
+     -86.0
     ],
     "rotation": [
      0.0,
-     195.50105732892075,
+     -84.04604895858294,
      0.0
     ],
     "rotation_quaternion": [
-     -0.13486007292367896,
+     0.7428758733580086,
      0.0,
-     0.990864653083871,
+     -0.6694291872801602,
      0.0
     ],
     "scale": [
@@ -14715,21 +15276,226 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Camp Supplies"
+   },
+   "transform": {
+    "position": [
+     -18.75,
+     0.0,
+     -85.9
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
    },
    "box_collider": {
     "half_extents": [
+     1.3,
      0.45,
-     0.3,
-     0.3
+     0.5
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.3,
+     0.45,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Camp Table"
+   },
+   "transform": {
+    "position": [
+     -22.4,
+     0.0,
+     -73.8
+    ],
+    "rotation": [
+     0.0,
+     -6.943194300445569,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9981649389591957,
+     0.0,
+     -0.060553733432259706,
+     0.0
+    ],
+    "scale": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_table"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     0.4,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.4,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Camp Stool"
+   },
+   "transform": {
+    "position": [
+     -22.4,
+     0.0,
+     -74.75
+    ],
+    "rotation": [
+     0.0,
+     265.24379827521017,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.6771572654147621,
+     0.0,
+     0.7358383232042223,
+     0.0
+    ],
+    "scale": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_stool"
+   }
+  },
+  {
+   "tag": {
+    "name": "Jug"
+   },
+   "transform": {
+    "position": [
+     -22.548683881122386,
+     0.8,
+     -73.8
+    ],
+    "rotation": [
+     0.0,
+     26.80199999070244,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9727718333160885,
+     0.0,
+     0.23176488152189065,
+     0.0
+    ],
+    "scale": [
+     1.2,
+     1.2,
+     1.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_jug"
+   }
+  },
+  {
+   "tag": {
+    "name": "Urn"
+   },
+   "transform": {
+    "position": [
+     -18.49377671112184,
+     0.0,
+     -70.29173401521575
+    ],
+    "rotation": [
+     0.0,
+     73.87830974955115,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7992741557245377,
+     0.0,
+     0.6009665747700343,
+     0.0
+    ],
+    "scale": [
+     1.3,
+     1.3,
+     1.3
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_urn"
+   }
+  },
+  {
+   "tag": {
+    "name": "Urn"
+   },
+   "transform": {
+    "position": [
+     -20.204068563431704,
+     0.0,
+     -70.59029403764112
+    ],
+    "rotation": [
+     0.0,
+     177.82156038575803,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.0190093268750008,
+     0.0,
+     0.9998193064207949,
+     0.0
+    ],
+    "scale": [
+     2.0,
+     2.0,
+     2.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_vase"
    }
   },
   {
@@ -14738,19 +15504,19 @@
    },
    "transform": {
     "position": [
-     -18.243282339631676,
+     -17.63487904553503,
      0.0,
-     -80.05480236102477
+     -77.05802032814125
     ],
     "rotation": [
      0.0,
-     160.4968589641465,
+     246.13076257284652,
      0.0
     ],
     "rotation_quaternion": [
-     0.1693765185755256,
+     -0.5455957028886933,
      0.0,
-     0.9855514166978985,
+     0.8380485242451016,
      0.0
     ],
     "scale": [
@@ -14766,23 +15532,87 @@
   },
   {
    "tag": {
+    "name": "Graves"
+   },
+   "transform": {
+    "position": [
+     -25.6,
+     0.366774207990575,
+     -85.4
+    ],
+    "rotation": [
+     0.0,
+     231.39467113751505,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.4336171812457425,
+     0.0,
+     0.9010971868386323,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_graves"
+   }
+  },
+  {
+   "tag": {
+    "name": "Grave Spade"
+   },
+   "transform": {
+    "position": [
+     -24.0,
+     -0.24979446265915653,
+     -83.4
+    ],
+    "rotation": [
+     0.0,
+     91.41850139612232,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6982997240584479,
+     0.0,
+     0.7158054871121732,
+     0.0
+    ],
+    "scale": [
+     1.2,
+     1.2,
+     1.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_spade"
+   }
+  },
+  {
+   "tag": {
     "name": "Camp Tent"
    },
    "transform": {
     "position": [
-     21.292340498388903,
+     17.054069645585624,
      0.0,
-     -94.50295890199611
+     -90.71734971722447
     ],
     "rotation": [
      0.0,
-     74.20541598015664,
+     11.284270860590965,
      0.0
     ],
     "rotation_quaternion": [
-     0.7975554183083964,
+     0.9951553682121055,
      0.0,
-     0.6032456835543201,
+     0.09831476551682779,
      0.0
     ],
     "scale": [
@@ -14817,19 +15647,19 @@
    },
    "transform": {
     "position": [
-     11.130656015577458,
+     17.159342981278414,
      0.0,
-     -98.55724249170234
+     -101.69251847200503
     ],
     "rotation": [
      0.0,
-     242.2928079982432,
+     168.48852798308593,
      0.0
     ],
     "rotation_quaternion": [
-     -0.5172266522959174,
+     0.10028766963046644,
      0.0,
-     0.855848462144297,
+     0.9949584832142949,
      0.0
     ],
     "scale": [
@@ -14856,6 +15686,338 @@
      0.0
     ],
     "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Standard of the Gods"
+   },
+   "transform": {
+    "position": [
+     11.131801695780908,
+     0.0,
+     -92.26936817026322
+    ],
+    "rotation": [
+     0.0,
+     96.88006314620944,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6634035770140707,
+     0.0,
+     0.748261781734799,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_banner"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.3,
+     2.2,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Standard of the Gods"
+   },
+   "transform": {
+    "position": [
+     10.942344448228866,
+     0.0,
+     -99.74728770295617
+    ],
+    "rotation": [
+     0.0,
+     81.63425913717477,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7567996703836686,
+     0.0,
+     0.6536468916067533,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_banner"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.3,
+     2.2,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Brazier"
+   },
+   "transform": {
+    "position": [
+     13.0,
+     0.0,
+     -89.4
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "arena_brazier"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.4,
+     0.85,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 12.0
+   },
+   "tag": {
+    "name": "Arena Fire"
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.22,
+     0.05,
+     0.22
+    ],
+    "velocity": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "start_size": 0.38,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.4,
+    "max_particles": 120
+   },
+   "transform": {
+    "position": [
+     13.0,
+     1.6,
+     -89.4
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Brazier"
+   },
+   "transform": {
+    "position": [
+     19.6,
+     0.0,
+     -103.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "arena_brazier"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.4,
+     0.85,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 12.0
+   },
+   "tag": {
+    "name": "Arena Fire"
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.22,
+     0.05,
+     0.22
+    ],
+    "velocity": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "start_size": 0.38,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.4,
+    "max_particles": 120
+   },
+   "transform": {
+    "position": [
+     19.6,
+     1.6,
+     -103.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
    }
   },
   {
@@ -14864,19 +16026,19 @@
    },
    "transform": {
     "position": [
-     17.916676474630414,
+     20.4,
      0.0,
-     -99.51089038444641
+     -92.6
     ],
     "rotation": [
      0.0,
-     196.94641468280705,
+     7.650011788112431,
      0.0
     ],
     "rotation_quaternion": [
-     -0.14734691128111843,
+     0.9977724490026237,
      0.0,
-     0.9890848738788367,
+     0.06670936974148892,
      0.0
     ],
     "scale": [
@@ -14902,7 +16064,40 @@
      0.9,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Dropped Shield"
+   },
+   "transform": {
+    "position": [
+     19.525498263618513,
+     0.0,
+     -93.89299821767334
+    ],
+    "rotation": [
+     0.0,
+     165.22949626689498,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.1285403326982698,
+     0.0,
+     0.9917042819660598,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_shield"
    }
   },
   {
@@ -14911,19 +16106,19 @@
    },
    "transform": {
     "position": [
-     15.767337049386253,
+     16.7,
      0.0,
-     -90.00451270108829
+     -88.3
     ],
     "rotation": [
      0.0,
-     347.64003722116263,
+     295.16316937195256,
      0.0
     ],
     "rotation_quaternion": [
-     -0.9941886372584886,
+     -0.844155662949325,
      0.0,
-     0.10765200205341875,
+     0.5360981409318498,
      0.0
     ],
     "scale": [
@@ -14935,21 +16130,6 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_a"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     0.45,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.45,
-     0.0
-    ],
-    "show_gizmos": false
    }
   },
   {
@@ -14958,19 +16138,19 @@
    },
    "transform": {
     "position": [
-     16.517337049386253,
+     15.9,
      0.0,
-     -89.80451270108829
+     -88.1
     ],
     "rotation": [
      0.0,
-     387.64003722116263,
+     335.16316937195256,
      0.0
     ],
     "rotation_quaternion": [
-     -0.9710508792726055,
+     -0.9766032102662531,
      0.0,
-     -0.23887274826547256,
+     0.21504922621960015,
      0.0
     ],
     "scale": [
@@ -14982,21 +16162,6 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_b"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     0.45,
-     0.3
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.45,
-     0.0
-    ],
-    "show_gizmos": false
    }
   },
   {
@@ -15005,19 +16170,19 @@
    },
    "transform": {
     "position": [
-     15.367337049386252,
-     0.0,
-     -89.10451270108828
+     17.6,
+     0.0036088150718264923,
+     -88.0
     ],
     "rotation": [
      0.0,
-     437.64003722116263,
+     91.62944735442147,
      0.0
     ],
     "rotation_quaternion": [
-     -0.7791189878443706,
+     0.6969808505542935,
      0.0,
-     -0.6268760665238094,
+     0.7170897391265709,
      0.0
     ],
     "scale": [
@@ -15029,21 +16194,226 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Camp Supplies"
+   },
+   "transform": {
+    "position": [
+     16.75,
+     0.0,
+     -88.1
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
    },
    "box_collider": {
     "half_extents": [
+     1.3,
      0.45,
-     0.3,
-     0.3
+     0.5
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.3,
+     0.45,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Camp Table"
+   },
+   "transform": {
+    "position": [
+     20.4,
+     0.0,
+     -100.2
+    ],
+    "rotation": [
+     0.0,
+     5.123472169836544,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9990006418421736,
+     0.0,
+     0.04469583424576754,
+     0.0
+    ],
+    "scale": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_table"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     0.4,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.4,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Camp Stool"
+   },
+   "transform": {
+    "position": [
+     20.4,
+     0.0,
+     -99.25
+    ],
+    "rotation": [
+     0.0,
+     183.1479673135611,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.027467742047606138,
+     0.0,
+     0.999622690392133,
+     0.0
+    ],
+    "scale": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_stool"
+   }
+  },
+  {
+   "tag": {
+    "name": "Jug"
+   },
+   "transform": {
+    "position": [
+     20.632117295768904,
+     0.8,
+     -100.2
+    ],
+    "rotation": [
+     0.0,
+     253.20133396586678,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.5962342205621758,
+     0.0,
+     0.8028105344541854,
+     0.0
+    ],
+    "scale": [
+     1.2,
+     1.2,
+     1.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_jug"
+   }
+  },
+  {
+   "tag": {
+    "name": "Urn"
+   },
+   "transform": {
+    "position": [
+     16.50744655877981,
+     0.0,
+     -103.64091772175983
+    ],
+    "rotation": [
+     0.0,
+     175.0106363137736,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.043526656173209034,
+     0.0,
+     0.9990522660013235,
+     0.0
+    ],
+    "scale": [
+     1.3,
+     1.3,
+     1.3
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_urn"
+   }
+  },
+  {
+   "tag": {
+    "name": "Urn"
+   },
+   "transform": {
+    "position": [
+     18.490066238763735,
+     0.005633001794982778,
+     -103.7985638113321
+    ],
+    "rotation": [
+     0.0,
+     177.01059941479355,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.026084482549086654,
+     0.0,
+     0.999659741997319,
+     0.0
+    ],
+    "scale": [
+     2.0,
+     2.0,
+     2.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_vase"
    }
   },
   {
@@ -15052,19 +16422,19 @@
    },
    "transform": {
     "position": [
-     14.857287506067717,
+     15.49847939900429,
      0.0,
-     -96.86049649791607
+     -97.29609791744973
     ],
     "rotation": [
      0.0,
-     0.3848093801722019,
+     50.65459929276428,
      0.0
     ],
     "rotation_quaternion": [
-     0.9999943616031481,
+     0.9038788243933884,
      0.0,
-     0.0033580890268546533,
+     0.42778858191076824,
      0.0
     ],
     "scale": [
@@ -15076,6 +16446,70 @@
    "model": {
     "is_visible": true,
     "model_name": "gc_bones"
+   }
+  },
+  {
+   "tag": {
+    "name": "Graves"
+   },
+   "transform": {
+    "position": [
+     23.6,
+     0.5311862923492189,
+     -88.6
+    ],
+    "rotation": [
+     0.0,
+     302.48317211327526,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.8766561125655596,
+     0.0,
+     0.48111751194634433,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_graves"
+   }
+  },
+  {
+   "tag": {
+    "name": "Grave Spade"
+   },
+   "transform": {
+    "position": [
+     22.0,
+     -0.24947094127384212,
+     -90.6
+    ],
+    "rotation": [
+     0.0,
+     302.07988607416627,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.8749574735507801,
+     0.0,
+     0.4841997722816853,
+     0.0
+    ],
+    "scale": [
+     1.2,
+     1.2,
+     1.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ph_spade"
    }
   },
   {
@@ -15084,8 +16518,8 @@
    },
    "transform": {
     "position": [
-     -6.3,
-     0.1184865298285314,
+     -11.0,
+     1.0427498969434283,
      -25.0
     ],
     "rotation": [
@@ -15131,8 +16565,8 @@
    },
    "transform": {
     "position": [
-     -5.6499999999999995,
-     2.0314399088627364,
+     -10.35,
+     2.949716938574181,
      -25.0
     ],
     "rotation": [
@@ -15565,730 +16999,13 @@
   },
   {
    "tag": {
-    "name": "Camp Table"
-   },
-   "transform": {
-    "position": [
-     10.800267917914946,
-     0.0,
-     -27.95859223652935
-    ],
-    "rotation": [
-     0.0,
-     92.0470671746013,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.6943628512602926,
-     0.0,
-     0.7196250626469847,
-     0.0
-    ],
-    "scale": [
-     1.1,
-     1.1,
-     1.1
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_table"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.6,
-     0.4,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.4,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Camp Stool"
-   },
-   "transform": {
-    "position": [
-     9.900343269828523,
-     0.0,
-     -27.946946303053227
-    ],
-    "rotation": [
-     0.0,
-     122.0470671746013,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.4844503393018973,
-     0.0,
-     0.8748187633734639,
-     0.0
-    ],
-    "scale": [
-     1.1,
-     1.1,
-     1.1
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_stool"
-   }
-  },
-  {
-   "tag": {
-    "name": "Jug"
-   },
-   "transform": {
-    "position": [
-     10.800267917914946,
-     0.8,
-     -27.95859223652935
-    ],
-    "rotation": [
-     0.0,
-     34.413120334245356,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.9552444983194139,
-     0.0,
-     0.2958174241495777,
-     0.0
-    ],
-    "scale": [
-     1.2,
-     1.2,
-     1.2
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_jug"
-   }
-  },
-  {
-   "tag": {
-    "name": "Urn"
-   },
-   "transform": {
-    "position": [
-     15.447203611037839,
-     0.0,
-     -32.366417491284935
-    ],
-    "rotation": [
-     0.0,
-     204.87295181513673,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.2153570572911886,
-     0.0,
-     0.9765353746152158,
-     0.0
-    ],
-    "scale": [
-     1.3,
-     1.3,
-     1.3
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_urn"
-   }
-  },
-  {
-   "tag": {
-    "name": "Urn"
-   },
-   "transform": {
-    "position": [
-     17.514697538598774,
-     0.0,
-     -30.967642365947707
-    ],
-    "rotation": [
-     0.0,
-     247.70227669942534,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.5570370745347097,
-     0.0,
-     0.8304876263941638,
-     0.0
-    ],
-    "scale": [
-     2.0,
-     2.0,
-     2.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_vase"
-   }
-  },
-  {
-   "tag": {
-    "name": "Grave Spade"
-   },
-   "transform": {
-    "position": [
-     9.105374199013104,
-     -0.25,
-     -22.2
-    ],
-    "rotation": [
-     0.0,
-     285.2849019359452,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.7948644127730339,
-     0.0,
-     0.6067870839981517,
-     0.0
-    ],
-    "scale": [
-     1.2,
-     1.2,
-     1.2
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_spade"
-   }
-  },
-  {
-   "tag": {
-    "name": "Dropped Shield"
-   },
-   "transform": {
-    "position": [
-     16.56165545708932,
-     0.0,
-     -32.5
-    ],
-    "rotation": [
-     0.0,
-     61.924212859988714,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.8575077426876819,
-     0.0,
-     0.5144710596629087,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_shield"
-   }
-  },
-  {
-   "tag": {
-    "name": "Camp Table"
-   },
-   "transform": {
-    "position": [
-     -21.19833491649594,
-     0.0,
-     -77.89678293783052
-    ],
-    "rotation": [
-     0.0,
-     270.0810695848369,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.7076068579043402,
-     0.0,
-     0.7066063505564798,
-     0.0
-    ],
-    "scale": [
-     1.1,
-     1.1,
-     1.1
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_table"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.6,
-     0.4,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.4,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Camp Stool"
-   },
-   "transform": {
-    "position": [
-     -22.097866611760423,
-     0.0,
-     -77.86775313909536
-    ],
-    "rotation": [
-     0.0,
-     300.0810695848369,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.8663789198234662,
-     0.0,
-     0.49938719175157464,
-     0.0
-    ],
-    "scale": [
-     1.1,
-     1.1,
-     1.1
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_stool"
-   }
-  },
-  {
-   "tag": {
-    "name": "Jug"
-   },
-   "transform": {
-    "position": [
-     -21.19833491649594,
-     0.8,
-     -77.89678293783052
-    ],
-    "rotation": [
-     0.0,
-     317.3852294709492,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.9316443977858924,
-     0.0,
-     0.3633713198288522,
-     0.0
-    ],
-    "scale": [
-     1.2,
-     1.2,
-     1.2
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_jug"
-   }
-  },
-  {
-   "tag": {
-    "name": "Urn"
-   },
-   "transform": {
-    "position": [
-     -16.43607595972309,
-     0.0,
-     -82.3259844655574
-    ],
-    "rotation": [
-     0.0,
-     56.44555588736806,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.8811155198161567,
-     0.0,
-     0.4729010898053674,
-     0.0
-    ],
-    "scale": [
-     1.3,
-     1.3,
-     1.3
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_urn"
-   }
-  },
-  {
-   "tag": {
-    "name": "Urn"
-   },
-   "transform": {
-    "position": [
-     -14.549344821475199,
-     0.0,
-     -81.04187094383045
-    ],
-    "rotation": [
-     0.0,
-     125.88458572975729,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.45488767283568976,
-     0.0,
-     0.8905488224135331,
-     0.0
-    ],
-    "scale": [
-     2.0,
-     2.0,
-     2.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_vase"
-   }
-  },
-  {
-   "tag": {
-    "name": "Grave Spade"
-   },
-   "transform": {
-    "position": [
-     -17.67362588602441,
-     -0.25,
-     -72.2
-    ],
-    "rotation": [
-     0.0,
-     336.1283477090435,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.9783798576028432,
-     0.0,
-     0.20681599125077396,
-     0.0
-    ],
-    "scale": [
-     1.2,
-     1.2,
-     1.2
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_spade"
-   }
-  },
-  {
-   "tag": {
-    "name": "Dropped Shield"
-   },
-   "transform": {
-    "position": [
-     -19.67597631333626,
-     0.0,
-     -82.5
-    ],
-    "rotation": [
-     0.0,
-     0.24493197581504145,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.9999977156872984,
-     0.0,
-     0.0021374330831704634,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_shield"
-   }
-  },
-  {
-   "tag": {
-    "name": "Camp Table"
-   },
-   "transform": {
-    "position": [
-     13.594233270711204,
-     0.0,
-     -93.88995581936133
-    ],
-    "rotation": [
-     0.0,
-     123.70735210501067,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.4717249315361805,
-     0.0,
-     0.881745762091991,
-     0.0
-    ],
-    "scale": [
-     1.1,
-     1.1,
-     1.1
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_table"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.6,
-     0.4,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.4,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Camp Stool"
-   },
-   "transform": {
-    "position": [
-     12.91761137809873,
-     0.0,
-     -93.29650589355671
-    ],
-    "rotation": [
-     0.0,
-     153.70735210501067,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.22743869810739584,
-     0.0,
-     0.9737924001568368,
-     0.0
-    ],
-    "scale": [
-     1.1,
-     1.1,
-     1.1
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_stool"
-   }
-  },
-  {
-   "tag": {
-    "name": "Jug"
-   },
-   "transform": {
-    "position": [
-     13.594233270711204,
-     0.8,
-     -93.88995581936133
-    ],
-    "rotation": [
-     0.0,
-     135.84669121485598,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.37584671067982234,
-     0.0,
-     0.9266818494343989,
-     0.0
-    ],
-    "scale": [
-     1.2,
-     1.2,
-     1.2
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_jug"
-   }
-  },
-  {
-   "tag": {
-    "name": "Urn"
-   },
-   "transform": {
-    "position": [
-     13.706788715516822,
-     0.0,
-     -99.98762861920703
-    ],
-    "rotation": [
-     0.0,
-     132.5024409020767,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.4027271928191724,
-     0.0,
-     0.9153200577743226,
-     0.0
-    ],
-    "scale": [
-     1.3,
-     1.3,
-     1.3
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_urn"
-   }
-  },
-  {
-   "tag": {
-    "name": "Urn"
-   },
-   "transform": {
-    "position": [
-     18.46827918962025,
-     0.0,
-     -99.88170038025703
-    ],
-    "rotation": [
-     0.0,
-     347.4336356631184,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.9939931225679284,
-     0.0,
-     0.10944255245405828,
-     0.0
-    ],
-    "scale": [
-     2.0,
-     2.0,
-     2.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_vase"
-   }
-  },
-  {
-   "tag": {
-    "name": "Grave Spade"
-   },
-   "transform": {
-    "position": [
-     19.703336166813724,
-     -0.25,
-     -90.2
-    ],
-    "rotation": [
-     0.0,
-     40.08744828485435,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.9394313412711195,
-     0.0,
-     0.34273715152802653,
-     0.0
-    ],
-    "scale": [
-     1.2,
-     1.2,
-     1.2
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_spade"
-   }
-  },
-  {
-   "tag": {
-    "name": "Dropped Shield"
-   },
-   "transform": {
-    "position": [
-     16.261755440514136,
-     0.0,
-     -100.5
-    ],
-    "rotation": [
-     0.0,
-     181.7918177073262,
-     0.0
-    ],
-    "rotation_quaternion": [
-     -0.015635922107010432,
-     0.0,
-     0.9998777514975836,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ph_shield"
-   }
-  },
-  {
-   "tag": {
     "name": "Rocks Moss"
    },
    "transform": {
     "position": [
-     -24.681499986914268,
-     0.5293499667628789,
-     -66.8490665970655
+     -26.102859962944446,
+     0.9101675292672062,
+     -64.47692105110272
     ],
     "rotation": [
      0.0,
@@ -16313,15 +17030,15 @@
    },
    "box_collider": {
     "half_extents": [
-     3.7648344056382954,
-     0.6454001838237078,
-     1.5059337622553182
+     3.5,
+     0.6,
+     1.4
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.6454001838237078,
+     0.6,
      0.0
     ],
     "show_gizmos": false
@@ -16360,15 +17077,15 @@
    },
    "box_collider": {
     "half_extents": [
-     3.0915277198058826,
-     0.5299761805381513,
-     1.236611087922353
+     3.5,
+     0.6,
+     1.4
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.5299761805381513,
+     0.6,
      0.0
     ],
     "show_gizmos": false
@@ -16407,15 +17124,15 @@
    },
    "box_collider": {
     "half_extents": [
-     3.769154987199083,
-     0.6461408549484141,
-     1.507661994879633
+     3.5,
+     0.6,
+     1.4
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.6461408549484141,
+     0.6,
      0.0
     ],
     "show_gizmos": false
@@ -16454,15 +17171,15 @@
    },
    "box_collider": {
     "half_extents": [
-     3.213905722010338,
-     0.5509552666303437,
-     1.2855622888041351
+     3.5,
+     0.6,
+     1.4
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.5509552666303437,
+     0.6,
      0.0
     ],
     "show_gizmos": false
@@ -16474,9 +17191,9 @@
    },
    "transform": {
     "position": [
-     24.545510125416072,
-     3.466105373261097,
-     -108.32854201126146
+     24.60895828997342,
+     3.5130367312775777,
+     -108.420078192344
     ],
     "rotation": [
      0.0,
@@ -16501,15 +17218,15 @@
    },
    "box_collider": {
     "half_extents": [
-     3.1119987143475143,
-     0.5334854938881453,
-     1.2447994857390057
+     3.5,
+     0.6,
+     1.4
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.5334854938881453,
+     0.6,
      0.0
     ],
     "show_gizmos": false
@@ -16548,15 +17265,15 @@
    },
    "box_collider": {
     "half_extents": [
-     2.628113279822014,
-     0.45053370511234525,
-     1.0512453119288057
+     3.5,
+     0.6,
+     1.4
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.45053370511234525,
+     0.6,
      0.0
     ],
     "show_gizmos": false
@@ -16595,15 +17312,15 @@
    },
    "box_collider": {
     "half_extents": [
-     0.764351143880119,
-     0.6369592865667659,
-     1.0191348585068256
+     0.6,
+     0.5,
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.6369592865667659,
+     0.5,
      0.0
     ],
     "show_gizmos": false
@@ -16642,15 +17359,15 @@
    },
    "box_collider": {
     "half_extents": [
-     0.9843703888919157,
-     0.8203086574099299,
-     1.312493851855888
+     0.6,
+     0.5,
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.8203086574099299,
+     0.5,
      0.0
     ],
     "show_gizmos": false
@@ -16689,15 +17406,15 @@
    },
    "box_collider": {
     "half_extents": [
-     0.620606223120103,
-     0.5171718526000859,
-     0.8274749641601375
+     0.6,
+     0.5,
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.5171718526000859,
+     0.5,
      0.0
     ],
     "show_gizmos": false
@@ -16736,15 +17453,15 @@
    },
    "box_collider": {
     "half_extents": [
-     0.7002268069222768,
-     0.5835223391018973,
-     0.9336357425630357
+     0.6,
+     0.5,
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.5835223391018973,
+     0.5,
      0.0
     ],
     "show_gizmos": false
@@ -16756,9 +17473,9 @@
    },
    "transform": {
     "position": [
-     -13.637089418065706,
-     0.28241449652138056,
-     -88.80747378441967
+     -13.121234234127186,
+     0.5010644194540448,
+     -90.08531142795461
     ],
     "rotation": [
      0.0,
@@ -16783,15 +17500,15 @@
    },
    "box_collider": {
     "half_extents": [
-     0.7746929919183528,
-     0.645577493265294,
-     1.0329239892244704
+     0.6,
+     0.5,
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.645577493265294,
+     0.5,
      0.0
     ],
     "show_gizmos": false
@@ -16830,15 +17547,15 @@
    },
    "box_collider": {
     "half_extents": [
-     0.9212143524929699,
-     0.7676786270774749,
-     1.2282858033239599
+     0.6,
+     0.5,
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.7676786270774749,
+     0.5,
      0.0
     ],
     "show_gizmos": false
@@ -16877,15 +17594,15 @@
    },
    "box_collider": {
     "half_extents": [
-     0.6865243550353597,
-     0.5721036291961331,
-     0.9153658067138131
+     0.6,
+     0.5,
+     0.8
     ],
     "is_trigger": false,
     "layer": 1,
     "local_offset": [
      0.0,
-     0.5721036291961331,
+     0.5,
      0.0
     ],
     "show_gizmos": false
@@ -18433,9 +19150,9 @@
    },
    "transform": {
     "position": [
-     -8.0,
-     0.29716170281023563,
-     -30.0
+     -12.5,
+     1.192161467269701,
+     -28.5
     ],
     "rotation": [
      0.0,
@@ -18519,720 +19236,6 @@
      0.0
     ],
     "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Brazier"
-   },
-   "transform": {
-    "position": [
-     20.5,
-     0.0,
-     -25.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "arena_brazier"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.4,
-     0.85,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.85,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "audio_source": {
-    "sound": "@game/Sounds/Ambience/fire.ogg",
-    "volume": 0.7,
-    "is_looping": true,
-    "play_on_start": true,
-    "is_spatial": true,
-    "min_distance": 1.5,
-    "max_distance": 12.0
-   },
-   "tag": {
-    "name": "Arena Fire"
-   },
-   "particle_emitter": {
-    "is_emitting": true,
-    "particles_per_second": 70.0,
-    "lifetime_seconds": 0.7,
-    "spawn_half_extents": [
-     0.22,
-     0.05,
-     0.22
-    ],
-    "velocity": [
-     0.0,
-     1.5,
-     0.0
-    ],
-    "velocity_randomness": 0.35,
-    "gravity": [
-     0.0,
-     0.9,
-     0.0
-    ],
-    "start_size": 0.38,
-    "end_size": 0.05,
-    "start_color": [
-     1.0,
-     0.55,
-     0.18
-    ],
-    "end_color": [
-     0.45,
-     0.05,
-     0.0
-    ],
-    "intensity": 1.4,
-    "max_particles": 120
-   },
-   "transform": {
-    "position": [
-     20.5,
-     1.6,
-     -25.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   }
-  },
-  {
-   "tag": {
-    "name": "Brazier"
-   },
-   "transform": {
-    "position": [
-     8.5,
-     0.0,
-     -33.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "arena_brazier"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.4,
-     0.85,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.85,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "audio_source": {
-    "sound": "@game/Sounds/Ambience/fire.ogg",
-    "volume": 0.7,
-    "is_looping": true,
-    "play_on_start": true,
-    "is_spatial": true,
-    "min_distance": 1.5,
-    "max_distance": 12.0
-   },
-   "tag": {
-    "name": "Arena Fire"
-   },
-   "particle_emitter": {
-    "is_emitting": true,
-    "particles_per_second": 70.0,
-    "lifetime_seconds": 0.7,
-    "spawn_half_extents": [
-     0.22,
-     0.05,
-     0.22
-    ],
-    "velocity": [
-     0.0,
-     1.5,
-     0.0
-    ],
-    "velocity_randomness": 0.35,
-    "gravity": [
-     0.0,
-     0.9,
-     0.0
-    ],
-    "start_size": 0.38,
-    "end_size": 0.05,
-    "start_color": [
-     1.0,
-     0.55,
-     0.18
-    ],
-    "end_color": [
-     0.45,
-     0.05,
-     0.0
-    ],
-    "intensity": 1.4,
-    "max_particles": 120
-   },
-   "transform": {
-    "position": [
-     8.5,
-     1.6,
-     -33.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   }
-  },
-  {
-   "tag": {
-    "name": "Brazier"
-   },
-   "transform": {
-    "position": [
-     -11.5,
-     0.0,
-     -75.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "arena_brazier"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.4,
-     0.85,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.85,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "audio_source": {
-    "sound": "@game/Sounds/Ambience/fire.ogg",
-    "volume": 0.7,
-    "is_looping": true,
-    "play_on_start": true,
-    "is_spatial": true,
-    "min_distance": 1.5,
-    "max_distance": 12.0
-   },
-   "tag": {
-    "name": "Arena Fire"
-   },
-   "particle_emitter": {
-    "is_emitting": true,
-    "particles_per_second": 70.0,
-    "lifetime_seconds": 0.7,
-    "spawn_half_extents": [
-     0.22,
-     0.05,
-     0.22
-    ],
-    "velocity": [
-     0.0,
-     1.5,
-     0.0
-    ],
-    "velocity_randomness": 0.35,
-    "gravity": [
-     0.0,
-     0.9,
-     0.0
-    ],
-    "start_size": 0.38,
-    "end_size": 0.05,
-    "start_color": [
-     1.0,
-     0.55,
-     0.18
-    ],
-    "end_color": [
-     0.45,
-     0.05,
-     0.0
-    ],
-    "intensity": 1.4,
-    "max_particles": 120
-   },
-   "transform": {
-    "position": [
-     -11.5,
-     1.6,
-     -75.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   }
-  },
-  {
-   "tag": {
-    "name": "Brazier"
-   },
-   "transform": {
-    "position": [
-     -23.5,
-     0.0,
-     -83.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "arena_brazier"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.4,
-     0.85,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.85,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "audio_source": {
-    "sound": "@game/Sounds/Ambience/fire.ogg",
-    "volume": 0.7,
-    "is_looping": true,
-    "play_on_start": true,
-    "is_spatial": true,
-    "min_distance": 1.5,
-    "max_distance": 12.0
-   },
-   "tag": {
-    "name": "Arena Fire"
-   },
-   "particle_emitter": {
-    "is_emitting": true,
-    "particles_per_second": 70.0,
-    "lifetime_seconds": 0.7,
-    "spawn_half_extents": [
-     0.22,
-     0.05,
-     0.22
-    ],
-    "velocity": [
-     0.0,
-     1.5,
-     0.0
-    ],
-    "velocity_randomness": 0.35,
-    "gravity": [
-     0.0,
-     0.9,
-     0.0
-    ],
-    "start_size": 0.38,
-    "end_size": 0.05,
-    "start_color": [
-     1.0,
-     0.55,
-     0.18
-    ],
-    "end_color": [
-     0.45,
-     0.05,
-     0.0
-    ],
-    "intensity": 1.4,
-    "max_particles": 120
-   },
-   "transform": {
-    "position": [
-     -23.5,
-     1.6,
-     -83.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   }
-  },
-  {
-   "tag": {
-    "name": "Brazier"
-   },
-   "transform": {
-    "position": [
-     22.5,
-     0.0,
-     -93.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "arena_brazier"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.4,
-     0.85,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.85,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "audio_source": {
-    "sound": "@game/Sounds/Ambience/fire.ogg",
-    "volume": 0.7,
-    "is_looping": true,
-    "play_on_start": true,
-    "is_spatial": true,
-    "min_distance": 1.5,
-    "max_distance": 12.0
-   },
-   "tag": {
-    "name": "Arena Fire"
-   },
-   "particle_emitter": {
-    "is_emitting": true,
-    "particles_per_second": 70.0,
-    "lifetime_seconds": 0.7,
-    "spawn_half_extents": [
-     0.22,
-     0.05,
-     0.22
-    ],
-    "velocity": [
-     0.0,
-     1.5,
-     0.0
-    ],
-    "velocity_randomness": 0.35,
-    "gravity": [
-     0.0,
-     0.9,
-     0.0
-    ],
-    "start_size": 0.38,
-    "end_size": 0.05,
-    "start_color": [
-     1.0,
-     0.55,
-     0.18
-    ],
-    "end_color": [
-     0.45,
-     0.05,
-     0.0
-    ],
-    "intensity": 1.4,
-    "max_particles": 120
-   },
-   "transform": {
-    "position": [
-     22.5,
-     1.6,
-     -93.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   }
-  },
-  {
-   "tag": {
-    "name": "Brazier"
-   },
-   "transform": {
-    "position": [
-     10.5,
-     0.0,
-     -101.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "arena_brazier"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.4,
-     0.85,
-     0.4
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.85,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "audio_source": {
-    "sound": "@game/Sounds/Ambience/fire.ogg",
-    "volume": 0.7,
-    "is_looping": true,
-    "play_on_start": true,
-    "is_spatial": true,
-    "min_distance": 1.5,
-    "max_distance": 12.0
-   },
-   "tag": {
-    "name": "Arena Fire"
-   },
-   "particle_emitter": {
-    "is_emitting": true,
-    "particles_per_second": 70.0,
-    "lifetime_seconds": 0.7,
-    "spawn_half_extents": [
-     0.22,
-     0.05,
-     0.22
-    ],
-    "velocity": [
-     0.0,
-     1.5,
-     0.0
-    ],
-    "velocity_randomness": 0.35,
-    "gravity": [
-     0.0,
-     0.9,
-     0.0
-    ],
-    "start_size": 0.38,
-    "end_size": 0.05,
-    "start_color": [
-     1.0,
-     0.55,
-     0.18
-    ],
-    "end_color": [
-     0.45,
-     0.05,
-     0.0
-    ],
-    "intensity": 1.4,
-    "max_particles": 120
-   },
-   "transform": {
-    "position": [
-     10.5,
-     1.6,
-     -101.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
    }
   },
   {
@@ -19341,7 +19344,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 436
+    "index": 439
    },
    "point_light": {
     "attenuation": {
@@ -19686,7 +19689,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 438,
+    "index": 441,
     "bone_name": "Weapon_R"
    }
   },
@@ -19724,7 +19727,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 438,
+    "index": 441,
     "bone_name": "Hand_L"
    }
   },
@@ -20020,7 +20023,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 441,
+    "index": 444,
     "bone_name": "Weapon_R"
    }
   },
@@ -20058,7 +20061,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 441,
+    "index": 444,
     "bone_name": "Hand_L"
    }
   },
@@ -20353,7 +20356,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 444,
+    "index": 447,
     "bone_name": "Weapon_L"
    }
   },
@@ -20385,7 +20388,7 @@
     ]
    },
    "parent": {
-    "index": 445,
+    "index": 448,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20431,7 +20434,7 @@
     ]
    },
    "parent": {
-    "index": 445,
+    "index": 448,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20477,7 +20480,7 @@
     ]
    },
    "parent": {
-    "index": 445,
+    "index": 448,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20523,7 +20526,7 @@
     ]
    },
    "parent": {
-    "index": 445,
+    "index": 448,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20569,7 +20572,7 @@
     ]
    },
    "parent": {
-    "index": 445,
+    "index": 448,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20633,7 +20636,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 444,
+    "index": 447,
     "bone_name": "Hand_R"
    }
   },
@@ -20929,7 +20932,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 452,
+    "index": 455,
     "bone_name": "Weapon_R"
    }
   },
@@ -20967,7 +20970,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 452,
+    "index": 455,
     "bone_name": "Hand_L"
    }
   },
@@ -21257,7 +21260,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 455,
+    "index": 458,
     "bone_name": "Weapon_L"
    }
   },
@@ -21289,7 +21292,7 @@
     ]
    },
    "parent": {
-    "index": 456,
+    "index": 459,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21335,7 +21338,7 @@
     ]
    },
    "parent": {
-    "index": 456,
+    "index": 459,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21381,7 +21384,7 @@
     ]
    },
    "parent": {
-    "index": 456,
+    "index": 459,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21427,7 +21430,7 @@
     ]
    },
    "parent": {
-    "index": 456,
+    "index": 459,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21473,7 +21476,7 @@
     ]
    },
    "parent": {
-    "index": 456,
+    "index": 459,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21537,7 +21540,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 455,
+    "index": 458,
     "bone_name": "Hand_R"
    }
   },
@@ -21838,7 +21841,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 463,
+    "index": 466,
     "bone_name": "Weapon_R"
    }
   },
@@ -21876,7 +21879,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 463,
+    "index": 466,
     "bone_name": "Hand_L"
    }
   },
@@ -22172,7 +22175,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 466,
+    "index": 469,
     "bone_name": "Weapon_R"
    }
   },
@@ -22210,7 +22213,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 466,
+    "index": 469,
     "bone_name": "Hand_L"
    }
   },
@@ -22500,7 +22503,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 469,
+    "index": 472,
     "bone_name": "Weapon_L"
    }
   },
@@ -22532,7 +22535,7 @@
     ]
    },
    "parent": {
-    "index": 470,
+    "index": 473,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22578,7 +22581,7 @@
     ]
    },
    "parent": {
-    "index": 470,
+    "index": 473,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22624,7 +22627,7 @@
     ]
    },
    "parent": {
-    "index": 470,
+    "index": 473,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22670,7 +22673,7 @@
     ]
    },
    "parent": {
-    "index": 470,
+    "index": 473,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22716,7 +22719,7 @@
     ]
    },
    "parent": {
-    "index": 470,
+    "index": 473,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22780,7 +22783,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 469,
+    "index": 472,
     "bone_name": "Hand_R"
    }
   },
@@ -23043,7 +23046,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 477,
+    "index": 480,
     "bone_name": "head"
    }
   },
@@ -23306,7 +23309,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 479,
+    "index": 482,
     "bone_name": "head"
    }
   },
@@ -23569,7 +23572,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 481,
+    "index": 484,
     "bone_name": "head"
    }
   },
@@ -23862,7 +23865,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 483,
+    "index": 486,
     "bone_name": "Weapon_R"
    }
   },
@@ -23929,7 +23932,7 @@
     "max_particles": 320
    },
    "parent": {
-    "index": 483,
+    "index": 486,
     "bone_name": ""
    }
   },
@@ -23979,7 +23982,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 483,
+    "index": 486,
     "bone_name": "Hand_L"
    }
   },
@@ -26658,7 +26661,7 @@
     ]
    },
    "parent": {
-    "index": 555
+    "index": 558
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -27005,7 +27008,7 @@
     ]
    },
    "parent": {
-    "index": 557
+    "index": 560
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -27077,7 +27080,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 557,
+    "index": 560,
     "bone_name": "Hand_L"
    }
   },
@@ -27131,7 +27134,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 557,
+    "index": 560,
     "bone_name": "Weapon_R"
    }
   },
@@ -27202,7 +27205,7 @@
     ]
    },
    "parent": {
-    "index": 561,
+    "index": 564,
     "bone_name": ""
    }
   },
@@ -27234,7 +27237,7 @@
     ]
    },
    "parent": {
-    "index": 561,
+    "index": 564,
     "bone_name": ""
    }
   },
@@ -27314,7 +27317,7 @@
     ]
    },
    "parent": {
-    "index": 564,
+    "index": 567,
     "bone_name": ""
    }
   },
@@ -27346,7 +27349,7 @@
     ]
    },
    "parent": {
-    "index": 564,
+    "index": 567,
     "bone_name": ""
    }
   },
@@ -27378,7 +27381,7 @@
     ]
    },
    "parent": {
-    "index": 564,
+    "index": 567,
     "bone_name": ""
    }
   },
@@ -27410,7 +27413,7 @@
     ]
    },
    "parent": {
-    "index": 564,
+    "index": 567,
     "bone_name": ""
    }
   },
@@ -27479,7 +27482,7 @@
     ]
    },
    "parent": {
-    "index": 569,
+    "index": 572,
     "bone_name": ""
    }
   },
@@ -27511,7 +27514,7 @@
     ]
    },
    "parent": {
-    "index": 569,
+    "index": 572,
     "bone_name": ""
    }
   },
@@ -27582,7 +27585,7 @@
     ]
    },
    "parent": {
-    "index": 572,
+    "index": 575,
     "bone_name": ""
    }
   },
@@ -27614,7 +27617,7 @@
     ]
    },
    "parent": {
-    "index": 572,
+    "index": 575,
     "bone_name": ""
    }
   },
@@ -27687,7 +27690,7 @@
     ]
    },
    "parent": {
-    "index": 575,
+    "index": 578,
     "bone_name": ""
    }
   },
@@ -27719,7 +27722,7 @@
     ]
    },
    "parent": {
-    "index": 575,
+    "index": 578,
     "bone_name": ""
    }
   },
@@ -27797,7 +27800,7 @@
     ]
    },
    "parent": {
-    "index": 578,
+    "index": 581,
     "bone_name": ""
    }
   },
@@ -27829,7 +27832,7 @@
     ]
    },
    "parent": {
-    "index": 578,
+    "index": 581,
     "bone_name": ""
    }
   },
@@ -27899,7 +27902,7 @@
     ]
    },
    "parent": {
-    "index": 581,
+    "index": 584,
     "bone_name": ""
    }
   },
@@ -27931,7 +27934,7 @@
     ]
    },
    "parent": {
-    "index": 581,
+    "index": 584,
     "bone_name": ""
    }
   },
@@ -28087,6 +28090,412 @@
     "trample_reach": 1.9,
     "trample_half_width": 0.75,
     "trample_cooldown": 1.5
+   }
+  },
+  {
+   "animator": {
+    "current_animation_name": "Idle"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.45,
+     0.85,
+     1.15
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false
+   },
+   "character_actions": {
+    "attack_step_speed": 1.5,
+    "backstep_animation": "",
+    "backstep_speed": 4.0,
+    "blend_seconds": 0.13,
+    "block_animation": "",
+    "block_impact_animation": "",
+    "cancel_from": 0.75,
+    "death_animation": "Death",
+    "heavy_attack_animation": "",
+    "heavy_damage_multiplier": 1.8,
+    "heavy_hit_from": 0.45,
+    "heavy_hit_to": 0.66,
+    "hit_reaction_animation": "",
+    "input_buffer_from": 0.3,
+    "invulnerable_from": 0.1,
+    "invulnerable_to": 0.55,
+    "light_attack_1_animation": "",
+    "light_attack_2_animation": "",
+    "light_attack_3_animation": "",
+    "light_hit_from": 0.28,
+    "light_hit_to": 0.56,
+    "parried_animation": "",
+    "parry_animation": "",
+    "rest_animation": "",
+    "roll_animation": "",
+    "roll_speed": 5.5,
+    "stand_up_animation": "",
+    "attack_turn_degrees_per_second": 140.0,
+    "attack_lunge_speed": 0.0,
+    "attack_reach": 1.2,
+    "attack_delay_chance": 0.0,
+    "attack_delay_seconds": 0.3,
+    "attack_delay_at": 0.7,
+    "attack_moves": []
+   },
+   "character_animation": {
+    "blend_seconds": 0.3,
+    "idle_animation": "Idle",
+    "run_animation": "Gallop",
+    "walk_animation": "Walk",
+    "walk_back_animation": "Walk",
+    "strafe_left_animation": "Walk",
+    "strafe_right_animation": "Walk",
+    "walk_animation_speed": 1.7,
+    "run_animation_speed": 7.5
+   },
+   "character_controller": {
+    "acceleration": 7.0,
+    "facing_offset_degrees": 0.0,
+    "is_player_controlled": false,
+    "run_speed": 9.5,
+    "turn_speed": 150.0,
+    "walk_speed": 3.2
+   },
+   "currency_reward": {
+    "amount": 900
+   },
+   "enemy": {
+    "eye_height": 1.5,
+    "hearing_distance": 3.0,
+    "sight_angle_degrees": 75.0,
+    "sight_distance": 12.0
+   },
+   "enemy_health_bar": {
+    "display_name": "Undead Rider of the Church",
+    "height_above_feet": 2.15,
+    "is_boss": false,
+    "show_seconds_after_hit": 5.0
+   },
+   "health": {
+    "max_health": 420.0,
+    "hit_effect": "Hit Sparks",
+    "death_slow_motion_seconds": 0.0,
+    "death_slow_motion_scale": 0.3
+   },
+   "lock_on": {
+    "eye_height": 1.5,
+    "is_player_controlled": false,
+    "max_distance": 18.0,
+    "require_line_of_sight": true,
+    "search_angle_degrees": 60.0,
+    "switch_mouse_distance": 120.0
+   },
+   "lock_on_target": {
+    "aim_height": 1.2,
+    "is_lockable": true
+   },
+   "melee_enemy": {
+    "attack_cooldown_seconds": 0.8,
+    "attack_distance": 2.0,
+    "give_up_distance": 35.0,
+    "heavy_attack_chance": 0.15,
+    "max_light_combo": 3,
+    "recover_seconds": 1.0,
+    "run_distance": 6.0,
+    "finisher_chance": 0.0,
+    "charge_pass_side": 1.6,
+    "charge_from_distance": 9.0,
+    "charge_overrun": 9.0,
+    "charge_strike_reach": 3.0,
+    "charge_strike_lead_seconds": 0.5,
+    "attack_cooldown_max_seconds": 2.0,
+    "dodge_chance": 0.0,
+    "guard_chance": 0.0
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "skeleton_horse",
+    "emissive_strength": 1.6
+   },
+   "physics_body": {
+    "angular_damping": 0.05000000074505806,
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "freeze_rotation_x": true,
+    "freeze_rotation_y": true,
+    "freeze_rotation_z": true,
+    "friction": 0.0,
+    "is_kinematic": false,
+    "linear_damping": 0.05000000074505806,
+    "mass": 450.0,
+    "restitution": 0.0,
+    "use_gravity": true,
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "poise": {
+    "max_poise": 1000.0,
+    "recover_after_seconds": 4.0
+   },
+   "tag": {
+    "name": "Skeleton Steed"
+   },
+   "transform": {
+    "position": [
+     -6.0,
+     0.0,
+     -52.0
+    ],
+    "rotation": [
+     0.0,
+     160.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.17364817766693041,
+     0.0,
+     0.984807753012208,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "mount": {
+    "seat_offset": [
+     0.0,
+     0.87,
+     0.05
+    ],
+    "seat_bone": "spine_3",
+    "seat_bone_follow": 1.0,
+    "mount_distance": 2.8,
+    "mount_prompt": "",
+    "dismount_prompt": "Dismount   [E]",
+    "rider_idle_animation": "Ride_Idle",
+    "rider_walk_animation": "Ride_Walk",
+    "rider_run_animation": "Ride_Gallop",
+    "run_animation_from_speed": 5.0,
+    "camera_rise": 1.0,
+    "camera_pull_back": 2.5,
+    "rider_attack_left_animation": "Ride_Attack_L",
+    "rider_attack_right_animation": "Ride_Attack_R",
+    "rider_attack_from_bone": "Spine02",
+    "attack_side_reach": 4.0,
+    "trample_from_speed": 0.0,
+    "trample_damage": 45.0,
+    "trample_knockback": 3.5,
+    "trample_reach": 1.9,
+    "trample_half_width": 0.75,
+    "trample_cooldown": 1.5,
+    "rider_entity": "Undead Rider"
+   }
+  },
+  {
+   "animator": {
+    "current_animation_name": "Ride_Idle"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.3,
+     0.9,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "show_gizmos": false
+   },
+   "character_actions": {
+    "attack_step_speed": 1.5,
+    "backstep_animation": "Backstep",
+    "backstep_speed": 4.0,
+    "blend_seconds": 0.13,
+    "block_animation": "Block",
+    "block_impact_animation": "Block_Impact",
+    "cancel_from": 0.75,
+    "death_animation": "Death",
+    "heavy_attack_animation": "Attack_Heavy",
+    "heavy_damage_multiplier": 1.8,
+    "heavy_hit_from": 0.45,
+    "heavy_hit_to": 0.66,
+    "hit_reaction_animation": "Hit",
+    "input_buffer_from": 0.3,
+    "invulnerable_from": 0.1,
+    "invulnerable_to": 0.55,
+    "light_attack_1_animation": "Attack_Light_1",
+    "light_attack_2_animation": "Attack_Light_2",
+    "light_attack_3_animation": "Attack_Light_3",
+    "light_hit_from": 0.28,
+    "light_hit_to": 0.56,
+    "parried_animation": "Parried",
+    "parry_animation": "Parry",
+    "rest_animation": "Rest",
+    "roll_animation": "Roll",
+    "roll_speed": 5.5,
+    "stand_up_animation": "Stand_Up",
+    "attack_turn_degrees_per_second": 140.0,
+    "attack_lunge_speed": 0.0,
+    "attack_reach": 1.2,
+    "attack_delay_chance": 0.0,
+    "attack_delay_seconds": 0.3,
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Ride_Attack_R",
+      "hit_from": 0.34,
+      "hit_to": 0.56,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Ride_Attack_L",
+      "hit_from": 0.34,
+      "hit_to": 0.56,
+      "damage_multiplier": 1.0
+     }
+    ]
+   },
+   "character_animation": {
+    "blend_seconds": 0.2,
+    "idle_animation": "Idle",
+    "run_animation": "Run",
+    "strafe_left_animation": "Strafe_Left",
+    "strafe_right_animation": "Strafe_Right",
+    "walk_animation": "Walk",
+    "walk_back_animation": "Walk_Back",
+    "walk_animation_speed": 1.25,
+    "run_animation_speed": 3.01
+   },
+   "character_controller": {
+    "acceleration": 30.0,
+    "facing_offset_degrees": 0.0,
+    "is_player_controlled": false,
+    "run_speed": 4.8,
+    "turn_speed": 720.0,
+    "walk_speed": 1.9
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "undead_rider"
+   },
+   "physics_body": {
+    "angular_damping": 0.05000000074505806,
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "freeze_rotation_x": true,
+    "freeze_rotation_y": true,
+    "freeze_rotation_z": true,
+    "friction": 0.0,
+    "is_kinematic": false,
+    "linear_damping": 0.05000000074505806,
+    "mass": 80.0,
+    "restitution": 0.0,
+    "use_gravity": true,
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "tag": {
+    "name": "Undead Rider"
+   },
+   "transform": {
+    "position": [
+     -6.0,
+     0.0,
+     -52.0
+    ],
+    "rotation": [
+     0.0,
+     160.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.17364817766693041,
+     0.0,
+     0.984807753012208,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Undead Rider Weapon"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "undead_rider_glaive"
+   },
+   "hitbox": {
+    "local_offset": [
+     0.0,
+     0.8,
+     0.0
+    ],
+    "half_extents": [
+     0.1,
+     0.55,
+     0.14
+    ],
+    "damage": 30.0,
+    "poise_damage": 35.0,
+    "layer": 16,
+    "show_gizmos": false,
+    "hit_stop_seconds": 0.07,
+    "camera_shake": 0.25
+   },
+   "parent": {
+    "index": 590,
+    "bone_name": "Weapon_R"
    }
   },
   {
