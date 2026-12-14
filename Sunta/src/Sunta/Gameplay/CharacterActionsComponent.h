@@ -164,6 +164,9 @@ struct CharacterActionsComponent
 	// fast at first and slowing down, the Particle Emitter of the scene named 'knockbackDust' bursting at the feet
 	std::string knockbackAnimation;
 	float       knockbackSeconds = 0.7f;
+	// Killed on the move, the body slides on over this long, slowing to a stop, the 'knockbackDust' at its feet (a horse
+	// killed at a gallop stopped dead in a frame - the review of the horseman). 0: it dies where it stands
+	float       deathSlideSeconds = 0.0f;
 	// Blows of this character that always throw the one they hit back (meters; 0 = only a blow that breaks the
 	// target's poise and has a knockback of its own): the last blow of its light combo, and its heavy attacks.
 	// A target with hyper armor or a guard isn't thrown. Fights that fly apart, as in an anime

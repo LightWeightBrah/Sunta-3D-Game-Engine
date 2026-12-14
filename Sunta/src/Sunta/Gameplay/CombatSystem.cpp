@@ -19,6 +19,7 @@
 #include "EntityName.h"
 #include "GameplayMath.h"
 #include "LevelUpSystem.h"
+#include "MountSystem.h"
 #include "FollowCameraSystem.h"
 #include "StaminaSystem.h"
 #include "TimeScaleSystem.h"
@@ -634,6 +635,7 @@ bool TryDeflect(EntityManager& entityManager, unsigned int defenderID, unsigned 
 	CharacterSoundsSystem::Play(entityManager, defenderID, &CharacterSoundsComponent::parrySound);
 	if (const PostureComponent* attackerPosture = entityManager.GetComponent<PostureComponent>(attackerID))
 		FillPosture(entityManager, attackerID, attackerPosture->fromBeingParried);
+	MountSystem::OnRiderDeflected(entityManager, attackerID);
 
 	SUNTA_ENGINE_LOG_INFO("Combat: '{0}' deflected '{1}'", GetEntityName(entityManager, defenderID), GetEntityName(entityManager, attackerID));
 	return true;

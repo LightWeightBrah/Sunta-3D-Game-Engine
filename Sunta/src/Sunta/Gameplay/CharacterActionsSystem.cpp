@@ -111,6 +111,8 @@ constexpr const char* HeavyAttackKeyword  = "heavy";
 constexpr const char* LeapAttackKeyword   = "leap";
 constexpr const char* HitReactionKeyword  = "hit";
 constexpr const char* DeathKeyword        = "death";
+// Killed slower than this (m/s) a body doesn't slide on (see deathSlideSeconds)
+constexpr float DeathSlideFromSpeed = 1.0f;
 constexpr const char* RestKeyword         = "rest";
 constexpr const char* StandUpKeyword      = "stand_up";
 constexpr const char* BlockKeyword        = "block";
@@ -379,8 +381,10 @@ float GetActionSpeed(const CharacterActionsComponent& actions, CharacterAction a
 	case CharacterAction::JumpAttack:
 		return (actions.isAirborne && !actions.isPlunging) ? actions.currentJumpMoveSpeed : 0.0f;
 
-	// Thrown back: fast at first, slowing to a stop (the direction is the action's, set by PlayKnockback)
+	// Thrown back: fast at first, slowing to a stop (the direction is the action's, set by PlayKnockback); killed on
+	// the move, the same slide carries the body on (deathSlideSeconds)
 	case CharacterAction::HitReaction:
+	case CharacterAction::Death:
 	{
 		if (actions.knockbackStartSpeed <= 0.0f)
 			return 0.0f;
@@ -388,7 +392,6 @@ float GetActionSpeed(const CharacterActionsComponent& actions, CharacterAction a
 		return actions.knockbackStartSpeed * (1.0f - part) * (1.0f - part);
 	}
 
-	// A dead character stands where it is
 	default:
 		return 0.0f;
 	}
@@ -871,6 +874,17 @@ void StartAction(EntityManager& entityManager, Character& character, CharacterAc
 	// (only PlayKnockback makes a stagger a knockback, after it started)
 	actions.knockbackStartSpeed = 0.0f;
 	actions.knockbackElapsed    = 0.0f;
+	// Killed on the move: it slides on the way it went (see deathSlideSeconds)
+	if (action == CharacterAction::Death && actions.deathSlideSeconds > 0.0f)
+	{
+		const glm::vec3 going = KeepOnlyHorizontalPart(character.body->velocity);
+		if (glm::length(going) > DeathSlideFromSpeed)
+		{
+			actions.knockbackStartSpeed   = glm::length(going);
+			actions.knockbackSlideSeconds = actions.deathSlideSeconds;
+			actions.actionDirection       = going / glm::length(going);
+		}
+	}
 
 	if (ChoosesDirection(action))
 	{
@@ -1265,7 +1279,8 @@ void UpdateAir(EntityManager& entityManager, Character& character, CharacterActi
 void UpdateKnockback(EntityManager& entityManager, Character& character, float deltaTime)
 {
 	CharacterActionsComponent& actions = *character.actions;
-	if (actions.currentAction != CharacterAction::HitReaction || actions.knockbackStartSpeed <= 0.0f)
+	if ((actions.currentAction != CharacterAction::HitReaction && actions.currentAction != CharacterAction::Death)
+	    || actions.knockbackStartSpeed <= 0.0f)
 		return;
 
 	actions.knockbackElapsed += deltaTime;

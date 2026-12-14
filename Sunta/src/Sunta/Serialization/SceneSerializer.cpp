@@ -140,6 +140,8 @@ namespace SceneKeys
 	constexpr const char* AttackSideReach           = "attack_side_reach";
 	constexpr const char* RiderEntity               = "rider_entity";
 	constexpr const char* RiderAttackFromBone       = "rider_attack_from_bone";
+	constexpr const char* RiderDeathAnimation       = "rider_death_animation";
+	constexpr const char* DeflectBalkMeters         = "deflect_balk_meters";
 	constexpr const char* TrampleFromSpeed          = "trample_from_speed";
 	constexpr const char* TrampleDamage             = "trample_damage";
 	constexpr const char* TrampleKnockback          = "trample_knockback";
@@ -533,6 +535,7 @@ namespace SceneKeys
 	constexpr const char* HeavyHitReactionAnimation = "heavy_hit_reaction_animation";
 	constexpr const char* KnockbackAnimation        = "knockback_animation";
 	constexpr const char* KnockbackSeconds          = "knockback_seconds";
+	constexpr const char* DeathSlideSeconds         = "death_slide_seconds";
 	constexpr const char* KnockbackDust             = "knockback_dust";
 	constexpr const char* Knockback                 = "knockback";
 	constexpr const char* LightHitFrom              = "light_hit_from";
@@ -1213,6 +1216,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::HeavyHitReactionAnimation, actions->heavyHitReactionAnimation },
 			{ SceneKeys::KnockbackAnimation,     actions->knockbackAnimation     },
 			{ SceneKeys::KnockbackSeconds,       actions->knockbackSeconds       },
+			{ SceneKeys::DeathSlideSeconds,      actions->deathSlideSeconds      },
 			{ SceneKeys::KnockbackDust,          actions->knockbackDust          },
 			{ SceneKeys::HeavyAttacksArePerilous, actions->areHeavyAttacksPerilous },
 			{ SceneKeys::PerilousWarningEffect,   actions->perilousWarningEffect   }
@@ -1762,6 +1766,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::AttackSideReach,       mount->attackSideReach       },
 			{ SceneKeys::RiderEntity,           mount->riderEntity           },
 			{ SceneKeys::RiderAttackFromBone,   mount->riderAttackFromBone   },
+			{ SceneKeys::RiderDeathAnimation,   mount->riderDeathAnimation   },
+			{ SceneKeys::DeflectBalkMeters,     mount->deflectBalkMeters     },
 			{ SceneKeys::TrampleFromSpeed,      mount->trampleFromSpeed      },
 			{ SceneKeys::TrampleDamage,         mount->trampleDamage         },
 			{ SceneKeys::TrampleKnockback,      mount->trampleKnockback      },
@@ -2353,6 +2359,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		actions.heavyHitReactionAnimation = actionsData.value(SceneKeys::HeavyHitReactionAnimation, actions.heavyHitReactionAnimation);
 		actions.knockbackAnimation = actionsData.value(SceneKeys::KnockbackAnimation, actions.knockbackAnimation);
 		actions.knockbackSeconds   = actionsData.value(SceneKeys::KnockbackSeconds,   actions.knockbackSeconds);
+		actions.deathSlideSeconds  = actionsData.value(SceneKeys::DeathSlideSeconds,  actions.deathSlideSeconds);
 		actions.knockbackDust      = actionsData.value(SceneKeys::KnockbackDust,      actions.knockbackDust);
 		actions.areHeavyAttacksPerilous = actionsData.value(SceneKeys::HeavyAttacksArePerilous, actions.areHeavyAttacksPerilous);
 		actions.perilousWarningEffect   = actionsData.value(SceneKeys::PerilousWarningEffect,   actions.perilousWarningEffect);
@@ -2947,6 +2954,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		mount.attackSideReach       = data.value(SceneKeys::AttackSideReach,       mount.attackSideReach);
 		mount.riderEntity           = data.value(SceneKeys::RiderEntity,           mount.riderEntity);
 		mount.riderAttackFromBone   = data.value(SceneKeys::RiderAttackFromBone,   mount.riderAttackFromBone);
+		mount.riderDeathAnimation   = data.value(SceneKeys::RiderDeathAnimation,   mount.riderDeathAnimation);
+		mount.deflectBalkMeters     = data.value(SceneKeys::DeflectBalkMeters,     mount.deflectBalkMeters);
 		mount.trampleFromSpeed      = data.value(SceneKeys::TrampleFromSpeed,      mount.trampleFromSpeed);
 		mount.trampleDamage         = data.value(SceneKeys::TrampleDamage,         mount.trampleDamage);
 		mount.trampleKnockback      = data.value(SceneKeys::TrampleKnockback,      mount.trampleKnockback);

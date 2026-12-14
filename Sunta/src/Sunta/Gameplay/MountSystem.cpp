@@ -195,11 +195,22 @@ const std::string& ChooseSwingAtPlayer(EntityManager& entityManager, const Mount
 // A mount the game plays, with its rider: the rider swings when the mount attacks, falls when it dies
 void UpdateRiddenByAI(EntityManager& entityManager, MountComponent& mount, unsigned int mountID, const TransformComponent& beast)
 {
+	if (mount.hasRiderFallen)
+		return;
 	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(mountID);
 	if (health && health->isDead)
 	{
 		const unsigned int riderID = mount.riderID;
-		MountSystem::Dismount(entityManager, mountID);
+		CharacterActionsComponent* riderActions = entityManager.GetComponent<CharacterActionsComponent>(riderID);
+		if (!mount.riderDeathAnimation.empty() && riderActions)
+		{
+			// (thrown from the saddle as the mount falls: the review of the horseman - put down beside it in one frame,
+			// he died standing and the horse fell on him)
+			mount.hasRiderFallen = true;
+			riderActions->deathAnimation = mount.riderDeathAnimation;
+		}
+		else
+			MountSystem::Dismount(entityManager, mountID);
 		CharacterActionsSystem::PlayDeath(entityManager, riderID);
 		if (HealthComponent* riderHealth = entityManager.GetComponent<HealthComponent>(riderID))
 			riderHealth->isDead = true;
@@ -233,6 +244,24 @@ void MountSystem::StrikeFromSaddle(EntityManager& entityManager, unsigned int mo
 	if (!mount || !beast || !mount->isRidden || !mount->isRiddenByAI)
 		return;
 	CharacterActionsSystem::Attack(entityManager, mount->riderID, ChooseSwingAtPlayer(entityManager, *mount, *beast), mount->riderAttackFromBone);
+}
+
+void MountSystem::OnRiderDeflected(EntityManager& entityManager, unsigned int riderID)
+{
+	for (MountComponent& mount : entityManager.GetAllComponents<MountComponent>())
+	{
+		if (!mount.isRidden || !mount.isRiddenByAI || mount.riderID != riderID || mount.deflectBalkMeters <= 0.0f)
+			continue;
+		const unsigned int mountID = entityManager.GetEntityIDForComponent(mount);
+		const TransformComponent*   beast = entityManager.GetComponent<TransformComponent>(mountID);
+		const PhysicsBodyComponent* body  = entityManager.GetComponent<PhysicsBodyComponent>(mountID);
+		if (!beast)
+			continue;
+		glm::vec3 going = body ? KeepOnlyHorizontalPart(body->velocity) : glm::vec3(0.0f);
+		if (glm::length(going) < 0.5f)
+			going = beast->rotationQuaternion * glm::vec3(0.0f, 0.0f, 1.0f);
+		CharacterActionsSystem::PlayKnockback(entityManager, mountID, going, mount.deflectBalkMeters, false);
+	}
 }
 
 void MountSystem::Dismount(EntityManager& entityManager, unsigned int mountID)
@@ -295,6 +324,7 @@ void MountSystem::PrepareForPlay(EntityManager& entityManager)
 	{
 		mount.isRidden     = false;
 		mount.isRiddenByAI = false;
+		mount.hasRiderFallen = false;
 		mount.riderID      = 0;
 	}
 	GetTrampled().clear();
@@ -383,6 +413,17 @@ void MountSystem::PlaceRiders(EntityManager& entityManager, float deltaTime)
 			continue;
 
 		rider->position           = beast->position + beast->rotationQuaternion * (mount.seatOffset * beast->scale);
+
+		// Falling with the mount: the seat bone all the way down, no averaging, no limit
+		glm::mat4 fallingSeat;
+		if (mount.hasRiderFallen && mount.hasSeatBoneAverage
+		    && EntityHierarchy::TryGetBoneWorldTransform(entityManager, mountID, mount.seatBone, fallingSeat))
+		{
+			const glm::vec3 local = glm::inverse(beast->rotationQuaternion) * (glm::vec3(fallingSeat[3]) - beast->position);
+			rider->position += beast->rotationQuaternion * (local - mount.seatBoneAverage);
+			rider->isDirty = true;
+			continue;
+		}
 
 		// The rider rises and falls with the mount's back (its bone in the mount's own space, less its average place)
 		glm::mat4 seat;

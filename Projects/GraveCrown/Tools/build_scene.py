@@ -876,7 +876,7 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
     """A lancer of the gods' church on a skeleton horse (QA 2026-12-14: "no rider on the plains"). The horse is the
     enemy - its Enemy AI charges past the king, its Health is the pair's (the engine's MeleeEnemy charge); the rider
     sits in its saddle (Mount riderEntity) and cuts at the king in passing; when the horse falls, he falls with it"""
-    index = enemy_from(builder, "Hollow Ghoul", name, "skeleton_horse", position, yaw, "Undead Rider of the Church", 420.0, 900)
+    index = enemy_from(builder, "Hollow Ghoul", name, "skeleton_horse", position, yaw, "Undead Rider of the Church", 250.0, 900)
     horse = builder.get(index)
     horse["model"]["emissive_strength"] = 1.6
     horse["animator"] = {"current_animation_name": "Idle"}
@@ -892,8 +892,13 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
                                        "block_impact_animation": "", "parry_animation": "", "parried_animation": "",
                                        "roll_animation": "", "backstep_animation": "", "stand_up_animation": "",
                                        "rest_animation": "", "light_attack_1_animation": "", "light_attack_2_animation": "",
-                                       "light_attack_3_animation": "", "heavy_attack_animation": "", "attack_moves": []})
-    horse["melee_enemy"].update({"charge_pass_side": 1.3, "charge_from_distance": 9.0, "charge_overrun": 9.0,
+                                       "light_attack_3_animation": "", "heavy_attack_animation": "", "attack_moves": [],
+                                       # (the review of the horseman: killed at a gallop it stopped dead in a frame, in a
+                                       # 0.13 s blend - it carries on ~3 m, falling; its rider's deflected cut makes it
+                                       # rear, carried on 2.5 m as it stops: the opening on its flank)
+                                       "death_slide_seconds": 1.0, "knockback_animation": "Rear", "knockback_seconds": 1.0})
+    horse["own_blend_seconds"] = 0.3
+    horse["melee_enemy"].update({"charge_pass_side": 1.15, "charge_from_distance": 9.0, "charge_overrun": 9.0,
                                  "charge_strike_reach": 3.0, "charge_strike_lead_seconds": 0.56,
                                  "attack_cooldown_seconds": 0.8, "attack_cooldown_max_seconds": 2.0,
                                  "give_up_distance": 35.0, "dodge_chance": 0.0, "guard_chance": 0.0})
@@ -904,7 +909,7 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
     horse["health"]["hit_effect"] = "Hit Sparks"  # (bone and rusted barding: sparks, no blood)
     black = next(e for e in builder.entities if e["tag"]["name"] == "Black Horse")
     horse["mount"] = dict(black["mount"], rider_entity=rider_name, mount_prompt="", rider_attack_from_bone="Spine02",
-                          trample_from_speed=0.0)
+                          trample_from_speed=0.0, deflect_balk_meters=2.5)
 
     rider = enemy_from(builder, "Hollow Ghoul", rider_name, "undead_rider", position, yaw, "", 1.0, 0,
                        ("undead_rider_glaive", RIDER_GLAIVE_HITBOX, 30.0, 35.0))
@@ -1940,7 +1945,7 @@ def main():
     # start of every cut, roll and dodge - the review of the moves in a fight, 2026-12-04)
     for entity in builder.entities:
         if "character_actions" in entity:
-            entity["character_actions"]["blend_seconds"] = ACTION_BLEND_SECONDS
+            entity["character_actions"]["blend_seconds"] = entity.pop("own_blend_seconds", ACTION_BLEND_SECONDS)
     TARGET_SCENE.write_text(json.dumps({"entities": builder.entities, "scene_name": "Main"}, indent=1), encoding="utf-8")
     print(f"{len(builder.entities)} entities -> {TARGET_SCENE}")
 

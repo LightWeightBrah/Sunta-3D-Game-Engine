@@ -58,6 +58,12 @@ struct MountComponent
 	float       attackSideReach = 4.0f;
 	// The swing plays on the rider from this bone up (the hips and legs keep the gait's seat); empty = the whole body
 	std::string riderAttackFromBone;
+	// An enemy rider killed with its mount stays in the saddle and plays this (thrown from it as the mount falls; the
+	// clip carries the body to the ground); empty: it is put down beside the mount and plays its own death
+	std::string riderDeathAnimation;
+	// An enemy rider's blow deflected by the player: the mount balks, carried on this many meters as it stops (its
+	// knockback animation - a horse rears); a fair opening on a rider who otherwise only ever passes by. 0: never
+	float deflectBalkMeters = 0.0f;
 
 	std::string riderEntity;
 
@@ -78,6 +84,8 @@ struct MountComponent
 	unsigned int riderID  = 0;
 	// Ridden by a character the game plays (riderEntity), and the mount's attack its rider last swung at
 	bool         isRiddenByAI = false;
+	// The mount fell with its rider still on it (riderDeathAnimation): the rider follows the seat bone all the way down
+	bool         hasRiderFallen = false;
 	unsigned int lastMountAttackNumber = 0;
 
 	// The seat bone's average place (in the mount's own space): what its bob is measured from
@@ -109,6 +117,8 @@ struct MountComponent
 				ADD_PROPERTY_RANGED(MountComponent, attackSideReach,  PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY(MountComponent, riderEntity, PropertyDataType::String),
 				ADD_PROPERTY(MountComponent, riderAttackFromBone, PropertyDataType::String),
+				ADD_PROPERTY(MountComponent, riderDeathAnimation, PropertyDataType::String),
+				ADD_PROPERTY(MountComponent, deflectBalkMeters, PropertyDataType::Float),
 				ADD_PROPERTY_RANGED(MountComponent, trampleFromSpeed, PropertyDataType::Float, 0.0f, 20.0f),
 				ADD_PROPERTY_RANGED(MountComponent, trampleDamage,    PropertyDataType::Float, 0.0f, 500.0f),
 				ADD_PROPERTY_RANGED(MountComponent, trampleKnockback, PropertyDataType::Float, 0.0f, MaxDistance),

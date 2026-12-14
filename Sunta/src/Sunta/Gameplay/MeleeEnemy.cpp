@@ -64,6 +64,10 @@ constexpr float ChargeSteerUntil = 7.0f;
 constexpr float ChargeStrikeAlong = 1.5f;
 // The charge steers for a point this far ahead of itself on its line past the player
 constexpr float ChargeLookAhead = 5.0f;
+// Between charges it wheels at a gallop on a circle this much outside the charge's start, steering for a point this many
+// degrees on round it
+constexpr float WheelBeyondCharge = 3.0f;
+constexpr float WheelLeadDegrees  = 45.0f;
 
 // ========== Small helpers ==========
 
@@ -302,26 +306,26 @@ public:
 
 private:
 	float stoodSeconds = 0.0f;
+	float wheelSide    = 1.0f;
 
 	std::string UpdateRider(EnemyContext& context, const MeleeEnemyComponent& settings, float distance)
 	{
 		context.LookAtTarget(false);
-		if (distance >= settings.chargeFromDistance)
-		{
-			if (context.IsAttackReady())
-				return Charge;
-			// (waiting for the next charge: it walks up to the edge of it and stands)
-			if (distance > settings.chargeFromDistance + FarEnoughToWalk + StopMargin)
-				context.MoveTowards(context.GetTargetPosition(), false);
-			else
-				context.Stop();
-			return "";
-		}
-		// Too close for a charge: it rides off, straight away from the player
-		glm::vec3 away = context.GetPosition() - context.GetTargetPosition();
-		away.y = 0.0f;
-		away = glm::length(away) > 1e-3f ? glm::normalize(away) : glm::vec3(0.0f, 0.0f, 1.0f);
-		context.MoveTowards(context.GetPosition() + away * settings.chargeFromDistance, true);
+		if (distance >= settings.chargeFromDistance && context.IsAttackReady())
+			return Charge;
+		// Until the next charge it wheels round the player at a gallop, a little outside the charge's start (stopped,
+		// it walked at gallop speed and pivoted on the spot - the review of the horseman)
+		glm::vec3 fromTarget = context.GetPosition() - context.GetTargetPosition();
+		fromTarget.y = 0.0f;
+		fromTarget = glm::length(fromTarget) > 1e-3f ? glm::normalize(fromTarget) : glm::vec3(0.0f, 0.0f, 1.0f);
+		const PhysicsBodyComponent* body = context.TryGet<PhysicsBodyComponent>();
+		const glm::vec3 velocity = body ? glm::vec3(body->velocity.x, 0.0f, body->velocity.z) : glm::vec3(0.0f);
+		const glm::vec3 around = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), fromTarget);
+		if (glm::length(velocity) > 0.5f)
+			wheelSide = glm::dot(velocity, around) >= 0.0f ? 1.0f : -1.0f;
+		const float angle = glm::radians(WheelLeadDegrees) * wheelSide;
+		const glm::vec3 ahead = fromTarget * std::cos(angle) + around * std::sin(angle);
+		context.MoveTowards(context.GetTargetPosition() + ahead * (settings.chargeFromDistance + WheelBeyondCharge), true);
 		return "";
 	}
 };
@@ -467,6 +471,7 @@ public:
 		heading = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : glm::vec3(0.0f, 0.0f, 1.0f);
 		// (either side, drawn each time: past the side it came from it always cut from the same flank)
 		side = RandomSide();
+		AimHeadingAtPassingPoint(context);
 		AimPast(context);
 	}
 
@@ -478,10 +483,7 @@ public:
 		const MeleeEnemyComponent& settings = GetSettings(context);
 		if (context.GetDistanceToTarget() > ChargeSteerUntil && !hasStruck)
 		{
-			glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
-			toTarget.y = 0.0f;
-			if (glm::length(toTarget) > 1e-3f)
-				heading = glm::normalize(toTarget);
+			AimHeadingAtPassingPoint(context);
 		}
 		AimPast(context);
 		context.MoveTowards(aim, true);
@@ -505,6 +507,19 @@ private:
 	bool      hasStruck = false;
 
 	glm::vec3 Right() const { return glm::cross(heading, glm::vec3(0.0f, 1.0f, 0.0f)); }
+
+	// The line runs from where it is through the point beside the player (aimed at the player himself, it started 1.3 m
+	// off its own line and passed him at ~1.0 m - the review of the horseman)
+	void AimHeadingAtPassingPoint(const EnemyContext& context)
+	{
+		for (int i = 0; i < 3; ++i)
+		{
+			glm::vec3 toPoint = PassingPoint(context) - context.GetPosition();
+			toPoint.y = 0.0f;
+			if (glm::length(toPoint) > 1e-3f)
+				heading = glm::normalize(toPoint);
+		}
+	}
 
 	// The line it rides: through the point 'chargePassSide' beside the player, along its heading
 	glm::vec3 PassingPoint(const EnemyContext& context) const

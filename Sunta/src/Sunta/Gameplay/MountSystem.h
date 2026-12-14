@@ -29,6 +29,10 @@ public:
 
 	// A mount the game plays: its rider swings now, to the side the player is on (an enemy's charge past the player)
 	static void StrikeFromSaddle(EntityManager& entityManager, unsigned int mountID);
+
+	// A rider the game plays had its blow deflected: its mount balks - thrown on 'deflectBalkMeters' the way it goes,
+	// playing its own knockback animation (a horse rears), its flank open meanwhile
+	static void OnRiderDeflected(EntityManager& entityManager, unsigned int riderID);
 };
 
 }

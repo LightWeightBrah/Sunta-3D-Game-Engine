@@ -622,6 +622,7 @@ namespace
 constexpr float SeeThroughAmount   = 0.7f;   // the share of its pixels left out
 constexpr float SeeThroughSpeed    = 4.0f;   // per second
 constexpr float BodyRadiusMargin   = 0.25f;  // meters beyond its collider
+constexpr float NeverFadeWithin    = 2.5f;   // meters from the player: a body this close is never faded
 constexpr float PlayerEndMargin    = 0.6f;   // a body right at the player (the one he fights) is not in front of the lens
 
 void SetScreenDoor(EntityManager& entityManager, unsigned int entityID, float amount)
@@ -645,21 +646,34 @@ bool IsBetweenLensAndPlayer(EntityManager& entityManager, unsigned int entityID,
 	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
 	if (!transform)
 		return false;
+	// A body close to the player, or in the middle of a blow, is the fight itself: it is never faded (the review of the
+	// horseman: a rider passing 1 m beside the king was 70% faded as his cut landed)
+	if (glm::length(KeepOnlyHorizontalPart(transform->position - pivot)) < NeverFadeWithin)
+		return false;
+	if (const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID); actions && actions->IsAttacking())
+		return false;
+
 	glm::vec3 halfExtents(0.4f, 1.0f, 0.4f);
 	glm::vec3 center = transform->position + glm::vec3(0.0f, 1.0f, 0.0f);
 	if (const BoxColliderComponent* box = entityManager.GetComponent<BoxColliderComponent>(entityID))
 	{
 		halfExtents = box->halfExtents * transform->scale;
-		center = transform->position + box->localOffset * transform->scale;
+		center = transform->position + transform->rotationQuaternion * (box->localOffset * transform->scale);
 	}
-	const float radius = glm::max(halfExtents.x, halfExtents.z) + BodyRadiusMargin;
+	// (its own box, turned as it is: by its longest side a 2.3 m horse counted as 2.8 m wide)
+	const glm::vec3 right   = transform->rotationQuaternion * glm::vec3(1.0f, 0.0f, 0.0f);
+	const glm::vec3 forward = transform->rotationQuaternion * glm::vec3(0.0f, 0.0f, 1.0f);
 	const float length = glm::length(pivot - camera);
 	// (along its height: the lens line may pass its head or its knees)
 	for (float height = -halfExtents.y; height <= halfExtents.y; height += 0.5f)
 	{
+		const glm::vec3 point = center + glm::vec3(0.0f, height, 0.0f);
 		float along = 0.0f;
-		const float distance = DistanceFromSegment(center + glm::vec3(0.0f, height, 0.0f), camera, pivot, along);
-		if (distance < radius && along * length < length - PlayerEndMargin)
+		DistanceFromSegment(point, camera, pivot, along);
+		const glm::vec3 off = camera + (pivot - camera) * along - point;
+		const bool isInside = std::abs(glm::dot(off, right)) < halfExtents.x + BodyRadiusMargin
+			&& std::abs(glm::dot(off, forward)) < halfExtents.z + BodyRadiusMargin;
+		if (isInside && along * length < length - PlayerEndMargin)
 			return true;
 	}
 	return false;
