@@ -841,6 +841,23 @@ float ChooseAttackDelay(const CharacterActionsComponent& actions)
 	return roll < actions.attackDelayChance ? actions.attackDelaySeconds : 0.0f;
 }
 
+// A blow comes at the player: it is near (PerilousWarningMeters) and in front of the attacker
+constexpr float PerilousWarningMeters = 7.0f;
+bool IsAimedAtPlayer(EntityManager& entityManager, const Character& character)
+{
+	unsigned int playerID = 0;
+	if (!CharacterControllerSystem::TryFindPlayer(entityManager, playerID))
+		return false;
+	const TransformComponent* player = entityManager.GetComponent<TransformComponent>(playerID);
+	if (!player)
+		return false;
+	const glm::vec3 apart = KeepOnlyHorizontalPart(player->position - character.transform->position);
+	const float distance = glm::length(apart);
+	if (distance > PerilousWarningMeters)
+		return false;
+	return distance < 0.5f || glm::dot(apart / distance, GetFacingDirection(character)) > 0.3f;
+}
+
 void StartAction(EntityManager& entityManager, Character& character, CharacterAction action, const std::string& animationName)
 {
 	CharacterActionsComponent& actions = *character.actions;
@@ -915,15 +932,20 @@ void StartAction(EntityManager& entityManager, Character& character, CharacterAc
 	actions.isInvulnerable                 = false;
 	character.controller->isDrivenByAction = !isUpperBody;
 
-	// A perilous blow warns as it starts: a burst over the head, a red glint of the screen (not for the player's own)
+	// A perilous blow warns as it starts: a burst over the head (always), and - only when it comes at the player - a red
+	// glint of the screen and the sign (QA 2026-12-14: the whole screen went red at every perilous blow, by anyone, at
+	// anyone - a summoned knight's foe far off included)
 	const EnemyComponent* attackerEnemy = entityManager.GetComponent<EnemyComponent>(character.entityID);
 	if (actions.IsPerilousAttack() && !character.controller->isPlayerControlled && !(attackerEnemy && attackerEnemy->isAlly))
 	{
 		if (!actions.perilousWarningEffect.empty())
 			ParticleSystem::BurstAt(entityManager, actions.perilousWarningEffect, character.transform->position + glm::vec3(0.0f, 2.0f, 0.0f), 40);
-		// (stronger and longer than before: the short faint flash was lost on a dark arena)
-		HUDSystem::FlashScreen(glm::vec3(0.95f, 0.06f, 0.03f), 0.55f, 0.12f, 0.38f);
-		HUDSystem::ShowPerilousSign();
+		if (IsAimedAtPlayer(entityManager, character))
+		{
+			// (stronger and longer than before: the short faint flash was lost on a dark arena)
+			HUDSystem::FlashScreen(glm::vec3(0.95f, 0.06f, 0.03f), 0.55f, 0.12f, 0.38f);
+			HUDSystem::ShowPerilousSign();
+		}
 	}
 }
 
