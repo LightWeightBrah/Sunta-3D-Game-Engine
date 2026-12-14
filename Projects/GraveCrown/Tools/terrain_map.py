@@ -24,6 +24,72 @@ ROAD_HALF_WIDTH, ROAD_EDGE = 5.0, 12.0
 CRYPT_APRON_Z = -6.0                   # flat in front of the crypt's walls (north of this)
 
 
+# The sunken monastery (build_scene.add_monastery): a ruined church sunk into the hill west of the old road, its floor at
+# the plains' floor (0) and the hill banked up round its walls; its portal faces the road (east), a stair runs down to it
+# from a little forecourt 2 m up. Its own frame: u along +Z (north), v into the church (west, -X) from the portal's line
+MONASTERY_DOOR = (-20.0, -20.0)
+# Its rooms with their walls (u from, u to, v from, v to): the nave, the abbot's hall beyond it, the bell chapel off the
+# nave's north side, the reliquary off its south side
+MONASTERY_ROOMS = ((-8.5, 8.5, -0.8, 20.5), (-8.5, 8.5, 19.5, 36.5), (7.5, 16.5, 3.5, 12.5), (-16.5, -7.5, 11.5, 20.5))
+# The stair down to the portal (mon_stair: its 1.5 m landing 2 m up, then five steps down to the threshold) and the
+# forecourt before it
+MONASTERY_STAIR = (-4.75, -0.8)        # v from, to
+MONASTERY_STAIR_HALF = 2.3             # u: half its width
+MONASTERY_FORECOURT = (-6.6, -4.75)    # v: flat, 2 m up, as wide as the braziers
+# (down to the plains' own ground over this many meters before it: by the road's west edge (x -10, v -10) the ground is
+# the plains' own again - the undead rider's lane (build_scene.RIDER_LANE, x -9..-3) stays as it was)
+MONASTERY_FORECOURT_SLOPE = 3.4
+MONASTERY_FORECOURT_HALF = 4.6
+MONASTERY_TOP = 2.0                    # the landing's and the forecourt's height
+
+
+def monastery_local(x, z):
+    return z - MONASTERY_DOOR[1], MONASTERY_DOOR[0] - x
+
+
+def monastery_world(u, v):
+    return MONASTERY_DOOR[0] - v, MONASTERY_DOOR[1] + u
+
+
+def monastery_distance(x, z):
+    """Meters from (x, z) to the nearest of the monastery's rooms (0 inside one)"""
+    u, v = monastery_local(x, z)
+    best = 1e9
+    for u0, u1, v0, v1 in MONASTERY_ROOMS:
+        du = max(u0 - u, 0.0, u - u1)
+        dv = max(v0 - v, 0.0, v - v1)
+        best = min(best, math.hypot(du, dv))
+    return best
+
+
+def monastery_ground(x, z, natural):
+    """The plains' height changed round the monastery: 0 in its rooms (and 0.6 m past their walls, so the ground's
+    1 m mesh never rises inside them; the facade's own thickness hides the ground's rise in front of it), the stair's
+    slope, the forecourt, a bank of earth round the walls"""
+    u, v = monastery_local(x, z)
+    if v > MONASTERY_STAIR[1] - 0.01 and monastery_distance(x, z) < 0.6:
+        return 0.0
+    # the stair: the landing, then its steps down to the threshold (the slope under the steps' edges)
+    if abs(u) <= MONASTERY_STAIR_HALF and MONASTERY_STAIR[0] <= v <= MONASTERY_STAIR[1]:
+        landing_end = MONASTERY_STAIR[0] + 1.5
+        if v <= landing_end:
+            return MONASTERY_TOP
+        t = (v - landing_end) / (MONASTERY_STAIR[1] - landing_end)
+        return MONASTERY_TOP * 0.92 + (0.2 - MONASTERY_TOP * 0.92) * t
+    # a bank round the walls, the natural hill where it is higher
+    bank = max(natural, 2.6 * (1.0 - smooth(1.0, 9.0, monastery_distance(x, z))))
+    # the forecourt before the stair: flat, then down into the plains towards the road
+    if v < MONASTERY_STAIR[0] + 0.01 and abs(u) < MONASTERY_FORECOURT_HALF + 2.0:
+        court = MONASTERY_TOP if v >= MONASTERY_FORECOURT[0] else MONASTERY_TOP + (natural - MONASTERY_TOP) * smooth(MONASTERY_FORECOURT[0], MONASTERY_FORECOURT[0] - MONASTERY_FORECOURT_SLOPE, v)
+        side = smooth(MONASTERY_FORECOURT_HALF, MONASTERY_FORECOURT_HALF + 2.0, abs(u))
+        return court + (bank - court) * side
+    # beside the stair: the bank rises from the landing's height
+    if abs(u) < MONASTERY_STAIR_HALF + 2.0 and v <= MONASTERY_STAIR[1]:
+        side = smooth(MONASTERY_STAIR_HALF, MONASTERY_STAIR_HALF + 2.0, abs(u))
+        return MONASTERY_TOP + (max(bank, MONASTERY_TOP) - MONASTERY_TOP) * side
+    return bank
+
+
 def smooth(edge0, edge1, value):
     t = min(max((value - edge0) / (edge1 - edge0), 0.0), 1.0)
     return t * t * (3.0 - 2.0 * t)
@@ -56,7 +122,10 @@ def height(x, z):
     for fx, fz, inner, outer in FLAT:
         flatten = min(flatten, smooth(inner, outer, math.hypot(x - fx, z - fz)))
     # Mountains stay even where the ground is flattened near the edges (the arena's back wall of rock)
-    return max(0.0, hills * flatten + mountains * max(flatten, edge))
+    natural = max(0.0, hills * flatten + mountains * max(flatten, edge))
+    if monastery_distance(x, z) < 16.0:
+        return monastery_ground(x, z, natural)
+    return natural
 
 
 def write_heightmap(path):

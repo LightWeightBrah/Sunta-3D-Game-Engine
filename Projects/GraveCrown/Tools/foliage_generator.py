@@ -146,6 +146,11 @@ def write_mask(path, pixels_x=400, pixels_z=440):
                 value = 0.0
             for fx, fz, inner, outer in terrain_map.FLAT:
                 value = min(value, terrain_map.smooth(inner * 0.6, inner + 2.0, math.hypot(x - fx, z - fz)))
+            # none in the sunken monastery, on its stair and forecourt (grass stood up through its floor)
+            value = min(value, terrain_map.smooth(0.5, 3.5, terrain_map.monastery_distance(x, z)))
+            u, v = terrain_map.monastery_local(x, z)
+            if abs(u) < terrain_map.MONASTERY_FORECOURT_HALF + 1.0 and terrain_map.MONASTERY_FORECOURT[0] - 1.0 < v < 0.0:
+                value = 0.0
             # steep mountain sides stay bare
             slope = abs(terrain_map.height(x + 1.0, z) - terrain_map.height(x - 1.0, z)) + abs(terrain_map.height(x, z + 1.0) - terrain_map.height(x, z - 1.0))
             value *= 1.0 - terrain_map.smooth(0.8, 1.6, slope)

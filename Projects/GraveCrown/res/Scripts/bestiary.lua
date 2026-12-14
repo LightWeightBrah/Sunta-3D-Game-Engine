@@ -8,6 +8,7 @@ local lore = {
     ["Ash Wolf"]                  = "It leaps from afar. Step aside, then strike",
     ["Obsidian Golem"]            = "Its leap can't be blocked. Watch for the red sign",
     ["Chain Warden, Hand of the Gods"] = "Deflect his cuts; dodge when the red sign shows",
+    ["The Drowned Abbot"]         = "Slow, but his censer spins wide. Roll through it, strike his back",
 }
 
 local told = {}

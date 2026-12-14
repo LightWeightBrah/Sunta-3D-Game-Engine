@@ -185,7 +185,20 @@ class SceneBuilder:
 
 # ========== Pieces of the level ==========
 
+# The plains' scattered dressing kept out of the sunken monastery, its stair and forecourt (a ruined arch, a chain of the
+# gods, boulders and roots stood in its nave; skipped where they fall, so every other one keeps its place)
+MONASTERY_CLUTTER = ("Ruined Arch", "Chain of the Gods", "Dead Tree", "Namaqualand", "Tree Stump", "Root", "Dead Trunk",
+                     "Branches", "Rock", "Boulder", "Rocks Moss")
+
+
+def near_monastery(x, z):
+    u, v = terrain_map.monastery_local(x, z)
+    return terrain_map.monastery_distance(x, z) < 3.0 or (abs(u) < 8.0 and -11.0 < v < 0.0)
+
+
 def piece(builder, name, model, position, yaw=0.0, half=None, offset=None, scale=1.0, blocks_camera=True):
+    if name.startswith(MONASTERY_CLUTTER) and near_monastery(position[0], position[2]):
+        return None
     entity = named(name, position, yaw, scale, model={"is_visible": True, "model_name": model})
     if half:
         entity["box_collider"] = collider(half, offset)
@@ -905,6 +918,361 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
     return index
 
 
+# ========== The sunken monastery (plan item 24; its kit: monastery_generator.py, its abbot: drowned_abbot_generator.py) ==========
+
+# The abbot's censer on its chain (from the fist up the chain to the bowl: drowned_abbot_generator's WEAPON_HITBOX)
+ABBOT_CENSER_HITBOX = {"local_offset": [0.0, 0.47, 0.0], "half_extents": [0.125, 0.47, 0.126]}
+# His blows (the Scrap Souls executioner's axe pack, slowed for his weight: drowned_abbot_generator's STRIKE lines)
+ABBOT_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.28, "hit_to": 0.40, "damage_multiplier": 1.0},
+               {"animation": "Attack_Light_2", "hit_from": 0.32, "hit_to": 0.46, "damage_multiplier": 1.0},
+               {"animation": "Attack_Light_3", "hit_from": 0.26, "hit_to": 0.46, "damage_multiplier": 1.1},
+               {"animation": "Attack_Heavy", "hit_from": 0.37, "hit_to": 0.41, "damage_multiplier": 1.0},
+               {"animation": "Attack_Spin", "hit_from": 0.28, "hit_to": 0.36, "damage_multiplier": 1.0}]
+
+
+def drowned_abbot(builder, position, yaw):
+    """The mini-boss of the sunken monastery: a bloated abbot of the gods' church, 2.4 m, swinging a bronze censer on a
+    chain. A boss like the Chain Warden (his own fog gate, a bar with his name, a posture to break, a second phase), but
+    slower and heavier: no guard, no roll - his overhead chop and his spinning sweep can't be blocked (a red glint)"""
+    index = builder.copy_named("Boss", skip={"Great Axe", "Armor Embers", "Axe Sparks", "Warden Defeat"})
+    entity = builder.get(index)
+    entity["tag"]["name"] = "Drowned Abbot"
+    entity["model"]["model_name"] = "drowned_abbot"
+    entity["model"]["emissive_strength"] = 1.8
+    entity["transform"] = transform(position, yaw)
+    entity["box_collider"].update({"half_extents": [0.55, 1.2, 0.5], "local_offset": [0.0, 1.2, 0.0]})
+    entity["enemy_health_bar"].update({"display_name": "The Drowned Abbot", "height_above_feet": 2.6})
+    # (the first fight, 2026-12-14: at 900 the bot's mashing felled him in 30 s, and he struck 7 times)
+    entity["health"].update({"max_health": 1100.0, "hit_effect": "Hit Embers"})
+    entity["currency_reward"]["amount"] = 2500
+    actions = entity["character_actions"]
+    actions.update({"attack_moves": ABBOT_MOVES, "light_attack_1_animation": "Attack_Light_1",
+                    "light_attack_2_animation": "Attack_Light_2", "light_attack_3_animation": "Attack_Light_3",
+                    "heavy_attack_animation": "Attack_Heavy", "heavy_attack_2_animation": "Attack_Spin",
+                    "light_hit_from": 0.28, "light_hit_to": 0.46, "heavy_hit_from": 0.37, "heavy_hit_to": 0.41,
+                    # (his clips: no block, roll, back step, leap or stand up - drowned_abbot_generator)
+                    "block_animation": "", "block_impact_animation": "", "parry_animation": "", "roll_animation": "",
+                    "backstep_animation": "", "leap_attack_animation": "", "stand_up_animation": "", "rest_animation": "",
+                    "parried_animation": "Parried", "hit_reaction_animation": "Hit", "death_animation": "Death",
+                    "heavy_attacks_are_perilous": True, "perilous_warning_effect": "Perilous Glint",
+                    # (his censer swings ~2 m out from his middle: he steps in to it)
+                    "attack_reach": 2.0, "attack_lunge_speed": 2.0})
+    entity["melee_enemy"].update({"leap_attack_distance": 0.0, "attack_distance": 2.4, "min_attack_distance": 1.4,
+                                  "guard_chance": 0.0, "dodge_chance": 0.0, "run_distance": 9.0,
+                                  "attack_cooldown_seconds": 1.4, "attack_cooldown_max_seconds": 2.6, "give_up_distance": 30.0})
+    # (a slow trudge: the executioner's walk at 0.85 on a 2.4 m body)
+    entity["character_animation"].update({"walk_animation_speed": 0.95, "run_animation_speed": 2.0, "blend_seconds": 0.35})
+    entity["character_controller"].update({"walk_speed": 1.0, "run_speed": 2.3})
+    entity["lock_on_target"]["aim_height"] = 1.7
+    entity["enemy"]["eye_height"] = 2.3
+    entity["physics_body"]["mass"] = 320.0
+    entity["boss"].update({"phase_two_health_fraction": 0.5, "phase_two_animation": "Taunt", "phase_two_glow": 3.2,
+                           "phase_two_growth": 1.06, "phase_two_light_attack_1_animation": "Attack_Light_1",
+                           "phase_two_light_attack_2_animation": "Attack_Light_2",
+                           "phase_two_light_attack_3_animation": "Attack_Light_3",
+                           "phase_two_heavy_attack_animation": "Attack_Spin",
+                           "phase_two_light_hit_from": 0.28, "phase_two_light_hit_to": 0.46,
+                           "phase_two_heavy_hit_from": 0.28, "phase_two_heavy_hit_to": 0.36,
+                           "phase_two_shockwave_radius": 0.0, "phase_two_max_light_combo": 3, "phase_two_music": "",
+                           "defeat_cutscene": "", "defeat_cutscene_delay": 0.0})
+    entity["poise"] = dict(entity.get("poise", {}), max_poise=140.0, recover_after_seconds=2.0, stagger_immunity_seconds=3.0)
+    entity["posture"] = {"max_posture": 300.0, "from_hits": 0.4, "from_blocks": 0.5, "from_being_parried": 55.0,
+                         "recover_per_second": 12.0, "recover_delay_seconds": 1.8, "low_health_recover_factor": 0.4,
+                         "broken_seconds": 3.0, "finisher_damage": 0.34, "finisher_slow_motion": 0.25,
+                         "finisher_slow_seconds": 0.6, "break_effect": "Posture Break", "finisher_effect": "Finisher Burst"}
+    censer = named("Abbot Censer", model={"is_visible": True, "model_name": "drowned_abbot_censer", "emissive_strength": 2.2})
+    censer["hitbox"] = dict(ABBOT_CENSER_HITBOX, damage=32.0, poise_damage=38.0, layer=ENEMY_HITBOX_LAYER, show_gizmos=False,
+                            hit_stop_seconds=0.1, camera_shake=0.4)
+    censer_index = builder.add(censer, parent=index, bone="Weapon_R")
+    # the censer's incense: a thin violet smoke off the bowl as it swings
+    builder.add(named("Abbot Incense", (0.0, 0.85, 0.0), particle_emitter={
+        "is_emitting": True, "particles_per_second": 24.0, "lifetime_seconds": 1.4, "spawn_half_extents": [0.08, 0.08, 0.08],
+        "velocity": [0.0, 0.5, 0.0], "velocity_randomness": 0.2, "gravity": [0.0, 0.35, 0.0], "start_size": 0.16,
+        "end_size": 0.45, "start_color": [0.62, 0.42, 0.85], "end_color": [0.12, 0.08, 0.18], "intensity": 0.9,
+        "max_particles": 60}), parent=censer_index)
+    return index
+
+
+def mon_at(u, v, y=0.0):
+    """A point of the monastery's own frame (terrain_map.MONASTERY_DOOR: u north along the portal, v west into it)"""
+    x, z = terrain_map.monastery_world(u, v)
+    return (x, y, z)
+
+
+def mon_yaw(face_u, face_v):
+    """The yaw that turns a piece's shown face (the engine's -Z), or a character's front, towards (u, v)"""
+    dx, dz = -face_v, face_u
+    return math.degrees(math.atan2(-dx, -dz))
+
+
+# A monastery wall piece's box (4 x 8 m, 1 m thick, its pivot on the floor in its middle)
+MON_WALL_HALF, MON_WALL_OFFSET = (2.0, 4.0, 0.5), (0.0, 4.0, 0.0)
+MON_PILLAR_HALF, MON_PILLAR_OFFSET = (1.0, 4.0, 1.0), (0.0, 4.0, 0.0)
+
+
+def mon_wall(builder, u, v, face, model="mon_wall_window", name="Monastery Wall"):
+    piece(builder, name, model, mon_at(u, v), mon_yaw(*face), MON_WALL_HALF, MON_WALL_OFFSET)
+    if model == "mon_wall_window":
+        builder.entities[-1]["model"]["emissive_strength"] = 1.8
+
+
+def mon_arch(builder, u, v, face, scale=1.0, name="Monastery Arch"):
+    """A broken arch: its opening (1.56 m wide and ~4 m high at scale 1) between two piers, solid above it - a box each"""
+    yaw = mon_yaw(*face)
+    builder.add(named(name, mon_at(u, v), yaw, scale, model={"is_visible": True, "model_name": "mon_broken_arch"}))
+    opening, width, height = 0.8, 2.0, 4.1
+    for side in (-1.0, 1.0):
+        builder.add(named(name + " Pier", mon_at(u, v), yaw, scale, box_collider=collider(
+            ((width - opening) * 0.5, 4.0, 0.5), (side * (width + opening) * 0.5, 4.0, 0.0))))
+    builder.add(named(name + " Lintel", mon_at(u, v), yaw, scale, box_collider=collider(
+        (opening, (8.0 - height) * 0.5, 0.5), (0.0, height + (8.0 - height) * 0.5, 0.0))))
+
+
+def mon_pillar(builder, u, v, name="Monastery Pillar"):
+    piece(builder, name, "mon_pillar", mon_at(u, v), 0.0, MON_PILLAR_HALF, MON_PILLAR_OFFSET)
+
+
+def mon_floor(builder, us, vs):
+    for u in us:
+        for v in vs:
+            # (turned a quarter now and then: the puddles don't repeat in rows)
+            piece(builder, "Monastery Floor", "mon_floor_puddles", mon_at(u, v), 90.0 * ((int(u * 7 + v * 3) // 4) % 4))
+
+
+def mon_vault(builder, u0, u1, v0, v1, name="Monastery Vault"):
+    """The crypt's ribbed vault over a bay of the monastery (u0..u1 across, v0..v1 along), on the walls' tops"""
+    u, v = (u0 + u1) * 0.5, (v0 + v1) * 0.5
+    builder.add(named(name, mon_at(u, v, VAULT_TOP), 0.0, ((v1 - v0) / 8.0, 1.0, (u1 - u0) / 8.0),
+                      model={"is_visible": True, "model_name": "gc_crypt_vault"}))
+
+
+def mon_light(builder, name, position, color, linear=0.09, quadratic=0.032):
+    builder.add(named(name, position, point_light={
+        "attenuation": {"attenuation_constant": 1.0, "attenuation_linear": linear, "attenuation_quadratic": quadratic},
+        "color": {"ambient": [c * 0.03 for c in color], "diffuse": list(color), "specular": [c * 0.6 for c in color]}}))
+
+
+SPECTRAL_VIOLET = (0.62, 0.35, 1.0)
+
+
+def swinging_censer(builder, name, u, v, chain):
+    """A censer swinging on a long chain from the vault across the nave (Scripts/swinging_censer.lua: it swings across
+    u and hurts and throws back a king its bowl meets; one with "Still" in its name only sways a little and hurts
+    no one). The entity is the chain's top, the pivot; the chain and the censer hang under it; its light follows the
+    bowl (the script moves it)"""
+    pivot = builder.add(named(name, mon_at(u, v, VAULT_TOP - 0.1), 0.0,
+                              script=[{"script_path": "@game/Scripts/swinging_censer.lua"}]))
+    builder.add(named(name + " Chain", (0.0, -chain, 0.0), 0.0, (2.2, chain, 2.2),
+                      model={"is_visible": True, "model_name": "wrist_chain", "emissive_strength": 0.0}), parent=pivot)
+    builder.add(named(name + " Bowl", (0.0, -chain, 0.0), 0.0,
+                      model={"is_visible": True, "model_name": "mon_censer_hanging", "emissive_strength": 2.4}), parent=pivot)
+    builder.add(named(name + " Smoke", (0.0, -chain - 2.0, 0.0), particle_emitter={
+        "is_emitting": True, "particles_per_second": 18.0, "lifetime_seconds": 2.2, "spawn_half_extents": [0.15, 0.1, 0.15],
+        "velocity": [0.0, 0.4, 0.0], "velocity_randomness": 0.15, "gravity": [0.0, 0.25, 0.0], "start_size": 0.22,
+        "end_size": 0.8, "start_color": [0.55, 0.38, 0.78], "end_color": [0.1, 0.07, 0.14], "intensity": 0.7,
+        "max_particles": 60}), parent=pivot)
+    mon_light(builder, name + " Light", mon_at(u, v, VAULT_TOP - chain - 2.0), SPECTRAL_VIOLET, 0.14, 0.07)
+    return pivot
+
+
+def flame_font(builder, name, u, v):
+    """A font of the gods' fire in the reliquary floor (Scripts/flame_font.lua): embers smoulder in it, and every few
+    seconds it throws a fire pillar (the projectile 'Monastery Font Fire': a violet glow warns 1.1 s before it bursts)"""
+    position = mon_at(u, v)
+    font = piece(builder, name, "arena_brazier", position, 0.0, (0.3, 0.45, 0.3), (0.0, 0.45, 0.0), scale=0.65,
+                 blocks_camera=False)
+    builder.get(font).update(script=[{"script_path": "@game/Scripts/flame_font.lua"}])
+    builder.add(named(name + " Embers", (position[0], 1.05, position[2]), particle_emitter={
+        "is_emitting": True, "particles_per_second": 16.0, "lifetime_seconds": 0.9, "spawn_half_extents": [0.12, 0.03, 0.12],
+        "velocity": [0.0, 0.8, 0.0], "velocity_randomness": 0.25, "gravity": [0.0, 0.5, 0.0], "start_size": 0.14,
+        "end_size": 0.03, "start_color": [0.72, 0.4, 1.0], "end_color": [0.15, 0.02, 0.3], "intensity": 1.6, "max_particles": 40}))
+
+
+def add_font_fire(builder):
+    """The fonts' fire pillar (as the cultist's, the gods' fire turned violet): its warning and its burst"""
+    for source, name, color in (("Pillar Warning", "Font Warning", None), ("Pillar Burst", "Font Burst", None)):
+        effect = copy.deepcopy(builder.source[builder.find_source(source)])
+        effect.pop("parent", None)
+        effect["tag"]["name"] = name
+        effect["transform"] = transform((0.0, -100.0, 0.0))
+        effect["particle_emitter"].update({"start_color": [0.78, 0.45, 1.0], "end_color": [0.2, 0.02, 0.4]})
+        builder.add(effect)
+    pillar = copy.deepcopy(builder.source[builder.find_source("Cultist Fire Pillar")])
+    pillar.pop("parent", None)
+    pillar["tag"]["name"] = "Monastery Font Fire"
+    pillar["transform"] = transform((0.0, -100.0, 0.0))
+    pillar["projectile"].update({"damage": 30.0, "poise_damage": 30.0, "radius": 1.15, "fuse_seconds": 1.1,
+                                 "trail_effect": "Font Warning", "hit_effect": "Font Burst", "trail_particles_per_second": 120.0,
+                                 "hit_burst": 160})
+    builder.add(pillar)
+
+
+def add_monastery(builder):
+    """The sunken monastery west of the old road (terrain_map.MONASTERY_*: the hill banked round it, its floor at the
+    plains' floor): a ruined church of the gods sunk into a hill, the abbot drowned with his flock still preaching in it.
+    From the road: violet braziers on a forecourt, a tall broken portal between two buttress pillars, glowing windows
+    over the bank, incense smoke rising out of its fallen vault. Inside, west along the frame's v:
+      - the narthex (v 0..4): a grave shrine to rest at by the door, a pile of the fallen vault;
+      - the nave (v 4..20): pillars, sunken pews, two censers swinging across its middle on long chains (clear of the fog:
+        crossing it under a swinging censer was unfair), the moon through the fallen vault of its last bay on a hollow
+        knight guarding the fog, the incense rising out of it; two hollow knights and a cultist;
+      - the bell chapel off its north side (v 4..12): the great bell hanging, a cultist praying under it;
+      - the reliquary off its south side (v 12..20): fonts of the gods' fire burst in turn round a book;
+      - the abbot's hall (v 20..36) behind a fog in a second broken portal: the glowing altar between two windows, still
+        censers, the Drowned Abbot"""
+    add_font_fire(builder)
+    # ---- the forecourt and the portal (the way in from the road, east) ----
+    for side in (-1.0, 1.0):
+        violet_flame(builder, mon_at(side * 3.4, -6.2), "Monastery Gate Flame")
+    # (the stair's landing 2 m up, its steps down to the threshold - the ground's slope under them, terrain_map)
+    stair_v = (terrain_map.MONASTERY_STAIR[0] + terrain_map.MONASTERY_STAIR[1]) * 0.5
+    builder.add(named("Monastery Stair", mon_at(0.0, stair_v), mon_yaw(0.0, -1.0), (1.0, 1.0, 1.0),
+                      model={"is_visible": True, "model_name": "mon_stair"}))
+    # The portal: a broken arch half again as big (its opening 2.3 m wide, 6 m high) between two buttress pillars
+    # (the facade's windows face the road: what is seen from afar)
+    mon_arch(builder, 0.0, 0.0, (0.0, -1.0), 1.5, "Monastery Portal")
+    for side in (-1.0, 1.0):
+        mon_pillar(builder, side * 3.7, 0.0, "Monastery Buttress")
+        mon_wall(builder, side * 6.0, 0.0, (0.0, -1.0))
+    # ---- the nave's walls; the openings to the chapel (north, v 6) and the reliquary (south, v 14) ----
+    for v in (2.0, 6.0, 10.0, 14.0, 18.0):
+        if v == 6.0:
+            mon_arch(builder, 8.0, v, (-1.0, 0.0))
+        else:
+            mon_wall(builder, 8.0, v, (-1.0, 0.0))
+        if v == 14.0:
+            mon_arch(builder, -8.0, v, (1.0, 0.0))
+        else:
+            mon_wall(builder, -8.0, v, (1.0, 0.0))
+    # the wall between the nave and the abbot's hall, its broken portal with the fog
+    mon_arch(builder, 0.0, 20.0, (0.0, -1.0), 1.5, "Monastery Hall Portal")
+    for side in (-1.0, 1.0):
+        mon_pillar(builder, side * 3.7, 20.0, "Monastery Hall Buttress")
+        mon_wall(builder, side * 6.0, 20.0, (0.0, -1.0))
+    # ---- the abbot's hall ----
+    for v in (22.0, 26.0, 30.0, 34.0):
+        mon_wall(builder, 8.0, v, (-1.0, 0.0))
+        mon_wall(builder, -8.0, v, (1.0, 0.0))
+    for u in (-6.0, -2.0, 2.0, 6.0):
+        mon_wall(builder, u, 36.0, (0.0, -1.0))
+    # (a pillar on the seam behind the altar: the altar's axis, the two windows either side)
+    mon_pillar(builder, 0.0, 35.4, "Monastery Altar Pillar")
+    for u in (-6.4, 6.4):
+        for v in (24.5, 31.5):
+            mon_pillar(builder, u, v)
+    # ---- the bell chapel (north) and the reliquary (south) ----
+    for v in (6.0, 10.0):
+        mon_wall(builder, 16.0, v, (-1.0, 0.0))
+    for u in (10.0, 14.0):
+        mon_wall(builder, u, 4.0, (0.0, 1.0))
+        mon_wall(builder, u, 12.0, (0.0, -1.0))
+    for v in (14.0, 18.0):
+        mon_wall(builder, -16.0, v, (1.0, 0.0))
+    for u in (-10.0, -14.0):
+        mon_wall(builder, u, 12.0, (0.0, 1.0))
+        mon_wall(builder, u, 20.0, (0.0, -1.0))
+    # ---- the nave's pillars, its vaults (the last bay's fallen: the moon on its rubble and on the fog) ----
+    for v in (4.0, 10.0, 16.0):
+        for side in (-1.0, 1.0):
+            mon_pillar(builder, side * 4.5, v)
+    for v0, v1 in ((0.0, 4.0), (4.0, 10.0), (10.0, 16.0), (16.0, 20.0)):
+        if (v0, v1) != (16.0, 20.0):
+            mon_vault(builder, -4.5, 4.5, v0, v1)
+        mon_vault(builder, 4.5, 8.0, v0, v1, "Monastery Aisle Vault")
+        mon_vault(builder, -8.0, -4.5, v0, v1, "Monastery Aisle Vault")
+    for v0, v1 in ((20.0, 28.0), (28.0, 36.0)):
+        for u0, u1 in ((-8.0, 0.0), (0.0, 8.0)):
+            mon_vault(builder, u0, u1, v0, v1)
+    mon_vault(builder, 8.0, 16.0, 4.0, 12.0)
+    mon_vault(builder, -16.0, -8.0, 12.0, 20.0)
+    # ---- floors (the puddled stone: the flood that drowned it has sunk into the floor) ----
+    mon_floor(builder, (-6.0, -2.0, 2.0, 6.0), (2.0, 6.0, 10.0, 14.0, 18.0, 22.0, 26.0, 30.0, 34.0))
+    mon_floor(builder, (10.0, 14.0), (6.0, 10.0))
+    mon_floor(builder, (-10.0, -14.0), (14.0, 18.0))
+    # ---- the narthex: a grave shrine of the king's to rest at, the fallen vault's stones ----
+    bonfire = builder.copy_named("Gate Bonfire")
+    builder.get(bonfire)["tag"]["name"] = "Monastery Bonfire"
+    grave_shrine(builder, bonfire)
+    builder.get(bonfire)["transform"] = transform(mon_at(5.6, 2.0), mon_yaw(-1.0, 0.0))
+    # (risen from it into the narthex, towards the nave)
+    builder.get(bonfire)["bonfire"]["respawn_offset"] = [-1.4, 0.0, -1.2]
+    piece(builder, "Monastery Rubble", "mon_rubble", mon_at(-5.6, 2.2), 35.0, (1.5, 0.5, 1.4), (0.0, 0.5, 0.0),
+          blocks_camera=False)
+    # ---- the nave: sunken pews, the fallen vault's rubble in the moonlight, candles ----
+    for u, v, turn in ((-1.7, 5.6, 6.0), (2.1, 8.6, -9.0), (-2.2, 12.2, 14.0)):
+        piece(builder, "Monastery Pew", "mon_pew_sunken", mon_at(u, v), mon_yaw(0.0, -1.0) + turn, (1.45, 0.45, 0.45),
+              (0.0, 0.45, 0.0), blocks_camera=False)
+    # (the fallen vault's stones, clear of the fog's door: 2.7 m wide, from u 1.7)
+    piece(builder, "Monastery Rubble", "mon_rubble", mon_at(3.1, 17.2), 120.0, (1.5, 0.5, 1.4), (0.0, 0.5, 0.0),
+          scale=0.75, blocks_camera=False)
+    builder.add(named("Monastery Moon Dust", mon_at(0.0, 18.0, 4.0), particle_emitter={
+        "is_emitting": True, "particles_per_second": 10.0, "lifetime_seconds": 6.0, "spawn_half_extents": [1.8, 3.5, 3.0],
+        "velocity": [0.04, -0.08, 0.0], "velocity_randomness": 0.06, "gravity": [0.0, 0.0, 0.0], "start_size": 0.03,
+        "end_size": 0.02, "start_color": [0.85, 0.82, 1.0], "end_color": [0.3, 0.25, 0.4], "intensity": 1.4, "max_particles": 80}))
+    # The landmark from the road: incense smoke rising out of the fallen vault
+    builder.add(named("Monastery Incense Column", mon_at(0.0, 18.0, 6.5), particle_emitter={
+        "is_emitting": True, "particles_per_second": 14.0, "lifetime_seconds": 9.0, "spawn_half_extents": [1.4, 0.4, 1.4],
+        "velocity": [0.25, 1.6, 0.0], "velocity_randomness": 0.25, "gravity": [0.0, 0.1, 0.0], "start_size": 0.9,
+        "end_size": 3.2, "start_color": [0.5, 0.32, 0.72], "end_color": [0.12, 0.08, 0.16], "intensity": 0.55,
+        "max_particles": 140}))
+    for side, v in ((1.0, 3.0), (-1.0, 17.5)):
+        candles(builder, mon_at(side * 6.6, v))
+    # A low mist over the wet floor
+    for v, half in ((10.0, 9.5), (28.0, 7.5)):
+        builder.add(named("Monastery Floor Mist", mon_at(0.0, v, 0.25), particle_emitter={
+            "is_emitting": True, "particles_per_second": 9.0, "lifetime_seconds": 7.0, "spawn_half_extents": [half, 0.1, 7.0],
+            "velocity": [0.0, 0.02, 0.1], "velocity_randomness": 0.08, "gravity": [0.0, 0.0, 0.0], "start_size": 1.4,
+            "end_size": 2.4, "start_color": [0.32, 0.26, 0.4], "end_color": [0.1, 0.08, 0.12], "intensity": 0.35,
+            "max_particles": 80}))
+    # The nave's dim violet light (the windows' glow on the stone)
+    for v in (7.0, 17.0):
+        mon_light(builder, "Monastery Nave Light", mon_at(0.0, v, 5.5), (0.32, 0.2, 0.5), 0.07, 0.02)
+    # The traps: two censers swinging across the nave's middle, ~6.4 m from their pivots to the bowls (their planes 4 m
+    # and more from the fog's door)
+    swinging_censer(builder, "Swinging Censer 1", 0.0, 7.0, 4.3)
+    swinging_censer(builder, "Swinging Censer 2", 0.0, 13.0, 4.3)
+    # ---- the bell chapel ----
+    builder.add(named("Monastery Bell", mon_at(12.0, 8.0, VAULT_TOP - 0.2), 25.0,
+                      model={"is_visible": True, "model_name": "mon_bell"}))
+    mon_light(builder, "Monastery Chapel Light", mon_at(12.0, 8.0, 3.0), (0.55, 0.32, 0.9), 0.12, 0.06)
+    candles(builder, mon_at(14.6, 5.6), light=False)
+    candles(builder, mon_at(14.6, 10.4), light=False)
+    piece(builder, "Monastery Pew", "mon_pew_sunken", mon_at(10.6, 10.6), mon_yaw(1.0, 0.0) + 8.0, (1.45, 0.45, 0.45),
+          (0.0, 0.45, 0.0), blocks_camera=False)
+    # ---- the reliquary: the fonts of fire round its book ----
+    for i, (u, v) in enumerate(((-10.4, 15.6), (-12.8, 13.6), (-13.2, 17.6)), 1):
+        flame_font(builder, "Monastery Font {}".format(i), u, v)
+    mon_light(builder, "Monastery Reliquary Light", mon_at(-12.0, 16.0, 3.2), (0.5, 0.28, 0.85), 0.12, 0.06)
+    piece(builder, "Monastery Rubble", "mon_rubble", mon_at(-14.2, 13.0), 200.0, scale=0.6)
+    # ---- the abbot's hall: the altar between the windows, still censers either side, candles ----
+    piece(builder, "Monastery Altar", "mon_altar", mon_at(0.0, 33.0), mon_yaw(0.0, -1.0), (1.4, 0.9, 1.25), (0.0, 0.9, 0.0),
+          blocks_camera=False)
+    builder.entities[-1]["model"]["emissive_strength"] = 2.2
+    mon_light(builder, "Monastery Altar Light", mon_at(0.0, 31.4, 2.6), (0.75, 0.4, 1.0), 0.07, 0.022)
+    for side in (-1.0, 1.0):
+        swinging_censer(builder, "Still Censer {}".format("L" if side < 0 else "R"), side * 3.6, 33.6, 3.2)
+        candles(builder, mon_at(side * 2.2, 31.8))
+    piece(builder, "Monastery Rubble", "mon_rubble", mon_at(-6.2, 35.0), 70.0, scale=0.7)
+    # ---- who keeps it ----
+    # (the first in the moonlight before the fog, the second in the north aisle behind the censers)
+    hollow_knight(builder, mon_at(0.0, 17.6), mon_yaw(0.0, -1.0), "Monastery Knight")
+    hollow_knight(builder, mon_at(5.9, 11.6), mon_yaw(-0.3, -1.0), "Monastery Knight 2")
+    for u, v, face in ((12.0, 9.4, (-1.0, -0.4)), (-5.9, 18.3, (0.2, -1.0))):
+        cultist = gods_cultist(builder, mon_at(u, v), mon_yaw(*face))
+        builder.get(cultist)["tag"]["name"] = "Monastery Cultist" + (" 2" if u < 0 else "")
+    # ---- the fog before the hall, the abbot ----
+    fog = builder.copy_named("Arena Fog")
+    builder.get(fog)["tag"]["name"] = "Monastery Fog"
+    builder.get(fog)["transform"] = transform(mon_at(0.0, 20.0), mon_yaw(0.0, 1.0))
+    for child in builder.entities:
+        if child.get("parent", {}).get("index") == fog and "particle_emitter" in child:
+            child["particle_emitter"].update({"start_color": [0.5, 0.38, 0.62], "intensity": 0.3})
+    hall_x, _, hall_z = mon_at(0.0, 28.2)
+    builder.get(fog)["fog_gate"].update({"arena_center": [hall_x, 0.0, hall_z], "arena_half_extents": [7.9, 6.0, 7.9],
+                                         "cutscene": "", "victory_message": "THE ABBOT IS SILENCED"})
+    drowned_abbot(builder, mon_at(0.0, 29.0), mon_yaw(0.0, -1.0))
+
+
 # ========== Books and the court (Tools/books.py, Tools/narrate_books.py) ==========
 
 def wisp(position, color=(1.0, 0.92, 0.7)):
@@ -937,6 +1305,10 @@ def add_books(builder):
     for book_id, (title, where, text) in BOOKS.items():
         if where == "throne":
             builder.add(pickup(title, (1.6, 0.15, THRONE_Z - 2.2), book_id, title, text))
+        elif where.startswith("monastery:"):
+            # lying in the sunken monastery, at (u, v) of its own frame
+            u, v = (float(n) for n in where[10:].split(","))
+            builder.add(pickup(title, mon_at(u, v, 0.15), book_id, title, text))
         elif where.startswith("drop:"):
             # A template far below the world, copied where its enemy falls (the engine's Loot Drop)
             template = "Loot " + title
@@ -1519,7 +1891,8 @@ def add_boss_scenes(builder):
 def stand_on_terrain(builder):
     """Everything placed on the plains rises to the ground's height where it stands (the floors, the borders and the
     templates far below the world stay where they are)"""
-    keep = ("Floor", "Border", "Ash Plains", "Falling Ash", "Ash Grass", "Dead Grass", "Grave Flowers", "Thistles", "Gate Pier", "Gate Lintel", "Gate Portal", "Arena", "Chained Titan", "Camera Point", "Chain Warden ")
+    keep = ("Floor", "Border", "Ash Plains", "Falling Ash", "Ash Grass", "Dead Grass", "Grave Flowers", "Thistles", "Gate Pier", "Gate Lintel", "Gate Portal", "Arena", "Chained Titan", "Camera Point", "Chain Warden ",
+            "Monastery Stair")
     half_x, half_z = terrain_map.SIZE_X * 0.5, terrain_map.SIZE_Z * 0.5
     for entity in builder.entities:
         if "parent" in entity or entity["tag"]["name"].startswith(keep):
@@ -1554,6 +1927,7 @@ def main():
     add_crypt(builder)
     add_plains(builder, rng)
     add_arena(builder)
+    add_monastery(builder)
     add_horse(builder)
     # A rider of the church on the open road of the plains, between the knights (he charges past, cuts, wheels round;
     # after the black horse: his mount is set up as it)

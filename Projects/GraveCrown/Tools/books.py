@@ -28,6 +28,17 @@ BOOKS = {
         "The Warden falls, and the first chain of the world snaps. Far to the east, under a burning sky, "
         "something enormous turns in its sleep. The god it carries has heard the chain break. "
         "He knows the king is coming."),
+    # The sunken monastery (build_scene.add_monastery): a psalm by the fonts of its reliquary, the abbot's own rite
+    "psalm_of_the_flood": (
+        "Psalm of the Flood", "monastery:-14.6,19.0",
+        "Brothers, the water rises and the abbot bids us sing. He says the gods are pleased when we kneel in it to "
+        "the neck. He says no dead king's fire can reach a drowned man. Yet I have seen his censer burn under the "
+        "water with a violet flame. That is no fire of the gods. That is the king's own, stolen from his tomb."),
+    "rite_of_the_drowned_abbot": (
+        "Rite of the Drowned Abbot", "drop:Drowned Abbot",
+        "The rite of keeping, as the church gave it to me: hold the king's fire in the censer and let no one kindle "
+        "it again. A hundred years I swung it over my flock, and the flood kept us. Now the censer is broken and "
+        "the flame flies home to its master. Tell the god of chains his abbot failed. Tell him to bind tighter."),
 }
 
 # The lich's voice (Kokoro: a British male voice, slow and grave)
