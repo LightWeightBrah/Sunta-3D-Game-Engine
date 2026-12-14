@@ -1413,10 +1413,291 @@ def mirror_blade(armature, action, source, bone=WEAPON_BONE):
     return {"source": source, "frames": len(blades)}
 
 
+# ========== Thrown from the saddle: the mount falls dead under its rider ==========
+
+def _seat_drop_at(seat_drop, seconds):
+    """Meters the seat has sunk 'seconds' into the mount's death (linear between the measured (seconds, meters) keys,
+    held after the last)"""
+    if seconds <= seat_drop[0][0]:
+        return seat_drop[0][1]
+    for (t0, v0), (t1, v1) in zip(seat_drop, seat_drop[1:]):
+        if seconds <= t1:
+            return v0 + (v1 - v0) * (seconds - t0) / max(t1 - t0, 1e-6)
+    return seat_drop[-1][1]
+
+
+def saddle_fall(armature, action, seat_drop, seat_height=0.87, source="Death", side="left", aside=1.95, ahead=0.15, heading=-30.0,
+                release=0.42, land=0.72, rest=1.3, release_height=1.03, release_fall_speed=1.6, gravity=9.81,
+                blade_reach=1.33, butt_reach=0.97, grip_floor=0.07, arm_turn_most=16.0):
+    """A rider thrown from the saddle as the mount falls dead under him, keyed over the riding pose (the action is the
+    riding clip over the fall's length) into the lying pose that ends the on-foot 'source' death.
+
+    The engine keeps the rider's origin pinned at the seat while the mount dies under him; the seat sinks with the
+    mount's back ('seat_drop': (seconds, meters) keys, measured from the mount's own death clip), and at the clip's end
+    the rider stays where the clip put him. So the clip carries the whole body in the hips: they ride the seat for a
+    moment as the mount buckles, are pitched off over its 'side' flank as it goes down (the trunk whipped forward, then
+    rolling over that side), fall free from 'release' s (at 'release_height' m over the ground, already falling at
+    'release_fall_speed' m/s; then 'gravity'), strike the ground at 'land' s - hips at the height the source death lays
+    them - and settle by 'rest' s, lying on the back 'aside' m out to that side of the seat and 'ahead' m forward of it,
+    the head 'heading' degrees round from where the source death lays it (- turns it away from the mount). Every
+    height is keyed against the seat's own at that moment, so he meets the ground wherever the mount's back is.
+    The weapon stays in the right fist and is laid flat beside him ('blade_reach' / 'butt_reach': m from the fist to
+    the point and to the butt; the fist at least 'grip_floor' m over the ground); the left hand lets go of the reins."""
+    scene = bpy.context.scene
+    fps = scene.render.fps
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    to_armature = world.inverted()
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    up = Vector((0.0, 0.0, 1.0))
+    right = world @ armature.data.bones["Thigh_R"].head_local - world @ armature.data.bones["Thigh_L"].head_local
+    right.z = 0.0
+    right.normalize()
+    forward = up.cross(right)
+    out = -right if side == "left" else right
+    roll_sign = -1.0 if side == "left" else 1.0
+    names = [b.name for b in bones]
+    for bone in bones:
+        bone.rotation_mode = "QUATERNION"
+
+    # 1. the riding pose (every frame of the riding clip) and the lying pose (the source death's last frame)
+    riding = {}
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        riding[frame] = {name: (bones[name].rotation_quaternion.copy(), bones[name].location.copy()) for name in names}
+    scene.frame_set(first)
+    hips_start = (world @ bones["Hips"].matrix).copy()
+    reference = bpy.data.actions[source]
+    armature.animation_data.action = reference
+    scene.frame_set(int(reference.frame_range[1]))
+    lying = {name: (bones[name].rotation_quaternion.copy(), bones[name].location.copy()) for name in names}
+    hips_lying = (world @ bones["Hips"].matrix).copy()
+    head_lying = (world @ bones["Head"].head) - hips_lying.translation
+    armature.animation_data.action = action
+    scene.frame_set(first)
+
+    # the hips' turn: riding -> rolled over the side -> lying (the lying turned round so the head points 'heading'
+    # degrees from where the source death has it)
+    q_start = hips_start.to_quaternion()
+    q_rolled = Quaternion(forward, roll_sign * math.radians(70.0)) @ q_start
+    q_end = Quaternion(up, math.radians(heading) * (1.0 if side == "left" else -1.0)) @ hips_lying.to_quaternion()
+    # heights over the ground: the rider's origin is 'seat_height' m over the mount's feet, and sinks with the seat
+    ground_hips = hips_lying.translation.z  # (the source death lays its hips this high over its feet)
+    rise0 = seat_height + hips_start.translation.z  # the riding hips over the ground
+    seconds_of = lambda frame: (frame - first) / fps
+    ground_at = lambda t: _seat_drop_at(seat_drop, t) - seat_height  # the ground in the clip's own space
+
+    def hips_over_ground(t):
+        if t <= release:
+            # riding the buckling back for a moment, then lifted off it as it rolls away under him
+            # (a key past the release, on the free fall's line, so the fall goes on at the speed it leaves with)
+            past = release + 0.1
+            return spline([(0.0, rise0, True), (0.12, rise0 - 0.09, False), (0.25, rise0 - 0.25, False),
+                           (release, release_height, False),
+                           (past, release_height - release_fall_speed * 0.1 - 0.5 * gravity * 0.01, False)], t)
+        if t <= land:
+            dt = t - release
+            return max(ground_hips, release_height - release_fall_speed * dt - 0.5 * gravity * dt * dt)
+        # the strike: the body squashed a few centimeters, a small rebound of the trunk, settled
+        bounce = [(land, 0.0, True), (land + 0.06, -0.03, False), (land + 0.16, 0.035, False), (rest, 0.0, True)]
+        return ground_hips + spline(bounce, t)
+
+    # the hips' way out over the side (meters out from the seat) and forward
+    # (he goes down with the mount's back for a moment, slides off it, and skids and rolls out after the strike)
+    aside_keys = [(0.0, 0.0, True), (0.12, 0.05, False), (0.25, 0.2, False), (release, 0.5, False),
+                  (land, aside - 0.55, False), (land + 0.18, aside - 0.2, False), (rest, aside, True)]
+    ahead_keys = [(0.0, 0.0, True), (release, ahead * 0.4, False), (land, ahead * 0.9, False), (rest, ahead, True)]
+    # the turn: seated, tipped over the side by the release, turning to lie on the back as he falls, landed
+    turn_keys = [(0.0, 0.0, True), (0.12, 0.05, False), (release, 0.6, False), (land, 1.4, False), (rest, 2.0, True)]
+
+    # the limbs from the riding pose into the lying one (each part at its own pace: the trunk first, the head last)
+    group_keys = {
+        "trunk": [(0.0, 0.0, True), (0.12, 0.0, False), (release, 0.3, False), (land, 0.8, False), (rest, 1.0, True)],
+        # (the legs keep the saddle's straddle until he is off the mount's back: drawn together sooner, the right foot
+        # went into the rolling horse's flank)
+        "legs":  [(0.0, 0.0, True), (release, 0.0, True), (land, 0.7, False), (rest, 1.0, True)],
+        "arms":  [(0.0, 0.0, True), (0.15, 0.0, False), (release, 0.3, False), (land, 0.75, False), (rest + 0.1, 1.0, True)],
+        "head":  [(0.0, 0.0, True), (0.15, 0.0, False), (release, 0.25, False), (land, 0.7, False), (rest + 0.15, 1.0, True)],
+    }
+
+    def group_of(name):
+        if name.startswith(("Thigh", "Shin", "Foot", "LeftToe", "RightToe")):
+            return "legs"
+        if name.startswith(("Shoulder", "UpperArm", "LowerArm", "Hand", "Weapon", "Shield")):
+            return "arms"
+        if name.startswith(("Neck", "Head", "head")):
+            return "head"
+        return "trunk"
+
+    # the overlays (degrees, over the seconds): the trunk whipped forward as the mount buckles, the free arm thrown
+    # out to the falling side, the weapon arm out of the body's way, the knees drawn up in the air, the head tucked and
+    # knocked back on the strike
+    whip = [(0.0, 0.0, True), (0.08, 0.0, False), (0.25, 22.0, False), (release, 8.0, False), (land, 0.0, False), (rest, 0.0, True)]
+    fling = [(0.0, 0.0, True), (0.2, 0.0, False), (release, 55.0, False), (land - 0.1, 70.0, False), (land + 0.1, 20.0, False),
+             (rest + 0.1, 0.0, True)]
+    guard = [(0.0, 0.0, True), (0.2, 0.0, False), (release, 30.0, False), (land, 20.0, False), (rest, 0.0, True)]
+    tuck = [(0.0, 0.0, True), (release, 0.0, True), (release + 0.12, 30.0, False), (land - 0.05, 25.0, False), (rest, 0.0, True)]
+    nod = [(0.0, 0.0, True), (0.25, 0.0, False), (release, 18.0, False), (land - 0.02, 15.0, False), (land + 0.05, -12.0, False),
+           (land + 0.25, 4.0, False), (rest + 0.15, 0.0, True)]
+    # (the far leg swung up and over the saddle as the mount's flank rises under it: hanging on, it went into the
+    # rolling horse's flank at 0.17-0.33 s)
+    over = [(0.0, 0.0, True), (0.06, 0.0, False), (0.22, 55.0, False), (release, 70.0, False), (land, 20.0, False), (rest, 0.0, True)]
+    trunk_bones = [name for name in ("Spine_Low", "Spine02", "Spine", "Chest") if name in bones]
+
+    def turn_bone(name, quaternion):
+        matrix = world @ bones[name].matrix
+        head = matrix.translation.copy()
+        turned = Matrix.Translation(head) @ quaternion.to_matrix().to_4x4() @ Matrix.Translation(-head) @ matrix
+        bones[name].matrix = to_armature @ turned
+        bpy.context.view_layer.update()
+
+    body_turns = {}
+    for frame in range(first, last + 1):
+        t = seconds_of(frame)
+        scene.frame_set(frame)
+        # the limbs: slerped from the riding pose (this frame of it) to the lying one
+        for name in names:
+            if name == "Hips":
+                continue
+            share = min(1.0, max(0.0, spline(group_keys[group_of(name)], t)))
+            q0, l0 = riding[frame][name]
+            q1, l1 = lying[name]
+            bones[name].rotation_quaternion = q0.slerp(q1, share)
+            bones[name].location = l0.lerp(l1, share)
+        # the hips: on their way, turned along riding -> rolled -> lying
+        u = spline(turn_keys, t)
+        if u <= 1.0:
+            turn = q_start.slerp(q_rolled, max(0.0, u))
+        else:
+            turn = q_rolled.slerp(q_end, min(1.0, u - 1.0))
+        start_ground = Vector((hips_start.translation.x, hips_start.translation.y, 0.0))
+        place = (start_ground + out * spline(aside_keys, t) + forward * spline(ahead_keys, t)
+                 + up * (ground_at(t) + hips_over_ground(t)))
+        bones["Hips"].matrix = to_armature @ (Matrix.Translation(place) @ turn.to_matrix().to_4x4())
+        bpy.context.view_layer.update()
+        # the overlays, about the body's own axes as the hips have turned it
+        body = turn @ q_start.inverted()
+        body_turns[frame] = body
+        b_right, b_forward, b_up = body @ right, body @ forward, body @ up
+        lean = math.radians(spline(whip, t))
+        for name in trunk_bones:
+            turn_bone(name, Quaternion(b_right, -lean / len(trunk_bones)))
+        free, held = ("UpperArm_L", "UpperArm_R")
+        out_axis = b_forward * (1.0 if side == "left" else -1.0)
+        if free in bones:
+            turn_bone(free, Quaternion(out_axis, -math.radians(spline(fling, t))))
+        if held in bones:
+            turn_bone(held, Quaternion(out_axis, -math.radians(spline(guard, t))))
+        far = "Thigh_R" if side == "left" else "Thigh_L"
+        if far in bones:
+            turn_bone(far, Quaternion(b_forward, roll_sign * math.radians(spline(over, t))))
+        for thigh, shin in (("Thigh_L", "Shin_L"), ("Thigh_R", "Shin_R")):
+            bend = math.radians(spline(tuck, t))
+            if thigh in bones:
+                turn_bone(thigh, Quaternion(b_right, bend * 0.6))
+            if shin in bones:
+                turn_bone(shin, Quaternion(b_right, -bend))
+        for name in ("Neck", "Head"):
+            if name in bones:
+                turn_bone(name, Quaternion(b_right, -math.radians(spline(nod, t)) * 0.5))
+        for name in names:
+            bones[name].keyframe_insert("rotation_quaternion", frame=frame)
+            bones[name].keyframe_insert("location", frame=frame)
+
+    # 2. nothing under the ground: where the turning body would dip a shoulder or a knee in (the strike, mid-roll),
+    # the hips are lifted so its lowest bone rests on it (no lower than the source death's own lying pose sinks)
+    body_bones = [name for name in names if name != WEAPON_BONE]
+
+    def lowest_over_ground(frame):
+        scene.frame_set(frame)
+        return min((world @ bones[name].head).z for name in body_bones) - ground_at(seconds_of(frame))
+    allowed = lowest_over_ground(last)
+    lifts = [max(0.0, allowed - lowest_over_ground(frame)) for frame in range(first, last + 1)]
+    # (held over the frames around a dip and smoothed: the body eases onto the ground, never pops up)
+    held_lifts = [max(lifts[max(0, i - 2):i + 3]) for i in range(len(lifts))]
+    smoothed = [sum(held_lifts[min(max(i + k, 0), len(lifts) - 1)] * w for k, w in ((-2, 1), (-1, 2), (0, 3), (1, 2), (2, 1))) / 9.0
+                for i in range(len(lifts))]
+    for frame, lift in zip(range(first, last + 1), smoothed):
+        if lift > 1e-4:
+            scene.frame_set(frame)
+            hips = world @ bones["Hips"].matrix
+            bones["Hips"].matrix = to_armature @ (Matrix.Translation(up * lift) @ hips)
+            bpy.context.view_layer.update()
+            bones["Hips"].keyframe_insert("location", frame=frame)
+            bones["Hips"].keyframe_insert("rotation_quaternion", frame=frame)
+
+    # 3. the weapon in the right fist: carried as the riding pose carries it (turning with the body as it goes over),
+    # its long haft eased down level from the release to the strike and laid flat on the ground beside him (the slerped arm alone drove the glaive's point 0.38 m into the
+    # ground, and stood it across the mount's flank as he went over), the fist free to turn round the grip
+    scene.frame_set(first)
+    weapon0 = world @ bones[WEAPON_BONE].matrix
+    hand_in_weapon = weapon0.inverted() @ (world @ bones["Hand_R"].matrix)
+    blade0 = (weapon0.to_quaternion() @ Vector((0, 1, 0))).normalized()
+    held0 = weapon0.to_quaternion()
+    # (laid along the line the lying pose's own arm holds it, made level: laid toward his head, the outstretched arm
+    # bent the wrist 112 degrees)
+    scene.frame_set(last)
+    flat = (world @ bones[WEAPON_BONE].matrix).to_quaternion() @ Vector((0.0, 1.0, 0.0))
+    flat.z = 0.0
+    flat.normalize()
+    scene.frame_set(first)
+
+    def laid(t):
+        return smooth(min(1.0, max(0.0, (t - (release - 0.1)) / (land + 0.2 - (release - 0.1)))))
+
+    # (until the release the fist keeps the riding pose's hold in the chest's own space: the wrist as the riding clip
+    # bends it, whatever the trunk does - carried in the hips' space the whipped trunk bent it 106-112 degrees)
+    chest = "Chest" if "Chest" in bones else trunk_bones[-1]
+    weapon_in_chest = (world @ bones[chest].matrix).inverted() @ weapon0
+
+    def weapon_target(armature, progress):
+        t = progress * span / fps
+        carried = (world @ bones[chest].matrix) @ weapon_in_chest
+        grip = (world @ bones[WEAPON_BONE].matrix).translation.copy()
+        grip.z = max(grip.z, ground_at(t) + grip_floor)
+        share = laid(t)
+        place = carried.translation.lerp(grip, share)
+        place.z = max(place.z, ground_at(t) + grip_floor)
+        # (only the haft's line is eased - the fist turns round the grip freely: a slerp of the whole turn rolled the
+        # fist over and popped the forearm 57 degrees)
+        held = carried.to_quaternion()
+        line = (held @ Vector((0.0, 1.0, 0.0))).normalized()
+        turn = Quaternion().slerp(line.rotation_difference(flat), share) @ held
+        return Matrix.Translation(place) @ turn.to_matrix().to_4x4() @ hand_in_weapon
+    weapon_in_hand = hand_in_weapon.inverted()
+    free_turn = ((weapon_in_hand.to_quaternion() @ Vector((0, 1, 0))).normalized(), weapon_in_hand.translation.copy())
+    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin("_R", weapon_target, free_turn=free_turn)])
+    # (the arms flung about in the fall: no arm bone turned more than a fast swing does in a frame - the weapon arm
+    # swung 29 degrees in one as the haft was laid down)
+    hand_pinning.smooth_jerks(armature, [action], arm_turn_most)
+
+    lowest = [round(lowest_over_ground(frame), 3) for frame in range(first, last + 1)]
+    weapon_low = []
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        weapon = world @ bones[WEAPON_BONE].matrix
+        axis = weapon.to_quaternion() @ Vector((0.0, 1.0, 0.0))
+        ends = (weapon.translation + axis * blade_reach, weapon.translation - axis * butt_reach)
+        weapon_low.append(round(min(end.z for end in ends) - ground_at(seconds_of(frame)), 3))
+    scene.frame_set(last)
+    hips_end = world @ bones["Hips"].head
+    end = seconds_of(last)
+    return {"frames": span + 1, "seconds": round(span / fps, 3),
+            "end_hips_aside": round((hips_end - hips_start.translation).dot(out), 3),
+            "end_hips_ahead": round((hips_end - hips_start.translation).dot(forward), 3),
+            "end_hips_below_seat_in_clip": round(hips_start.translation.z - hips_end.z, 3),
+            "end_hips_below_riding_hips_world": round(rise0 - (hips_end.z - ground_at(end)), 3),
+            "end_hips_over_ground": round(hips_end.z - ground_at(end), 3),
+            "lowest_bone_over_ground": lowest[::4], "lowest_at_end": lowest[-1], "lifted_most": round(max(lifts), 3),
+            "weapon_ends_over_ground": weapon_low[::4]}
+
+
 PASSES = {"grounded": grounded, "keyed_roll": keyed_roll, "stand_upright": stand_upright, "defeat_kneel": defeat_kneel,
           "restride": restride, "arm_turn": arm_turn, "stand_on_feet": stand_on_feet,
           "slow_start": slow_start, "free_arm": free_arm, "lunge_limit": lunge_limit,
-          "mirror_blade": mirror_blade, "saddle_cut": saddle_cut}
+          "mirror_blade": mirror_blade, "saddle_cut": saddle_cut, "saddle_fall": saddle_fall}
 
 
 def apply(armature, action, blow, **settings):

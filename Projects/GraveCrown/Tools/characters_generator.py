@@ -592,6 +592,10 @@ WARDEN.update({
 SADDLE = RIDING
 RIDER = dict(WARDEN)
 RIDER.update({name: KING[name] for name in SADDLE})
+# Thrown from the saddle when his skeleton horse dies under him (the engine pins him at the seat while the horse plays
+# its own Death, then leaves him where this clip put him): keyed by keyed_moves.saddle_fall over the riding pose, 1.8 s,
+# into the lying pose his on-foot Death ends on - pitched off over the horse's left flank, lying on his back ~2 m out
+RIDER["Ride_Death"] = MotionClip("Mesh2Motion/human/Mount_Idle.glb", 0, 54, rig=motion_retarget.QUATERNIUS, action="Mount_Idle")
 # The glaive (weapon_rider_glaive.glb, made upright, the blade at the top): 2.3 m end to end; the right fist a little
 # under the middle of the shaft (the left one closes a fist below it in the two-handed moves)
 GLAIVE_LENGTH = 2.3
@@ -897,7 +901,7 @@ CHARACTERS = [
     # found the old one standing turned 90 degrees from its walk, and a parry that never moved)
     Enemy("undead_rider_rigged.glb", "UndeadRider", "undead_rider", 1.95, RIDER,
           Weapon("weapon_rider_glaive.glb", "undead_rider_glaive", GLAIVE_LENGTH, GLAIVE_GRIP),
-          is_left_fist=True, is_two_handed=True, one_hand_actions=SADDLE, brightness=1.35),
+          is_left_fist=True, is_two_handed=True, one_hand_actions=SADDLE + ("Ride_Death",), brightness=1.35),
 ]
 
 
@@ -905,6 +909,14 @@ CHARACTERS = [
 # kept out of his body): the trunk's bend shared by this Meshy rig's spine, the measures out to the glaive's point
 RIDER_SADDLE_CUT = {"weapon_type": "glaive", "trunk": ("Spine02", "Spine", "Chest"),
                     "blade_reach": round(GLAIVE_LENGTH * (1.0 - GLAIVE_GRIP), 3)}
+# How far the seat sinks as the skeleton horse plays its Death (seconds, meters): its spine_3 bone - the seat bone -
+# measured from SkeletonHorse/skeleton_horse.gltf at 24 fps (1.43 m standing, 0.26 m lying on its left side by 1.25 s;
+# it also slides 0.9 m to its left). The rider sits 0.87 m over the horse's feet (build_scene's seat_offset)
+SKELETON_HORSE_SEAT_DROP = ((0.0, 0.0), (0.042, 0.01), (0.083, 0.05), (0.125, 0.10), (0.167, 0.17), (0.208, 0.24),
+                            (0.25, 0.30), (0.292, 0.35), (0.333, 0.40), (0.375, 0.46), (0.417, 0.53), (0.458, 0.62),
+                            (0.5, 0.73), (0.542, 0.86), (0.583, 0.99), (0.625, 1.10), (0.667, 1.17), (0.708, 1.18),
+                            (0.75, 1.16), (0.792, 1.15), (0.833, 1.13), (0.875, 1.13), (0.917, 1.12), (1.0, 1.12),
+                            (1.083, 1.13), (1.125, 1.14), (1.167, 1.15), (1.208, 1.16), (1.25, 1.17))
 
 # Every Meshy rig of this game: its head end lies a centimeter from the head (the head tipped forward in every clip),
 # and some spines start just above the hips - straightened before the animations go on
@@ -1018,7 +1030,9 @@ for _character in CHARACTERS:
     if _character.name == "undead_rider":
         # his cuts from the saddle (as the king's: 1.2 s over Ride_Idle, the hips and legs as the riding clip seat them)
         _character.passes = {"Ride_Attack_L": ("saddle_cut", dict(RIDER_SADDLE_CUT, side="left")),
-                             "Ride_Attack_R": ("saddle_cut", dict(RIDER_SADDLE_CUT, side="right"))}
+                             "Ride_Attack_R": ("saddle_cut", dict(RIDER_SADDLE_CUT, side="right")),
+                             "Ride_Death": ("saddle_fall", {"seat_drop": SKELETON_HORSE_SEAT_DROP, "seat_height": 0.87,
+                                                            "side": "left", "source": "Death"})}
     if _character.name == "obsidian_golem":
         _character.unspin = ("Attack_Light_1", "Attack_Light_2")
         _character.append = {"Attack_Light_1": "Punch_Strike"}

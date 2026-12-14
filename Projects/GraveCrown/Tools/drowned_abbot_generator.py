@@ -96,6 +96,61 @@ def censer_in_fist(weapon, grip):
 
 enemies_generator.weapon_in_fist = censer_in_fist
 
+# His thumb (the review, 2026-12-14: "the right thumb pokes out of the fist"): make_fist curls only the fingers - the
+# vertices past the knuckles - and his thumb, which leaves the hand beside the index finger, stayed straight, a plank
+# standing out along the fingers. Folded here over the front of the curled fingers (meters at his 2.4 m, measured
+# from the rigged mesh around the fist's grip: the thumb lies beyond THUMB_FROM along the knuckles' line, from
+# THUMB_ROOT along the fingers)
+THUMB_FROM = 0.095
+THUMB_ROOT = -0.05
+THUMB_FOLD_DEGREES = 100.0
+THUMB_LIFT = 0.08  # how far its tip comes over to the palm's side (onto the curled fingers)
+
+
+def fold_thumb(armature, mesh, side, grip):
+    """The thumb (the hand's vertices beyond THUMB_FROM on the thumb's side of the fist, past THUMB_ROOT) bent on an
+    arc across the front of the fist, its tip over the curled fingers"""
+    group = mesh.vertex_groups["Hand" + side].index
+    to_world, to_mesh = mesh.matrix_world, mesh.matrix_world.inverted()
+    along, fingers, palm = grip.along.normalized(), grip.fingers.normalized(), grip.palm.normalized()
+    base = grip.center + along * (THUMB_FROM + 0.015) + fingers * THUMB_ROOT
+    thumb = []
+    for vertex in mesh.data.vertices:
+        if not any(slot.group == group and slot.weight >= 0.05 for slot in vertex.groups):
+            continue
+        offset = to_world @ vertex.co - grip.center
+        if offset.length > 0.3 or offset.dot(along) < THUMB_FROM or offset.dot(fingers) < THUMB_ROOT:
+            continue
+        thumb.append(vertex)
+    if not thumb:
+        return 0
+    length = max((to_world @ v.co - base).dot(fingers) for v in thumb)
+    radius = max(length, 1e-3) / math.radians(THUMB_FOLD_DEGREES)
+    for vertex in thumb:
+        offset = to_world @ vertex.co - base
+        s = max(0.0, offset.dot(fingers))
+        sideways, up = offset.dot(along), offset.dot(palm)
+        angle = s / radius
+        share = min(1.0, s / max(length, 1e-3))
+        bent = (base + fingers * (radius * math.sin(angle)) - along * (radius * (1.0 - math.cos(angle)))
+                + (fingers * math.sin(angle) + along * math.cos(angle)) * sideways + palm * (up + THUMB_LIFT * share))
+        vertex.co = to_mesh @ bent
+    mesh.data.update()
+    return len(thumb)
+
+
+_shared_make_fist = character_from_mesh.make_fist
+
+
+def _make_fist_thumb_folded(armature, mesh, side):
+    grip = _shared_make_fist(armature, mesh, side)
+    if side == "_R":
+        print("THUMB folded over the fist: {} vertices".format(fold_thumb(armature, mesh, side, grip)), flush=True)
+    return grip
+
+
+character_from_mesh.make_fist = _make_fist_thumb_folded
+
 # The censer's place in the fist, kept to turn it once the clips are made (see hang_from_idle)
 _censer_matrix = []
 _shared_censer_in_fist = censer_in_fist
@@ -109,6 +164,28 @@ def _remembered_censer_in_fist(weapon, grip):
 
 
 enemies_generator.weapon_in_fist = _remembered_censer_in_fist
+
+import hand_pinning  # noqa: E402
+
+# His wrists and the pops of his arms (HELD_CHECK / ARMS_CHECK of the first make, 2026-12-14: the axe pack's chops bent
+# the censer's wrist 62-86 degrees - a broken wrist with a flail hanging from it - and its fast swings turned a hand or
+# an arm 36-75 degrees in one frame): each wrist bent at most WRIST_MOST from its forearm (the hand turned back toward
+# the forearm's line, so the chain leaves the fist nearer the line of the arm), then, after make_enemy spreads the
+# hands' twist up the arms, no arm bone turned more than ARM_TURN_MOST in a frame (the rest of the turn carried into
+# the next frames: a flail's swing smeared over two frames instead of a snap in one)
+WRIST_MOST = 50.0
+ARM_TURN_MOST = 24.0
+_shared_spread_twist = hand_pinning.spread_twist
+
+
+def _straight_wrists_then_spread(armature, actions):
+    for side in ("_R", "_L"):
+        hand_pinning.straighten_wrist(armature, actions, side, WRIST_MOST)
+    return _shared_spread_twist(armature, actions)
+
+
+hand_pinning.spread_twist = _straight_wrists_then_spread
+enemies_generator.MOST_ARM_TURN_PER_FRAME = ARM_TURN_MOST
 
 import knight_generator  # noqa: E402
 

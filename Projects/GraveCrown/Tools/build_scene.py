@@ -909,7 +909,10 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
     horse["health"]["hit_effect"] = "Hit Sparks"  # (bone and rusted barding: sparks, no blood)
     black = next(e for e in builder.entities if e["tag"]["name"] == "Black Horse")
     horse["mount"] = dict(black["mount"], rider_entity=rider_name, mount_prompt="", rider_attack_from_bone="Spine02",
-                          trample_from_speed=0.0, deflect_balk_meters=2.5)
+                          trample_from_speed=0.0, deflect_balk_meters=2.5,
+                          # (the review of the horseman: put down beside the horse in a frame, he died standing under it -
+                          # thrown off its left flank as it falls, keyed against its sinking back: keyed_moves.saddle_fall)
+                          rider_death_animation="Ride_Death")
 
     rider = enemy_from(builder, "Hollow Ghoul", rider_name, "undead_rider", position, yaw, "", 1.0, 0,
                        ("undead_rider_glaive", RIDER_GLAIVE_HITBOX, 30.0, 35.0))
@@ -931,7 +934,9 @@ ABBOT_CENSER_HITBOX = {"local_offset": [0.0, 0.47, 0.0], "half_extents": [0.125,
 ABBOT_MOVES = [{"animation": "Attack_Light_1", "hit_from": 0.28, "hit_to": 0.40, "damage_multiplier": 1.0},
                {"animation": "Attack_Light_2", "hit_from": 0.32, "hit_to": 0.46, "damage_multiplier": 1.0},
                {"animation": "Attack_Light_3", "hit_from": 0.26, "hit_to": 0.46, "damage_multiplier": 1.1},
-               {"animation": "Attack_Heavy", "hit_from": 0.37, "hit_to": 0.41, "damage_multiplier": 1.0},
+               # (the animator's measures: three blows, only the last - 0.62, the fastest swing - reaches 2.4 m; at
+               # 0.37-0.41 it missed the king at 2.33 m twice)
+               {"animation": "Attack_Heavy", "hit_from": 0.58, "hit_to": 0.66, "damage_multiplier": 1.0},
                {"animation": "Attack_Spin", "hit_from": 0.28, "hit_to": 0.36, "damage_multiplier": 1.0}]
 
 
@@ -954,7 +959,7 @@ def drowned_abbot(builder, position, yaw):
     actions.update({"attack_moves": ABBOT_MOVES, "light_attack_1_animation": "Attack_Light_1",
                     "light_attack_2_animation": "Attack_Light_2", "light_attack_3_animation": "Attack_Light_3",
                     "heavy_attack_animation": "Attack_Heavy", "heavy_attack_2_animation": "Attack_Spin",
-                    "light_hit_from": 0.28, "light_hit_to": 0.46, "heavy_hit_from": 0.37, "heavy_hit_to": 0.41,
+                    "light_hit_from": 0.28, "light_hit_to": 0.46, "heavy_hit_from": 0.58, "heavy_hit_to": 0.66,
                     # (his clips: no block, roll, back step, leap or stand up - drowned_abbot_generator)
                     "block_animation": "", "block_impact_animation": "", "parry_animation": "", "roll_animation": "",
                     "backstep_animation": "", "leap_attack_animation": "", "stand_up_animation": "", "rest_animation": "",
@@ -966,7 +971,7 @@ def drowned_abbot(builder, position, yaw):
                                   "guard_chance": 0.0, "dodge_chance": 0.0, "run_distance": 9.0,
                                   "attack_cooldown_seconds": 1.4, "attack_cooldown_max_seconds": 2.6, "give_up_distance": 30.0})
     # (a slow trudge: the executioner's walk at 0.85 on a 2.4 m body)
-    entity["character_animation"].update({"walk_animation_speed": 0.95, "run_animation_speed": 2.0, "blend_seconds": 0.35})
+    entity["character_animation"].update({"walk_animation_speed": 0.98, "run_animation_speed": 1.82, "blend_seconds": 0.35})
     entity["character_controller"].update({"walk_speed": 1.0, "run_speed": 2.3})
     entity["lock_on_target"]["aim_height"] = 1.7
     entity["enemy"]["eye_height"] = 2.3
