@@ -372,6 +372,19 @@ void KeepOffFighters(EntityManager& entityManager, unsigned int entityID, const 
 		if (gap > WalkStopsShortOf + WalkSlowsFrom)
 			continue;
 
+		// Only a fighter in its path: one that the lane its body sweeps along its heading misses is passed by untouched
+		// (the third review of the saddle cuts: a galloping horse braked and swerved 0.5-1.2 m off a wolf 1.1-2.1 m beside
+		// its path, so the rider's cut never reached it)
+		const glm::vec3 flatVelocity(body.velocity.x, 0.0f, body.velocity.z);
+		if (glm::length(flatVelocity) > 1e-3f)
+		{
+			const glm::vec3 heading = flatVelocity / glm::length(flatVelocity);
+			const glm::vec3 across  = glm::cross(heading, WorldUp);
+			const float lane = ReachAlong(*ownBox, transform, across) + ReachAlong(*box, *otherSpot, across);
+			if (std::abs(glm::dot(toOther, across)) > lane)
+				continue;
+		}
+
 		const float into = glm::dot(glm::vec3(body.velocity.x, 0.0f, body.velocity.z), way);
 		if (into <= 0.0f)
 			continue;
