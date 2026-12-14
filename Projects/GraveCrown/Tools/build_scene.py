@@ -47,6 +47,7 @@ PLAYER_START = (0.0, 0.0, 26.0)
 PLAINS_HALF_WIDTH = 64.0
 PLAINS_TO_Z = -120.0
 PLAINS_BONFIRE = (-10.0, 0.0, -48.0)
+FALL_DEATH_HEIGHT = -25.0
 FOG_Z = -122.0
 ARENA_CENTER = (0.0, 0.0, -146.0)
 ARENA_HALF = 22.0
@@ -294,6 +295,8 @@ def add_player(builder):
     entity["model"]["model_name"] = "grave_king"
     entity["model"]["emissive_strength"] = 1.6
     entity["transform"] = transform(PLAYER_START, 180.0)
+    # Out of the level (every floor is at y >= 0): the king dies and his ash lies where he last stood (the QA, 2026-12-14)
+    entity.setdefault("respawn", {})["fall_death_height"] = FALL_DEATH_HEIGHT
     actions = entity["character_actions"]
     actions.update({"attack_moves": KING_MOVES, "running_attack_animation": "Attack_Running",
                     "heavy_attack_2_animation": "Attack_Heavy_2", "attack_speed": 1.05,
@@ -349,7 +352,8 @@ def add_player(builder):
     # The bestiary: the first lock on to each kind of enemy tells its name and one thing worth knowing
     entity["script"] = [{"script_path": "@game/Scripts/bestiary.lua"}]
     # The court called to his side (G): two knights for fifty seconds, once between rests at a bonfire
-    entity["summon"] = {"allies": "Court Knight Ally, Court Knight Ally", "max_charges": 1, "lifetime_seconds": 50.0,
+    # (the QA, 2026-12-14: in 50 s the two knights cleared a camp alone while the king stood by: now a short help)
+    entity["summon"] = {"allies": "Court Knight Ally, Court Knight Ally", "max_charges": 1, "lifetime_seconds": 25.0,
                         "summon_effect": "Wrath Burst", "called_text": "Your court answers"}
     # The king's wrath (God of War's rage): it fills as he fights, V sets it loose - eight seconds of violet fire, harder
     # blows that break guards faster
@@ -444,7 +448,9 @@ def hollow_knight(builder, position, yaw, name="Hollow Knight"):
     unseen_guard(builder, index, name)
     entity["health"]["hit_effect"] = "Hit Sparks"  # (hollow armor: metal sparks, no blood)
     entity["box_collider"].update({"half_extents": [0.32, 0.97, 0.32], "local_offset": [0.0, 0.97, 0.0]})
-    entity["posture"] = {"max_posture": 70.0, "from_hits": 1.0, "from_being_parried": 25.0, "recover_per_second": 10.0,
+    # (the QA, 2026-12-14: light blows broke postures in 1-3 hits and the Chain Warden fell to mashing in ~30 s. As in
+    # Sekiro, plain hits now wear posture slowly; deflects and the heavy blows are what break it)
+    entity["posture"] = {"max_posture": 70.0, "from_hits": 0.4, "from_blocks": 0.3, "from_being_parried": 35.0, "recover_per_second": 10.0,
                          "broken_seconds": 2.5, "finisher_damage": 1.0, "break_effect": "Posture Break",
                          "finisher_effect": "Finisher Burst"}
     return index
@@ -581,7 +587,8 @@ def court_knight_ally(builder):
     for child in builder.entities:
         if child.get("parent", {}).get("index") == index and "hitbox" in child:
             child["hitbox"]["layer"] = PLAYER_HITBOX_LAYER
-            child["hitbox"]["damage"] = 18.0
+            child["hitbox"]["damage"] = 10.0
+            child["hitbox"]["poise_damage"] = 12.0
     return index
 
 
@@ -630,7 +637,8 @@ def ash_wolf(builder, position, yaw, name="Ash Wolf"):
     entity["box_collider"].update({"half_extents": [0.3, 0.55, 0.75], "local_offset": [0.0, 0.55, 0.0]})
     entity["lock_on_target"]["aim_height"] = 0.7
     entity["enemy"]["eye_height"] = 0.9
-    entity["posture"] = {"max_posture": 35.0, "from_hits": 1.5, "recover_per_second": 10.0, "broken_seconds": 2.0,
+    # (the QA, 2026-12-14: every bite-sized blow broke it, so wolves were stagger-locked: now about three blows)
+    entity["posture"] = {"max_posture": 40.0, "from_hits": 0.5, "recover_per_second": 10.0, "broken_seconds": 2.0,
                          "finisher_damage": 1.0, "break_effect": "Posture Break", "finisher_effect": "Finisher Burst"}
     jaws = named(name + " Jaws")
     # (round 2: the bite ends 1.62 m away and the pounce's flight 1.45 m - the jaws' box reaches to the nose's tip)
@@ -698,7 +706,8 @@ def gods_cultist(builder, position, yaw):
                                         "attack_reach": 1.15, "attack_lunge_speed": 3.0})
     # (in a fight it swung its staff from 2.3 m and missed: the staff reaches ~1.6 m from its centre)
     entity["melee_enemy"]["attack_distance"] = 1.6
-    entity["posture"] = {"max_posture": 45.0, "from_hits": 1.2, "recover_per_second": 8.0, "broken_seconds": 2.5,
+    # (the QA, 2026-12-14: two blows broke it; now about three)
+    entity["posture"] = {"max_posture": 45.0, "from_hits": 0.5, "recover_per_second": 8.0, "broken_seconds": 2.5,
                          "finisher_damage": 1.0, "break_effect": "Posture Break", "finisher_effect": "Finisher Burst"}
     return index
 
@@ -768,7 +777,9 @@ def add_boss(builder):
                            "phase_two_heavy_hit_from": 0.57, "phase_two_heavy_hit_to": 0.70})
     entity["character_animation"].update({"walk_animation_speed": 1.29, "run_animation_speed": 4.15})
     entity["character_controller"].update({"walk_speed": 1.5, "run_speed": 4.7})
-    entity["posture"] = {"max_posture": 260.0, "from_hits": 1.0, "from_blocks": 0.5, "from_being_parried": 45.0,
+    # (the QA, 2026-12-14: light blows broke postures in 1-3 hits and the Chain Warden fell to mashing in ~30 s. As in
+    # Sekiro, plain hits now wear posture slowly; deflects and the heavy blows are what break it)
+    entity["posture"] = {"max_posture": 400.0, "from_hits": 0.4, "from_blocks": 0.5, "from_being_parried": 60.0,
                          "recover_per_second": 14.0, "recover_delay_seconds": 1.8, "low_health_recover_factor": 0.35,
                          "broken_seconds": 3.0, "finisher_damage": 0.34, "finisher_slow_motion": 0.25,
                          "finisher_slow_seconds": 0.7, "break_effect": "Posture Break", "finisher_effect": "Finisher Burst"}
@@ -1195,8 +1206,14 @@ def add_plains(builder, rng):
     # The map's edges: unseen walls (the open world comes with the terrain component)
     invisible_wall(builder, (-PLAINS_HALF_WIDTH, 5.0, -60.0), (0.5, 10.0, 70.0))
     invisible_wall(builder, (PLAINS_HALF_WIDTH, 5.0, -60.0), (0.5, 10.0, 70.0))
-    invisible_wall(builder, (-38.0, 5.0, 0.0), (26.0, 10.0, 0.5))
-    invisible_wall(builder, (38.0, 5.0, 0.0), (26.0, 10.0, 0.5))
+    # Along the plains' north edge, from the crypt's own walls (NAVE_HALF) outwards: from the crypt floor's edge
+    # (CRYPT_HALF_WIDTH) a 3 m gap let the player (and a horse) onto the floor's ledge outside the crypt and off its end
+    # (the QA, 2026-12-14)
+    edge_half = (PLAINS_HALF_WIDTH - NAVE_HALF) / 2.0
+    for side in (-1.0, 1.0):
+        invisible_wall(builder, (side * (NAVE_HALF + edge_half), 5.0, 0.0), (edge_half, 10.0, 0.5))
+        # and the ledge itself closed along the crypt's outer walls, should anything get there
+        invisible_wall(builder, (side * (CRYPT_HALF_WIDTH - 0.5), 5.0, (CRYPT_FROM_Z + CRYPT_TO_Z) / 2.0), (0.5, 10.0, (CRYPT_TO_Z - CRYPT_FROM_Z) / 2.0))
     dress_plains(builder, rng)
     add_foliage(builder)
     dress_camps(builder, rng)

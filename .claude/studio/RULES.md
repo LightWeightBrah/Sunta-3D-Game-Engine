@@ -32,6 +32,25 @@ The game is Grave Crown, the third sample game of the Sunta engine (a souls-like
   - never praise for the sake of it: "fine" only when it really is fine.
 - **Quality bar:** a work counts as done only after a review by a reviewer other than its maker.
 
+## Saving tokens without lowering the bar (from 2026-12-14, the user: "only if quality stays the same")
+- **Models:** stay on the strongest model for makers and reviewers; don't trade review quality for price.
+- **Polish does not block an OK.**
+  - A reviewer gives OK when no blocker or important item is left.
+  - Polish items go to `AIContext/autonomy/POLISH_BACKLOG.md` and are fixed in batches.
+  - Blockers and important items are never deferred.
+- **Re-reviews are targeted.**
+  - A re-review checks only the items fixed in that round, plus a short regression pass of what they touch.
+  - It does not redo the whole audit.
+- **Images are the biggest cost.**
+  - Contact sheets are about 12–16 frames, downscaled.
+  - Full-size crops go only where a contact or overlap is judged (hands, feet, blade against the body).
+  - Read numbers (combat_log, measurements) first, and look at images to confirm.
+- **No double verification.**
+  - The maker checks that the fix works: one run and one sheet.
+  - The reviewer does the thorough frame-by-frame judgement.
+- **Reports are short.** List what changed (files, numbers) and the evidence paths. Do not restate the brief.
+- **The lead does small, well-understood fixes itself** (a number in `build_scene.py`, a collider, a one-function engine change) and sends them straight to a reviewer. Spawning a maker for a 5-line change costs more than the change.
+
 ## Skipping cutscenes in test scripts (from 2026-12-13)
 A cutscene is skipped only by HOLDING E for 0.6 s (taps and mashing no longer skip). In input scripts use `hold E 1.0` (e.g. `1.0 hold E 1.0` skips the Awakening); old scripts with `tap E` will sit through the cutscenes.
 

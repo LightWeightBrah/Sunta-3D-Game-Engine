@@ -1018,6 +1018,17 @@ bool CombatSystem::ApplyDamage(EntityManager& entityManager, unsigned int target
 	return true;
 }
 
+void CombatSystem::Kill(EntityManager& entityManager, unsigned int entityID)
+{
+	HealthComponent* health = entityManager.GetComponent<HealthComponent>(entityID);
+	if (!health || health->isDead)
+		return;
+
+	// Nobody struck the blow: the character counts as its own killer (no reward goes to anyone)
+	health->currentHealth = 0.0f;
+	Die(entityManager, entityID, *health, entityID);
+}
+
 std::vector<DamageEvent> CombatSystem::TakeDamageEvents()
 {
 	std::vector<DamageEvent> events;

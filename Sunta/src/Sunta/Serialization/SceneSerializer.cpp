@@ -710,6 +710,7 @@ namespace SceneKeys
 	constexpr const char* LitMessage                = "lit_message";
 	constexpr const char* RespawnOffset             = "respawn_offset";
 	constexpr const char* RespawnDelaySeconds       = "respawn_delay_seconds";
+	constexpr const char* FallDeathHeight           = "fall_death_height";
 
 	constexpr const char* PixelsPerHealthPoint      = "pixels_per_health_point";
 	constexpr const char* PixelsPerStaminaPoint     = "pixels_per_stamina_point";
@@ -1784,7 +1785,10 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 
 	if (auto* respawn = entityManager.GetComponent<RespawnComponent>(i))
 	{
-		entityJson[SceneKeys::RespawnComponent] = { { SceneKeys::RespawnDelaySeconds, respawn->respawnDelaySeconds } };
+		entityJson[SceneKeys::RespawnComponent] = {
+			{ SceneKeys::RespawnDelaySeconds, respawn->respawnDelaySeconds },
+			{ SceneKeys::FallDeathHeight,     respawn->fallDeathHeight     }
+		};
 	}
 
 	if (auto* hud = entityManager.GetComponent<PlayerHUDComponent>(i))
@@ -2933,6 +2937,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 	{
 		auto& respawn = entityManager.AddComponent<RespawnComponent>(entity);
 		respawn.respawnDelaySeconds = entityJson[SceneKeys::RespawnComponent].value(SceneKeys::RespawnDelaySeconds, respawn.respawnDelaySeconds);
+		respawn.fallDeathHeight     = entityJson[SceneKeys::RespawnComponent].value(SceneKeys::FallDeathHeight, respawn.fallDeathHeight);
 	}
 
 	if (entityJson.contains(SceneKeys::PlayerHUDComponent))

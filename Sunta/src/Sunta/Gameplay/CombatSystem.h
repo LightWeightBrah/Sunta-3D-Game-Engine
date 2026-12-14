@@ -39,6 +39,9 @@ public:
 	// Returns true when the damage landed. 'attackerEntityID' is only for the log
 	static bool ApplyDamage(EntityManager& entityManager, unsigned int targetEntityID, float damage, unsigned int attackerEntityID);
 
+	// Dies at once, whatever its health or defences (e.g. falling out of the level). Nothing happens to the dead
+	static void Kill(EntityManager& entityManager, unsigned int entityID);
+
 	// A spell's projectile (see ProjectileComponent) touching the target at 'point': through its defences like a weapon,
 	// except that a parry can't turn it away. A hit on the player stops the game's time for 'hitStopSeconds' and shakes
 	// the camera (0..1). False when it couldn't land (the target is dead or rolling): the projectile flies on

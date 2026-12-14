@@ -393,7 +393,8 @@
     "recover_after_seconds": 4.0
    },
    "respawn": {
-    "respawn_delay_seconds": 4.5
+    "respawn_delay_seconds": 4.5,
+    "fall_death_height": -25.0
    },
    "stamina": {
     "backstep_cost": 12.0,
@@ -440,7 +441,7 @@
    "summon": {
     "allies": "Court Knight Ally, Court Knight Ally",
     "max_charges": 1,
-    "lifetime_seconds": 50.0,
+    "lifetime_seconds": 25.0,
     "summon_effect": "Wrath Burst",
     "called_text": "Your court answers"
    },
@@ -8891,8 +8892,9 @@
    },
    "posture": {
     "max_posture": 70.0,
-    "from_hits": 1.0,
-    "from_being_parried": 25.0,
+    "from_hits": 0.4,
+    "from_blocks": 0.3,
+    "from_being_parried": 35.0,
     "recover_per_second": 10.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -8942,8 +8944,8 @@
      0.49,
      0.05
     ],
-    "damage": 18.0,
-    "poise_damage": 22.0,
+    "damage": 10.0,
+    "poise_damage": 12.0,
     "layer": 8,
     "show_gizmos": false,
     "hit_stop_seconds": 0.07,
@@ -9165,7 +9167,7 @@
    },
    "transform": {
     "position": [
-     -38.0,
+     -36.5,
      5.0,
      0.0
     ],
@@ -9188,7 +9190,7 @@
    },
    "box_collider": {
     "half_extents": [
-     26.0,
+     27.5,
      10.0,
      0.5
     ],
@@ -9208,7 +9210,50 @@
    },
    "transform": {
     "position": [
-     38.0,
+     -11.5,
+     5.0,
+     20.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.5,
+     10.0,
+     20.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Border"
+   },
+   "transform": {
+    "position": [
+     36.5,
      5.0,
      0.0
     ],
@@ -9231,9 +9276,52 @@
    },
    "box_collider": {
     "half_extents": [
-     26.0,
+     27.5,
      10.0,
      0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Border"
+   },
+   "transform": {
+    "position": [
+     11.5,
+     5.0,
+     20.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.5,
+     10.0,
+     20.0
     ],
     "is_trigger": false,
     "layer": 1,
@@ -19193,7 +19281,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 433
+    "index": 435
    },
    "point_light": {
     "attenuation": {
@@ -19478,8 +19566,9 @@
    },
    "posture": {
     "max_posture": 70.0,
-    "from_hits": 1.0,
-    "from_being_parried": 25.0,
+    "from_hits": 0.4,
+    "from_blocks": 0.3,
+    "from_being_parried": 35.0,
     "recover_per_second": 10.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -19537,7 +19626,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 435,
+    "index": 437,
     "bone_name": "Weapon_R"
    }
   },
@@ -19575,7 +19664,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 435,
+    "index": 437,
     "bone_name": "Hand_L"
    }
   },
@@ -19811,8 +19900,9 @@
    },
    "posture": {
     "max_posture": 70.0,
-    "from_hits": 1.0,
-    "from_being_parried": 25.0,
+    "from_hits": 0.4,
+    "from_blocks": 0.3,
+    "from_being_parried": 35.0,
     "recover_per_second": 10.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -19870,7 +19960,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 438,
+    "index": 440,
     "bone_name": "Weapon_R"
    }
   },
@@ -19908,7 +19998,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 438,
+    "index": 440,
     "bone_name": "Hand_L"
    }
   },
@@ -20140,7 +20230,7 @@
    },
    "posture": {
     "max_posture": 45.0,
-    "from_hits": 1.2,
+    "from_hits": 0.5,
     "recover_per_second": 8.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -20203,7 +20293,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 441,
+    "index": 443,
     "bone_name": "Weapon_L"
    }
   },
@@ -20235,7 +20325,7 @@
     ]
    },
    "parent": {
-    "index": 442,
+    "index": 444,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20281,7 +20371,7 @@
     ]
    },
    "parent": {
-    "index": 442,
+    "index": 444,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20327,7 +20417,7 @@
     ]
    },
    "parent": {
-    "index": 442,
+    "index": 444,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20373,7 +20463,7 @@
     ]
    },
    "parent": {
-    "index": 442,
+    "index": 444,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20419,7 +20509,7 @@
     ]
    },
    "parent": {
-    "index": 442,
+    "index": 444,
     "bone_name": ""
    },
    "spell_caster": {
@@ -20483,7 +20573,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 441,
+    "index": 443,
     "bone_name": "Hand_R"
    }
   },
@@ -20719,8 +20809,9 @@
    },
    "posture": {
     "max_posture": 70.0,
-    "from_hits": 1.0,
-    "from_being_parried": 25.0,
+    "from_hits": 0.4,
+    "from_blocks": 0.3,
+    "from_being_parried": 35.0,
     "recover_per_second": 10.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -20778,7 +20869,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 449,
+    "index": 451,
     "bone_name": "Weapon_R"
    }
   },
@@ -20816,7 +20907,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 449,
+    "index": 451,
     "bone_name": "Hand_L"
    }
   },
@@ -21048,7 +21139,7 @@
    },
    "posture": {
     "max_posture": 45.0,
-    "from_hits": 1.2,
+    "from_hits": 0.5,
     "recover_per_second": 8.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -21106,7 +21197,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 452,
+    "index": 454,
     "bone_name": "Weapon_L"
    }
   },
@@ -21138,7 +21229,7 @@
     ]
    },
    "parent": {
-    "index": 453,
+    "index": 455,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21184,7 +21275,7 @@
     ]
    },
    "parent": {
-    "index": 453,
+    "index": 455,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21230,7 +21321,7 @@
     ]
    },
    "parent": {
-    "index": 453,
+    "index": 455,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21276,7 +21367,7 @@
     ]
    },
    "parent": {
-    "index": 453,
+    "index": 455,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21322,7 +21413,7 @@
     ]
    },
    "parent": {
-    "index": 453,
+    "index": 455,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21386,7 +21477,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 452,
+    "index": 454,
     "bone_name": "Hand_R"
    }
   },
@@ -21622,8 +21713,9 @@
    },
    "posture": {
     "max_posture": 70.0,
-    "from_hits": 1.0,
-    "from_being_parried": 25.0,
+    "from_hits": 0.4,
+    "from_blocks": 0.3,
+    "from_being_parried": 35.0,
     "recover_per_second": 10.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -21686,7 +21778,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 460,
+    "index": 462,
     "bone_name": "Weapon_R"
    }
   },
@@ -21724,7 +21816,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 460,
+    "index": 462,
     "bone_name": "Hand_L"
    }
   },
@@ -21960,8 +22052,9 @@
    },
    "posture": {
     "max_posture": 70.0,
-    "from_hits": 1.0,
-    "from_being_parried": 25.0,
+    "from_hits": 0.4,
+    "from_blocks": 0.3,
+    "from_being_parried": 35.0,
     "recover_per_second": 10.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -22019,7 +22112,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 463,
+    "index": 465,
     "bone_name": "Weapon_R"
    }
   },
@@ -22057,7 +22150,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 463,
+    "index": 465,
     "bone_name": "Hand_L"
    }
   },
@@ -22289,7 +22382,7 @@
    },
    "posture": {
     "max_posture": 45.0,
-    "from_hits": 1.2,
+    "from_hits": 0.5,
     "recover_per_second": 8.0,
     "broken_seconds": 2.5,
     "finisher_damage": 1.0,
@@ -22347,7 +22440,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 466,
+    "index": 468,
     "bone_name": "Weapon_L"
    }
   },
@@ -22379,7 +22472,7 @@
     ]
    },
    "parent": {
-    "index": 467,
+    "index": 469,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22425,7 +22518,7 @@
     ]
    },
    "parent": {
-    "index": 467,
+    "index": 469,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22471,7 +22564,7 @@
     ]
    },
    "parent": {
-    "index": 467,
+    "index": 469,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22517,7 +22610,7 @@
     ]
    },
    "parent": {
-    "index": 467,
+    "index": 469,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22563,7 +22656,7 @@
     ]
    },
    "parent": {
-    "index": 467,
+    "index": 469,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22627,7 +22720,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 466,
+    "index": 468,
     "bone_name": "Hand_R"
    }
   },
@@ -22835,8 +22928,8 @@
     ]
    },
    "posture": {
-    "max_posture": 35.0,
-    "from_hits": 1.5,
+    "max_posture": 40.0,
+    "from_hits": 0.5,
     "recover_per_second": 10.0,
     "broken_seconds": 2.0,
     "finisher_damage": 1.0,
@@ -22847,269 +22940,6 @@
   {
    "tag": {
     "name": "Ash Wolf Jaws"
-   },
-   "transform": {
-    "position": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "hitbox": {
-    "damage": 14.0,
-    "poise_damage": 12.0,
-    "local_offset": [
-     0.0,
-     0.16,
-     0.0
-    ],
-    "half_extents": [
-     0.18,
-     0.26,
-     0.25
-    ],
-    "layer": 16,
-    "show_gizmos": false,
-    "hit_stop_seconds": 0.05,
-    "camera_shake": 0.15
-   },
-   "parent": {
-    "index": 474,
-    "bone_name": "head"
-   }
-  },
-  {
-   "animator": {
-    "current_animation_name": "Idle"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.3,
-     0.55,
-     0.75
-    ],
-    "is_trigger": false,
-    "layer": 4,
-    "local_offset": [
-     0.0,
-     0.55,
-     0.0
-    ],
-    "show_gizmos": false
-   },
-   "character_actions": {
-    "attack_step_speed": 0.0,
-    "backstep_animation": "",
-    "backstep_speed": 4.0,
-    "blend_seconds": 0.13,
-    "block_animation": "",
-    "block_impact_animation": "",
-    "cancel_from": 0.75,
-    "death_animation": "Death",
-    "heavy_attack_animation": "Attack_Heavy",
-    "heavy_damage_multiplier": 1.8,
-    "heavy_hit_from": 0.4,
-    "heavy_hit_to": 0.6,
-    "hit_reaction_animation": "Hit",
-    "input_buffer_from": 0.3,
-    "invulnerable_from": 0.1,
-    "invulnerable_to": 0.55,
-    "light_attack_1_animation": "Attack_Light_1",
-    "light_attack_2_animation": "Attack_Light_1",
-    "light_attack_3_animation": "Attack_Light_1",
-    "light_hit_from": 0.48,
-    "light_hit_to": 0.72,
-    "parried_animation": "Hit",
-    "parry_animation": "",
-    "rest_animation": "",
-    "roll_animation": "",
-    "roll_speed": 5.5,
-    "stand_up_animation": "",
-    "attack_turn_degrees_per_second": 140.0,
-    "attack_lunge_speed": 7.0,
-    "attack_reach": 1.62,
-    "attack_delay_chance": 0.0,
-    "attack_delay_seconds": 0.3,
-    "attack_delay_at": 0.7,
-    "attack_moves": [
-     {
-      "animation": "Attack_Light_1",
-      "hit_from": 0.48,
-      "hit_to": 0.72,
-      "damage_multiplier": 1.0,
-      "step_from": 0.42
-     },
-     {
-      "animation": "Attack_Heavy",
-      "hit_from": 0.4,
-      "hit_to": 0.6,
-      "damage_multiplier": 1.8,
-      "step_stops_short_of": 0.42
-     }
-    ]
-   },
-   "character_animation": {
-    "blend_seconds": 0.2,
-    "idle_animation": "Idle",
-    "run_animation": "Run",
-    "strafe_left_animation": "Walk",
-    "strafe_right_animation": "Walk",
-    "walk_animation": "Walk",
-    "walk_back_animation": "Walk",
-    "walk_animation_speed": 1.2,
-    "run_animation_speed": 6.5
-   },
-   "character_controller": {
-    "acceleration": 30.0,
-    "facing_offset_degrees": 0.0,
-    "is_player_controlled": false,
-    "run_speed": 7.5,
-    "turn_speed": 720.0,
-    "walk_speed": 1.4,
-    "faces_target_while_walking": false
-   },
-   "character_sounds": {
-    "attack_sound": "@game/Sounds/Combat/Swing",
-    "hurt_sound": "@game/Sounds/Combat/Hit",
-    "block_sound": "@game/Sounds/Combat/Block",
-    "parry_sound": "@game/Sounds/Combat/Parry",
-    "death_sound": "@game/Sounds/Combat/BodyFall",
-    "roll_sound": "@game/Sounds/Movement/Roll",
-    "footstep_sound": "@game/Sounds/Movement/Footsteps",
-    "shockwave_sound": "",
-    "footstep_meters": 1.4,
-    "volume": 1.0,
-    "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
-   },
-   "currency_reward": {
-    "amount": 50
-   },
-   "enemy": {
-    "eye_height": 0.9,
-    "hearing_distance": 3.0,
-    "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
-   },
-   "enemy_health_bar": {
-    "display_name": "Ash Wolf",
-    "height_above_feet": 2.15,
-    "is_boss": false,
-    "show_seconds_after_hit": 5.0
-   },
-   "health": {
-    "max_health": 70.0,
-    "hit_effect": "Hit Blood",
-    "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
-   },
-   "lock_on": {
-    "eye_height": 1.5,
-    "is_player_controlled": false,
-    "max_distance": 18.0,
-    "require_line_of_sight": true,
-    "search_angle_degrees": 60.0,
-    "switch_mouse_distance": 120.0
-   },
-   "lock_on_target": {
-    "aim_height": 0.7,
-    "is_lockable": true
-   },
-   "melee_enemy": {
-    "attack_cooldown_seconds": 1.2,
-    "attack_distance": 1.7,
-    "give_up_distance": 18.0,
-    "heavy_attack_chance": 0.35,
-    "max_light_combo": 1,
-    "recover_seconds": 1.5,
-    "run_distance": 5.0,
-    "finisher_chance": 0.0
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "ash_wolf"
-   },
-   "physics_body": {
-    "angular_damping": 0.05000000074505806,
-    "angular_velocity": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "freeze_rotation_x": true,
-    "freeze_rotation_y": true,
-    "freeze_rotation_z": true,
-    "friction": 0.0,
-    "is_kinematic": false,
-    "linear_damping": 0.05000000074505806,
-    "mass": 80.0,
-    "restitution": 0.0,
-    "use_gravity": true,
-    "velocity": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "poise": {
-    "max_poise": 20,
-    "recover_after_seconds": 4.0
-   },
-   "tag": {
-    "name": "Ash Wolf 2"
-   },
-   "transform": {
-    "position": [
-     -33.0,
-     2.3949239127924424,
-     -44.0
-    ],
-    "rotation": [
-     0.0,
-     90.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.7071067811865476,
-     0.0,
-     0.7071067811865476,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "posture": {
-    "max_posture": 35.0,
-    "from_hits": 1.5,
-    "recover_per_second": 10.0,
-    "broken_seconds": 2.0,
-    "finisher_damage": 1.0,
-    "break_effect": "Posture Break",
-    "finisher_effect": "Finisher Burst"
-   }
-  },
-  {
-   "tag": {
-    "name": "Ash Wolf 2 Jaws"
    },
    "transform": {
     "position": [
@@ -23335,6 +23165,269 @@
     "recover_after_seconds": 4.0
    },
    "tag": {
+    "name": "Ash Wolf 2"
+   },
+   "transform": {
+    "position": [
+     -33.0,
+     2.3949239127924424,
+     -44.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "posture": {
+    "max_posture": 40.0,
+    "from_hits": 0.5,
+    "recover_per_second": 10.0,
+    "broken_seconds": 2.0,
+    "finisher_damage": 1.0,
+    "break_effect": "Posture Break",
+    "finisher_effect": "Finisher Burst"
+   }
+  },
+  {
+   "tag": {
+    "name": "Ash Wolf 2 Jaws"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "hitbox": {
+    "damage": 14.0,
+    "poise_damage": 12.0,
+    "local_offset": [
+     0.0,
+     0.16,
+     0.0
+    ],
+    "half_extents": [
+     0.18,
+     0.26,
+     0.25
+    ],
+    "layer": 16,
+    "show_gizmos": false,
+    "hit_stop_seconds": 0.05,
+    "camera_shake": 0.15
+   },
+   "parent": {
+    "index": 478,
+    "bone_name": "head"
+   }
+  },
+  {
+   "animator": {
+    "current_animation_name": "Idle"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.3,
+     0.55,
+     0.75
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     0.55,
+     0.0
+    ],
+    "show_gizmos": false
+   },
+   "character_actions": {
+    "attack_step_speed": 0.0,
+    "backstep_animation": "",
+    "backstep_speed": 4.0,
+    "blend_seconds": 0.13,
+    "block_animation": "",
+    "block_impact_animation": "",
+    "cancel_from": 0.75,
+    "death_animation": "Death",
+    "heavy_attack_animation": "Attack_Heavy",
+    "heavy_damage_multiplier": 1.8,
+    "heavy_hit_from": 0.4,
+    "heavy_hit_to": 0.6,
+    "hit_reaction_animation": "Hit",
+    "input_buffer_from": 0.3,
+    "invulnerable_from": 0.1,
+    "invulnerable_to": 0.55,
+    "light_attack_1_animation": "Attack_Light_1",
+    "light_attack_2_animation": "Attack_Light_1",
+    "light_attack_3_animation": "Attack_Light_1",
+    "light_hit_from": 0.48,
+    "light_hit_to": 0.72,
+    "parried_animation": "Hit",
+    "parry_animation": "",
+    "rest_animation": "",
+    "roll_animation": "",
+    "roll_speed": 5.5,
+    "stand_up_animation": "",
+    "attack_turn_degrees_per_second": 140.0,
+    "attack_lunge_speed": 7.0,
+    "attack_reach": 1.62,
+    "attack_delay_chance": 0.0,
+    "attack_delay_seconds": 0.3,
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.48,
+      "hit_to": 0.72,
+      "damage_multiplier": 1.0,
+      "step_from": 0.42
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.4,
+      "hit_to": 0.6,
+      "damage_multiplier": 1.8,
+      "step_stops_short_of": 0.42
+     }
+    ]
+   },
+   "character_animation": {
+    "blend_seconds": 0.2,
+    "idle_animation": "Idle",
+    "run_animation": "Run",
+    "strafe_left_animation": "Walk",
+    "strafe_right_animation": "Walk",
+    "walk_animation": "Walk",
+    "walk_back_animation": "Walk",
+    "walk_animation_speed": 1.2,
+    "run_animation_speed": 6.5
+   },
+   "character_controller": {
+    "acceleration": 30.0,
+    "facing_offset_degrees": 0.0,
+    "is_player_controlled": false,
+    "run_speed": 7.5,
+    "turn_speed": 720.0,
+    "walk_speed": 1.4,
+    "faces_target_while_walking": false
+   },
+   "character_sounds": {
+    "attack_sound": "@game/Sounds/Combat/Swing",
+    "hurt_sound": "@game/Sounds/Combat/Hit",
+    "block_sound": "@game/Sounds/Combat/Block",
+    "parry_sound": "@game/Sounds/Combat/Parry",
+    "death_sound": "@game/Sounds/Combat/BodyFall",
+    "roll_sound": "@game/Sounds/Movement/Roll",
+    "footstep_sound": "@game/Sounds/Movement/Footsteps",
+    "shockwave_sound": "",
+    "footstep_meters": 1.4,
+    "volume": 1.0,
+    "footstep_camera_shake": 0.0,
+    "footstep_shake_radius": 10.0
+   },
+   "currency_reward": {
+    "amount": 50
+   },
+   "enemy": {
+    "eye_height": 0.9,
+    "hearing_distance": 3.0,
+    "sight_angle_degrees": 75.0,
+    "sight_distance": 12.0
+   },
+   "enemy_health_bar": {
+    "display_name": "Ash Wolf",
+    "height_above_feet": 2.15,
+    "is_boss": false,
+    "show_seconds_after_hit": 5.0
+   },
+   "health": {
+    "max_health": 70.0,
+    "hit_effect": "Hit Blood",
+    "death_slow_motion_seconds": 0.0,
+    "death_slow_motion_scale": 0.3
+   },
+   "lock_on": {
+    "eye_height": 1.5,
+    "is_player_controlled": false,
+    "max_distance": 18.0,
+    "require_line_of_sight": true,
+    "search_angle_degrees": 60.0,
+    "switch_mouse_distance": 120.0
+   },
+   "lock_on_target": {
+    "aim_height": 0.7,
+    "is_lockable": true
+   },
+   "melee_enemy": {
+    "attack_cooldown_seconds": 1.2,
+    "attack_distance": 1.7,
+    "give_up_distance": 18.0,
+    "heavy_attack_chance": 0.35,
+    "max_light_combo": 1,
+    "recover_seconds": 1.5,
+    "run_distance": 5.0,
+    "finisher_chance": 0.0
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "ash_wolf"
+   },
+   "physics_body": {
+    "angular_damping": 0.05000000074505806,
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "freeze_rotation_x": true,
+    "freeze_rotation_y": true,
+    "freeze_rotation_z": true,
+    "friction": 0.0,
+    "is_kinematic": false,
+    "linear_damping": 0.05000000074505806,
+    "mass": 80.0,
+    "restitution": 0.0,
+    "use_gravity": true,
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "poise": {
+    "max_poise": 20,
+    "recover_after_seconds": 4.0
+   },
+   "tag": {
     "name": "Ash Wolf 3"
    },
    "transform": {
@@ -23361,8 +23454,8 @@
     ]
    },
    "posture": {
-    "max_posture": 35.0,
-    "from_hits": 1.5,
+    "max_posture": 40.0,
+    "from_hits": 0.5,
     "recover_per_second": 10.0,
     "broken_seconds": 2.0,
     "finisher_damage": 1.0,
@@ -23416,7 +23509,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 478,
+    "index": 480,
     "bone_name": "head"
    }
   },
@@ -23709,7 +23802,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 480,
+    "index": 482,
     "bone_name": "Weapon_R"
    }
   },
@@ -23776,7 +23869,7 @@
     "max_particles": 320
    },
    "parent": {
-    "index": 480,
+    "index": 482,
     "bone_name": ""
    }
   },
@@ -23826,7 +23919,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 480,
+    "index": 482,
     "bone_name": "Hand_L"
    }
   },
@@ -26505,7 +26598,7 @@
     ]
    },
    "parent": {
-    "index": 552
+    "index": 554
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -26803,10 +26896,10 @@
     ]
    },
    "posture": {
-    "max_posture": 260.0,
-    "from_hits": 1.0,
+    "max_posture": 400.0,
+    "from_hits": 0.4,
     "from_blocks": 0.5,
-    "from_being_parried": 45.0,
+    "from_being_parried": 60.0,
     "recover_per_second": 14.0,
     "recover_delay_seconds": 1.8,
     "low_health_recover_factor": 0.35,
@@ -26851,7 +26944,7 @@
     ]
    },
    "parent": {
-    "index": 554
+    "index": 556
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -26923,7 +27016,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 554,
+    "index": 556,
     "bone_name": "Hand_L"
    }
   },
@@ -26977,7 +27070,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 554,
+    "index": 556,
     "bone_name": "Weapon_R"
    }
   },
@@ -27048,7 +27141,7 @@
     ]
    },
    "parent": {
-    "index": 558,
+    "index": 560,
     "bone_name": ""
    }
   },
@@ -27080,7 +27173,7 @@
     ]
    },
    "parent": {
-    "index": 558,
+    "index": 560,
     "bone_name": ""
    }
   },
@@ -27160,7 +27253,7 @@
     ]
    },
    "parent": {
-    "index": 561,
+    "index": 563,
     "bone_name": ""
    }
   },
@@ -27192,7 +27285,7 @@
     ]
    },
    "parent": {
-    "index": 561,
+    "index": 563,
     "bone_name": ""
    }
   },
@@ -27224,7 +27317,7 @@
     ]
    },
    "parent": {
-    "index": 561,
+    "index": 563,
     "bone_name": ""
    }
   },
@@ -27256,7 +27349,7 @@
     ]
    },
    "parent": {
-    "index": 561,
+    "index": 563,
     "bone_name": ""
    }
   },
@@ -27325,7 +27418,7 @@
     ]
    },
    "parent": {
-    "index": 566,
+    "index": 568,
     "bone_name": ""
    }
   },
@@ -27357,7 +27450,7 @@
     ]
    },
    "parent": {
-    "index": 566,
+    "index": 568,
     "bone_name": ""
    }
   },
@@ -27428,7 +27521,7 @@
     ]
    },
    "parent": {
-    "index": 569,
+    "index": 571,
     "bone_name": ""
    }
   },
@@ -27460,7 +27553,7 @@
     ]
    },
    "parent": {
-    "index": 569,
+    "index": 571,
     "bone_name": ""
    }
   },
@@ -27533,7 +27626,7 @@
     ]
    },
    "parent": {
-    "index": 572,
+    "index": 574,
     "bone_name": ""
    }
   },
@@ -27565,7 +27658,7 @@
     ]
    },
    "parent": {
-    "index": 572,
+    "index": 574,
     "bone_name": ""
    }
   },
@@ -27643,7 +27736,7 @@
     ]
    },
    "parent": {
-    "index": 575,
+    "index": 577,
     "bone_name": ""
    }
   },
@@ -27675,7 +27768,7 @@
     ]
    },
    "parent": {
-    "index": 575,
+    "index": 577,
     "bone_name": ""
    }
   },
@@ -27745,7 +27838,7 @@
     ]
    },
    "parent": {
-    "index": 578,
+    "index": 580,
     "bone_name": ""
    }
   },
@@ -27777,7 +27870,7 @@
     ]
    },
    "parent": {
-    "index": 578,
+    "index": 580,
     "bone_name": ""
    }
   },

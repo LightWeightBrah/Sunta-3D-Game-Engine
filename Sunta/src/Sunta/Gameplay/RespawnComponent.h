@@ -20,17 +20,23 @@ struct RespawnComponent
 	// From the death to coming back
 	float respawnDelaySeconds = 4.5f;
 
+	// Falling out of the level: below this height the character dies as if killed, and what it drops (the lost
+	// currency) lies where it last stood. Set it a few meters under the lowest floor of the level
+	float fallDeathHeight = -100.0f;
+
 	// ========== Filled while the game plays, not saved with the scene ==========
 
 	glm::vec3 respawnPosition = glm::vec3(0.0f);
 	float     respawnYawDegrees = 0.0f;
 	float     secondsDead = 0.0f;
+	glm::vec3 lastStandingPosition = glm::vec3(0.0f);
 
 	static void RegisterToInspector()
 	{
 		InspectorComponentRegistry::RegisterComponent<RespawnComponent>("Respawn", EngineAssets::Icons::SoulsBonfire,
 			{
-				ADD_PROPERTY_RANGED(RespawnComponent, respawnDelaySeconds, PropertyDataType::Float, 0.0f, MaxDelaySeconds)
+				ADD_PROPERTY_RANGED(RespawnComponent, respawnDelaySeconds, PropertyDataType::Float, 0.0f, MaxDelaySeconds),
+				ADD_PROPERTY(RespawnComponent, fallDeathHeight, PropertyDataType::Float)
 			});
 	}
 };

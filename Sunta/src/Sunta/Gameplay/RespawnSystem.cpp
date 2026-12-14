@@ -2,6 +2,8 @@
 #include "RespawnSystem.h"
 
 #include "BossSystem.h"
+#include "CombatSystem.h"
+#include "TerrainSystem.h"
 #include "CharacterActionsSystem.h"
 #include "EnemySystem.h"
 #include "HealingFlaskSystem.h"
@@ -9,6 +11,7 @@
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
 #include "Physics/CollisionSystem.h"
+#include "Physics/Raycast.h"
 
 namespace Sunta
 {
@@ -69,6 +72,40 @@ bool IsDead(EntityManager& entityManager, unsigned int entityID)
 	return health && health->isDead;
 }
 
+// Feet this close over a floor (a box on the default layer) or the terrain count as standing on it (meters)
+constexpr float StandingReach = 0.4f;
+// The ray starts a little up in the body, so it does not begin under a floor it stands on
+constexpr float StandingRayLift = 0.3f;
+
+bool IsStanding(EntityManager& entityManager, unsigned int entityID, const glm::vec3& feet)
+{
+	float ground = 0.0f;
+	if (TerrainSystem::TryGetHeight(entityManager, feet.x, feet.z, ground) && feet.y - ground < StandingReach)
+		return true;
+
+	const Ray down{ feet + glm::vec3(0.0f, StandingRayLift, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f) };
+	RaycastHit hit;
+	return Physics::Raycast(entityManager, down, StandingRayLift + StandingReach, ToMask(DefaultCollisionLayer), entityID, hit);
+}
+
+// Out of the level: the body is put back where it last stood (so what it drops can be picked up again) and dies there
+void CatchFall(EntityManager& entityManager, unsigned int entityID, RespawnComponent& respawn)
+{
+	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
+	if (!transform)
+		return;
+
+	if (transform->position.y >= respawn.fallDeathHeight)
+	{
+		if (IsStanding(entityManager, entityID, transform->position))
+			respawn.lastStandingPosition = transform->position;
+		return;
+	}
+
+	Teleport(entityManager, entityID, respawn.lastStandingPosition, transform->rotation.y);
+	CombatSystem::Kill(entityManager, entityID);
+}
+
 }
 
 void RespawnSystem::PrepareForPlay(EntityManager& entityManager)
@@ -80,6 +117,7 @@ void RespawnSystem::PrepareForPlay(EntityManager& entityManager)
 		respawn.respawnPosition   = transform ? transform->position : glm::vec3(0.0f);
 		respawn.respawnYawDegrees = transform ? transform->rotation.y : 0.0f;
 		respawn.secondsDead       = 0.0f;
+		respawn.lastStandingPosition = respawn.respawnPosition;
 	}
 }
 
@@ -87,8 +125,12 @@ void RespawnSystem::Update(EntityManager& entityManager, float deltaTime)
 {
 	for (RespawnComponent& respawn : entityManager.GetAllComponents<RespawnComponent>())
 	{
-		if (!IsDead(entityManager, entityManager.GetEntityIDForComponent(respawn)))
+		const unsigned int entityID = entityManager.GetEntityIDForComponent(respawn);
+		if (!IsDead(entityManager, entityID))
+		{
+			CatchFall(entityManager, entityID, respawn);
 			continue;
+		}
 
 		respawn.secondsDead += deltaTime;
 
