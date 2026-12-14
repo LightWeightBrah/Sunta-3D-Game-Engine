@@ -123,10 +123,15 @@ bool IsLivingEnemy(EntityManager& entityManager, unsigned int entityID)
 	return entityManager.GetComponent<EnemyComponent>(entityID) && health && !health->isDead;
 }
 
-// The swing to the side of the nearest enemy (the right one when none is near)
-const std::string& ChooseSaddleSwing(EntityManager& entityManager, const MountComponent& mount, const TransformComponent& beast)
+// The swing to the side of the enemy nearest to where the mount will be when the blow lands, SwingLeadSeconds from
+// now (the right side when none is near): at a gallop the foe the rider passes is still metres ahead at the press -
+// by the nearest one now the cut always fell to the right (the review of the saddle cuts, round 2)
+constexpr float SwingLeadSeconds = 0.45f;
+const std::string& ChooseSaddleSwing(EntityManager& entityManager, const MountComponent& mount, const TransformComponent& beast,
+	const glm::vec3& mountVelocity)
 {
 	const glm::vec3 right = beast.rotationQuaternion * glm::vec3(1.0f, 0.0f, 0.0f);
+	const glm::vec3 there = beast.position + KeepOnlyHorizontalPart(mountVelocity) * SwingLeadSeconds;
 	float nearest = mount.attackSideReach;
 	float side    = 1.0f;
 	for (EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
@@ -135,7 +140,7 @@ const std::string& ChooseSaddleSwing(EntityManager& entityManager, const MountCo
 		const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(enemyID);
 		if (!transform || !IsLivingEnemy(entityManager, enemyID))
 			continue;
-		const glm::vec3 apart = KeepOnlyHorizontalPart(transform->position - beast.position);
+		const glm::vec3 apart = KeepOnlyHorizontalPart(transform->position - there);
 		const float distance = glm::length(apart);
 		if (distance < nearest)
 		{
@@ -331,10 +336,12 @@ void MountSystem::Update(EntityManager& entityManager, float deltaTime, const gl
 			HUDSystem::ShowPrompt(entityManager, mount.dismountPrompt);
 			steering->moveDirection = ReadSteering(cameraForward);
 			steering->wantsToRun    = InputManager::IsKeyPressed(GallopKey);
+			const PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(mountID);
+			const glm::vec3 velocity = body ? body->velocity : glm::vec3(0.0f);
 			if (canUseMouse && InputManager::IsMouseButtonDown(AttackButton))
-				CharacterActionsSystem::Attack(entityManager, playerID, ChooseSaddleSwing(entityManager, mount, *beast), mount.riderAttackFromBone);
-			if (const PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(mountID))
-				Trample(entityManager, mount, mountID, *beast, glm::length(KeepOnlyHorizontalPart(body->velocity)));
+				CharacterActionsSystem::Attack(entityManager, playerID, ChooseSaddleSwing(entityManager, mount, *beast, velocity),
+					mount.riderAttackFromBone);
+			Trample(entityManager, mount, mountID, *beast, glm::length(KeepOnlyHorizontalPart(velocity)));
 			continue;
 		}
 

@@ -331,13 +331,25 @@ constexpr float WalkSlowsFrom    = 0.4f;
 // Locked on he stops there (he walks AT the foe); walking freely the part into him is turned round his side instead, so a
 // walk past a foe flows round his body (the sixth review: with only the sideways part kept he stalled beside a knight on
 // his path, treading on the spot)
+// How far a body's box reaches along a horizontal direction from its centre (a long horse reaches far ahead, little
+// to its side: as one circle as big as its length it shied 1.2 m away from a wolf it galloped past 1.8 m aside)
+float ReachAlong(const BoxColliderComponent& box, const TransformComponent& transform, const glm::vec3& way)
+{
+	const glm::vec3 right   = transform.rotationQuaternion * glm::vec3(1.0f, 0.0f, 0.0f);
+	const glm::vec3 forward = transform.rotationQuaternion * glm::vec3(0.0f, 0.0f, 1.0f);
+	const float halfX = box.halfExtents.x * transform.scale.x;
+	const float halfZ = box.halfExtents.z * transform.scale.z;
+	// (never more than the old circle round its longest side: a square fighter's corner must not keep others farther off
+	// than the reviewed walks were tuned to)
+	return glm::min(std::abs(glm::dot(way, right)) * halfX + std::abs(glm::dot(way, forward)) * halfZ, glm::max(halfX, halfZ));
+}
+
 void KeepOffFighters(EntityManager& entityManager, unsigned int entityID, const TransformComponent& transform, PhysicsBodyComponent& body,
 	bool goesRound)
 {
 	const BoxColliderComponent* ownBox = entityManager.GetComponent<BoxColliderComponent>(entityID);
 	if (!ownBox || ownBox->isTrigger)
 		return;
-	const float ownRadius = glm::max(ownBox->halfExtents.x * transform.scale.x, ownBox->halfExtents.z * transform.scale.z);
 	const float speedAsked = glm::length(glm::vec2(body.velocity.x, body.velocity.z));
 
 	for (CharacterActionsComponent& other : entityManager.GetAllComponents<CharacterActionsComponent>())
@@ -354,12 +366,12 @@ void KeepOffFighters(EntityManager& entityManager, unsigned int entityID, const 
 		const float distance = glm::length(toOther);
 		if (distance < 1e-3f)
 			continue;
-		const float radii = ownRadius + glm::max(box->halfExtents.x * otherSpot->scale.x, box->halfExtents.z * otherSpot->scale.z);
+		const glm::vec3 way = toOther / distance;
+		const float radii = ReachAlong(*ownBox, transform, way) + ReachAlong(*box, *otherSpot, way);
 		const float gap   = distance - radii;
 		if (gap > WalkStopsShortOf + WalkSlowsFrom)
 			continue;
 
-		const glm::vec3 way = toOther / distance;
 		const float into = glm::dot(glm::vec3(body.velocity.x, 0.0f, body.velocity.z), way);
 		if (into <= 0.0f)
 			continue;
