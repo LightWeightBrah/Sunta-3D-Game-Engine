@@ -37868,7 +37868,8 @@
    "model": {
     "is_visible": true,
     "model_name": "wrist_chain",
-    "emissive_strength": 0.0
+    "emissive_strength": 0.0,
+    "fade_before_camera_radius": 0.9
    },
    "parent": {
     "index": 824,
@@ -37905,7 +37906,8 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_censer_hanging",
-    "emissive_strength": 2.4
+    "emissive_strength": 2.4,
+    "fade_before_camera_radius": 1.1
    },
    "parent": {
     "index": 824,
@@ -38161,7 +38163,8 @@
    "model": {
     "is_visible": true,
     "model_name": "wrist_chain",
-    "emissive_strength": 0.0
+    "emissive_strength": 0.0,
+    "fade_before_camera_radius": 0.9
    },
    "parent": {
     "index": 830,
@@ -38198,7 +38201,8 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_censer_hanging",
-    "emissive_strength": 2.4
+    "emissive_strength": 2.4,
+    "fade_before_camera_radius": 1.1
    },
    "parent": {
     "index": 830,
@@ -39442,7 +39446,8 @@
    "model": {
     "is_visible": true,
     "model_name": "wrist_chain",
-    "emissive_strength": 0.0
+    "emissive_strength": 0.0,
+    "fade_before_camera_radius": 0.9
    },
    "parent": {
     "index": 855,
@@ -39479,7 +39484,8 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_censer_hanging",
-    "emissive_strength": 2.4
+    "emissive_strength": 2.4,
+    "fade_before_camera_radius": 1.1
    },
    "parent": {
     "index": 855,
@@ -39752,7 +39758,8 @@
    "model": {
     "is_visible": true,
     "model_name": "wrist_chain",
-    "emissive_strength": 0.0
+    "emissive_strength": 0.0,
+    "fade_before_camera_radius": 0.9
    },
    "parent": {
     "index": 862,
@@ -39789,7 +39796,8 @@
    "model": {
     "is_visible": true,
     "model_name": "mon_censer_hanging",
-    "emissive_strength": 2.4
+    "emissive_strength": 2.4,
+    "fade_before_camera_radius": 1.1
    },
    "parent": {
     "index": 862,

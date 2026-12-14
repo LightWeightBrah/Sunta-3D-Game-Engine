@@ -695,8 +695,40 @@ bool IsBetweenLensAndPlayer(EntityManager& entityManager, unsigned int entityID,
 	return false;
 }
 
+// A swinging thing (ModelComponent::fadeBeforeCameraRadius) near the line from the lens to the player (the monastery QA:
+// a censer swung through the lens)
+bool IsSwingingBeforeLens(EntityManager& entityManager, unsigned int entityID, const glm::vec3& camera, const glm::vec3& pivot)
+{
+	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID);
+	if (!model || model->fadeBeforeCameraRadius <= 0.0f)
+		return false;
+	const WorldMatrixComponent* world = entityManager.GetComponent<WorldMatrixComponent>(entityID);
+	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
+	if (!world && !transform)
+		return false;
+	const glm::vec3 position = world ? glm::vec3(world->matrix[3]) : transform->position;
+	float along = 0.0f;
+	const float length = glm::length(pivot - camera);
+	return DistanceFromSegment(position, camera, pivot, along) < model->fadeBeforeCameraRadius && along * length < length - PlayerEndMargin;
+}
+
+bool IsSeenThrough(EntityManager& entityManager, unsigned int entityID, const glm::vec3& camera, const glm::vec3& pivot)
+{
+	if (entityManager.GetComponent<CharacterControllerComponent>(entityID))
+		return IsBetweenLensAndPlayer(entityManager, entityID, camera, pivot);
+	return IsSwingingBeforeLens(entityManager, entityID, camera, pivot);
+}
+
 void UpdateSeeThroughBodies(const FrameInfo& frame, FollowCameraComponent& follow, const glm::vec3& cameraPosition)
 {
+	for (const ModelComponent& model : frame.entityManager.GetAllComponents<ModelComponent>())
+	{
+		if (model.fadeBeforeCameraRadius <= 0.0f)
+			continue;
+		const unsigned int entityID = frame.entityManager.GetEntityIDForComponent(model);
+		if (IsSwingingBeforeLens(frame.entityManager, entityID, cameraPosition, follow.pivot))
+			follow.seeThroughBodies.try_emplace(entityID, 0.0f);
+	}
 	for (const CharacterControllerComponent& character : frame.entityManager.GetAllComponents<CharacterControllerComponent>())
 	{
 		const unsigned int entityID = frame.entityManager.GetEntityIDForComponent(character);
@@ -705,8 +737,7 @@ void UpdateSeeThroughBodies(const FrameInfo& frame, FollowCameraComponent& follo
 	}
 	for (auto it = follow.seeThroughBodies.begin(); it != follow.seeThroughBodies.end(); )
 	{
-		const bool isInFront = frame.entityManager.GetComponent<CharacterControllerComponent>(it->first)
-			&& IsBetweenLensAndPlayer(frame.entityManager, it->first, cameraPosition, follow.pivot);
+		const bool isInFront = IsSeenThrough(frame.entityManager, it->first, cameraPosition, follow.pivot);
 		const float wanted = isInFront ? SeeThroughAmount : 0.0f;
 		const float step = SeeThroughSpeed * frame.deltaTime;
 		it->second = glm::clamp(it->second + glm::clamp(wanted - it->second, -step, step), 0.0f, SeeThroughAmount);

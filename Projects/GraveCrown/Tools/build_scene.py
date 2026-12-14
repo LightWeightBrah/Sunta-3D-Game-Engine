@@ -1111,9 +1111,11 @@ def swinging_censer(builder, name, u, v, chain):
     pivot = builder.add(named(name, mon_at(u, v, VAULT_TOP - 0.1), 0.0,
                               script=[{"script_path": "@game/Scripts/swinging_censer.lua"}]))
     builder.add(named(name + " Chain", (0.0, -chain, 0.0), 0.0, (2.2, chain, 2.2),
-                      model={"is_visible": True, "model_name": "wrist_chain", "emissive_strength": 0.0}), parent=pivot)
+                      model={"is_visible": True, "model_name": "wrist_chain", "emissive_strength": 0.0,
+                             "fade_before_camera_radius": 0.9}), parent=pivot)
     builder.add(named(name + " Bowl", (0.0, -chain, 0.0), 0.0,
-                      model={"is_visible": True, "model_name": "mon_censer_hanging", "emissive_strength": 2.4}), parent=pivot)
+                      model={"is_visible": True, "model_name": "mon_censer_hanging", "emissive_strength": 2.4,
+                             "fade_before_camera_radius": 1.1}), parent=pivot)
     if not name.startswith("Still"):
         # (the QA, 2026-12-14: a weak telegraph) a trail of drowned-green fire behind the bowl draws its arc in the air -
         # where it swings and how fast (the script makes the bowl glow hottest at the bottom of its swing)

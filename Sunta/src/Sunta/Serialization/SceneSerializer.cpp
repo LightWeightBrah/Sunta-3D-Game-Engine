@@ -320,6 +320,7 @@ namespace SceneKeys
 	constexpr const char* IsVisible                 = "is_visible";
 	constexpr const char* EmissiveStrength          = "emissive_strength";
 	constexpr const char* FogAmount                 = "fog_amount";
+	constexpr const char* FadeBeforeCameraRadius    = "fade_before_camera_radius";
 	constexpr const char* MeshName                  = "mesh_name";
 	constexpr const char* MaterialName              = "material_name";
 	constexpr const char* ModelName                 = "model_name";
@@ -924,7 +925,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::IsVisible,        model->isVisible        },
 			{ SceneKeys::ModelName,        model->modelName        },
 			{ SceneKeys::EmissiveStrength, model->emissiveStrength },
-			{ SceneKeys::FogAmount, model->fogAmount }
+			{ SceneKeys::FogAmount, model->fogAmount },
+			{ SceneKeys::FadeBeforeCameraRadius, model->fadeBeforeCameraRadius }
 		};
 	}
 
@@ -2047,6 +2049,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		modelComponent.modelName = modelData.value(SceneKeys::ModelName, ModelComponent::NULL_ASSET_NAME);
 		modelComponent.emissiveStrength = modelData.value(SceneKeys::EmissiveStrength, modelComponent.emissiveStrength);
 		modelComponent.fogAmount        = modelData.value(SceneKeys::FogAmount, modelComponent.fogAmount);
+		modelComponent.fadeBeforeCameraRadius = modelData.value(SceneKeys::FadeBeforeCameraRadius, modelComponent.fadeBeforeCameraRadius);
 		modelComponent.isDirty = true;
 	}
 
