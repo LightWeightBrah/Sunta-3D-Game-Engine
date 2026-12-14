@@ -473,6 +473,9 @@ struct ModelComponent
 	// this.model.darkness = 1, this.model.glow = vec3(1.2, 0.6, 0.1)
 	float     darkness  = 0.0f;
 	glm::vec3 glowColor = glm::vec3(0.0f);
+	// How much of the model is left out in a fine screen-door pattern (0 = solid, 1 = gone): a body between the camera
+	// and the player is seen through (FollowCameraSystem), not saved with the scene
+	float     screenDoor = 0.0f;
 	// 'rimGlow' is light along its outline only (the edges that turn away from the camera): a figure outlined in light
 	// without turning flat. this.model.rimGlow = vec3(1.0, 0.7, 0.2)
 	glm::vec3 rimGlow   = glm::vec3(0.0f);

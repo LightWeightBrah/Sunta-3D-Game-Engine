@@ -612,6 +612,82 @@ void UpdateCamera(const FrameInfo& frame, FollowCameraComponent& follow, Transfo
 
 }
 
+namespace
+{
+
+// ========== Bodies in front of the lens ==========
+
+// A character standing between the camera and the player (a golem filling the view) is seen through in a fine pattern,
+// fading in and out, so the player is never lost behind it (the QA re-check, 2026-12-14)
+constexpr float SeeThroughAmount   = 0.7f;   // the share of its pixels left out
+constexpr float SeeThroughSpeed    = 4.0f;   // per second
+constexpr float BodyRadiusMargin   = 0.25f;  // meters beyond its collider
+constexpr float PlayerEndMargin    = 0.6f;   // a body right at the player (the one he fights) is not in front of the lens
+
+void SetScreenDoor(EntityManager& entityManager, unsigned int entityID, float amount)
+{
+	if (ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID))
+		model->screenDoor = amount;
+	for (unsigned int childID : EntityHierarchy::GetChildren(entityManager, entityID))
+		SetScreenDoor(entityManager, childID, amount);
+}
+
+float DistanceFromSegment(const glm::vec3& point, const glm::vec3& from, const glm::vec3& to, float& outAlong)
+{
+	const glm::vec3 line = to - from;
+	const float lengthSquared = glm::dot(line, line);
+	outAlong = lengthSquared > 0.0f ? glm::clamp(glm::dot(point - from, line) / lengthSquared, 0.0f, 1.0f) : 0.0f;
+	return glm::length(point - (from + line * outAlong));
+}
+
+bool IsBetweenLensAndPlayer(EntityManager& entityManager, unsigned int entityID, const glm::vec3& camera, const glm::vec3& pivot)
+{
+	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
+	if (!transform)
+		return false;
+	glm::vec3 halfExtents(0.4f, 1.0f, 0.4f);
+	glm::vec3 center = transform->position + glm::vec3(0.0f, 1.0f, 0.0f);
+	if (const BoxColliderComponent* box = entityManager.GetComponent<BoxColliderComponent>(entityID))
+	{
+		halfExtents = box->halfExtents * transform->scale;
+		center = transform->position + box->localOffset * transform->scale;
+	}
+	const float radius = glm::max(halfExtents.x, halfExtents.z) + BodyRadiusMargin;
+	const float length = glm::length(pivot - camera);
+	// (along its height: the lens line may pass its head or its knees)
+	for (float height = -halfExtents.y; height <= halfExtents.y; height += 0.5f)
+	{
+		float along = 0.0f;
+		const float distance = DistanceFromSegment(center + glm::vec3(0.0f, height, 0.0f), camera, pivot, along);
+		if (distance < radius && along * length < length - PlayerEndMargin)
+			return true;
+	}
+	return false;
+}
+
+void UpdateSeeThroughBodies(const FrameInfo& frame, FollowCameraComponent& follow, const glm::vec3& cameraPosition)
+{
+	for (const CharacterControllerComponent& character : frame.entityManager.GetAllComponents<CharacterControllerComponent>())
+	{
+		const unsigned int entityID = frame.entityManager.GetEntityIDForComponent(character);
+		if (entityID != frame.playerEntityID && IsBetweenLensAndPlayer(frame.entityManager, entityID, cameraPosition, follow.pivot))
+			follow.seeThroughBodies.try_emplace(entityID, 0.0f);
+	}
+	for (auto it = follow.seeThroughBodies.begin(); it != follow.seeThroughBodies.end(); )
+	{
+		const bool isInFront = frame.entityManager.GetComponent<CharacterControllerComponent>(it->first)
+			&& IsBetweenLensAndPlayer(frame.entityManager, it->first, cameraPosition, follow.pivot);
+		const float wanted = isInFront ? SeeThroughAmount : 0.0f;
+		const float step = SeeThroughSpeed * frame.deltaTime;
+		it->second = glm::clamp(it->second + glm::clamp(wanted - it->second, -step, step), 0.0f, SeeThroughAmount);
+		if (frame.entityManager.GetComponent<TransformComponent>(it->first))
+			SetScreenDoor(frame.entityManager, it->first, it->second);
+		it = (!isInFront && it->second <= 0.0f) ? follow.seeThroughBodies.erase(it) : std::next(it);
+	}
+}
+
+}
+
 void FollowCameraSystem::Update(EntityManager& entityManager, float deltaTime, const glm::vec2& lookDelta)
 {
 	unsigned int playerEntityID = 0;
@@ -645,6 +721,7 @@ void FollowCameraSystem::Update(EntityManager& entityManager, float deltaTime, c
 			continue;
 
 		UpdateCamera(frame, follow, *cameraTransform);
+		UpdateSeeThroughBodies(frame, follow, cameraTransform->position);
 	}
 }
 

@@ -118,7 +118,9 @@ void Rest(EntityManager& entityManager, unsigned int playerID, unsigned int bonf
 void OfferToStandUp(EntityManager& entityManager, unsigned int playerID)
 {
 	const BonfireComponent* bonfire = entityManager.GetComponent<BonfireComponent>(restingBonfireID);
-	HUDSystem::ShowPrompt(entityManager, (bonfire ? bonfire->leavePrompt : std::string("Leave the bonfire")) + KeyHint);
+	// (not under the banner of a bonfire just lit: the prompt comes once it has gone - the QA re-check, 2026-12-14)
+	if (!HUDSystem::IsShowingNotification(entityManager))
+		HUDSystem::ShowPrompt(entityManager, (bonfire ? bonfire->leavePrompt : std::string("Leave the bonfire")) + KeyHint);
 
 	if (InputManager::IsKeyDown(RestKey) || InputManager::IsKeyDown(SUNTA_KEY_ESCAPE))
 		CharacterActionsSystem::StandUp(entityManager, playerID);

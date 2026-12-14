@@ -143,6 +143,8 @@ uniform		float				emissiveStrength;
 // A model darkened to a silhouette (1 = black) and light it gives off all over (see ModelComponent)
 uniform		float				modelDarkness;
 uniform		float				modelFogAmount;     // 1 = the scene's fog as over everything, less = scenery showing through
+uniform		float				modelScreenDoor;    // 0 = solid, 1 = gone: pixels left out in a 4x4 ordered pattern
+uniform		float				modelScreenDoorCell; // one cell of it in screen pixels (a pixel-art block)
 uniform		vec3				modelGlow;
 uniform		vec3				modelRimGlow;		// light along the outline only
 uniform		vec3				modelAura;			// the color of the aura while it is drawn (see auraInflate)
@@ -185,6 +187,16 @@ void main()
 
 	if(material.useAlphaCutout && textureAlpha < 0.1f)
 		discard;
+
+	// A body between the camera and the player is seen through: a share of its pixels left out in a fine ordered
+	// pattern (Bayer 4x4), so what is behind shows with no sorting of transparent surfaces
+	if(modelScreenDoor > 0.0)
+	{
+		const float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+		ivec2 cell = ivec2(gl_FragCoord.xy / max(modelScreenDoorCell, 1.0)) % 4;
+		if((bayer[cell.y * 4 + cell.x] + 0.5) / 16.0 < modelScreenDoor)
+			discard;
+	}
 
 	vec3 normalVector 	 = normalize(Normal);
 	vec3 viewerDirection = normalize(viewerPosition - FragPos);

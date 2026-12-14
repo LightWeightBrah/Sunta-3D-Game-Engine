@@ -489,6 +489,7 @@ void Scene::Render(Renderer& renderer)
 		glm::vec3 aura;
 		float auraSize;
 		float fogAmount;
+		float screenDoor;
 	};
 
 	struct GizmosDrawItem
@@ -591,7 +592,7 @@ void Scene::Render(Renderer& renderer)
 
 				modelQueue.push_back({ modelComponent->modelData->model.get(), animator, matrixComponent->matrix, modelComponent->emissiveStrength,
 					modelComponent->darkness, modelComponent->glowColor, modelComponent->rimGlow, modelComponent->expression,
-					modelComponent->aura, modelComponent->auraSize, modelComponent->fogAmount });
+					modelComponent->aura, modelComponent->auraSize, modelComponent->fogAmount, modelComponent->screenDoor });
 			}
 		}
 
@@ -719,6 +720,7 @@ void Scene::Render(Renderer& renderer)
 	const glm::vec4 background = Renderer::GetClearColor();
 	const bool isPostProcessing = isPostProcessingWanted
 		&& PostProcessing::Begin((int)screenSize.x, (int)screenSize.y, background.r, background.g, background.b);
+	Renderer::screenDoorCellPixels = isPostProcessing ? (float)std::max(1, postProcessSettings.pixelSize) : 1.0f;
 
 	// The sky first, behind everything, and the fog of every lit thing
 	if (environment)
@@ -748,7 +750,8 @@ void Scene::Render(Renderer& renderer)
 		const bool seeThrough = isPostProcessing && Renderer::HasSeeThroughParts(*item.model);
 		hasSeeThrough = hasSeeThrough || seeThrough;
 		renderer.DrawModel(*item.model, item.matrix, sceneData, item.animator, item.emissiveStrength, item.darkness, item.glowColor,
-			item.rimGlow, item.expression, seeThrough ? Renderer::ModelParts::Solid : Renderer::ModelParts::All, item.fogAmount);
+			item.rimGlow, item.expression, seeThrough ? Renderer::ModelParts::Solid : Renderer::ModelParts::All, item.fogAmount,
+			item.screenDoor);
 	}
 	if (hasSeeThrough)
 	{
@@ -757,7 +760,7 @@ void Scene::Render(Renderer& renderer)
 		for (const auto& item : modelQueue)
 			if (Renderer::HasSeeThroughParts(*item.model))
 				renderer.DrawModel(*item.model, item.matrix, sceneData, item.animator, item.emissiveStrength, item.darkness,
-					item.glowColor, item.rimGlow, item.expression, Renderer::ModelParts::SeeThrough, item.fogAmount);
+					item.glowColor, item.rimGlow, item.expression, Renderer::ModelParts::SeeThrough, item.fogAmount, item.screenDoor);
 	}
 
 	// The auras around the figures that have one: light, after everything solid

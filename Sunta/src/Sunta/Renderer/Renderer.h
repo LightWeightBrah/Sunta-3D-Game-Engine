@@ -41,9 +41,13 @@ public:
 	// 'parts' draws all of its meshes, or only the solid ones / only the see-through (crystal) ones: a scene draws the
 	// solid ones first, copies the picture, then the crystal ones that show it through themselves (see Scene::Render)
 	enum class ModelParts { All, Solid, SeeThrough };
+	// The size in screen pixels of one cell of the screen-door pattern: the pixel-art pass reads the picture in blocks,
+	// so a finer pattern would be read as all there or all gone (set by the scene each frame)
+	static inline float screenDoorCellPixels = 1.0f;
 	void DrawModel(const Model& model, const glm::mat4& modelMatrix, const SceneData& sceneData, const Animator* animator,
 		float emissiveStrength = 1.0f, float darkness = 0.0f, const glm::vec3& glowColor = glm::vec3(0.0f),
-		const glm::vec3& rimGlow = glm::vec3(0.0f), float expression = 0.0f, ModelParts parts = ModelParts::All, float fogAmount = 1.0f) const;
+		const glm::vec3& rimGlow = glm::vec3(0.0f), float expression = 0.0f, ModelParts parts = ModelParts::All, float fogAmount = 1.0f,
+		float screenDoor = 0.0f) const;
 
 	// True when a model has a see-through (crystal) mesh
 	static bool HasSeeThroughParts(const Model& model);

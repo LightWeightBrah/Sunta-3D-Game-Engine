@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <unordered_map>
 #include <vector>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -100,6 +101,7 @@ struct FollowCameraComponent
 	// how long it takes in all, and the view it comes from
 	float     closeRise       = 0.0f; // meters it rose over the player's head because it was pushed in very close
 	std::vector<unsigned int> hiddenModels; // the player's models it hides while it is right at him
+	std::unordered_map<unsigned int, float> seeThroughBodies; // characters between it and the player: how faded each is
 	float     handOffLeft     = 0.0f;
 	float     handOffSeconds  = 0.0f;
 	glm::vec3 handOffPosition = glm::vec3(0.0f);

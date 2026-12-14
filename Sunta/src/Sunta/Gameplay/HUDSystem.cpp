@@ -1197,6 +1197,12 @@ void HUDSystem::DrawScreenFlash(const glm::vec2& screenSize)
 	UIRenderer::End();
 }
 
+bool HUDSystem::IsShowingNotification(EntityManager& entityManager)
+{
+	const PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager);
+	return hud && hud->notificationSecondsLeft > 0.0f;
+}
+
 void HUDSystem::ShowPrompt(EntityManager& entityManager, const std::string& text)
 {
 	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))

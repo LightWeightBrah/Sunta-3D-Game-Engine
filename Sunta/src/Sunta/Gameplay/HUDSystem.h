@@ -32,6 +32,8 @@ public:
 
 	// A big message in the middle of the screen that fades away after a few seconds
 	static void ShowNotification(EntityManager& entityManager, const std::string& text);
+	// True while a notification (a banner such as GRAVE KINDLED) is on the screen
+	static bool IsShowingNotification(EntityManager& entityManager);
 
 	// A lesson for the player (a tutorial's hint): shown like a message, but only when nothing else asks for the eyes - no
 	// cutscene, no menu (resting at a bonfire), no text being read, no other message. Until then it waits its turn
