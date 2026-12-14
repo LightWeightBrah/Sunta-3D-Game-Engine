@@ -77,6 +77,11 @@ public:
 	// Once per frame: frees the voices that finished
 	static void Update();
 
+	// Recording a playthrough (SUNTA_RECORD_VIDEO): the sound goes to no device but into a .wav file, step by step with
+	// the frames - every frame takes 'seconds' of sound from the mix, written to the file when 'isWritten'
+	static bool IsRecording();
+	static void RecordStep(float seconds, bool isWritten);
+
 	// Everything heard stops where it is and goes on from there when unpaused (the game's pause menu)
 	static void SetPaused(bool paused);
 };

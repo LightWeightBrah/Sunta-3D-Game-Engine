@@ -30,6 +30,26 @@ const std::vector<std::string> SoundFileExtensions = { ".wav", ".ogg", ".flac", 
 ma_engine engine;
 bool      isAvailable = false;
 
+// The playthrough's sound (SUNTA_RECORD_VIDEO=path.mp4: the sound goes to path.wav, 16-bit stereo)
+std::FILE*  recordFile = nullptr;
+ma_uint64   recordedFrames = 0;
+float       recordStepSeconds = 0.0f; // the last step recorded: the music's ducking follows the recording's time
+double      recordDebt = 0.0; // frames of sound owed to the next step (a step is rarely a whole number of them)
+constexpr ma_uint32 RecordRate     = 48000;
+constexpr ma_uint32 RecordChannels = 2;
+
+void WriteWavHeader(std::FILE* file, ma_uint64 frames)
+{
+	const ma_uint32 dataBytes = (ma_uint32)(frames * RecordChannels * 2);
+	auto put32 = [file](ma_uint32 v) { std::fwrite(&v, 4, 1, file); };
+	auto put16 = [file](ma_uint16 v) { std::fwrite(&v, 2, 1, file); };
+	std::fseek(file, 0, SEEK_SET);
+	std::fwrite("RIFF", 1, 4, file); put32(36 + dataBytes); std::fwrite("WAVEfmt ", 1, 8, file);
+	put32(16); put16(1); put16((ma_uint16)RecordChannels); put32(RecordRate); put32(RecordRate * RecordChannels * 2);
+	put16((ma_uint16)(RecordChannels * 2)); put16(16);
+	std::fwrite("data", 1, 4, file); put32(dataBytes);
+}
+
 std::unordered_map<Audio::VoiceID, std::unique_ptr<ma_sound>> voices;
 Audio::VoiceID nextVoiceID = 1;
 Audio::VoiceID musicVoice  = Audio::NoVoice;
@@ -191,7 +211,15 @@ void Audio::Init()
 	if (isAvailable)
 		return;
 
-	const ma_engine_config config = ma_engine_config_init();
+	ma_engine_config config = ma_engine_config_init();
+	const char* video = std::getenv("SUNTA_RECORD_VIDEO");
+	const bool isRecording = video && *video;
+	if (isRecording)
+	{
+		config.noDevice   = MA_TRUE;
+		config.channels   = RecordChannels;
+		config.sampleRate = RecordRate;
+	}
 	if (ma_engine_init(&config, &engine) != MA_SUCCESS)
 	{
 		SUNTA_ENGINE_LOG_WARNING("Audio: there is no sound device, the game plays without sound");
@@ -203,7 +231,15 @@ void Audio::Init()
 
 	// Automated test runs set SUNTA_MUTE=1: the game plays everything as usual, but nothing is heard
 	// (the person at the computer may be listening to something else)
-	if (IsMutedByEnvironment())
+	if (isRecording)
+	{
+		const std::string wav = std::filesystem::path(video).replace_extension(".wav").string();
+		recordFile = std::fopen(wav.c_str(), "wb");
+		if (recordFile)
+			WriteWavHeader(recordFile, 0);
+		SUNTA_ENGINE_LOG_INFO("Audio: recording the sound to '{0}' (no sound device)", wav);
+	}
+	else if (IsMutedByEnvironment())
 	{
 		ma_engine_set_volume(&engine, 0.0f);
 		SUNTA_ENGINE_LOG_INFO("Audio: muted (the environment variable SUNTA_MUTE is set)");
@@ -221,6 +257,13 @@ void Audio::Shutdown()
 		FreeVoice(sound);
 	voices.clear();
 	musicVoice = NoVoice;
+
+	if (recordFile)
+	{
+		WriteWavHeader(recordFile, recordedFrames);
+		std::fclose(recordFile);
+		recordFile = nullptr;
+	}
 
 	ma_engine_uninit(&engine);
 	isAvailable = false;
@@ -368,6 +411,33 @@ void Audio::Preload(const std::string& sound)
 	}
 }
 
+bool Audio::IsRecording()
+{
+	return recordFile != nullptr;
+}
+
+void Audio::RecordStep(float seconds, bool isWritten)
+{
+	if (!recordFile || !isAvailable)
+		return;
+	recordStepSeconds = seconds;
+	recordDebt += (double)seconds * RecordRate;
+	const ma_uint64 frames = (ma_uint64)recordDebt;
+	recordDebt -= (double)frames;
+	if (frames == 0)
+		return;
+	std::vector<float> mix((size_t)frames * RecordChannels);
+	ma_uint64 read = 0;
+	ma_engine_read_pcm_frames(&engine, mix.data(), frames, &read);
+	if (!isWritten)
+		return;
+	std::vector<ma_int16> samples(mix.size(), 0);
+	for (size_t i = 0; i < (size_t)read * RecordChannels; ++i)
+		samples[i] = (ma_int16)std::clamp(mix[i] * 32767.0f, -32768.0f, 32767.0f);
+	std::fwrite(samples.data(), sizeof(ma_int16), samples.size(), recordFile);
+	recordedFrames += frames;
+}
+
 void Audio::Update()
 {
 	for (auto voice = voices.begin(); voice != voices.end(); )
@@ -385,7 +455,7 @@ void Audio::Update()
 
 	// The music under the spoken lines: down quickly (0.25 s) as a line starts, back up slowly (1 s) after it
 	const auto now = std::chrono::steady_clock::now();
-	const float deltaTime = std::min(std::chrono::duration<float>(now - lastUpdate).count(), 0.1f);
+	const float deltaTime = recordFile ? recordStepSeconds : std::min(std::chrono::duration<float>(now - lastUpdate).count(), 0.1f);
 	lastUpdate = now;
 	const float target = duckingVoices.empty() ? 1.0f : musicDucking;
 	const float speed  = target < musicDuckNow ? 1.0f / 0.25f : 1.0f / 1.0f;

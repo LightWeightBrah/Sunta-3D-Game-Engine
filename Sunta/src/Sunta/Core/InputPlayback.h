@@ -41,6 +41,8 @@ namespace Sunta
 		static void RequestShot(const std::string& name);
 
 		static bool WantsQuit();
+		// The playthrough video's ffmpeg is closed (its file finished): when the game ends
+		static void FinishRecording();
 
 		// Commands this class doesn't know (command, three arguments, time). Returns false for an unknown one
 		using CommandHandler = std::function<bool(const std::string&, const std::string&, const std::string&, const std::string&, float)>;

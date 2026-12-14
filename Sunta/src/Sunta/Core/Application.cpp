@@ -183,6 +183,12 @@ void Application::LoadGameConfig()
 	specification.windowTitle  = gameConfig.name;
 	specification.windowWidth  = gameConfig.windowWidth;
 	specification.windowHeight = gameConfig.windowHeight;
+	// A playthrough recorded for watching (SUNTA_RECORD_VIDEO) is drawn at full HD, whatever the game's own window
+	if (const char* video = std::getenv("SUNTA_RECORD_VIDEO"); video && *video)
+	{
+		specification.windowWidth  = 1920;
+		specification.windowHeight = 1080;
+	}
 	specification.fullscreen   = gameConfig.fullscreen;
 	specification.vsync        = gameConfig.vsync;
 
@@ -292,6 +298,7 @@ void Application::Shutdown()
 	layers.clear();
 
 	scene->Clear();
+	InputPlayback::FinishRecording();
 	Audio::Shutdown();
 	ScriptingEngine::Shutdown();
 

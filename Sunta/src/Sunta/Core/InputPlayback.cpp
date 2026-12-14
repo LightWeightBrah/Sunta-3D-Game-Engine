@@ -16,6 +16,9 @@
 //   log TEXT                         write TEXT to the engine log
 //   fps [LABEL]                      log the frames since the last fps: average FPS and the slowest frame (ms)
 //   quit                             close the game (once every picture is written)
+//   record on / record off           with SUNTA_RECORD_VIDEO=path.mp4 every frame goes into that video (through ffmpeg:
+//                                    SUNTA_FFMPEG, else 'ffmpeg') and its sound into path.wav - on from the start;
+//                                    off skips frames (loading, waiting) in both
 //
 // Played by the gameplay test bot (Gameplay/TestBot.cpp). NAME is an entity's Tag, '_' for a space ("Hollow_Knight"):
 //   lockon / unlock                  keep the player locked on to the nearest enemy / drop the lock
@@ -50,6 +53,7 @@
 #include "InputManager.h"
 #include "KeyCodes.h"
 #include "Log.h"
+#include "Audio/Audio.h"
 #include "Events/EventBus.h"
 #include "Events/EventTypes.h"
 
@@ -109,6 +113,9 @@ InputPlayback::CommandHandler customHandler;
 // handed to it the moment it is set, instead of being lost
 std::vector<TimedCommand> waitingForHandler;
 std::vector<int>			heldKeys;
+std::FILE* videoPipe = nullptr;      // the playthrough video's ffmpeg (SUNTA_RECORD_VIDEO)
+bool isVideoOn = true;               // "record off" skips frames
+bool hasVideoFailed = false;
 std::unordered_set<std::string> sameFrameShots; // names already shot this frame
 
 // "burst NAME SECONDS": every frame is saved until 'until', numbered on from the last burst of the same name
@@ -246,6 +253,8 @@ void Run(const TimedCommand& c, float now)
 		std::snprintf(suffix, sizeof(suffix), "_%03d", use);
 		shotsToSave.push_back(use == 0 && !IsRepeated(name) ? name : name + suffix);
 	}
+	else if (c.command == "record")
+		isVideoOn = c.argument != "off";
 	else if (c.command == "burst")
 		bursts.push_back({ c.argument.empty() ? "burst" : c.argument, now + ToFloat(c.argument2, 1.0f) });
 	else if (c.command == "cursor")
@@ -457,8 +466,71 @@ void InputPlayback::RequestShot(const std::string& name)
 	shotsToSave.push_back(name);
 }
 
+// The playthrough video: raw frames piped into ffmpeg, the sound recorded step by step with them (Audio::RecordStep)
+
+float GetRecordStep()
+{
+	const char* value = std::getenv("SUNTA_FIXED_DT");
+	try { const float step = (value && *value) ? std::stof(value) : 0.0f; return step > 0.0f ? step : 1.0f / 30.0f; }
+	catch (...) { return 1.0f / 30.0f; }
+}
+
+void RecordVideoFrame(unsigned int width, unsigned int height)
+{
+	const char* video = std::getenv("SUNTA_RECORD_VIDEO");
+	if (!video || !*video || hasVideoFailed)
+		return;
+	const float step = GetRecordStep();
+	const bool isWritten = isVideoOn;
+	if (isWritten)
+	{
+		if (!videoPipe)
+		{
+			const char* ffmpeg = std::getenv("SUNTA_FFMPEG");
+			const std::string out = std::filesystem::path(video).replace_extension(".video.mp4").string();
+			char size[32];
+			std::snprintf(size, sizeof(size), "%u:%u", width & ~1u, height & ~1u);
+			const std::string command = std::string("\"\"") + ((ffmpeg && *ffmpeg) ? ffmpeg : "ffmpeg")
+				+ "\" -y -loglevel error -f rawvideo -pix_fmt rgb24 -s " + std::to_string(width) + "x" + std::to_string(height)
+				+ " -r " + std::to_string(1.0f / step) + " -i - -vf \"vflip,crop=" + size + ":0:0\" -c:v libx264 -preset veryfast -crf 20"
+				+ " -pix_fmt yuv420p \"" + out + "\" 2>\"" + out + ".log\"\"";
+			videoPipe = _popen(command.c_str(), "wb");
+			if (!videoPipe)
+			{
+				hasVideoFailed = true;
+				SUNTA_ENGINE_LOG_ERROR("InputPlayback: can't start ffmpeg for the video '{0}'", out);
+				return;
+			}
+			SUNTA_ENGINE_LOG_INFO("InputPlayback: recording the playthrough to '{0}' ({1}, {2} fps)", out, size, 1.0f / step);
+		}
+		std::vector<unsigned char> pixels((size_t)width * height * 3);
+		glPixelStorei(GL_PACK_ALIGNMENT, 1);
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+		glReadBuffer(GL_BACK);
+		glReadPixels(0, 0, (GLsizei)width, (GLsizei)height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+		std::fwrite(pixels.data(), 1, pixels.size(), videoPipe);
+	}
+	Audio::RecordStep(step, isWritten);
+}
+
+void InputPlayback::FinishRecording()
+{
+	if (videoPipe)
+	{
+		_pclose(videoPipe);
+		videoPipe = nullptr;
+	}
+}
+
 void InputPlayback::AfterRender(unsigned int width, unsigned int height)
 {
+	{
+		int w = 0, h = 0;
+		if (GLFWwindow* context = glfwGetCurrentContext())
+			glfwGetFramebufferSize(context, &w, &h);
+		if (w > 0 && h > 0)
+			RecordVideoFrame((unsigned int)w, (unsigned int)h);
+	}
 	if (shotsToSave.empty())
 		return;
 
