@@ -853,8 +853,10 @@ def add_horse(builder):
 # the blade and the upper shaft hurt (a cut from the saddle reaches a man on foot with the blade's low edge)
 RIDER_GLAIVE_HITBOX = {"local_offset": [0.0, 0.8, 0.0], "half_extents": [0.1, 0.55, 0.14]}
 # His cuts from the saddle (keyed_moves.saddle_cut on his rig): the blade through a man 1.5-2 m beside the horse
-RIDER_MOVES = [{"animation": "Ride_Attack_R", "hit_from": 0.34, "hit_to": 0.56, "damage_multiplier": 1.0},
-               {"animation": "Ride_Attack_L", "hit_from": 0.34, "hit_to": 0.56, "damage_multiplier": 1.0}]
+# (the animator's measures: the blade is 1-2 m out and 0.9-1.9 m up at 0.42-0.53 (R) and 0.39-0.56 (L); its swing
+# back passes the zone again at 0.61-0.72, so the windows end by 0.56)
+RIDER_MOVES = [{"animation": "Ride_Attack_R", "hit_from": 0.38, "hit_to": 0.56, "damage_multiplier": 1.0},
+               {"animation": "Ride_Attack_L", "hit_from": 0.36, "hit_to": 0.56, "damage_multiplier": 1.0}]
 
 
 def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="Undead Rider"):
@@ -878,8 +880,8 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
                                        "roll_animation": "", "backstep_animation": "", "stand_up_animation": "",
                                        "rest_animation": "", "light_attack_1_animation": "", "light_attack_2_animation": "",
                                        "light_attack_3_animation": "", "heavy_attack_animation": "", "attack_moves": []})
-    horse["melee_enemy"].update({"charge_pass_side": 1.6, "charge_from_distance": 9.0, "charge_overrun": 9.0,
-                                 "charge_strike_reach": 3.0, "charge_strike_lead_seconds": 0.5,
+    horse["melee_enemy"].update({"charge_pass_side": 1.3, "charge_from_distance": 9.0, "charge_overrun": 9.0,
+                                 "charge_strike_reach": 3.0, "charge_strike_lead_seconds": 0.56,
                                  "attack_cooldown_seconds": 0.8, "attack_cooldown_max_seconds": 2.0,
                                  "give_up_distance": 35.0, "dodge_chance": 0.0, "guard_chance": 0.0})
     horse["poise"] = dict(horse.get("poise", {}), max_poise=1000.0)

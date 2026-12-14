@@ -579,6 +579,24 @@ WARDEN.update({
     "Defeat_Fall":    MotionClip("Mixamo/GreatSword/two handed sword death (2).fbx", 24, None, speed=0.9, hips_sway=False),
 })
 
+# The undead rider of the plains (QA 2026-12-14: "no rider on a skeleton horse"): a gaunt lancer of the gods' church in
+# rusted plate, a tattered hood over his helm crowned with broken iron thorns, a long glaive; he rides the skeleton
+# horse (beasts_generator.py) and fights on foot when thrown from it. From Tools/Blender/Generated/meshy_log.json:
+# Concepts/ThirdGame/Variants/undead_rider_v1.png (Meshy Text to Image), undead_rider_body.png (the same knight in an
+# A-pose, hands empty) -> Image to 3D -> Rigging (Generated/GraveCrown/undead_rider.glb, undead_rider_rigged.glb);
+# undead_rider_glaive.png -> weapon_rider_glaive.glb.
+# On foot: the Chain Warden's two-handed great sword moves (no polearm clips are in the project's free packs; a glaive
+# held in both hands swings through them as a great blade does). In the saddle: the king's riding clips (Mesh2Motion,
+# CC0), the glaive in the right fist, the left hand on the reins, and his cuts from the saddle keyed over them by
+# keyed_moves.saddle_cut on this rig's spine (Spine02, Spine, Chest)
+SADDLE = RIDING
+RIDER = dict(WARDEN)
+RIDER.update({name: KING[name] for name in SADDLE})
+# The glaive (weapon_rider_glaive.glb, made upright, the blade at the top): 2.3 m end to end; the right fist a little
+# under the middle of the shaft (the left one closes a fist below it in the two-handed moves)
+GLAIVE_LENGTH = 2.3
+GLAIVE_GRIP = 0.42
+
 # The obsidian golem (an optional giant on the plains): Mixamo's mutant moves - a heavy breathing idle, a lumbering walk,
 # punches, a swipe, a jump that crashes down (his perilous blow), a roar, a fall
 MUTANT = "Mixamo/Brawl/Mutant "
@@ -877,8 +895,16 @@ CHARACTERS = [
           Weapon("weapon_greatsword_upright.glb", "court_knight_sword", 1.2, ONE_HAND_GRIP), brightness=1.5),
     # (made here, it is found before the older Models/Enemies/CourtKnight: the hollow knight's moves - the review
     # found the old one standing turned 90 degrees from its walk, and a parry that never moved)
+    Enemy("undead_rider_rigged.glb", "UndeadRider", "undead_rider", 1.95, RIDER,
+          Weapon("weapon_rider_glaive.glb", "undead_rider_glaive", GLAIVE_LENGTH, GLAIVE_GRIP),
+          is_left_fist=True, is_two_handed=True, one_hand_actions=SADDLE, brightness=1.35),
 ]
 
+
+# The undead rider's cuts from the saddle (keyed_moves.saddle_cut with the glaive's keys - ~1 m of shaft behind his fist
+# kept out of his body): the trunk's bend shared by this Meshy rig's spine, the measures out to the glaive's point
+RIDER_SADDLE_CUT = {"weapon_type": "glaive", "trunk": ("Spine02", "Spine", "Chest"),
+                    "blade_reach": round(GLAIVE_LENGTH * (1.0 - GLAIVE_GRIP), 3)}
 
 # Every Meshy rig of this game: its head end lies a centimeter from the head (the head tipped forward in every clip),
 # and some spines start just above the hips - straightened before the animations go on
@@ -989,6 +1015,10 @@ for _character in CHARACTERS:
         # (measured on the upright stance itself, not the fighting Idle: the arms near straight, the fists at the pommel)
         _character.across_settings = {"Stand_Guard": dict(reference="Stand_Guard", ahead=0.28, aside=0.0, rise=-0.45,
                                                           blade=(0.0, 0.2, -1.0))}
+    if _character.name == "undead_rider":
+        # his cuts from the saddle (as the king's: 1.2 s over Ride_Idle, the hips and legs as the riding clip seat them)
+        _character.passes = {"Ride_Attack_L": ("saddle_cut", dict(RIDER_SADDLE_CUT, side="left")),
+                             "Ride_Attack_R": ("saddle_cut", dict(RIDER_SADDLE_CUT, side="right"))}
     if _character.name == "obsidian_golem":
         _character.unspin = ("Attack_Light_1", "Attack_Light_2")
         _character.append = {"Attack_Light_1": "Punch_Strike"}

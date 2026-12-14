@@ -62,6 +62,8 @@ constexpr float ChargeMostSeconds     = 7.0f;
 constexpr float ChargeSteerUntil = 7.0f;
 // The swing starts while the player will be within this far ahead of or behind the saddle when it lands
 constexpr float ChargeStrikeAlong = 1.5f;
+// The charge steers for a point this far ahead of itself on its line past the player
+constexpr float ChargeLookAhead = 5.0f;
 
 // ========== Small helpers ==========
 
@@ -480,8 +482,8 @@ public:
 			toTarget.y = 0.0f;
 			if (glm::length(toTarget) > 1e-3f)
 				heading = glm::normalize(toTarget);
-			AimPast(context);
 		}
+		AimPast(context);
 		context.MoveTowards(aim, true);
 
 		if (!hasStruck && IsPlayerComingLevel(context, settings))
@@ -490,9 +492,7 @@ public:
 			hasStruck = true;
 		}
 
-		glm::vec3 toAim = aim - context.GetPosition();
-		toAim.y = 0.0f;
-		if (glm::length(toAim) > ChargeArrivedDistance && context.GetSecondsInState() < ChargeMostSeconds)
+		if (AlongLine(context) < settings.chargeOverrun - ChargeArrivedDistance && context.GetSecondsInState() < ChargeMostSeconds)
 			return "";
 		context.StartAttackCooldown(ChooseAttackCooldown(settings));
 		return Chase;
@@ -506,10 +506,24 @@ private:
 
 	glm::vec3 Right() const { return glm::cross(heading, glm::vec3(0.0f, 1.0f, 0.0f)); }
 
+	// The line it rides: through the point 'chargePassSide' beside the player, along its heading
+	glm::vec3 PassingPoint(const EnemyContext& context) const
+	{
+		return context.GetTargetPosition() + Right() * side * GetSettings(context).chargePassSide;
+	}
+
+	// How far along that line it is (0: level with the player)
+	float AlongLine(const EnemyContext& context) const
+	{
+		return glm::dot(context.GetPosition() - PassingPoint(context), heading);
+	}
+
+	// A point ChargeLookAhead meters further along the line than it is: it closes onto the line at once and keeps on it
+	// (aimed straight at the end, it passed the player at under half the side distance and braked into him)
 	void AimPast(const EnemyContext& context)
 	{
-		const MeleeEnemyComponent& settings = GetSettings(context);
-		aim = context.GetTargetPosition() + Right() * side * settings.chargePassSide + heading * settings.chargeOverrun;
+		const float along = glm::min(AlongLine(context) + ChargeLookAhead, GetSettings(context).chargeOverrun);
+		aim = PassingPoint(context) + heading * along;
 		aim.y = context.GetPosition().y;
 	}
 

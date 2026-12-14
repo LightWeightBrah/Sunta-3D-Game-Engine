@@ -1177,11 +1177,88 @@ def saddle_keys(side="right"):
     ]
 
 
+def glaive_saddle_keys(side="right"):
+    """saddle_keys for a glaive held near its middle in the right fist (the undead rider, 2026-12-14: 2.3 m, the fist at
+    0.42 of it - ~1 m of shaft behind the fist): a sword's cuts drove that butt through the chest and the helm (cocked
+    back over the shoulder, the butt came forward through the belly; swept level out over the flank, it went across
+    through the neck). Here the butt passes outside the body all the way: out past the right knee as the riding pose
+    carries it, over the rider's head in the wind-up, before his chest and face through the strike (the blade trails
+    a little behind the fist), and down past the horse's shoulder on the way back.
+    'right': the fist up over the right shoulder, the blade laid back over the head; then over and down and out past
+    the right flank, the blade's low edge through a man 1.5-2 m out (0.9-1.6 m above the ground) at 0.38-0.55; the
+    glaive swung back up along the flank into the carry.
+    'left': a backhand - the fist up before the left shoulder, the blade cocked back over it, then out and down over
+    the left flank, the trunk banked out and turned to reach (the right arm across the chest); back up the same way"""
+    rest = dict(bank=0.0, twist=0.0, lean=0.0, look=0.0, reach=0.0, sink=0.0)
+    if side == "right":
+        return [
+            (0.00, dict(rest), True),
+            # out of the carry: the fist up before the right chest, the blade upright before the face
+            (0.10, dict(arm=(0.15, 0.51, -0.11), blade=(-0.25, -0.30, 0.92), bank=-2, twist=-6, look=12), False),
+            # the wind-up: the fist up over the right shoulder, the blade laid back over the helm
+            (0.20, dict(arm=(0.35, 0.23, 0.26), blade=(-0.50, -0.55, 0.67),
+                        bank=-4, twist=-16, lean=-3, reach=-6, sink=-8, look=28), False),
+            (0.29, dict(arm=(0.39, 0.14, 0.30), blade=(-0.42, -0.72, 0.55),
+                        bank=-5, twist=-22, lean=-4, reach=-8, sink=-10, look=35), True),
+            # the strike: over and out past the right flank, the blade trailing a little behind the fist (the butt
+            # passes before the face), down through the man
+            (0.35, dict(arm=(0.40, 0.30, 0.29), blade=(0.30, -0.60, 0.74),
+                        bank=8, twist=-10, reach=-2, sink=-4, look=45), False),
+            (0.40, dict(arm=(0.43, 0.34, 0.13), blade=(0.86, -0.45, 0.22),
+                        bank=18, lean=3, reach=4, sink=4, look=50), False),
+            (0.46, dict(arm=(0.43, 0.32, -0.10), blade=(0.86, -0.22, -0.46),
+                        bank=27, twist=8, lean=5, reach=8, sink=8, look=45), False),
+            (0.53, dict(arm=(0.37, 0.31, -0.20), blade=(0.50, -0.25, -0.83),
+                        bank=27, twist=10, lean=5, reach=8, sink=8, look=35), False),
+            # the follow-through held low by the flank; back up the same way out over the flank, the blade upright out
+            # to the right of the helm, then before the face into the carry
+            (0.58, dict(arm=(0.35, 0.33, -0.21), blade=(0.40, -0.26, -0.88),
+                        bank=22, twist=8, lean=4, reach=6, sink=6, look=25), True),
+            (0.68, dict(arm=(0.44, 0.33, -0.08), blade=(0.86, -0.22, -0.46),
+                        bank=18, twist=6, lean=3, reach=6, sink=6, look=18), False),
+            (0.76, dict(arm=(0.43, 0.32, 0.12), blade=(0.86, -0.45, 0.22),
+                        bank=12, twist=2, lean=2, reach=3, sink=3, look=12), False),
+            (0.83, dict(arm=(0.36, 0.29, 0.24), blade=(0.30, -0.60, 0.74), bank=5, twist=-4, look=6), False),
+            (0.89, dict(arm=(0.18, 0.54, 0.02), blade=(-0.20, -0.15, 0.97), bank=2, twist=-1, look=3), False),
+            (0.945, dict(arm=(-0.07, 0.46, -0.26), blade=(-0.64, -0.13, 0.76), bank=1, look=1), False),
+            (1.00, dict(rest), True),
+        ]
+    return [
+        (0.00, dict(rest), True),
+        # out of the carry: the fist up before the left shoulder, the blade cocked back over it
+        (0.10, dict(arm=(-0.22, 0.42, -0.12), blade=(-0.55, -0.45, 0.70), bank=-2, twist=6, reach=4, look=-10), False),
+        (0.20, dict(arm=(-0.34, 0.36, 0.18), blade=(-0.50, -0.74, 0.45),
+                    bank=-7, twist=18, lean=-4, reach=12, sink=-4, look=-25), False),
+        (0.29, dict(arm=(-0.38, 0.32, 0.25), blade=(-0.42, -0.84, 0.34),
+                    bank=-10, twist=24, lean=-6, reach=16, sink=-8, look=-32), True),
+        # the strike: the trunk banked out and turned to reach, the blade out over the left flank and down through the
+        # man (the butt passes before the face)
+        (0.36, dict(arm=(-0.46, 0.32, 0.04), blade=(-0.88, -0.42, 0.20),
+                    bank=-18, twist=30, lean=2, reach=22, sink=6, look=-45), False),
+        (0.42, dict(arm=(-0.52, 0.30, -0.12), blade=(-0.94, -0.25, -0.22),
+                    bank=-34, twist=38, lean=5, reach=28, sink=12, look=-50), False),
+        (0.48, dict(arm=(-0.50, 0.30, -0.20), blade=(-0.88, -0.15, -0.45),
+                    bank=-36, twist=38, lean=6, reach=28, sink=14, look=-45), False),
+        (0.55, dict(arm=(-0.46, 0.32, -0.26), blade=(-0.72, -0.15, -0.68),
+                    bank=-33, twist=35, lean=6, reach=25, sink=12, look=-35), False),
+        # the follow-through held; back up the same way into the carry
+        (0.61, dict(arm=(-0.42, 0.33, -0.26), blade=(-0.62, -0.18, -0.76),
+                    bank=-27, twist=31, lean=5, reach=21, sink=10, look=-28), True),
+        (0.71, dict(arm=(-0.42, 0.36, -0.16), blade=(-0.93, -0.34, -0.15),
+                    bank=-19, twist=24, lean=3, reach=14, sink=6, look=-20), False),
+        (0.81, dict(arm=(-0.34, 0.40, -0.08), blade=(-0.75, -0.30, 0.59),
+                    bank=-10, twist=12, lean=1, reach=8, sink=2, look=-12), False),
+        (0.90, dict(arm=(-0.22, 0.37, -0.25), blade=(-0.77, -0.24, 0.59), bank=-3, twist=3, reach=2, look=-4), False),
+        (1.00, dict(rest), True),
+    ]
+
+
 # How the trunk's bend is shared down the spine (the lowest bone takes the most: the rider bends from the waist)
 SADDLE_TRUNK_SHARES = (0.45, 0.33, 0.22)
 
 
-def saddle_cut(armature, action, side="right", level=0.5, reins=0.7, carry=None):
+def saddle_cut(armature, action, side="right", level=0.5, reins=0.7, carry=None, trunk=None, blade_reach=1.44,
+               arm_scale=1.0, weapon_type="sword"):
     """A cut from the saddle keyed over the riding pose (saddle_keys): the legs and the hips stay exactly as the riding
     clip seats them (the engine pins the rider to the saddle), the trunk bends out over the flank, the sword hand is
     pinned on its path with the fist free to turn round the grip, the left hand kept on the reins. 'level': the share
@@ -1190,7 +1267,12 @@ def saddle_cut(armature, action, side="right", level=0.5, reins=0.7, carry=None)
     'carry': which way the blade points (x right, y forward, z up) in the riding pose as the game plays it, if the
     finishing turns it there - the cut starts and ends on it (the review of round 2: the riding clip's own blade lies
     across the back and the finishing turns it out by 50 degrees; started and ended on the clip's own, the cut's
-    first and last frames were turned out in one frame - the blade snapped 80 degrees)"""
+    first and last frames were turned out in one frame - the blade snapped 80 degrees).
+    Other rigs (the undead rider's Meshy rig, 2026-12-14): 'trunk' - the three spine bones that share the bend, lowest
+    first (by default the rig's own: Spine_Low, or a Meshy rig's Spine02, then Spine and Chest); 'blade_reach' -
+    meters from the fist to the blade's point, only for the measures; 'arm_scale' - the keyed fist offsets from the
+    shoulder scaled to a longer or shorter arm; 'weapon_type' - "sword" (saddle_keys) or "glaive"
+    (glaive_saddle_keys: the long shaft behind the fist kept out of the body)"""
     scene = bpy.context.scene
     armature.animation_data.action = action
     first, last = (int(f) for f in action.frame_range)
@@ -1198,7 +1280,12 @@ def saddle_cut(armature, action, side="right", level=0.5, reins=0.7, carry=None)
     bones = armature.pose.bones
     world = armature.matrix_world
     right, forward, up = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
-    keys = saddle_keys(side)
+    keys = glaive_saddle_keys(side) if weapon_type == "glaive" else saddle_keys(side)
+    if trunk is None:
+        trunk = tuple(name for name in ("Spine_Low", "Spine02") if name in bones)[:1] + TRUNK[1:]
+    if arm_scale != 1.0:
+        keys = [(progress, dict(values, arm=tuple(v * arm_scale for v in values["arm"])) if "arm" in values else values,
+                 held) for progress, values, held in keys]
 
     # the riding pose: the fist and blade, the left hand on the reins (every frame)
     scene.frame_set(first)
@@ -1237,7 +1324,7 @@ def saddle_cut(armature, action, side="right", level=0.5, reins=0.7, carry=None)
         scene.frame_set(frame)
         bank, twist, lean, look, reach, sink = (math.radians(spline(scalars[name], progress))
                                                 for name in ("bank", "twist", "lean", "look", "reach", "sink"))
-        for name, share in zip(TRUNK, SADDLE_TRUNK_SHARES):
+        for name, share in zip(trunk, SADDLE_TRUNK_SHARES):
             turned(name, Quaternion(up, twist * share) @ Quaternion(forward, bank * share)
                    @ Quaternion(right, -lean * share), frame)
         turned("Shoulder_R", Quaternion(up, reach) @ Quaternion(forward, sink), frame)
@@ -1283,7 +1370,8 @@ def saddle_cut(armature, action, side="right", level=0.5, reins=0.7, carry=None)
     for frame in range(first, last + 1, 2):
         scene.frame_set(frame)
         weapon = world @ bones[WEAPON_BONE].matrix
-        tip = weapon @ Vector((0.0, 1.44, 0.0))
+        # (along the bone's own axis, unscaled: the Meshy rig's weapon bone carries a scale)
+        tip = weapon.translation + (weapon.to_quaternion() @ Vector((0.0, blade_reach, 0.0)))
         path.append((round((frame - first) / span, 2), [round(v, 2) for v in weapon.translation], [round(v, 2) for v in tip]))
     return {"side": side, "frames": span + 1, "blade": path}
 
