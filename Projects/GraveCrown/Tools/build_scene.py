@@ -93,6 +93,10 @@ KING_MOVES = [
     {"animation": "Attack_Running", "hit_from": 0.36, "hit_to": 0.54, "damage_multiplier": 1.2},
     # the finisher: a thrust through the staggered foe (anim_polish: strike frames 18-24 of 91, retimed to 73)
     {"animation": "Riposte", "hit_from": 0.28, "hit_to": 0.45, "damage_multiplier": 1.0},
+    # Cuts from the saddle (keyed_moves.saddle_cut, 1.2 s): the blade sweeps out over the flank through a man standing
+    # 1-2 m beside the horse from ~0.34 (out of the wind-up) until it passes ahead of the knee (~0.55)
+    {"animation": "Ride_Attack_R", "hit_from": 0.34, "hit_to": 0.54, "damage_multiplier": 1.0},
+    {"animation": "Ride_Attack_L", "hit_from": 0.34, "hit_to": 0.56, "damage_multiplier": 1.0},
 ]
 # (from the fist to the tip, WEAPON_HITBOX lines of characters_generator: the fists hold the grip's middle now)
 KING_SWORD_HITBOX = {"local_offset": [0.0, 0.72, 0.0], "half_extents": [0.17, 0.72, 0.07]}
@@ -272,6 +276,9 @@ def add_effects(builder):
         "is_emitting": False, "particles_per_second": 0.0, "lifetime_seconds": 0.65, "spawn_half_extents": [0.15, 0.3, 0.15],
         "velocity": [0.0, 1.0, 0.0], "velocity_randomness": 7.0, "gravity": [0.0, -4.0, 0.0], "start_size": 0.09,
         "end_size": 0.01, "start_color": [0.85, 0.5, 1.0], "end_color": [0.35, 0.02, 0.08], "intensity": 2.4, "max_particles": 600}))
+    # The wrist chain as it flies (wrist_chain_generator.py): stretched by the engine from the king's left hand to the foe
+    builder.add(named("Wrist Chain", (0.0, -100.0, 0.0),
+                      model={"is_visible": False, "model_name": "wrist_chain", "emissive_strength": 2.5}))
     # The wrath set loose: a column of violet fire bursting up and out around the king
     builder.add(named("Wrath Burst", (0.0, -100.0, 0.0), particle_emitter={
         "is_emitting": False, "particles_per_second": 0.0, "lifetime_seconds": 0.9, "spawn_half_extents": [0.35, 0.9, 0.35],
@@ -361,6 +368,12 @@ def add_player(builder):
     entity["wrath"] = {"max_wrath": 100.0, "from_damage_dealt": 0.45, "from_damage_taken": 0.3, "from_deflects": 9.0,
                        "duration_seconds": 8.0, "damage_multiplier": 1.4, "posture_multiplier": 1.6,
                        "glow_color": [0.72, 0.3, 1.0], "release_effect": "Wrath Burst"}
+    # The chain on his wrist (the concept: "pull enemies in"): C hooks the foe he looks at within 12 m - a man or a beast
+    # is dragged to his blade, reeling; a giant or a boss (300 kg and up) pulls the king to him instead
+    entity["tether"] = {"reach": 12.0, "flight_seconds": 0.16, "pull_speed": 15.0, "stop_distance": 2.2,
+                        "max_pull_seconds": 1.2, "heavy_mass": 250.0, "posture_damage": 18.0, "stamina_cost": 18.0,
+                        "cooldown_seconds": 2.5, "throw_animation": "", "hand_bone": "Hand_L",
+                        "chain_entity": "Wrist Chain", "hook_effect": "Wrath Burst"}
     # A king's guard holds a long time, but a reckless one breaks: blocks wear his posture, a broken guard is a
     # quarter of his life to a finisher
     entity["posture"] = {"max_posture": 120.0, "from_hits": 0.4, "from_blocks": 0.7, "from_being_parried": 30.0,
@@ -468,6 +481,8 @@ def obsidian_golem(builder, position, yaw):
                        ("golem_fist", GOLEM_FIST_HITBOX, 40.0, 60.0))
     entity = builder.get(index)
     entity["model"]["emissive_strength"] = 2.2
+    # A giant of stone: the king's chain can't drag him - it pulls the king to him instead (the Tether's heavy_mass)
+    entity["physics_body"]["mass"] = 400.0
     entity["character_actions"].update({
         # (STRIKE lines after the punches were unspun, 2026-12-04)
         # (the review of the enemies, 2026-12-13: the punch chambered longer - its fist across the chest at 0.38-0.52;
@@ -823,6 +838,9 @@ def add_horse(builder):
                          # Fighting from the saddle (QA 2026-12-14: the rider was a sitting duck): LMB swings to the
                          # side of the nearest foe, and a gallop runs foes down
                          "rider_attack_left_animation": "Ride_Attack_L", "rider_attack_right_animation": "Ride_Attack_R",
+                         # (the review, 2026-12-14: the cuts are keyed over the standing seat - whole-body at a gallop
+                         # the king rose 12 cm out of the saddle; from Spine_Low up the hips keep the gait's seat)
+                         "rider_attack_from_bone": "Spine_Low",
                          "attack_side_reach": 4.0, "trample_from_speed": 7.0, "trample_damage": 45.0,
                          "trample_knockback": 3.5, "trample_reach": 1.9, "trample_half_width": 0.75, "trample_cooldown": 1.5})
     horse["physics_body"]["mass"] = 450.0

@@ -538,8 +538,14 @@ KING = {
     "Ride_Idle":      MotionClip("Mesh2Motion/human/Mount_Idle.glb", rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
     "Ride_Walk":      MotionClip("Mesh2Motion/human/Mount_Walk.glb", rig=motion_retarget.QUATERNIUS, action="Mount_Walk"),
     "Ride_Gallop":    MotionClip("Mesh2Motion/human/Mount_Gallop.glb", rig=motion_retarget.QUATERNIUS, action="Mount_Gallop"),
+    # Cuts from the saddle (QA 2026-12-14: the rider was a sitting duck; the engine swings the one to the side of the
+    # nearest foe): keyed by hand over the riding pose (keyed_moves.saddle_cut, 1.2 s) - the seat and the legs kept as
+    # Ride_Idle has them, the trunk leaning out over the flank, the sword in the right fist alone sweeping down through
+    # a man standing beside the horse, the left hand on the reins; the left one a backhand across the body
+    "Ride_Attack_L":  MotionClip("Mesh2Motion/human/Mount_Idle.glb", 0, 36, rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
+    "Ride_Attack_R":  MotionClip("Mesh2Motion/human/Mount_Idle.glb", 0, 36, rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
 }
-RIDING = ("Ride_Idle", "Ride_Walk", "Ride_Gallop")
+RIDING = ("Ride_Idle", "Ride_Walk", "Ride_Gallop", "Ride_Attack_L", "Ride_Attack_R")
 
 # The Chain Warden, the gods' hand at the edge of the plains: the horned black knight (the rider's model, on foot), half a
 # head taller than the king, with the boss's great sword cuts; he guards (Sekiro) and answers with a great spinning blow
@@ -1040,9 +1046,15 @@ ATTACK_TIMING = {"wind_scale": 0.9, "strike_scale": 0.85, "hold": 1, "recovery_s
 HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.75, "strike_scale": 0.7, "hold": 2}}
 # Blows keyed by hand over his guard, and passes over clips made otherwise (Tools/Blender/keyed_moves.py; the audit,
 # 2026-12-05): their timing is keyed, not retimed
+# the blade of the king's riding pose as the game plays it (x right, y forward, z up: up behind the right shoulder): the
+# riding clip's own lies across his back and the finishing turns it out to here - the cuts from the saddle start and end
+# on it (measured from the exported Ride_Idle)
+RIDE_CARRY = (0.051, -0.748, 0.662)
 KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhead_chop", {}),
               "Riposte": ("thrust", {"step": 0.2}), "Attack_Running": ("running_thrust", {}), "Roll": ("keyed_roll", {}),
-              "Backstep": ("grounded", {}), "Knockback": ("thrown_back", {"travel": 0.65})}
+              "Backstep": ("grounded", {}), "Knockback": ("thrown_back", {"travel": 0.65}),
+              "Ride_Attack_L": ("saddle_cut", {"side": "left", "carry": RIDE_CARRY}),
+              "Ride_Attack_R": ("saddle_cut", {"side": "right", "carry": RIDE_CARRY})}
 # (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
 # the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
 # every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)

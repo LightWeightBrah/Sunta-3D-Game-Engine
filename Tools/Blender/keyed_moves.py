@@ -1051,6 +1051,243 @@ def defeat_kneel(armature, action, part="kneel", hold=0.55, bow=12.0, head_bow=3
             "tip": [round(v, 2) for v in weapon @ Vector((0.0, reach, 0.0))]}
 
 
+# ========== Cuts from the saddle ==========
+
+def spline(keys, progress):
+    """A smooth curve through (progress, value, held) keys (Catmull-Rom tangents scaled to the keys' spacing; a held key
+    and the ends stop the motion there): unlike sample(), the motion does not stop at every key - a strike keyed in
+    three places passes through the middle one at full speed"""
+    if progress <= keys[0][0]:
+        return keys[0][1]
+    if progress >= keys[-1][0]:
+        return keys[-1][1]
+    count = len(keys)
+
+    def tangent(index):
+        if index == 0 or index == count - 1 or keys[index][2]:
+            return keys[index][1] * 0.0
+        (t0, v0, _), (t2, v2, _) = keys[index - 1], keys[index + 1]
+        return (v2 - v0) / max(t2 - t0, 1e-6)
+    for index in range(count - 1):
+        (t0, v0, _), (t1, v1, _) = keys[index], keys[index + 1]
+        if progress <= t1:
+            span = max(t1 - t0, 1e-6)
+            s = (progress - t0) / span
+            h00, h10 = 2 * s ** 3 - 3 * s ** 2 + 1, s ** 3 - 2 * s ** 2 + s
+            h01, h11 = -2 * s ** 3 + 3 * s ** 2, s ** 3 - s ** 2
+            return v0 * h00 + tangent(index) * (h10 * span) + v1 * h01 + tangent(index + 1) * (h11 * span)
+    return keys[-1][1]
+
+
+def saddle_keys(side="right"):
+    """A wide downward sweep out over one flank of the horse, the sword in the right fist alone (the left hand keeps the
+    reins), for a man standing beside the horse (0.9-1.6 m above the ground, 1-2.2 m out from its middle; the rider's
+    ground is ~0.87 m below his origin). Keys (progress, channels, held):
+        arm   - where the fist (the weapon bone) is from the right shoulder (meters: x right, y forward, z up); the
+                rider's arm reaches ~0.5 m
+        blade - which way the blade points: 40-60 degrees off the forearm's line, as a fist can bend (the fist turns
+                round the grip for the straightest wrist)
+        bank  - degrees the trunk leans out to the side (+ right), twist (+ the right shoulder forward: the chest
+                turned to the left), lean (+ forward)
+        reach - degrees the right shoulder comes forward round the chest, sink - degrees it drops
+        look  - degrees the head turns (+ right)
+    'right': a forehand cut, the sword raised over the right shoulder and cocked back, swept down and out past the
+    right flank - the arm reaching down, the blade out level through the man - on ahead of the knee, back up.
+    'left': a backhand across the body - the fist brought over the left shoulder, the trunk turned to the left, the
+    back of the fist leading out over the left flank, the blade whipping after it through the man. Wind-up ~0.3 s,
+    the strike ~0.2 s, follow-through, back to the riding pose by the end"""
+    rest = dict(bank=0.0, twist=0.0, lean=0.0, look=0.0, reach=0.0, sink=0.0)
+    # (the review of round 1: the elbows locked straight at 175 degrees through the strike - the fist ~0.45 m from
+    # the shoulder, the elbow ~160; the follow-through's wrist bent 85 degrees - the blade further off the forearm;
+    # the recovery carried the blade up past the crown - out to the right of it)
+    # The riding pose carries the blade up behind the right shoulder from a fist at the belly: out of it the fist comes
+    # forward and up before the chest and the blade stands up in front of the shoulder, and back the same way (the
+    # review of round 2: the blade was turned straight through the back and the clip's blade-out pass spun it 70-80
+    # degrees in a frame. Lying close behind the shoulder, it still clears it in one frame of ~22 degrees each way)
+    lift = dict(arm=(-0.04, 0.34, -0.10), blade=(0.10, -0.20, 0.97))
+    if side == "right":
+        return [
+            (0.0, dict(rest), True),
+            (0.08, dict(lift, bank=-2.0, twist=-6.0, look=12.0), False),
+            # the wind-up: the sword raised up the front of the right shoulder, over it, cocked back
+            (0.17, dict(arm=(0.15, 0.25, 0.03), blade=(0.30, -0.30, 0.90), bank=-3.0, twist=-10.0, lean=-2.0,
+                        reach=-2.0, sink=-4.0, look=25.0), False),
+            (0.22, dict(arm=(0.08, -0.06, 0.40), blade=(0.25, -0.75, 0.62), bank=-6.0, twist=-22.0, lean=-4.0,
+                        reach=-8.0, sink=-10.0, look=40.0), False),
+            (0.29, dict(arm=(0.10, -0.08, 0.41), blade=(0.35, -0.85, 0.40), bank=-7.0, twist=-26.0, lean=-5.0,
+                        reach=-10.0, sink=-12.0, look=45.0), True),
+            # the strike: the fist out and down, the blade trailing, then out and down through the man
+            (0.37, dict(arm=(0.40, 0.04, 0.10), blade=(0.80, -0.55, 0.12), bank=16.0, twist=-6.0, lean=2.0,
+                        reach=4.0, sink=4.0, look=50.0), False),
+            (0.44, dict(arm=(0.21, 0.11, -0.39), blade=(0.92, 0.25, -0.30), bank=30.0, twist=10.0, lean=6.0,
+                        reach=10.0, sink=10.0, look=45.0), False),
+            # the follow-through: on ahead past the knee, the point out low over the flank
+            (0.53, dict(arm=(0.15, 0.27, -0.34), blade=(0.80, 0.50, -0.12), bank=30.0, twist=20.0, lean=9.0,
+                        reach=14.0, sink=10.0, look=30.0), False),
+            (0.60, dict(arm=(0.11, 0.27, -0.32), blade=(0.75, 0.60, -0.10), bank=26.0, twist=20.0, lean=8.0,
+                        reach=12.0, sink=8.0, look=22.0), True),
+            # back up into the seat, the blade upright out to the right of the crown, then back over the shoulder
+            (0.76, dict(arm=(0.17, 0.28, -0.13), blade=(0.52, -0.05, 0.85), bank=8.0, twist=8.0, lean=2.0,
+                        reach=4.0, sink=2.0, look=8.0), False),
+            (0.83, dict(arm=(0.10, 0.25, -0.12), blade=(0.30, -0.25, 0.92), bank=2.0, twist=1.0, look=3.0), False),
+            (0.92, dict(lift, bank=1.0, look=2.0), False),
+            (1.0, dict(rest), True),
+        ]
+    # (the review of round 1: the backhand swept forward ~0.8 m over a wolf at the horse's flank - it now comes down
+    # across the left flank, the trunk banked 40 degrees out over it and bent forward, the blade ~45 degrees down
+    # through 0.9-1.3 m above the ground 1-1.5 m out; the wind-up chamber held further from the helmet)
+    # (round 2: the fist crosses the body low before the chest with the blade upright in front of the face, never
+    # behind the head, and comes back the same way)
+    return [
+        (0.0, dict(rest), True),
+        (0.08, dict(lift, bank=-2.0, twist=-3.0, look=-10.0), False),
+        (0.16, dict(arm=(0.0, 0.31, -0.11), blade=(0.0, -0.12, 0.99), bank=-3.0, twist=-4.0, lean=-1.0,
+                    reach=4.0, look=-18.0), False),
+        (0.20, dict(arm=(-0.30, 0.30, -0.06), blade=(-0.30, 0.02, 0.95), bank=-8.0, twist=-8.0, lean=-1.0,
+                    reach=8.0, sink=-2.0, look=-30.0), False),
+        # the wind-up: the fist up out at the left shoulder and over it, clear of the helmet, the blade cocked back
+        (0.235, dict(arm=(-0.46, 0.12, 0.06), blade=(-0.42, -0.35, 0.84), bank=-12.0, twist=-14.0, lean=-2.0,
+                     reach=10.0, sink=-4.0, look=-38.0), False),
+        (0.26, dict(arm=(-0.42, -0.10, 0.18), blade=(-0.40, -0.72, 0.56), bank=-14.0, twist=-18.0, lean=-2.0,
+                    reach=12.0, sink=-6.0, look=-42.0), False),
+        (0.31, dict(arm=(-0.42, -0.12, 0.19), blade=(-0.50, -0.78, 0.36), bank=-16.0, twist=-20.0, lean=-3.0,
+                    reach=14.0, sink=-8.0, look=-45.0), True),
+        # the strike: the back of the fist leading out over the left flank, the blade whipping out, then down
+        # across the flank
+        (0.38, dict(arm=(-0.47, 0.10, -0.03), blade=(-0.94, -0.22, -0.26), bank=-32.0, twist=-8.0, lean=14.0,
+                    reach=32.0, sink=14.0, look=-50.0), False),
+        (0.46, dict(arm=(-0.40, 0.21, -0.11), blade=(-0.72, -0.02, -0.70), bank=-40.0, twist=24.0, lean=30.0,
+                    reach=34.0, sink=22.0, look=-45.0), False),
+        (0.53, dict(arm=(-0.34, 0.28, -0.13), blade=(-0.62, 0.22, -0.75), bank=-40.0, twist=20.0, lean=30.0,
+                    reach=30.0, sink=22.0, look=-38.0), False),
+        (0.58, dict(arm=(-0.27, 0.34, -0.15), blade=(-0.50, 0.42, -0.76), bank=-34.0, twist=16.0, lean=26.0,
+                    reach=26.0, sink=18.0, look=-28.0), True),
+        # back up into the seat: the blade lifted out over the left flank, upright before the chest, across to the
+        # right and back over the right shoulder
+        (0.64, dict(arm=(-0.32, 0.32, -0.12), blade=(-0.80, 0.42, -0.25), bank=-20.0, twist=8.0, lean=12.0,
+                    reach=16.0, sink=8.0, look=-18.0), False),
+        (0.73, dict(arm=(-0.32, 0.30, -0.06), blade=(-0.62, 0.20, 0.60), bank=-14.0, twist=6.0, lean=8.0,
+                    reach=12.0, sink=5.0, look=-14.0), False),
+        (0.81, dict(arm=(-0.28, 0.34, -0.12), blade=(-0.15, 0.18, 0.97), bank=-8.0, twist=2.0, lean=4.0,
+                    reach=8.0, sink=2.0, look=-10.0), False),
+        (0.87, dict(arm=(0.02, 0.29, -0.12), blade=(0.05, -0.12, 0.99), bank=-3.0, twist=0.0, lean=1.0,
+                    reach=3.0, look=-4.0), False),
+        (0.92, dict(lift, bank=-1.0, look=-2.0), False),
+        (1.0, dict(rest), True),
+    ]
+
+
+# How the trunk's bend is shared down the spine (the lowest bone takes the most: the rider bends from the waist)
+SADDLE_TRUNK_SHARES = (0.45, 0.33, 0.22)
+
+
+def saddle_cut(armature, action, side="right", level=0.5, reins=0.7, carry=None):
+    """A cut from the saddle keyed over the riding pose (saddle_keys): the legs and the hips stay exactly as the riding
+    clip seats them (the engine pins the rider to the saddle), the trunk bends out over the flank, the sword hand is
+    pinned on its path with the fist free to turn round the grip, the left hand kept on the reins. 'level': the share
+    of the trunk's bank the neck takes back (the eyes kept nearer level); 'reins': how much of the left hand stays
+    on the reins (the rest goes with the trunk: held whole, its wrist bent 86 degrees as the trunk banked away);
+    'carry': which way the blade points (x right, y forward, z up) in the riding pose as the game plays it, if the
+    finishing turns it there - the cut starts and ends on it (the review of round 2: the riding clip's own blade lies
+    across the back and the finishing turns it out by 50 degrees; started and ended on the clip's own, the cut's
+    first and last frames were turned out in one frame - the blade snapped 80 degrees)"""
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    right, forward, up = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+    keys = saddle_keys(side)
+
+    # the riding pose: the fist and blade, the left hand on the reins (every frame)
+    scene.frame_set(first)
+    weapon0 = world @ bones[WEAPON_BONE].matrix
+    hand_in_weapon = weapon0.inverted() @ (world @ bones["Hand_R"].matrix)
+    arm0 = weapon0.translation - (world @ bones["UpperArm_R"].matrix).translation
+    blade0 = (weapon0.to_quaternion() @ Vector((0, 1, 0))).normalized()
+    held0 = weapon0.to_quaternion()
+    if carry is not None:
+        held0 = blade0.rotation_difference(Vector(carry).normalized()) @ held0
+        blade0 = Vector(carry).normalized()
+    reins_at = {}
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        reins_at[frame] = (world @ bones["Hand_L"].matrix).copy()
+
+    def curve(name, default):
+        found = []
+        for progress, values, held in keys:
+            value = values.get(name, default)
+            found.append((progress, Vector(value) if isinstance(default, Vector) else float(value), held))
+        return found
+    arms = curve("arm", arm0)
+    blades = curve("blade", blade0)
+    scalars = {name: curve(name, 0.0) for name in ("bank", "twist", "lean", "look", "reach", "sink")}
+
+    def turned(name, quaternion, frame):
+        bone = bones[name]
+        head = bone.matrix.translation.copy()
+        matrix = Matrix.Translation(head) @ quaternion.to_matrix().to_4x4() @ Matrix.Translation(-head) @ bone.matrix
+        key_pose_bones(armature, {name: matrix}, frame)
+
+    # 1. the trunk over the seated hips, the right shoulder, the head turned to the cut and kept nearer level
+    for frame in range(first, last + 1):
+        progress = (frame - first) / span
+        scene.frame_set(frame)
+        bank, twist, lean, look, reach, sink = (math.radians(spline(scalars[name], progress))
+                                                for name in ("bank", "twist", "lean", "look", "reach", "sink"))
+        for name, share in zip(TRUNK, SADDLE_TRUNK_SHARES):
+            turned(name, Quaternion(up, twist * share) @ Quaternion(forward, bank * share)
+                   @ Quaternion(right, -lean * share), frame)
+        turned("Shoulder_R", Quaternion(up, reach) @ Quaternion(forward, sink), frame)
+        for name in ("Neck", "Head"):
+            turned(name, Quaternion(up, -look * 0.5) @ Quaternion(forward, -bank * level * 0.5), frame)
+
+    # 2. the sword hand on its path from the shoulder (the blade's turn the least from the riding pose's, the fist
+    # free round the grip)
+    def target(armature, progress):
+        shoulder = (world @ bones["UpperArm_R"].matrix).translation
+        grip = shoulder + spline(arms, progress)
+        blade = spline(blades, progress).normalized()
+        turn = blade0.rotation_difference(blade) @ held0
+        return Matrix.Translation(grip) @ turn.to_matrix().to_4x4() @ hand_in_weapon
+    weapon_in_hand = hand_in_weapon.inverted()
+    free_turn = ((weapon_in_hand.to_quaternion() @ Vector((0, 1, 0))).normalized(), weapon_in_hand.translation.copy())
+    turning = hand_pinning.HandPin("_R", target, free_turn=free_turn)
+    turns = {"previous": None}
+
+    def fade(progress):
+        # (the review of round 2: the pin's weight eased out over the last 12% while the fist's turn round the grip
+        # stayed whole - the clip's own grip came back at once and the blade spun 80 degrees in the last frame. The pin
+        # stays whole now (its target is the riding pose's fist at both ends) and the turn round the grip eases in and
+        # out instead: a roll round the blade, which never swings it)
+        return smooth(min(1.0, progress / 0.15)) * smooth(min(1.0, (1.0 - progress) / 0.3))
+
+    def rolled(armature, progress):
+        wanted = target(armature, progress)
+        _, degrees = hand_pinning.turn_for_straight_wrist(armature, turning, wanted, turns["previous"])
+        turns["previous"] = degrees
+        axis = (wanted.to_quaternion() @ free_turn[0]).normalized()
+        point = wanted @ free_turn[1]
+        turn = Matrix.Rotation(math.radians(degrees * fade(progress)), 4, axis)
+        return Matrix.Translation(point) @ turn @ Matrix.Translation(-point) @ wanted
+
+    def on_reins(armature, progress):
+        return reins_at[first + int(round(progress * span))]
+    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin("_R", rolled),
+                                              hand_pinning.HandPin("_L", on_reins, weight=lambda progress: reins)])
+
+    # the measures: where the blade is through the cut
+    path = []
+    for frame in range(first, last + 1, 2):
+        scene.frame_set(frame)
+        weapon = world @ bones[WEAPON_BONE].matrix
+        tip = weapon @ Vector((0.0, 1.44, 0.0))
+        path.append((round((frame - first) / span, 2), [round(v, 2) for v in weapon.translation], [round(v, 2) for v in tip]))
+    return {"side": side, "frames": span + 1, "blade": path}
+
+
 def mirror_blade(armature, action, source, bone=WEAPON_BONE):
     """A two-handed cut mirrored from another (clip_finish.mirror) holds the blade as the mirrored left fist turns it -
     pointing down and back (the warden's mirrored sweep, 2026-12-13): the weapon hand pinned each frame so the blade
@@ -1091,7 +1328,7 @@ def mirror_blade(armature, action, source, bone=WEAPON_BONE):
 PASSES = {"grounded": grounded, "keyed_roll": keyed_roll, "stand_upright": stand_upright, "defeat_kneel": defeat_kneel,
           "restride": restride, "arm_turn": arm_turn, "stand_on_feet": stand_on_feet,
           "slow_start": slow_start, "free_arm": free_arm, "lunge_limit": lunge_limit,
-          "mirror_blade": mirror_blade}
+          "mirror_blade": mirror_blade, "saddle_cut": saddle_cut}
 
 
 def apply(armature, action, blow, **settings):
