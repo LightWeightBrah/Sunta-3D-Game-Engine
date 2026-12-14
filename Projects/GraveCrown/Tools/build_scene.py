@@ -780,6 +780,9 @@ def add_boss(builder):
     entity["character_controller"].update({"walk_speed": 1.5, "run_speed": 4.7})
     # (the QA, 2026-12-14: light blows broke postures in 1-3 hits and the Chain Warden fell to mashing in ~30 s. As in
     # Sekiro, plain hits now wear posture slowly; deflects and the heavy blows are what break it)
+    # (the QA re-check, 2026-12-14: with no poise every light blow made him flinch, so mashing kept him reeling and he
+    # struck 3 times in 37 s. Now the 4th blow in a row staggers him at most, and he strikes back before the next one)
+    entity["poise"] = dict(entity.get("poise", {}), max_poise=100.0, recover_after_seconds=2.0, stagger_immunity_seconds=3.0)
     entity["posture"] = {"max_posture": 400.0, "from_hits": 0.4, "from_blocks": 0.5, "from_being_parried": 60.0,
                          "recover_per_second": 14.0, "recover_delay_seconds": 1.8, "low_health_recover_factor": 0.35,
                          "broken_seconds": 3.0, "finisher_damage": 0.34, "finisher_slow_motion": 0.25,

@@ -26866,8 +26866,9 @@
     ]
    },
    "poise": {
-    "max_poise": 80.0,
-    "recover_after_seconds": 5.0
+    "max_poise": 100.0,
+    "recover_after_seconds": 2.0,
+    "stagger_immunity_seconds": 3.0
    },
    "tag": {
     "name": "Chain Warden"
