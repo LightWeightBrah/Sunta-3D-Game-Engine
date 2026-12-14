@@ -841,6 +841,13 @@ float ChooseAttackDelay(const CharacterActionsComponent& actions)
 	return roll < actions.attackDelayChance ? actions.attackDelaySeconds : 0.0f;
 }
 
+// Riding a mount (see MountComponent): the rider is pinned to the saddle
+bool IsInSaddle(EntityManager& entityManager, unsigned int entityID)
+{
+	const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(entityID);
+	return controller && controller->isRiding;
+}
+
 // A blow comes at the player: it is near (PerilousWarningMeters) and in front of the attacker
 constexpr float PerilousWarningMeters = 7.0f;
 bool IsAimedAtPlayer(EntityManager& entityManager, const Character& character)
@@ -1385,6 +1392,10 @@ void CharacterActionsSystem::PlayHitReaction(EntityManager& entityManager, unsig
 	CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);
 	if (actions && actions->currentAction == CharacterAction::Special)
 		return;
+	// A rider stays in the saddle: its staggers are whole-body clips of a fighter on foot (the king played his
+	// standing Hit on the horse's back), so a hit only hurts it
+	if (IsInSaddle(entityManager, entityID))
+		return;
 	// A throw still sliding goes on, the hit only hurts: a fist landing in the same frame as the shockwave that threw
 	// the character cancelled its slide, leaving it against the giant (the review of the enemies' round 5)
 	if (actions && actions->currentAction == CharacterAction::HitReaction && actions->knockbackStartSpeed > 0.0f
@@ -1416,7 +1427,8 @@ bool CharacterActionsSystem::PlayKnockback(EntityManager& entityManager, unsigne
 	bool mayKnockDown)
 {
 	CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);
-	if (!actions || actions->currentAction == CharacterAction::Special || actions->currentAction == CharacterAction::Death)
+	if (!actions || actions->currentAction == CharacterAction::Special || actions->currentAction == CharacterAction::Death
+	    || IsInSaddle(entityManager, entityID))
 		return false;
 
 	glm::vec3 along = glm::vec3(direction.x, 0.0f, direction.z);
