@@ -27,14 +27,12 @@
 				1
 			],
 			"emissiveTexture":{
-				"index":0,
-				"texCoord":-1
+				"index":0
 			},
 			"name":"wrist_chain",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":1,
-					"texCoord":-1
+					"index":1
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.5
@@ -48,9 +46,10 @@
 				{
 					"attributes":{
 						"POSITION":0,
-						"NORMAL":1
+						"NORMAL":1,
+						"TEXCOORD_0":2
 					},
-					"indices":2,
+					"indices":3,
 					"material":0
 				}
 			]
@@ -103,6 +102,12 @@
 		},
 		{
 			"bufferView":2,
+			"componentType":5126,
+			"count":1596,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":3,
 			"componentType":5123,
 			"count":2592,
 			"type":"SCALAR"
@@ -123,8 +128,14 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":5184,
+			"byteLength":12768,
 			"byteOffset":38304,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":5184,
+			"byteOffset":51072,
 			"target":34963
 		}
 	],
@@ -136,7 +147,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":43488,
+			"byteLength":56256,
 			"uri":"wrist_chain.bin"
 		}
 	]

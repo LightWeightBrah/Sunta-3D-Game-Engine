@@ -36,6 +36,11 @@ def strand_mesh():
                 faces.append((a, b, b + SIDES, a + SIDES))
     mesh = bpy.data.meshes.new("wrist_chain")
     mesh.from_pydata(verts, [], faces)
+    # (a UV map, even a flat one: without it the textures are exported with texCoord -1 and the engine's loader
+    # refuses the model)
+    uv = mesh.uv_layers.new(name="UVMap")
+    for loop in mesh.loops:
+        uv.data[loop.index].uv = (0.5, verts[loop.vertex_index][1])
     mesh.update()
     return mesh
 
