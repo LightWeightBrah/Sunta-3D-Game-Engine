@@ -3570,5 +3570,689 @@
     },
     "output": "Generated/GraveCrown/drowned_abbot_rigged.glb",
     "date": "2026-12-14T22:34:48"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b6-e016-72f7-a07d-4fe248dab37c",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A dark gothic cathedral fortress of the cruel gods' church on a jagged black rock crag, seen from afar: one enormous spire and several lesser spires, flying buttresses, a great rose window glowing with faint violet spectral fire, black slate roofs, part of the nave collapsed, the crag's cliff sides steep, the whole silhouette tall and menacing, a castle-like curtain wall at its foot, cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, patches of grey ash and dead lichen, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_lm_cathedral.png",
+    "date": "2026-12-14T23:42:16"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b6-e015-731a-bdaf-7154453551a1",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A colossal ruined statue of a cruel god, kneeling on one knee on a cracked square stone plinth, its head bowed, a blank expressionless face under a hood, both great hands resting on the pommel of a huge stone sword driven point-down into the plinth, one arm broken off at the elbow and lying at its knee, a deep crack through its chest, the robes carved in heavy folds, huge rusted iron chains wrapped around its shoulders and staked into the plinth, cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, patches of grey ash and dead lichen, a monument forty meters tall, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_lm_god_statue.png",
+    "date": "2026-12-14T23:42:16"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b6-e01a-74e3-9ad7-66917a1f4c5c",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A huge ancient dead tree, black and grey bark, a thick gnarled twisted trunk and a wide crown of bare crooked branches clawing at the sky, massive roots gripping a rock, a few rusted iron chains and a hanging rusted iron gibbet cage on one branch, no leaves at all, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_lm_dead_tree.png",
+    "date": "2026-12-14T23:42:16"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b6-e015-7318-ab95-1aac95512282",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The colossal skull of a fallen titan half buried in grey ash, lying on its side, horned like a ram with one horn broken, the lower jaw separate and sunken in the ash, the bone cracked, bleached grey-yellow and weathered, a huge rusted iron chain still locked through the eye socket and running down into the ground, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_lm_titan_skull.png",
+    "date": "2026-12-14T23:42:16"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b6-e01c-743f-8552-6344a2f62f0e",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The colossal skeleton of a fallen titan half buried in grey ash: a huge curved spine lying along the ground with a row of enormous arching ribs rising out of the ash like the vaults of a ruined cathedral, the bones cracked, bleached and grey-yellow, broken rusted iron chains and great iron shackles still clamped around some ribs, a few ribs snapped, the far end of the spine sinking into the ground, wider than tall, three-quarter view from above. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "16:9"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_lm_titan_ribs.png",
+    "date": "2026-12-14T23:42:16"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b6-e033-7047-be18-a5f57d9ab4b9",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A wrecked burnt wooden siege trebuchet of a lost war lying broken in grey ash: the great throwing arm snapped and leaning, the frame charred black and split, one wheel broken off, rusted iron fittings and bolts, torn frayed ropes, a few arrows stuck in the wood, wider than tall, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_wd_siege_engine.png",
+    "date": "2026-12-14T23:42:16"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b6-e020-7381-8edd-b257ba3e9348",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A ruined ancient stone aqueduct section: three tall round arches on thick square piers in a row, the water channel on top broken, the end arch collapsed with a jagged edge and fallen blocks, dead ivy hanging, cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, patches of grey ash and dead lichen, much wider than tall, flat cut ends, side three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "16:9"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_lm_aqueduct.png",
+    "date": "2026-12-14T23:42:16"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b6-e016-75a9-9ed6-405ad197d5e0",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A gigantic chain anchor of the gods: a massive square stone obelisk pillar bound with thick rusted iron bands, carved with the gods' sigil: a sun bound by chains, a colossal rusted iron chain with links as big as a man running from a huge iron ring at the top of the pillar, the chain's last few links lying slack on the ground beside it, cracked earth at its foot, cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, patches of grey ash and dead lichen, tall and narrow, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_lm_chain_pillar.png",
+    "date": "2026-12-14T23:42:26"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-3548-75ac-b0ba-2c3f7805d2a8",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A patch of an old battlefield: a cluster of broken spears and pikes stuck in a low mound of grey ash at different angles, several dented rusted kite shields impaled on them and leaning against them, a rusted helmet on the ground, a torn faded crimson pennant on one pike, wider than tall, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_wd_spear_field.png",
+    "date": "2026-12-14T23:42:38"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-3572-727b-b574-76c30f5cd7e4",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A stone statue of a kneeling knight of a dead king's court: the knight kneels on one knee with his head bowed, both gauntleted hands resting on the pommel of a long sword planted point-down before him, a full plate armour and a hooded cloak carved in stone, on a low rectangular stone plinth, cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, patches of grey ash and dead lichen, soot-stained, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_cr_kneeling_knight.png",
+    "date": "2026-12-14T23:42:38"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-35c6-706e-8283-340afe6bce3d",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A gothic crypt ossuary wall niche: a shallow pointed-arch recess in a dark stone wall section, filled with rows of stacked human skulls and long bones neatly packed, a few melted candle stubs on a stone ledge in front, cobwebs in the corners, cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, patches of grey ash and dead lichen, flat cut left and right sides and a flat back, front view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_cr_ossuary_wall.png",
+    "date": "2026-12-14T23:42:38"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-3643-7699-aeaf-1dcf96a543e8",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A huge round black iron gothic chandelier fallen and crashed on a stone floor, its ring of spikes bent and tilted, broken candle cups, old wax spilled, a length of rusted chain coiled beside it, a few cracked floor stones under it, three-quarter view from above. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_tr_chandelier_fallen.png",
+    "date": "2026-12-14T23:42:38"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-3618-760a-a7fc-5c54d0ddaae7",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "Several heavy rusted iron chains hanging straight down from one iron ring at the very top, of different lengths, with a meat hook and a broken shackle at the ends of two of them, front view, the chains straight and vertical, plain light grey background. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_cr_hanging_chains.png",
+    "date": "2026-12-14T23:42:38"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-362c-748b-9a03-a168a20f5147",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A long tattered royal tapestry hanging from a black iron rod: deep faded crimson woven cloth with a tarnished gold border, a dark crown above a skull embroidered in tarnished gold and dull violet thread in the middle, the bottom edge torn and frayed into ragged tails, moth-eaten holes, front view, flat. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_tr_tapestry.png",
+    "date": "2026-12-14T23:42:39"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-5cfa-73de-8f26-92052154796e",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A huge round black iron gothic chandelier of a dead king's throne hall hanging from a short chain: two rings of iron spikes with many melted white candles, crowned with iron points like a crown, the flames glowing violet, cobwebs, front view from slightly below. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_tr_chandelier.png",
+    "date": "2026-12-14T23:42:48"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-89dc-726a-9105-8071045b8fbf",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A small roadside shrine of the cruel gods' church: a narrow stone pillar with a little pointed gothic roof, a niche holding a small worn stone idol of a hooded god, the gods' sigil: a sun bound by chains carved above it, melted candle stubs and dried flower offerings at its foot, a rusted chain hanging from it, cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, patches of grey ash and dead lichen, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_rd_wayside_shrine.png",
+    "date": "2026-12-14T23:42:59"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-8ae3-767e-8a68-99b0736a260e",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A war standard of the cruel gods' church: a tall rusted black iron pole with a crossbar near the top and a spiked finial, a long tattered off-white cloth banner hanging from the crossbar, the sigil of a dark faded sun in a ring of chain painted on it, the bottom torn into ragged tails, the pole set in a small heap of stones, tall and narrow, front view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_camp_standard.png",
+    "date": "2026-12-14T23:43:00"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-8aa4-7296-978f-cb5e32ef0f74",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A worn canvas A-frame tent of a war camp of the cruel gods' church: two crooked wooden poles and a ridge pole, the patched off-white canvas stained with ash and mud, the gods' sigil a dark faded sun in a ring of chain painted on its side, the front flaps tied open showing a dark inside with a bedroll, the back closed, guy ropes and wooden pegs at the corners, the hem frayed and torn, longer than wide, three-quarter view from the front. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_camp_tent.png",
+    "date": "2026-12-14T23:43:00"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-35f8-76db-beef-55bac4132bad",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A large cluster of many tall and short melted white church candles on the floor, thick puddles and drips of old wax piled up into a mound, the flames small and glowing warm orange, a few candles knocked over, an old iron candle stand among them, round footprint, three-quarter view from above. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_cr_candle_cluster.png",
+    "date": "2026-12-14T23:43:09"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-8a78-7781-aa59-29f482f4a7bd",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A tall stone statue of a robed faceless priest of the cruel gods on a square plinth, its arms raised holding up a heavy rusted iron chain above its head, a carved halo of a sun bound by chains behind its head, cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, patches of grey ash and dead lichen, cracked, soot-stained, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_ar_chained_statue.png",
+    "date": "2026-12-14T23:43:10"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b7-8a3b-76a3-b856-156489951fb7",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A tall cairn of stacked rough grey stones on a roadside, a crooked wooden stake on top with a torn faded grey-violet rag tied to it and an old animal skull hung on it, a few loose stones at its foot, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_rd_cairn.png",
+    "date": "2026-12-14T23:43:11"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a276b8-450b-72b7-997d-f0d00af35de9",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A large cluster of many tall and short melted white church candles on the floor, thick puddles and drips of old wax piled up into a mound, the flames small and glowing warm orange, a few candles knocked over, an old iron candle stand among them, standing on nothing: NO floor, NO base plate, NO wooden board, the wax mound is the bottom, round footprint, three-quarter view from above. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/props_cr_candle_cluster.png",
+    "date": "2026-12-14T23:43:47"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276b8-c1bb-77b9-b860-b6909be16feb",
+    "input": "Concepts/ThirdGame/Variants/props_lm_chain_pillar.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 12000
+    },
+    "output": "Generated/GraveCrown/props_lm_chain_pillar.glb",
+    "date": "2026-12-14T23:45:25"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276b8-b876-731e-8cae-4a6bc0e0e80a",
+    "input": "Concepts/ThirdGame/Variants/props_lm_aqueduct.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 12000
+    },
+    "output": "Generated/GraveCrown/props_lm_aqueduct.glb",
+    "date": "2026-12-14T23:45:34"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276b8-bfb3-757c-9df3-3616364b1554",
+    "input": "Concepts/ThirdGame/Variants/props_wd_siege_engine.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 10000
+    },
+    "output": "Generated/GraveCrown/props_wd_siege_engine.glb",
+    "date": "2026-12-14T23:45:36"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276b8-bed3-761d-bd27-859e34825603",
+    "input": "Concepts/ThirdGame/Variants/props_lm_titan_ribs.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 16000
+    },
+    "output": "Generated/GraveCrown/props_lm_titan_ribs.glb",
+    "date": "2026-12-14T23:45:36"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276b8-c2d2-76fc-a062-77f9228a5585",
+    "input": "Concepts/ThirdGame/Variants/props_lm_dead_tree.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 12000
+    },
+    "output": "Generated/GraveCrown/props_lm_dead_tree.glb",
+    "date": "2026-12-14T23:45:46"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276b8-bfd5-72d9-98af-9b71c1fcf087",
+    "input": "Concepts/ThirdGame/Variants/props_lm_titan_skull.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 12000
+    },
+    "output": "Generated/GraveCrown/props_lm_titan_skull.glb",
+    "date": "2026-12-14T23:45:56"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276b8-bbeb-76a5-8ec9-0b37dfa1a9f3",
+    "input": "Concepts/ThirdGame/Variants/props_lm_god_statue.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 16000
+    },
+    "output": "Generated/GraveCrown/props_lm_god_statue.glb",
+    "date": "2026-12-14T23:45:57"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276b8-b8c6-755c-a92e-436080ef7d12",
+    "input": "Concepts/ThirdGame/Variants/props_lm_cathedral.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 16000
+    },
+    "output": "Generated/GraveCrown/props_lm_cathedral.glb",
+    "date": "2026-12-14T23:46:14"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276ba-1870-763a-9642-4221dfb1c020",
+    "input": "Concepts/ThirdGame/Variants/props_wd_spear_field.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 8000
+    },
+    "output": "Generated/GraveCrown/props_wd_spear_field.glb",
+    "date": "2026-12-14T23:47:11"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276ba-69be-733e-896f-458e8db91b60",
+    "input": "Concepts/ThirdGame/Variants/props_cr_hanging_chains.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 5000
+    },
+    "output": "Generated/GraveCrown/props_cr_hanging_chains.glb",
+    "date": "2026-12-14T23:47:12"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276ba-38de-761e-807d-12950805832d",
+    "input": "Concepts/ThirdGame/Variants/props_cr_kneeling_knight.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 8000
+    },
+    "output": "Generated/GraveCrown/props_cr_kneeling_knight.glb",
+    "date": "2026-12-14T23:47:20"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276ba-9027-7547-9170-140dce68182d",
+    "input": "Concepts/ThirdGame/Variants/props_tr_tapestry.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 4000
+    },
+    "output": "Generated/GraveCrown/props_tr_tapestry.glb",
+    "date": "2026-12-14T23:47:22"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276ba-441b-7676-a521-b5386a5776c2",
+    "input": "Concepts/ThirdGame/Variants/props_cr_candle_cluster.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 6000
+    },
+    "output": "Generated/GraveCrown/props_cr_candle_cluster.glb",
+    "date": "2026-12-14T23:47:24"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276ba-93fc-766b-aaeb-4da491d97276",
+    "input": "Concepts/ThirdGame/Variants/props_tr_chandelier_fallen.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 8000
+    },
+    "output": "Generated/GraveCrown/props_tr_chandelier_fallen.glb",
+    "date": "2026-12-14T23:47:44"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276ba-4196-7420-897d-303ba7805e29",
+    "input": "Concepts/ThirdGame/Variants/props_cr_ossuary_wall.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 9000
+    },
+    "output": "Generated/GraveCrown/props_cr_ossuary_wall.glb",
+    "date": "2026-12-14T23:47:45"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276ba-d8ac-70a7-b799-b8a08d333b84",
+    "input": "Concepts/ThirdGame/Variants/props_tr_chandelier.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 8000
+    },
+    "output": "Generated/GraveCrown/props_tr_chandelier.glb",
+    "date": "2026-12-14T23:48:01"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276bb-b663-73e4-920a-f7ecaff00c9a",
+    "input": "Concepts/ThirdGame/Variants/props_rd_wayside_shrine.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 6000
+    },
+    "output": "Generated/GraveCrown/props_rd_wayside_shrine.glb",
+    "date": "2026-12-14T23:48:58"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276bb-e6e9-7777-b6ba-405a9a234959",
+    "input": "Concepts/ThirdGame/Variants/props_camp_standard.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 5000
+    },
+    "output": "Generated/GraveCrown/props_camp_standard.glb",
+    "date": "2026-12-14T23:48:59"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276bb-b967-7560-9154-ff038005fbb5",
+    "input": "Concepts/ThirdGame/Variants/props_rd_cairn.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 5000
+    },
+    "output": "Generated/GraveCrown/props_rd_cairn.glb",
+    "date": "2026-12-14T23:49:08"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276bb-d8bf-776f-a4e0-224bfef55117",
+    "input": "Concepts/ThirdGame/Variants/props_ar_chained_statue.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 9000
+    },
+    "output": "Generated/GraveCrown/props_ar_chained_statue.glb",
+    "date": "2026-12-14T23:49:17"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a276bb-e0fe-71e1-9a5c-9cc3794ba9f6",
+    "input": "Concepts/ThirdGame/Variants/props_camp_tent.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 6000
+    },
+    "output": "Generated/GraveCrown/props_camp_tent.glb",
+    "date": "2026-12-14T23:49:29"
   }
 ]

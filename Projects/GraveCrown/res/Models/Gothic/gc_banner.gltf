@@ -33,7 +33,7 @@
 	],
 	"meshes":[
 		{
-			"name":"gc_banner",
+			"name":"Mesh_0",
 			"primitives":[
 				{
 					"attributes":{
@@ -64,61 +64,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":2178,
+			"count":5079,
 			"max":[
-				0.6499999761581421,
-				4.569999694824219,
-				0.44999998807907104
+				0.7506504654884338,
+				4.599999904632568,
+				0.41492676734924316
 			],
 			"min":[
-				-0.6499999761581421,
+				-0.7506504654884338,
 				0,
-				-0.44999998807907104
+				-0.41492676734924316
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":2178,
+			"count":5079,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":2178,
+			"count":5079,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":4584,
+			"count":15000,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":26136,
+			"byteLength":60948,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":26136,
-			"byteOffset":26136,
+			"byteLength":60948,
+			"byteOffset":60948,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":17424,
-			"byteOffset":52272,
+			"byteLength":40632,
+			"byteOffset":121896,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":9168,
-			"byteOffset":69696,
+			"byteLength":30000,
+			"byteOffset":162528,
 			"target":34963
 		}
 	],
@@ -130,7 +130,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":78864,
+			"byteLength":192528,
 			"uri":"gc_banner.bin"
 		}
 	]
