@@ -99,6 +99,7 @@ struct FollowCameraComponent
 	float     punchInAmount   = 0.0f; // the part of 'distance' it comes in by
 	// Flying on from where a cutscene's camera was (see FollowCameraSystem::TakeOverFrom): seconds still left of it,
 	// how long it takes in all, and the view it comes from
+	float     tallPull        = 0.0f; // meters drawn back (and a third of it up) to frame a tall locked-on foe whole
 	float     closeRise       = 0.0f; // meters it rose over the player's head because it was pushed in very close
 	std::vector<unsigned int> hiddenModels; // the player's models it hides while it is right at him
 	std::unordered_map<unsigned int, float> seeThroughBodies; // characters between it and the player: how faded each is

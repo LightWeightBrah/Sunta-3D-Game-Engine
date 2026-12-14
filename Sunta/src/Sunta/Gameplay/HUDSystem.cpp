@@ -257,10 +257,23 @@ bool IsScreenBusy(EntityManager& entityManager, const PlayerHUDComponent& hud)
 }
 
 // The player's eyes are on something of its own: a menu (resting at a bonfire) or a text being read - a lesson waits
+// In a fight: locked on to a foe, or a boss awake and not yet beaten (a lesson shown over a boss fight is noise - the
+// QA of the monastery, 2026-12-15: the hints rotated through the abbot's fight)
+bool IsPlayerFighting(EntityManager& entityManager, unsigned int playerID)
+{
+	if (const LockOnComponent* lockOn = entityManager.GetComponent<LockOnComponent>(playerID); lockOn && lockOn->hasTarget)
+		return true;
+	for (const BossComponent& boss : entityManager.GetAllComponents<BossComponent>())
+		if (boss.isAwake && !boss.isDefeated)
+			return true;
+	return false;
+}
+
+// Resting, reading or fighting: a held lesson waits
 bool IsPlayerBusy(EntityManager& entityManager, unsigned int playerID, const PlayerHUDComponent& hud)
 {
 	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(playerID);
-	return (actions && actions->IsResting()) || hud.readingSecondsLeft > 0.0f;
+	return (actions && actions->IsResting()) || hud.readingSecondsLeft > 0.0f || IsPlayerFighting(entityManager, playerID);
 }
 
 void UpdatePlayer(EntityManager& entityManager, float deltaTime)

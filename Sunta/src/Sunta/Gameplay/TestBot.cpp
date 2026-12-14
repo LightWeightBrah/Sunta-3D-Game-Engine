@@ -249,24 +249,43 @@ void SetWalking(bool walk)
 }
 
 // An enemy near the player whose blow is about to land: its swing is this close to the part that hurts
-constexpr float DeflectLeadProgress = 0.07f;
+// (in seconds of the blow, measured by how fast its progress grows: as a share of the clip, the 2.5 s blows of a slow
+// giant raised the block 0.18 s early and lowered it just before the censer landed - QA of the monastery, 2026-12-15)
+constexpr float DeflectLeadSeconds  = 0.12f;
 constexpr float DeflectNear         = 4.0f;
 constexpr float DeflectHoldSeconds  = 0.3f;
 constexpr float FinisherReach       = 2.5f;
 
-bool IsBlowComing(EntityManager& entityManager, unsigned int playerID)
+// A blow about to land on the player: true, and how long until its hit window ends (the block is held through it)
+bool IsBlowComing(EntityManager& entityManager, unsigned int playerID, float now, float& outSecondsToWindowEnd)
 {
+	// Each attacker's progress a frame ago: how fast its blow plays
+	static std::unordered_map<unsigned int, std::pair<float, float>> lastProgress; // id -> (time, progress)
 	const glm::vec3 player = PositionOf(entityManager, playerID);
+	bool isComing = false;
 	for (CharacterActionsComponent& actions : entityManager.GetAllComponents<CharacterActionsComponent>())
 	{
 		const unsigned int id = entityManager.GetEntityIDForComponent(actions);
 		if (id == playerID || !actions.IsAttacking() || glm::length(PositionOf(entityManager, id) - player) > DeflectNear)
+		{
+			lastProgress.erase(id);
+			continue;
+		}
+		const auto last = lastProgress.find(id);
+		const float rate = (last != lastProgress.end() && now > last->second.first && actions.actionProgress > last->second.second)
+			? (actions.actionProgress - last->second.second) / (now - last->second.first) : 0.0f;
+		lastProgress[id] = { now, actions.actionProgress };
+		if (rate <= 0.0f)
 			continue;
 		const float hitFrom = actions.GetHitFrom();
-		if (actions.actionProgress >= hitFrom - DeflectLeadProgress && actions.actionProgress < hitFrom)
-			return true;
+		const float secondsToHit = (hitFrom - actions.actionProgress) / rate;
+		if (secondsToHit >= 0.0f && secondsToHit <= DeflectLeadSeconds)
+		{
+			isComing = true;
+			outSecondsToWindowEnd = glm::max(outSecondsToWindowEnd, (actions.GetHitTo() - actions.actionProgress) / rate);
+		}
 	}
-	return false;
+	return isComing;
 }
 
 // An entity by its Tag; a script writes a space as '_' ("Hollow_Knight": the words of a line are split at spaces)
@@ -663,10 +682,10 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 		InputPlayback::ReleaseKey("Mouse2");
 		blockReleaseAt = -1.0f;
 	}
-	else if (now < deflectUntil && blockReleaseAt < 0.0f && IsBlowComing(entityManager, playerID))
+	else if (float toWindowEnd = 0.0f; now < deflectUntil && blockReleaseAt < 0.0f && IsBlowComing(entityManager, playerID, now, toWindowEnd))
 	{
 		InputPlayback::PressKey("Mouse2");
-		blockReleaseAt = now + DeflectHoldSeconds;
+		blockReleaseAt = now + glm::max(DeflectHoldSeconds, toWindowEnd);
 	}
 
 	// While deflecting, a target whose guard broke gets the finisher at once

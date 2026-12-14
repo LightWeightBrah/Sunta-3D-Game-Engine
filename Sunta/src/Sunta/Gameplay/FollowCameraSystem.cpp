@@ -622,6 +622,11 @@ namespace
 constexpr float SeeThroughAmount   = 0.7f;   // the share of its pixels left out
 constexpr float SeeThroughSpeed    = 4.0f;   // per second
 constexpr float BodyRadiusMargin   = 0.25f;  // meters beyond its collider
+constexpr float TallFromMeters     = 2.1f;   // a locked-on foe taller than this is framed whole...
+constexpr float TallPullPerMeter   = 2.5f;   // ...drawn back this much per meter it is taller
+constexpr float MostTallPull       = 3.0f;
+constexpr float TallPullRise       = 0.3f;   // and up by this part of it
+constexpr float TallPullSharpness  = 2.5f;   // eased in and out over about a second
 constexpr float NeverFadeWithin    = 2.5f;   // meters from the player: a body this close is never faded
 constexpr float PlayerEndMargin    = 0.6f;   // a body right at the player (the one he fights) is not in front of the lens
 
@@ -639,6 +644,17 @@ float DistanceFromSegment(const glm::vec3& point, const glm::vec3& from, const g
 	const float lengthSquared = glm::dot(line, line);
 	outAlong = lengthSquared > 0.0f ? glm::clamp(glm::dot(point - from, line) / lengthSquared, 0.0f, 1.0f) : 0.0f;
 	return glm::length(point - (from + line * outAlong));
+}
+
+// How far to draw back for a locked-on foe of this height (its collider's), nothing for one a man's size
+float GetTallPull(EntityManager& entityManager, unsigned int targetID)
+{
+	const BoxColliderComponent* box       = entityManager.GetComponent<BoxColliderComponent>(targetID);
+	const TransformComponent*   transform = entityManager.GetComponent<TransformComponent>(targetID);
+	if (!box || !transform)
+		return 0.0f;
+	const float height = box->halfExtents.y * 2.0f * transform->scale.y;
+	return glm::clamp((height - TallFromMeters) * TallPullPerMeter, 0.0f, MostTallPull);
 }
 
 bool IsBetweenLensAndPlayer(EntityManager& entityManager, unsigned int entityID, const glm::vec3& camera, const glm::vec3& pivot)
@@ -734,7 +750,15 @@ void FollowCameraSystem::Update(EntityManager& entityManager, float deltaTime, c
 		if (!cameraTransform)
 			continue;
 
+		// A tall foe locked on to is framed whole: the camera draws back and up by how much taller than a man it is (the
+		// QA of the monastery: at sword range the king's back hid most of the 2.4 m abbot)
+		follow.tallPull = glm::mix(follow.tallPull, frame.lockedTargetAimPoint ? GetTallPull(entityManager, lockOn->targetEntityID) : 0.0f,
+		                           1.0f - std::exp(-TallPullSharpness * deltaTime));
+		follow.distance    += follow.tallPull;
+		follow.pivotHeight += follow.tallPull * TallPullRise;
 		UpdateCamera(frame, follow, *cameraTransform);
+		follow.distance    -= follow.tallPull;
+		follow.pivotHeight -= follow.tallPull * TallPullRise;
 		UpdateSeeThroughBodies(frame, follow, cameraTransform->position);
 	}
 }
