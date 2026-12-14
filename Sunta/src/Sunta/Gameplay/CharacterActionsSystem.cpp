@@ -883,9 +883,11 @@ void StartAction(EntityManager& entityManager, Character& character, CharacterAc
 	// The block and using an item play on the upper body only, the walking animation keeps the legs (and the controller
 	// keeps moving the character). Every other action plays on the whole body
 	const bool isBlock       = action == CharacterAction::Block;
-	const bool isUpperBody   = isBlock || action == CharacterAction::UseItem;
+	const bool isUpperBodyAttack = !actions.upperBodyAttackBone.empty();
+	const bool isUpperBody   = isBlock || action == CharacterAction::UseItem || isUpperBodyAttack;
 	if (isUpperBody)
-		character.animator->animator.SetLayer(&character.animations->at(animationName), actions.upperBodyBone, BlockFadeSeconds, isBlock);
+		character.animator->animator.SetLayer(&character.animations->at(animationName),
+			isUpperBodyAttack ? actions.upperBodyAttackBone : actions.upperBodyBone, BlockFadeSeconds, isBlock);
 	else
 	{
 		character.animator->animator.ClearLayer(actions.blendSeconds);
@@ -1082,6 +1084,8 @@ bool ForceAction(EntityManager& entityManager, unsigned int entityID, CharacterA
 	if (!HasAnimation(character, animationName))
 		return false;
 
+	// (a swing on the upper body is cut short: what the game starts plays on the whole body)
+	actions->upperBodyAttackBone.clear();
 	StartAction(entityManager, character, action, animationName);
 	return true;
 }
@@ -1090,9 +1094,11 @@ void FinishAction(Character& character)
 {
 	CharacterActionsComponent& actions = *character.actions;
 
-	if (actions.currentAction == CharacterAction::Block || actions.currentAction == CharacterAction::UseItem)
+	if (actions.currentAction == CharacterAction::Block || actions.currentAction == CharacterAction::UseItem
+	    || !actions.upperBodyAttackBone.empty())
 		character.animator->animator.ClearLayer(BlockFadeSeconds);
 
+	actions.upperBodyAttackBone.clear();
 	actions.currentAction                  = CharacterAction::None;
 	actions.queuedAction                   = CharacterAction::None;
 	actions.isInvulnerable                 = false;
@@ -1292,6 +1298,15 @@ void UpdateCurrentAction(EntityManager& entityManager, Character& character, Cha
 		return;
 	}
 
+	// An attack on the upper body (from the saddle) lasts as long as its layer
+	if (!actions.upperBodyAttackBone.empty() && actions.IsAttacking())
+	{
+		actions.actionProgress = character.animator->animator.GetLayerProgress();
+		if (character.animator->animator.IsLayerFinished())
+			FinishAction(character);
+		return;
+	}
+
 	if (IsAirAction(actions.currentAction) && actions.isAirborne)
 	{
 		UpdateAir(entityManager, character, request, progress, deltaTime);
@@ -1488,7 +1503,8 @@ bool CharacterActionsSystem::PlaySpecial(EntityManager& entityManager, unsigned 
 	return ForceAction(entityManager, entityID, CharacterAction::Special);
 }
 
-bool CharacterActionsSystem::Attack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName)
+bool CharacterActionsSystem::Attack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName,
+	const std::string& fromBone)
 {
 	CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);
 
@@ -1502,6 +1518,7 @@ bool CharacterActionsSystem::Attack(EntityManager& entityManager, unsigned int e
 	actions->heavyAttackStep  = 0;
 	actions->isRunningAttack  = false;
 	actions->hasRiposteTarget = false;
+	actions->upperBodyAttackBone = fromBone;
 	StartAction(entityManager, character, CharacterAction::LightAttack, animationName);
 	return true;
 }

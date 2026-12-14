@@ -205,7 +205,7 @@ void UpdateRiddenByAI(EntityManager& entityManager, MountComponent& mount, unsig
 	if (actions && actions->IsAttacking() && actions->attackNumber != mount.lastMountAttackNumber)
 	{
 		mount.lastMountAttackNumber = actions->attackNumber;
-		CharacterActionsSystem::Attack(entityManager, mount.riderID, ChooseSwingAtPlayer(entityManager, mount, beast));
+		CharacterActionsSystem::Attack(entityManager, mount.riderID, ChooseSwingAtPlayer(entityManager, mount, beast), mount.riderAttackFromBone);
 	}
 }
 
@@ -332,7 +332,7 @@ void MountSystem::Update(EntityManager& entityManager, float deltaTime, const gl
 			steering->moveDirection = ReadSteering(cameraForward);
 			steering->wantsToRun    = InputManager::IsKeyPressed(GallopKey);
 			if (canUseMouse && InputManager::IsMouseButtonDown(AttackButton))
-				CharacterActionsSystem::Attack(entityManager, playerID, ChooseSaddleSwing(entityManager, mount, *beast));
+				CharacterActionsSystem::Attack(entityManager, playerID, ChooseSaddleSwing(entityManager, mount, *beast), mount.riderAttackFromBone);
 			if (const PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(mountID))
 				Trample(entityManager, mount, mountID, *beast, glm::length(KeepOnlyHorizontalPart(body->velocity)));
 			continue;

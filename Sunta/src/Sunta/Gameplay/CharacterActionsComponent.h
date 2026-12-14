@@ -329,6 +329,9 @@ struct CharacterActionsComponent
 	float knockbackDustIn     = 0.0f;
 	// The current attack started from a run (it lunges at 'runningAttackSpeed')
 	bool isRunningAttack = false;
+	// The current attack plays on the body from this bone up only (a swing from the saddle: the legs and hips keep the
+	// mount's gait); empty for a whole-body attack
+	std::string upperBodyAttackBone;
 
 	// The current attack is a riposte at this enemy: it lands on it even when the blade passes over a low body
 	// (a wolf on its belly), as a riposte is a sure blow once it starts

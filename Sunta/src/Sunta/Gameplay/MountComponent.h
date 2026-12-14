@@ -56,6 +56,8 @@ struct MountComponent
 	std::string riderAttackLeftAnimation  = "Ride_Attack_L";
 	std::string riderAttackRightAnimation = "Ride_Attack_R";
 	float       attackSideReach = 4.0f;
+	// The swing plays on the rider from this bone up (the hips and legs keep the gait's seat); empty = the whole body
+	std::string riderAttackFromBone;
 
 	std::string riderEntity;
 
@@ -106,6 +108,7 @@ struct MountComponent
 				ADD_PROPERTY(MountComponent, riderAttackRightAnimation, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(MountComponent, attackSideReach,  PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY(MountComponent, riderEntity, PropertyDataType::String),
+				ADD_PROPERTY(MountComponent, riderAttackFromBone, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(MountComponent, trampleFromSpeed, PropertyDataType::Float, 0.0f, 20.0f),
 				ADD_PROPERTY_RANGED(MountComponent, trampleDamage,    PropertyDataType::Float, 0.0f, 500.0f),
 				ADD_PROPERTY_RANGED(MountComponent, trampleKnockback, PropertyDataType::Float, 0.0f, MaxDistance),

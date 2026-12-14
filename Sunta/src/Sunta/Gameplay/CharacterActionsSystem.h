@@ -48,8 +48,10 @@ public:
 	static bool PlaySpecial(EntityManager& entityManager, unsigned int entityID, const std::string& animationName);
 
 	// A light attack with this animation (its Attack Move, if any, gives the hit window): a swing from the saddle,
-	// a scripted blow. Only a character free to act, with the stamina for it. False otherwise
-	static bool Attack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName);
+	// a scripted blow. 'fromBone': it plays on the body from that bone up only (the legs keep what they do); empty =
+	// the whole body. Only a character free to act, with the stamina for it. False otherwise
+	static bool Attack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName,
+		const std::string& fromBone = "");
 
 	// The character's model was swapped (a new Animator): what it is doing starts again on the new body, so an action
 	// played once ends with its animation instead of waiting forever for one the new Animator never plays
