@@ -141,6 +141,7 @@ namespace SceneKeys
 	constexpr const char* RiderEntity               = "rider_entity";
 	constexpr const char* RiderAttackFromBone       = "rider_attack_from_bone";
 	constexpr const char* RiderDeathAnimation       = "rider_death_animation";
+	constexpr const char* RiderDeathRightAnimation  = "rider_death_right_animation";
 	constexpr const char* DeflectBalkMeters         = "deflect_balk_meters";
 	constexpr const char* TrampleFromSpeed          = "trample_from_speed";
 	constexpr const char* TrampleDamage             = "trample_damage";
@@ -1769,6 +1770,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::RiderEntity,           mount->riderEntity           },
 			{ SceneKeys::RiderAttackFromBone,   mount->riderAttackFromBone   },
 			{ SceneKeys::RiderDeathAnimation,   mount->riderDeathAnimation   },
+			{ SceneKeys::RiderDeathRightAnimation, mount->riderDeathRightAnimation },
 			{ SceneKeys::DeflectBalkMeters,     mount->deflectBalkMeters     },
 			{ SceneKeys::TrampleFromSpeed,      mount->trampleFromSpeed      },
 			{ SceneKeys::TrampleDamage,         mount->trampleDamage         },
@@ -2958,6 +2960,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		mount.riderEntity           = data.value(SceneKeys::RiderEntity,           mount.riderEntity);
 		mount.riderAttackFromBone   = data.value(SceneKeys::RiderAttackFromBone,   mount.riderAttackFromBone);
 		mount.riderDeathAnimation   = data.value(SceneKeys::RiderDeathAnimation,   mount.riderDeathAnimation);
+		mount.riderDeathRightAnimation = data.value(SceneKeys::RiderDeathRightAnimation, mount.riderDeathRightAnimation);
 		mount.deflectBalkMeters     = data.value(SceneKeys::DeflectBalkMeters,     mount.deflectBalkMeters);
 		mount.trampleFromSpeed      = data.value(SceneKeys::TrampleFromSpeed,      mount.trampleFromSpeed);
 		mount.trampleDamage         = data.value(SceneKeys::TrampleDamage,         mount.trampleDamage);

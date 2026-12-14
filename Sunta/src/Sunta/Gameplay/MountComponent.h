@@ -61,6 +61,9 @@ struct MountComponent
 	// An enemy rider killed with its mount stays in the saddle and plays this (thrown from it as the mount falls; the
 	// clip carries the body to the ground); empty: it is put down beside the mount and plays its own death
 	std::string riderDeathAnimation;
+	// The same thrown off the mount's other (right) flank: of the two, the one away from the player is played (always
+	// thrown off the left, the rider landed through a king standing on that side - the horseman's review, round 2)
+	std::string riderDeathRightAnimation;
 	// An enemy rider's blow deflected by the player: the mount balks, carried on this many meters as it stops (its
 	// knockback animation - a horse rears); a fair opening on a rider who otherwise only ever passes by. 0: never
 	float deflectBalkMeters = 0.0f;
@@ -118,6 +121,7 @@ struct MountComponent
 				ADD_PROPERTY(MountComponent, riderEntity, PropertyDataType::String),
 				ADD_PROPERTY(MountComponent, riderAttackFromBone, PropertyDataType::String),
 				ADD_PROPERTY(MountComponent, riderDeathAnimation, PropertyDataType::String),
+				ADD_PROPERTY(MountComponent, riderDeathRightAnimation, PropertyDataType::String),
 				ADD_PROPERTY(MountComponent, deflectBalkMeters, PropertyDataType::Float),
 				ADD_PROPERTY_RANGED(MountComponent, trampleFromSpeed, PropertyDataType::Float, 0.0f, 20.0f),
 				ADD_PROPERTY_RANGED(MountComponent, trampleDamage,    PropertyDataType::Float, 0.0f, 500.0f),

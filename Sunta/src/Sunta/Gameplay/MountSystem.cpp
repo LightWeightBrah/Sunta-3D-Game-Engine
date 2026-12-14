@@ -192,6 +192,20 @@ const std::string& ChooseSwingAtPlayer(EntityManager& entityManager, const Mount
 	return isLeft ? mount.riderAttackLeftAnimation : mount.riderAttackRightAnimation;
 }
 
+// The player stands off the mount's left side (by the way it faces)
+bool IsPlayerOnLeftFlank(EntityManager& entityManager, unsigned int mountID, const TransformComponent& beast)
+{
+	unsigned int playerID = 0;
+	const TransformComponent* player = CharacterControllerSystem::TryFindPlayer(entityManager, playerID)
+		? entityManager.GetComponent<TransformComponent>(playerID) : nullptr;
+	if (!player)
+		return false;
+	const CharacterControllerComponent* steering = entityManager.GetComponent<CharacterControllerComponent>(mountID);
+	const glm::vec3 forward = GetDirectionFromYawAndPitch(beast.rotation.y - (steering ? steering->facingOffsetDegrees : 0.0f), 0.0f);
+	const glm::vec3 right   = glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f));
+	return glm::dot(player->position - beast.position, right) < 0.0f;
+}
+
 // A mount the game plays, with its rider: the rider swings when the mount attacks, falls when it dies
 void UpdateRiddenByAI(EntityManager& entityManager, MountComponent& mount, unsigned int mountID, const TransformComponent& beast)
 {
@@ -207,7 +221,8 @@ void UpdateRiddenByAI(EntityManager& entityManager, MountComponent& mount, unsig
 			// (thrown from the saddle as the mount falls: the review of the horseman - put down beside it in one frame,
 			// he died standing and the horse fell on him)
 			mount.hasRiderFallen = true;
-			riderActions->deathAnimation = mount.riderDeathAnimation;
+			riderActions->deathAnimation = IsPlayerOnLeftFlank(entityManager, mountID, beast) && !mount.riderDeathRightAnimation.empty()
+				? mount.riderDeathRightAnimation : mount.riderDeathAnimation;
 		}
 		else
 			MountSystem::Dismount(entityManager, mountID);
