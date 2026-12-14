@@ -140,13 +140,48 @@ float GetPathFacingShare(const TransformComponent& transform, const CharacterCon
 }
 
 // Only the speed along the ground is set here. Falling (the speed up and down) stays in the hands of gravity
+// A beast steering by its nose (turnRadius) eases off to this share of its speed while its path is far off it (a horse
+// slows into a turn; it doesn't creep like a man turning on the spot)
+constexpr float BeastTurnFullWithin = 30.0f;
+constexpr float BeastTurnSlowBeyond = 100.0f;
+constexpr float BeastTurnShare      = 0.45f;
+
+glm::vec3 GetBeastVelocity(const TransformComponent& transform, const CharacterControllerComponent& controller)
+{
+	const glm::vec3 wanted = GetWantedHorizontalVelocity(controller);
+	if (glm::length(wanted) < SmallestUsableLength)
+		return glm::vec3(0.0f);
+	const glm::vec3 nose   = GetDirectionFromYawAndPitch(transform.rotation.y - controller.facingOffsetDegrees, 0.0f);
+	const float offPath    = std::abs(WrapDegrees(GetYawToFace(wanted) + controller.facingOffsetDegrees - transform.rotation.y));
+	return nose * glm::length(wanted) * glm::mix(1.0f, BeastTurnShare, glm::smoothstep(BeastTurnFullWithin, BeastTurnSlowBeyond, offPath));
+}
+
+// A beast turns no tighter than its circle: degrees a second at this speed, as a share of its turn speed
+float GetBeastTurnShare(const CharacterControllerComponent& controller, float speed)
+{
+	if (controller.turnRadius <= 0.0f || controller.turnSpeed <= 0.0f)
+		return 1.0f;
+	const float degreesPerSecond = glm::degrees(glm::max(speed, controller.walkSpeed) / controller.turnRadius);
+	return glm::min(degreesPerSecond / controller.turnSpeed, 1.0f);
+}
+
 void MoveBody(PhysicsBodyComponent& body, const TransformComponent& transform, const CharacterControllerComponent& controller, float deltaTime)
 {
 	const glm::vec3 currentVelocity = KeepOnlyHorizontalPart(body.velocity);
-	const glm::vec3 wantedVelocity  = GetWantedHorizontalVelocity(controller) * GetPathFacingShare(transform, controller);
+	// (a horse steered like a man turned its body at 150 degrees a second while its speed followed slowly: it slid
+	// sideways and then backwards through its turns, 121 degrees off its nose - the horseman's review, round 2)
+	const glm::vec3 wantedVelocity  = controller.turnRadius > 0.0f ? GetBeastVelocity(transform, controller)
+		: GetWantedHorizontalVelocity(controller) * GetPathFacingShare(transform, controller);
 	const float maxSpeedChange      = controller.acceleration * deltaTime;
 
-	const glm::vec3 newVelocity = MoveTowards(currentVelocity, wantedVelocity, maxSpeedChange);
+	glm::vec3 newVelocity = MoveTowards(currentVelocity, wantedVelocity, maxSpeedChange);
+	// (a beast's going turns with its nose at once, only its speed changes slowly)
+	if (controller.turnRadius > 0.0f && glm::length(wantedVelocity) > SmallestUsableLength)
+	{
+		const float speed = glm::length(currentVelocity);
+		const float wantedSpeed = glm::length(wantedVelocity);
+		newVelocity = (wantedVelocity / wantedSpeed) * (speed + glm::clamp(wantedSpeed - speed, -maxSpeedChange, maxSpeedChange));
+	}
 
 	body.velocity.x = newVelocity.x;
 	body.velocity.z = newVelocity.z;
@@ -474,7 +509,7 @@ void CharacterControllerSystem::Update(EntityManager& entityManager, float delta
 		KeepOffFighters(entityManager, entityID, *transform, *body,
 			controller.isPlayerControlled && !TryGetPointToFace(entityManager, entityID, controller, lockedPoint));
 
-		const float turnSeconds = deltaTime * GetTurnShare(entityID);
+		const float turnSeconds = deltaTime * GetTurnShare(entityID) * GetBeastTurnShare(controller, glm::length(KeepOnlyHorizontalPart(body->velocity)));
 		glm::vec3 pointToFace;
 		if (TryGetPointToFace(entityManager, entityID, controller, pointToFace))
 			TurnTowardsPoint(*transform, controller, pointToFace, turnSeconds);

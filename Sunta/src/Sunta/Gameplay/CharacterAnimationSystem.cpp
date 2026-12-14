@@ -110,6 +110,8 @@ bool WantsToMove(const CharacterControllerComponent& controller)
 // Walk or run follows what the character WANTS (Shift held), not the measured speed,
 // because the speed dips whenever the direction changes (turning the camera, reversing)
 // and a dip below the walk/run limit would switch the animation for a moment
+constexpr float BeastGallopFrom = 1.4f; // times its walking speed
+
 MoveState GetMoveState(float speed, const CharacterControllerComponent* controller)
 {
 	if (!controller)
@@ -118,6 +120,11 @@ MoveState GetMoveState(float speed, const CharacterControllerComponent* controll
 	// Still slowing down after the keys were released counts as moving
 	if (!WantsToMove(*controller) && speed < StandingSpeedLimit)
 		return MoveState::Idle;
+
+	// A beast (turnRadius) takes its gait from its speed: slowed in a turn it walks, not gallops in slow motion (the
+	// horseman's review, round 2: Gallop at 0.25x through the wheel)
+	if (controller->turnRadius > 0.0f && controller->wantsToRun)
+		return speed >= controller->walkSpeed * BeastGallopFrom ? MoveState::Run : MoveState::Walk;
 
 	return controller->wantsToRun ? MoveState::Run : MoveState::Walk;
 }

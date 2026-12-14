@@ -1454,7 +1454,7 @@ void CharacterActionsSystem::PlayHitReaction(EntityManager& entityManager, unsig
 }
 
 bool CharacterActionsSystem::PlayKnockback(EntityManager& entityManager, unsigned int entityID, const glm::vec3& direction, float meters,
-	bool mayKnockDown)
+	bool mayKnockDown, bool keepsFacing)
 {
 	CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);
 	if (!actions || actions->currentAction == CharacterAction::Special || actions->currentAction == CharacterAction::Death
@@ -1476,7 +1476,7 @@ bool CharacterActionsSystem::PlayKnockback(EntityManager& entityManager, unsigne
 	// (its own throw animation starts at once, its first frame with the push: faded in over the usual blend it glided
 	// back upright for three frames - the review of the enemies' round 6)
 	const bool hasOwnAnimation = knocksDown || !actions->knockbackAnimation.empty();
-	actions->nextBlendSeconds = hasOwnAnimation ? KnockbackBlendSeconds : -1.0f;
+	actions->nextBlendSeconds = hasOwnAnimation && !keepsFacing ? KnockbackBlendSeconds : -1.0f;
 	const bool isThrown = ForceAction(entityManager, entityID, CharacterAction::HitReaction);
 	actions->nextBlendSeconds = -1.0f;
 	if (!isThrown)
@@ -1494,7 +1494,7 @@ bool CharacterActionsSystem::PlayKnockback(EntityManager& entityManager, unsigne
 	actions->actionDirection     = along;
 	// (facing the blow: it slides back, not sideways)
 	Character character;
-	if (TryGetCharacter(entityManager, *actions, character))
+	if (!keepsFacing && TryGetCharacter(entityManager, *actions, character))
 		FaceDirection(character, -along);
 	return true;
 }

@@ -39,6 +39,10 @@ struct CharacterControllerComponent
 	// How quickly the character turns to face the direction it moves in (degrees per second)
 	float turnSpeed = 720.0f;
 
+	// More than 0: it steers like a running beast (a horse), not a man - it goes the way it faces (no sliding sideways)
+	// and turns no tighter than a circle of this radius, in meters (at walking speed or more)
+	float turnRadius = 0.0f;
+
 	// Not every 3D model looks along the -Z axis, which the engine treats as "forward"
 	// If the model walks sideways or backwards, set this to the angle that turns it the right way (e.g. 180)
 	float facingOffsetDegrees = 0.0f;
@@ -80,6 +84,7 @@ struct CharacterControllerComponent
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, runSpeed,            PropertyDataType::Float, 0.0f, MaxSpeed),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, acceleration,        PropertyDataType::Float, 0.0f, MaxAcceleration),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, turnSpeed,           PropertyDataType::Float, 0.0f, MaxTurnSpeed),
+				ADD_PROPERTY_RANGED(CharacterControllerComponent, turnRadius,          PropertyDataType::Float, 0.0f, 50.0f),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, facingOffsetDegrees, PropertyDataType::Float, -MaxFacingOffset, MaxFacingOffset),
 				ADD_PROPERTY(CharacterControllerComponent, isPlayerControlled, PropertyDataType::Bool),
 				ADD_PROPERTY(CharacterControllerComponent, facesTargetWhileWalking, PropertyDataType::Bool)

@@ -24,8 +24,10 @@ public:
 
 	// Thrown back 'meters' along the ground away along 'direction' (see knockbackAnimation). False when it can't be (dead,
 	// in a special move)
+	// (keepsFacing: it is carried on the way it faces and blends in as usual, not turned to face the blow - a mount
+	// balking under its deflected rider: turned to the blow, the horse flipped 180 degrees in one frame)
 	static bool PlayKnockback(EntityManager& entityManager, unsigned int entityID, const glm::vec3& direction, float meters,
-		bool mayKnockDown = false);
+		bool mayKnockDown = false, bool keepsFacing = false);
 	// Drinking from a flask or using any item: the animation plays once on the upper body, the character walks slowly.
 	// False when the character is busy (attacking, rolling, staggering) or has no such animation
 	static bool UseItem(EntityManager& entityManager, unsigned int entityID, const std::string& animationName);

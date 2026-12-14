@@ -364,6 +364,7 @@ namespace SceneKeys
 	constexpr const char* RunSpeed                  = "run_speed";
 	constexpr const char* Acceleration              = "acceleration";
 	constexpr const char* TurnSpeed                 = "turn_speed";
+	constexpr const char* TurnRadius                = "turn_radius";
 	constexpr const char* FacingOffsetDegrees       = "facing_offset_degrees";
 	constexpr const char* FacesTargetWhileWalking   = "faces_target_while_walking";
 	constexpr const char* IsPlayerControlled        = "is_player_controlled";
@@ -1040,6 +1041,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::RunSpeed,            characterController->runSpeed            },
 			{ SceneKeys::Acceleration,        characterController->acceleration        },
 			{ SceneKeys::TurnSpeed,           characterController->turnSpeed           },
+			{ SceneKeys::TurnRadius,          characterController->turnRadius          },
 			{ SceneKeys::FacingOffsetDegrees, characterController->facingOffsetDegrees },
 			{ SceneKeys::FacesTargetWhileWalking, characterController->facesTargetWhileWalking },
 			{ SceneKeys::IsPlayerControlled,  characterController->isPlayerControlled  }
@@ -2178,6 +2180,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		controller.runSpeed             = controllerData.value(SceneKeys::RunSpeed,            controller.runSpeed);
 		controller.acceleration         = controllerData.value(SceneKeys::Acceleration,        controller.acceleration);
 		controller.turnSpeed            = controllerData.value(SceneKeys::TurnSpeed,           controller.turnSpeed);
+		controller.turnRadius           = controllerData.value(SceneKeys::TurnRadius,          controller.turnRadius);
 		controller.facingOffsetDegrees  = controllerData.value(SceneKeys::FacingOffsetDegrees, controller.facingOffsetDegrees);
 		controller.facesTargetWhileWalking = controllerData.value(SceneKeys::FacesTargetWhileWalking, controller.facesTargetWhileWalking);
 		controller.isPlayerControlled   = controllerData.value(SceneKeys::IsPlayerControlled,  controller.isPlayerControlled);

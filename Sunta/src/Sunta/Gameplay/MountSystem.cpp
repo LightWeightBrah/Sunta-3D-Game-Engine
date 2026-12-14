@@ -254,13 +254,16 @@ void MountSystem::OnRiderDeflected(EntityManager& entityManager, unsigned int ri
 			continue;
 		const unsigned int mountID = entityManager.GetEntityIDForComponent(mount);
 		const TransformComponent*   beast = entityManager.GetComponent<TransformComponent>(mountID);
-		const PhysicsBodyComponent* body  = entityManager.GetComponent<PhysicsBodyComponent>(mountID);
+		PhysicsBodyComponent* body  = entityManager.GetComponent<PhysicsBodyComponent>(mountID);
 		if (!beast)
 			continue;
-		glm::vec3 going = body ? KeepOnlyHorizontalPart(body->velocity) : glm::vec3(0.0f);
-		if (glm::length(going) < 0.5f)
-			going = beast->rotationQuaternion * glm::vec3(0.0f, 0.0f, 1.0f);
-		CharacterActionsSystem::PlayKnockback(entityManager, mountID, going, mount.deflectBalkMeters, false);
+		// (carried on the way it faces, rearing: turned to face its own going it flipped round and slid on backwards -
+		// the horseman's review, round 2)
+		const CharacterControllerComponent* steering = entityManager.GetComponent<CharacterControllerComponent>(mountID);
+		const glm::vec3 facing = GetDirectionFromYawAndPitch(beast->rotation.y - (steering ? steering->facingOffsetDegrees : 0.0f), 0.0f);
+		if (body)
+			body->velocity = glm::vec3(0.0f, body->velocity.y, 0.0f);
+		CharacterActionsSystem::PlayKnockback(entityManager, mountID, facing, mount.deflectBalkMeters, false, true);
 	}
 }
 

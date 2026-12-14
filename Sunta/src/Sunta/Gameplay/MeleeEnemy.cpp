@@ -68,6 +68,12 @@ constexpr float ChargeLookAhead = 5.0f;
 // degrees on round it
 constexpr float WheelBeyondCharge = 3.0f;
 constexpr float WheelLeadDegrees  = 45.0f;
+// A beast that turns in a circle (turnRadius) wheels this share of its circle farther out, turns in to the player when
+// its charge is ready and charges only once its nose is within ChargeAlignDegrees of him, this share of the charge's
+// distance still away (charging mid-turn, the curved run rammed the king - the horseman's review, round 2)
+constexpr float WheelBeyondPerRadius = 0.6f;
+constexpr float ChargeAlignDegrees   = 20.0f;
+constexpr float ChargeAlignedFrom    = 0.8f;
 
 // ========== Small helpers ==========
 
@@ -307,12 +313,32 @@ public:
 private:
 	float stoodSeconds = 0.0f;
 	float wheelSide    = 1.0f;
+	bool  isWheelingOut = false;
 
 	std::string UpdateRider(EnemyContext& context, const MeleeEnemyComponent& settings, float distance)
 	{
 		context.LookAtTarget(false);
-		if (distance >= settings.chargeFromDistance && context.IsAttackReady())
+		const CharacterControllerComponent* steering = context.TryGet<CharacterControllerComponent>();
+		const float turnRadius = steering ? steering->turnRadius : 0.0f;
+		if (turnRadius <= 0.0f && distance >= settings.chargeFromDistance && context.IsAttackReady())
 			return Charge;
+		if (turnRadius > 0.0f && context.IsAttackReady() && distance >= settings.chargeFromDistance * ChargeAlignedFrom)
+		{
+			const TransformComponent* transform = context.TryGet<TransformComponent>();
+			glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
+			toTarget.y = 0.0f;
+			const float nose = transform ? transform->rotation.y - steering->facingOffsetDegrees : 0.0f;
+			if (std::abs(GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - nose)) <= ChargeAlignDegrees)
+				return Charge;
+			// (turning in to him: it charges once lined up, or wheels out again if it came too close)
+			if (!isWheelingOut)
+			{
+				context.MoveTowards(context.GetTargetPosition(), true);
+				return "";
+			}
+		}
+		// (out past its turning circle before it may turn in again)
+		isWheelingOut = turnRadius > 0.0f && distance < settings.chargeFromDistance + turnRadius * WheelBeyondPerRadius;
 		// Until the next charge it wheels round the player at a gallop, a little outside the charge's start (stopped,
 		// it walked at gallop speed and pivoted on the spot - the review of the horseman)
 		glm::vec3 fromTarget = context.GetPosition() - context.GetTargetPosition();
@@ -325,7 +351,7 @@ private:
 			wheelSide = glm::dot(velocity, around) >= 0.0f ? 1.0f : -1.0f;
 		const float angle = glm::radians(WheelLeadDegrees) * wheelSide;
 		const glm::vec3 ahead = fromTarget * std::cos(angle) + around * std::sin(angle);
-		context.MoveTowards(context.GetTargetPosition() + ahead * (settings.chargeFromDistance + WheelBeyondCharge), true);
+		context.MoveTowards(context.GetTargetPosition() + ahead * (settings.chargeFromDistance + WheelBeyondCharge + turnRadius * WheelBeyondPerRadius), true);
 		return "";
 	}
 };
