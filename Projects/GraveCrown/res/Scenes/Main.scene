@@ -14112,7 +14112,7 @@
     ],
     "tint_variation": 0.25,
     "seed": 1,
-    "field_look": false,
+    "field_look": true,
     "root_color": [
      0.24,
      0.23,
@@ -14190,7 +14190,7 @@
     ],
     "tint_variation": 0.25,
     "seed": 2,
-    "field_look": false,
+    "field_look": true,
     "root_color": [
      0.24,
      0.23,

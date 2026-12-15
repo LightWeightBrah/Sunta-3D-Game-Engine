@@ -2142,10 +2142,10 @@ def dress_with_scans(builder):
         piece(builder, "Statue of the Old Faith", "ph_statue", (x, 0.0, z), yaw, (0.7, 0.9, 0.7), (0.0, 0.9, 0.0), scale=1.5)
 
 
-# The grass as one field (the user, 2026-12-15: grass 10x better; AIContext/autonomy/GRASS_STUDY.md): lit as the
+# The grass as one field (kept with look E: a blind review 2026-12-16 scored it 7.5 against 5.0-5.5; the user, 2026-12-15: grass 10x better; AIContext/autonomy/GRASS_STUDY.md): lit as the
 # ground, its root the ground's own color (ash_plains_diffuse.png averages 0.24, 0.23, 0.20), dry ash-olive tips, dark
 # damp patches (rusty in the tall grass), pale accents, wind waves rolling from the south-west, the sway stepped at 8 pictures a second (pixel art)
-GRASS_WIND = {"field_look": False, "root_color": [0.24, 0.23, 0.2], "picture_influence": 0.35, "patch_size": 7.0,
+GRASS_WIND = {"field_look": True, "root_color": [0.24, 0.23, 0.2], "picture_influence": 0.35, "patch_size": 7.0,
               "patch_strength": 0.75, "accent_chance": 0.05, "wind_angle": 35.0, "wind_wave_size": 9.0,
               "wind_wave_speed": 3.2, "sway_frame_rate": 8.0, "push_radius": 0.95}
 GRASS_FIELD_LOOK = {
