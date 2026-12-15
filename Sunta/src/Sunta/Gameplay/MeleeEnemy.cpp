@@ -10,6 +10,9 @@
 #include "GameplayMath.h"
 #include "SpellSystem.h"
 #include "MountSystem.h"
+#include "SightBlockers.h"
+#include "EntityName.h"
+#include "Physics/Raycast.h"
 #include "CharacterActionsComponent.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
@@ -71,9 +74,55 @@ constexpr float WheelLeadDegrees  = 45.0f;
 // A beast that turns in a circle (turnRadius) wheels this share of its circle farther out, turns in to the player when
 // its charge is ready and charges only once its nose is within ChargeAlignDegrees of him, this share of the charge's
 // distance still away (charging mid-turn, the curved run rammed the king - the horseman's review, round 2)
-constexpr float WheelBeyondPerRadius = 0.6f;
+constexpr float WheelBeyondPerRadius = 1.0f;
+constexpr float BeastWheelLeadDegrees = 25.0f; // (at 45 its circle settled 11 m out: a turn in from there ended 4 m from him)
 constexpr float ChargeAlignDegrees   = 20.0f;
 constexpr float ChargeAlignedFrom    = 0.8f;
+// It wheels out until this far beyond the charge's start, or for this long at most, then turns in (it settled on a circle
+// inside the old limit and never charged - the horseman's review, round 3)
+constexpr float WheelOutPerRadius    = 0.9f; // out to the charge's start and nearly its turning circle beyond
+constexpr float ChargeHeldUpSpeed    = 1.5f;
+constexpr float ChargeHeldUpGrace    = 1.0f;
+constexpr float ChargeHeldUpSeconds  = 0.5f;
+constexpr float WheelOutMostSeconds  = 4.0f;
+// Its way ahead is probed (knee high, this many seconds of its speed, at least WheelProbeLeast m): a stone or a fire in
+// it turns its wheel the other way, kept for WheelFlipSeconds (it galloped into the rune stones and stood stuck there)
+constexpr float WheelProbeSeconds    = 1.0f;
+constexpr float WheelProbeLeast      = 3.0f;
+constexpr float WheelProbeLow        = 0.35f; // (a bonfire is 0.7 m high: probed only at the knee, it was missed)
+constexpr float WheelProbeHigh       = 1.2f;
+constexpr float WheelProbeHalfWidth  = 0.5f;
+constexpr float WheelFlipSeconds     = 2.5f;
+constexpr float EscapeProbeMeters    = 4.0f;
+constexpr float EscapeSeconds        = 1.5f;
+constexpr float EscapeAimMeters      = 8.0f;
+
+// Something solid (not a trigger, not a character) in the way of a beast going 'direction' for 'distance' meters
+bool IsWayBlocked(EnemyContext& context, const glm::vec3& direction, float distance)
+{
+	EntityManager& entityManager = context.GetEntityManager();
+	const glm::vec3 forward = glm::normalize(glm::vec3(direction.x, 0.0f, direction.z));
+	const glm::vec3 side = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), forward);
+	for (int probe = 0; probe < 6; ++probe)
+	{
+		const float offset = (probe % 3 - 1) * WheelProbeHalfWidth;
+		const float height = probe < 3 ? WheelProbeLow : WheelProbeHigh;
+		std::vector<unsigned int> ignored = { context.GetEntityID() };
+		Ray ray{ context.GetPosition() + glm::vec3(0.0f, height, 0.0f) + side * offset, forward };
+		RaycastHit hit;
+		while (Physics::Raycast(entityManager, ray, distance, SightBlockingLayers, ignored, hit))
+		{
+			const BoxColliderComponent* box = entityManager.GetComponent<BoxColliderComponent>(hit.entityID);
+			if ((box && box->isTrigger) || entityManager.GetComponent<CharacterControllerComponent>(hit.entityID))
+			{
+				ignored.push_back(hit.entityID);
+				continue;
+			}
+			return true;
+		}
+	}
+	return false;
+}
 
 // ========== Small helpers ==========
 
@@ -314,6 +363,10 @@ private:
 	float stoodSeconds = 0.0f;
 	float wheelSide    = 1.0f;
 	bool  isWheelingOut = false;
+	float wheelSeconds  = 0.0f;
+	float flipSecondsLeft = 0.0f;
+	float escapeSecondsLeft = 0.0f;
+	glm::vec3 escapeDirection = glm::vec3(0.0f);
 
 	std::string UpdateRider(EnemyContext& context, const MeleeEnemyComponent& settings, float distance)
 	{
@@ -328,17 +381,21 @@ private:
 			glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
 			toTarget.y = 0.0f;
 			const float nose = transform ? transform->rotation.y - steering->facingOffsetDegrees : 0.0f;
-			if (std::abs(GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - nose)) <= ChargeAlignDegrees)
+			const bool isWayFree = !IsWayBlocked(context, toTarget, glm::min(glm::length(toTarget) - 1.5f, 8.0f));
+			if (isWayFree && std::abs(GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - nose)) <= ChargeAlignDegrees)
 				return Charge;
 			// (turning in to him: it charges once lined up, or wheels out again if it came too close)
-			if (!isWheelingOut)
+			if (!isWheelingOut && isWayFree)
 			{
 				context.MoveTowards(context.GetTargetPosition(), true);
 				return "";
 			}
 		}
-		// (out past its turning circle before it may turn in again)
-		isWheelingOut = turnRadius > 0.0f && distance < settings.chargeFromDistance + turnRadius * WheelBeyondPerRadius;
+		// (out past the charge's start before it may turn in again, or after a while of wheeling anyway)
+		wheelSeconds = isWheelingOut ? wheelSeconds + context.GetDeltaTime() : 0.0f;
+		// (the time limit lets it turn in only from beyond the charge's start: turned in closer it galloped through the king)
+		isWheelingOut = turnRadius > 0.0f && distance < settings.chargeFromDistance + turnRadius * WheelOutPerRadius
+			&& !(wheelSeconds >= WheelOutMostSeconds && distance >= settings.chargeFromDistance);
 		// Until the next charge it wheels round the player at a gallop, a little outside the charge's start (stopped,
 		// it walked at gallop speed and pivoted on the spot - the review of the horseman)
 		glm::vec3 fromTarget = context.GetPosition() - context.GetTargetPosition();
@@ -347,9 +404,47 @@ private:
 		const PhysicsBodyComponent* body = context.TryGet<PhysicsBodyComponent>();
 		const glm::vec3 velocity = body ? glm::vec3(body->velocity.x, 0.0f, body->velocity.z) : glm::vec3(0.0f);
 		const glm::vec3 around = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), fromTarget);
-		if (glm::length(velocity) > 0.5f)
+		flipSecondsLeft = glm::max(flipSecondsLeft - context.GetDeltaTime(), 0.0f);
+		if (glm::length(velocity) > 0.5f && flipSecondsLeft <= 0.0f)
 			wheelSide = glm::dot(velocity, around) >= 0.0f ? 1.0f : -1.0f;
-		const float angle = glm::radians(WheelLeadDegrees) * wheelSide;
+		// (a stone ahead: the wheel turns the other way round him)
+		if (turnRadius > 0.0f && flipSecondsLeft <= 0.0f)
+		{
+			const TransformComponent* transform = context.TryGet<TransformComponent>();
+			const glm::vec3 nose = transform ? GameplayMath::GetDirectionFromYawAndPitch(transform->rotation.y - steering->facingOffsetDegrees, 0.0f)
+			                                 : glm::vec3(0.0f, 0.0f, -1.0f);
+			// (only while it heads round its wheel: one still turning round to it was flipped back and forth)
+			const float wheelRadius = settings.chargeFromDistance + WheelBeyondCharge + turnRadius * WheelBeyondPerRadius;
+			const glm::vec3 wheelPoint = context.GetTargetPosition() + (fromTarget * std::cos(glm::radians(BeastWheelLeadDegrees) * wheelSide)
+				+ around * std::sin(glm::radians(BeastWheelLeadDegrees) * wheelSide)) * wheelRadius;
+			glm::vec3 toWheel = wheelPoint - context.GetPosition();
+			toWheel.y = 0.0f;
+			const bool isHeadingRound = glm::length(toWheel) < 1e-3f || glm::dot(glm::normalize(toWheel), nose) > 0.0f;
+			if (isHeadingRound && IsWayBlocked(context, nose, glm::max(glm::length(velocity) * WheelProbeSeconds, WheelProbeLeast)))
+			{
+				wheelSide = -wheelSide;
+				flipSecondsLeft = WheelFlipSeconds;
+				const glm::vec3 toPlayer = -fromTarget;
+				const glm::vec3 aside = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), nose);
+				for (const glm::vec3& way : { toPlayer, glm::normalize(nose * 0.35f + aside), glm::normalize(nose * 0.35f - aside), -nose })
+				{
+					if (!IsWayBlocked(context, way, EscapeProbeMeters))
+					{
+						escapeDirection = way;
+						escapeSecondsLeft = EscapeSeconds;
+						break;
+					}
+				}
+			}
+		}
+		// (held up by a stone: it makes for the first free way - to the player, then aside, then back - for a while)
+		if (escapeSecondsLeft > 0.0f)
+		{
+			escapeSecondsLeft -= context.GetDeltaTime();
+			context.MoveTowards(context.GetPosition() + escapeDirection * EscapeAimMeters, true);
+			return "";
+		}
+		const float angle = glm::radians(turnRadius > 0.0f ? BeastWheelLeadDegrees : WheelLeadDegrees) * wheelSide;
 		const glm::vec3 ahead = fromTarget * std::cos(angle) + around * std::sin(angle);
 		context.MoveTowards(context.GetTargetPosition() + ahead * (settings.chargeFromDistance + WheelBeyondCharge + turnRadius * WheelBeyondPerRadius), true);
 		return "";
@@ -492,6 +587,7 @@ public:
 	{
 		context.LookAtTarget(false);
 		hasStruck = false;
+		heldUpSeconds = 0.0f;
 		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
 		toTarget.y = 0.0f;
 		heading = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : glm::vec3(0.0f, 0.0f, 1.0f);
@@ -520,7 +616,12 @@ public:
 			hasStruck = true;
 		}
 
-		if (AlongLine(context) < settings.chargeOverrun - ChargeArrivedDistance && context.GetSecondsInState() < ChargeMostSeconds)
+		// (held up - a stone, a fire in its way - it gives the charge up: it pushed into the plains bonfire for 7 s)
+		const PhysicsBodyComponent* body = context.TryGet<PhysicsBodyComponent>();
+		const bool isHeldUp = body && glm::length(glm::vec2(body->velocity.x, body->velocity.z)) < ChargeHeldUpSpeed;
+		heldUpSeconds = isHeldUp && context.GetSecondsInState() > ChargeHeldUpGrace ? heldUpSeconds + context.GetDeltaTime() : 0.0f;
+		if (AlongLine(context) < settings.chargeOverrun - ChargeArrivedDistance && context.GetSecondsInState() < ChargeMostSeconds
+		    && heldUpSeconds < ChargeHeldUpSeconds)
 			return "";
 		context.StartAttackCooldown(ChooseAttackCooldown(settings));
 		return Chase;
@@ -531,6 +632,7 @@ private:
 	glm::vec3 aim     = glm::vec3(0.0f);
 	float     side    = 1.0f;
 	bool      hasStruck = false;
+	float     heldUpSeconds = 0.0f;
 
 	glm::vec3 Right() const { return glm::cross(heading, glm::vec3(0.0f, 1.0f, 0.0f)); }
 

@@ -145,6 +145,11 @@ float GetPathFacingShare(const TransformComponent& transform, const CharacterCon
 constexpr float BeastTurnFullWithin = 30.0f;
 constexpr float BeastTurnSlowBeyond = 100.0f;
 constexpr float BeastTurnShare      = 0.45f;
+// ...and all but stops to turn round to a path behind it (going on away from it, it walked into a stone - the review,
+// round 3); standing, it turns at least this many degrees a second
+constexpr float BeastTurnRoundFrom  = 110.0f;
+constexpr float BeastTurnRoundShare = 0.12f;
+constexpr float BeastSlowestTurn    = 50.0f;
 
 glm::vec3 GetBeastVelocity(const TransformComponent& transform, const CharacterControllerComponent& controller)
 {
@@ -153,7 +158,8 @@ glm::vec3 GetBeastVelocity(const TransformComponent& transform, const CharacterC
 		return glm::vec3(0.0f);
 	const glm::vec3 nose   = GetDirectionFromYawAndPitch(transform.rotation.y - controller.facingOffsetDegrees, 0.0f);
 	const float offPath    = std::abs(WrapDegrees(GetYawToFace(wanted) + controller.facingOffsetDegrees - transform.rotation.y));
-	return nose * glm::length(wanted) * glm::mix(1.0f, BeastTurnShare, glm::smoothstep(BeastTurnFullWithin, BeastTurnSlowBeyond, offPath));
+	const float share = glm::mix(1.0f, BeastTurnShare, glm::smoothstep(BeastTurnFullWithin, BeastTurnSlowBeyond, offPath));
+	return nose * glm::length(wanted) * glm::mix(share, BeastTurnRoundShare, glm::smoothstep(BeastTurnSlowBeyond, BeastTurnRoundFrom, offPath));
 }
 
 // A beast turns no tighter than its circle: degrees a second at this speed, as a share of its turn speed
@@ -161,7 +167,7 @@ float GetBeastTurnShare(const CharacterControllerComponent& controller, float sp
 {
 	if (controller.turnRadius <= 0.0f || controller.turnSpeed <= 0.0f)
 		return 1.0f;
-	const float degreesPerSecond = glm::degrees(glm::max(speed, controller.walkSpeed) / controller.turnRadius);
+	const float degreesPerSecond = glm::max(glm::degrees(speed / controller.turnRadius), BeastSlowestTurn);
 	return glm::min(degreesPerSecond / controller.turnSpeed, 1.0f);
 }
 
