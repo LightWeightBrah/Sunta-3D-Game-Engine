@@ -381,7 +381,9 @@ void ParticleSystem::Draw(EntityManager& entityManager, const glm::mat4& view, c
 			AddSpecksOf(emitter, isDarkPass, specks);
 		}
 
-		// The sprites of light (see GlowSpriteComponent): one soft spot each, where their entity is
+		// The sprites of light (see GlowSpriteComponent): one soft spot each, where their entity is, or a column of light
+		// rising from it. Styles of their own (5 a spot, 6 a column, see Particle.shader), their height and how much the
+		// fog fades them in the last vector
 		if (!isDarkPass)
 		{
 			for (const GlowSpriteComponent& sprite : sprites)
@@ -390,8 +392,10 @@ void ParticleSystem::Draw(EntityManager& entityManager, const glm::mat4& view, c
 				if (!sprite.isVisible || !worldMatrix || sprite.intensity <= 0.0f)
 					continue;
 
+				const bool isColumn = sprite.height > 0.0f;
 				specks.push_back({ glm::vec4(glm::vec3(worldMatrix->matrix[3]), sprite.size),
-					glm::vec4(sprite.color * sprite.intensity, 1.0f), glm::vec4(0.0f), glm::vec4(0.0f) });
+					glm::vec4(sprite.color * sprite.intensity, 1.0f), glm::vec4(0.0f, 0.0f, isColumn ? 6.0f : 5.0f, 0.0f),
+					glm::vec4(0.0f, sprite.height, 0.0f, glm::clamp(sprite.fogAmount, 0.0f, 1.0f)) });
 			}
 		}
 

@@ -1274,7 +1274,9 @@ void LuaBindings::RegisterLookComponents(sol::state& lua)
 		"isVisible", MemberProperty(&GlowSpriteComponent::isVisible, false),
 		"color",     MemberProperty(&GlowSpriteComponent::color,     glm::vec3(1.0f)),
 		"size",      MemberProperty(&GlowSpriteComponent::size,      0.0f),
-		"intensity", MemberProperty(&GlowSpriteComponent::intensity, 0.0f)
+		"intensity", MemberProperty(&GlowSpriteComponent::intensity, 0.0f),
+		"height",    MemberProperty(&GlowSpriteComponent::height,    0.0f),
+		"fogAmount", MemberProperty(&GlowSpriteComponent::fogAmount, 1.0f)
 	);
 
 	// Usage in Lua: orb.liquidOrb.isVisible = true, orb.liquidOrb.brightness = 2

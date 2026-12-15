@@ -14,11 +14,15 @@ namespace Sunta
 // one entity per eye, a few centimeters in front of the head bone). Its light is added to the picture, so with Bloom
 // on (Environment) a bright one shines. A script turns it on and off: entity.glowSprite.isVisible = true,
 // or fades it with entity.glowSprite.intensity
+//
+// A beacon over a place to go: give it a height and it is a column of light rising from its entity (its width is the
+// size), and a small fog amount so the haze does not hide it across the map
 struct GlowSpriteComponent
 {
 	// Limits of the sliders in the Inspector
 	static constexpr float MaxSize      = 20.0f;
 	static constexpr float MaxIntensity = 50.0f;
+	static constexpr float MaxHeight    = 200.0f;
 
 	bool isVisible = true;
 
@@ -28,6 +32,12 @@ struct GlowSpriteComponent
 	float size      = 0.1f;
 	float intensity = 4.0f;
 
+	// Above 0: a column of light this many meters tall, rising from the entity (bright at its foot, fading upwards)
+	float height = 0.0f;
+
+	// How much the distance fog fades it: 1 as everything else, near 0 for a beacon seen across the map
+	float fogAmount = 1.0f;
+
 	static void RegisterToInspector()
 	{
 		InspectorComponentRegistry::RegisterComponent<GlowSpriteComponent>("Glow Sprite", EngineAssets::Icons::Particle,
@@ -35,7 +45,9 @@ struct GlowSpriteComponent
 				ADD_PROPERTY(GlowSpriteComponent, isVisible, PropertyDataType::Bool),
 				ADD_PROPERTY(GlowSpriteComponent, color,     PropertyDataType::Color),
 				ADD_PROPERTY_RANGED(GlowSpriteComponent, size,      PropertyDataType::Float, 0.0f, MaxSize),
-				ADD_PROPERTY_RANGED(GlowSpriteComponent, intensity, PropertyDataType::Float, 0.0f, MaxIntensity)
+				ADD_PROPERTY_RANGED(GlowSpriteComponent, intensity, PropertyDataType::Float, 0.0f, MaxIntensity),
+				ADD_PROPERTY_RANGED(GlowSpriteComponent, height,    PropertyDataType::Float, 0.0f, MaxHeight),
+				ADD_PROPERTY_RANGED(GlowSpriteComponent, fogAmount, PropertyDataType::Float, 0.0f, 1.0f)
 			});
 	}
 };

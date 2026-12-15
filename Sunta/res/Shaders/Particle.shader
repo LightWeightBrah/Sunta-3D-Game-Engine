@@ -5,7 +5,7 @@
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in vec4 iCenterSize;          // xyz where it is, w its size
 layout (location = 2) in vec4 iColorOpacity;        // its color (light, or the color of smoke) and how solid it is
-layout (location = 3) in vec4 iRotationSeedStyle;   // rotation (radians), seed 0..1, style (0 glow, 1 flame, 2 smoke, 3 spark, 4 ring), age 0..1
+layout (location = 3) in vec4 iRotationSeedStyle;   // rotation (radians), seed 0..1, style (0 glow, 1 flame, 2 smoke, 3 spark, 4 ring, 5 a glow sprite, 6 a column of light), age 0..1
 layout (location = 4) in vec4 iVelocityStretch;     // where it flies, and how many seconds of its flight a spark is long
 
 uniform mat4  viewProjection;
@@ -46,6 +46,16 @@ void main()
 		worldPosition = center - along * (aPos.y + 0.5) * length_ + across * aPos.x * iCenterSize.w * 0.35;
 	}
 
+	// A column of light (a Glow Sprite with a height, in y of the last vector): upright from its foot, as wide as its
+	// size, turned to face the camera around its own length
+	if (styleValue > 5.5)
+	{
+		vec3 toCamera = cameraPosition - center;
+		toCamera.y = 0.0;
+		vec3 across = length(toCamera) > 0.0001 ? normalize(cross(vec3(0.0, 1.0, 0.0), toCamera)) : cameraRight;
+		worldPosition = center + vec3(0.0, (aPos.y + 0.5) * iVelocityStretch.y, 0.0) + across * aPos.x * iCenterSize.w;
+	}
+
 	gl_Position = viewProjection * vec4(worldPosition, 1.0);
 
 	colorOpacity = iColorOpacity;
@@ -56,9 +66,11 @@ void main()
 	// The same distance fog as the lit models: far specks fade away (their light is added, so fading = less light)
 	// and specks right at the camera fade out too (a burst around the camera must not cover the screen); a big puff
 	// starts fading further away, it would fill the picture long before the camera is inside it
+	// A glow sprite's own fog amount (in w of the last vector): a beacon is seen across the map through the haze
 	float toCamera_ = length(cameraPosition - center);
 	float size_     = iCenterSize.w;
-	visibility = exp(-pow(fogDensity * toCamera_, 2.0)) * smoothstep(0.9 + size_ * 0.5, 2.8 + size_ * 0.8, toCamera_);
+	float fog_      = styleValue > 4.5 ? iVelocityStretch.w : 1.0;
+	visibility = exp(-pow(fogDensity * toCamera_, 2.0) * fog_) * smoothstep(0.9 + size_ * 0.5, 2.8 + size_ * 0.8, toCamera_);
 }
 
 #shader fragment
@@ -169,8 +181,22 @@ void main()
 		return;
 	}
 
+	// A column of light: hot along its middle line, brightest just above its foot and fading out towards its top
+	if (style > 5.5)
+	{
+		float across = 1.0 - smoothstep(0.0, 1.0, abs(cornerOffset.x));
+		float up     = (cornerOffset.y + 1.0) * 0.5;
+		float along  = smoothstep(0.0, 0.06, up) * pow(1.0 - up, 1.6);
+		float beam   = across * across * along;
+		if (beam <= 0.0)
+			discard;
+		vec3 hot = color + vec3(1.0, 0.95, 0.85) * length(color) * 0.35 * across * across * across;
+		FragColor = vec4(hot * beam * visibility, 1.0);
+		return;
+	}
+
 	// A ring of shock: a thin ragged circle at the edge of the square, thinner and fainter as it swells
-	if (style > 3.5)
+	if (style > 3.5 && style < 4.5)
 	{
 		float width  = mix(0.22, 0.05, age);
 		float n      = Noise(vec2(atan(cornerOffset.y, cornerOffset.x) * 6.0 + seed * 40.0, age * 3.0));

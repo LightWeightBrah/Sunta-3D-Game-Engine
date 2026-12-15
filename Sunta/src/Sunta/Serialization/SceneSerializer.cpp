@@ -222,6 +222,8 @@ namespace SceneKeys
 	constexpr const char* ParticleSpin              = "spin_degrees_per_second";
 	constexpr const char* SpriteColor               = "color";
 	constexpr const char* SpriteSize                = "size";
+	constexpr const char* SpriteHeight              = "height";
+	constexpr const char* SpriteFogAmount           = "fog_amount";
 	constexpr const char* OrbTint                   = "tint";
 	constexpr const char* OrbBrightness             = "brightness";
 	constexpr const char* OrbWobble                 = "wobble";
@@ -1549,7 +1551,9 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::IsVisible,         sprite->isVisible            },
 			{ SceneKeys::SpriteColor,       SerializeVec3(sprite->color) },
 			{ SceneKeys::SpriteSize,        sprite->size                 },
-			{ SceneKeys::ParticleIntensity, sprite->intensity            }
+			{ SceneKeys::ParticleIntensity, sprite->intensity            },
+			{ SceneKeys::SpriteHeight,      sprite->height               },
+			{ SceneKeys::SpriteFogAmount,   sprite->fogAmount            }
 		};
 	}
 
@@ -2851,6 +2855,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		sprite.isVisible = spriteData.value(SceneKeys::IsVisible,         sprite.isVisible);
 		sprite.size      = spriteData.value(SceneKeys::SpriteSize,        sprite.size);
 		sprite.intensity = spriteData.value(SceneKeys::ParticleIntensity, sprite.intensity);
+		sprite.height    = spriteData.value(SceneKeys::SpriteHeight,      sprite.height);
+		sprite.fogAmount = spriteData.value(SceneKeys::SpriteFogAmount,   sprite.fogAmount);
 
 		if (spriteData.contains(SceneKeys::SpriteColor))
 			sprite.color = DeserializeVec3(spriteData[SceneKeys::SpriteColor]);
