@@ -261,6 +261,18 @@ def save(image, name):
     image.save(os.path.join(OUT, name))
 
 
+def lift_icon(image, from_color, to_color, radius):
+    """The icon inside a dark disc (pixels of 'from_color' within 'radius' of the middle) lifted to 'to_color': the
+    empty crown emblem read as a black disc until the wrath filled it (visual review 2026-12-15 P2)"""
+    size = image.width
+    middle = (size - 1) * 0.5
+    for y in range(size):
+        for x in range(size):
+            if ((x - middle) ** 2 + (y - middle) ** 2) ** 0.5 < radius and image.getpixel((x, y))[:3] == from_color:
+                image.putpixel((x, y), to_color + (255,))
+    return image
+
+
 # All bars share the left edge and the socket width (the gems stand one under another), 2 art pixels apart
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -281,7 +293,7 @@ def main():
     save(lock_on(), "lock_on.png")
     panel, panel_border = menu_panel()
     save(panel, "menu_panel.png")
-    save(pixelize("emblem.png", 32, PICTURE_COLORS), "emblem.png")
+    save(lift_icon(pixelize("emblem.png", 32, PICTURE_COLORS), (30, 25, 36), (70, 62, 82), 11.5), "emblem.png")
     save(pixelize("emblem_lit.png", 32, PICTURE_COLORS), "emblem_lit.png")
     for icon in ("icon_vial.png", "icon_court.png", "icon_ash.png"):
         save(pixelize(icon, 24, PICTURE_COLORS), icon)
