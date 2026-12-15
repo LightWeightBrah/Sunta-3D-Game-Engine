@@ -35,6 +35,7 @@ constexpr int MaxBlurPasses = 20;
 constexpr unsigned int SceneSlot = 0;
 constexpr unsigned int BloomSlot = 1;
 constexpr unsigned int DepthSlot = 2; // the scene's depth, for the outlines of pixel art
+constexpr unsigned int HistorySlot = 3; // the pixel art's last frame (its palette's memory)
 
 // The corners of the screen in clip space (-1..1); the shaders make the texture coordinates from them
 const glm::vec3 QuadCorners[] =
@@ -304,6 +305,13 @@ void PostProcessing::DrawPixelArt(const PostProcessSettings& settings, int bloom
 	const int height = glm::max((scene.height + size - 1) / size, 1);
 	for (auto& target : pixelTargets)
 		ResizeOrCreate(target, width, height, false);
+	// (a new size: the last frame's picture no longer fits)
+	if (pixelHistorySize != glm::ivec2(width, height))
+		hasPixelHistory = false;
+	pixelHistorySize = glm::ivec2(width, height);
+	const int downIndex    = pixelDownIndex;
+	const int historyIndex = downIndex == 0 ? 2 : 0;
+	pixelDownIndex = historyIndex;
 
 	Shader& shader = *pixelArtShader;
 	shader.Bind();
@@ -311,8 +319,18 @@ void PostProcessing::DrawPixelArt(const PostProcessSettings& settings, int bloom
 
 	// 0. Down: one surface per block, tone mapped, graded, brought to the palette's ramps
 	{
-		ScopedFramebufferBind bind(*pixelTargets[0]);
+		ScopedFramebufferBind bind(*pixelTargets[downIndex]);
 		shader.TrySetUniform1i("pass", 0);
+		const bool usesHistory = hasPixelHistory && settings.paletteHysteresis > 0.0f;
+		shader.TrySetUniformBool("hasHistory", usesHistory);
+		shader.TrySetUniform1f("paletteHysteresis", settings.paletteHysteresis);
+		if (usesHistory)
+		{
+			pixelTargets[historyIndex]->BindColorTexture(0, HistorySlot);
+			shader.TrySetUniform1i("history", HistorySlot);
+			shader.TrySetUniformMatrix4fv("inverseViewProjection", glm::inverse(settings.viewProjection));
+			shader.TrySetUniformMatrix4fv("previousViewProjection", lastViewProjection);
+		}
 		sceneTarget->BindColorTexture(0, SceneSlot);
 		shader.TrySetUniform1i("scene", SceneSlot);
 		sceneTarget->BindDepthTexture(DepthSlot);
@@ -347,16 +365,20 @@ void PostProcessing::DrawPixelArt(const PostProcessSettings& settings, int bloom
 	{
 		ScopedFramebufferBind bind(*pixelTargets[1]);
 		shader.TrySetUniform1i("pass", 1);
-		pixelTargets[0]->BindColorTexture(0, SceneSlot);
+		pixelTargets[downIndex]->BindColorTexture(0, SceneSlot);
 		shader.TrySetUniform1i("pixels", SceneSlot);
 		DrawScreenQuad();
 	}
 
-	// 2. Up: on the screen, each low pixel a square
+	// 2. Up: on the screen, each low pixel a square (slid by the rest of the camera's step)
 	shader.TrySetUniform1i("pass", 2);
+	shader.TrySetUniform4f("pixelShift", settings.pixelShift.x * (float)size, settings.pixelShift.y * (float)size, 0.0f, 0.0f);
 	pixelTargets[1]->BindColorTexture(0, SceneSlot);
 	shader.TrySetUniform1i("pixels", SceneSlot);
 	DrawScreenQuad();
+
+	hasPixelHistory    = true;
+	lastViewProjection = settings.viewProjection;
 }
 
 void PostProcessing::Kick(float strength, float seconds)

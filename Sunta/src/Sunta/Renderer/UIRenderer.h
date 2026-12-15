@@ -42,7 +42,8 @@ public:
 		float borderScale, const glm::vec4& tint = glm::vec4(1.0f));
 
 	// A picture for the UI from a file (@game/... or @engine/...), loaded once and kept. nullptr when it can't be read
-	static std::shared_ptr<Texture> GetImage(const std::string& path);
+	// 'isPixelArt': drawn with hard pixels (nearest), never blurred when scaled - a picture of pixel art
+	static std::shared_ptr<Texture> GetImage(const std::string& path, bool isPixelArt = false);
 
 	static void DrawRectangleOutline(const glm::vec2& topLeft, const glm::vec2& size, float thickness, const glm::vec4& color);
 

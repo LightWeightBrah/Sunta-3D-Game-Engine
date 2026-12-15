@@ -98,6 +98,12 @@ struct HUDStyle
 	float lockOnSize = 28.0f;
 	bool hasPostureMark     = false;
 
+	// Pixel art: every picture drawn with hard pixels, the fills of the bars growing in whole pixels of the art, the
+	// menu panel at 'pixelScale' screen pixels per pixel of its picture (the bars and slots are sized to a whole
+	// multiple of their pictures in the file: e.g. a frame 16 pixels tall drawn 48 high)
+	bool  isPixelArt = false;
+	float pixelScale = 3.0f;
+
 	// The style read from the file, kept after the first time. nullptr for an empty path or a file that can't be read
 	// (the reason is logged once)
 	static const HUDStyle* Get(const std::string& path);

@@ -247,6 +247,8 @@ namespace SceneKeys
 	constexpr const char* ColorTint                 = "color_tint";
 	constexpr const char* Vignette                  = "vignette";
 	constexpr const char* AntiAliasing              = "anti_aliasing";
+	constexpr const char* PixelSnapDistance         = "pixel_snap_distance";
+	constexpr const char* PaletteHysteresis         = "palette_hysteresis";
 	constexpr const char* AmbientOcclusion          = "ambient_occlusion";
 	constexpr const char* OcclusionRadius           = "occlusion_radius";
 	constexpr const char* LightShafts               = "light_shafts";
@@ -1424,6 +1426,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::ColorTint,               SerializeVec3(environment->colorTint) },
 			{ SceneKeys::Vignette,                environment->vignette                },
 			{ SceneKeys::AntiAliasing,            environment->antiAliasing            },
+			{ SceneKeys::PixelSnapDistance,       environment->pixelSnapDistance       },
+			{ SceneKeys::PaletteHysteresis,       environment->paletteHysteresis       },
 			{ SceneKeys::AmbientOcclusion,        environment->ambientOcclusion        },
 			{ SceneKeys::OcclusionRadius,         environment->occlusionRadius         },
 			{ SceneKeys::LightShafts,             environment->lightShafts             },
@@ -2617,6 +2621,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		environment.contrast                = environmentData.value(SceneKeys::Contrast,                environment.contrast);
 		environment.vignette                = environmentData.value(SceneKeys::Vignette,                environment.vignette);
 		environment.antiAliasing            = environmentData.value(SceneKeys::AntiAliasing,            environment.antiAliasing);
+		environment.pixelSnapDistance       = environmentData.value(SceneKeys::PixelSnapDistance,       environment.pixelSnapDistance);
+		environment.paletteHysteresis       = environmentData.value(SceneKeys::PaletteHysteresis,       environment.paletteHysteresis);
 		environment.ambientOcclusion        = environmentData.value(SceneKeys::AmbientOcclusion,        environment.ambientOcclusion);
 		environment.occlusionRadius         = environmentData.value(SceneKeys::OcclusionRadius,         environment.occlusionRadius);
 		environment.lightShafts             = environmentData.value(SceneKeys::LightShafts,             environment.lightShafts);

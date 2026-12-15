@@ -174,16 +174,27 @@ glm::vec2 DrawStyledBar(const HUDStyle& style, const HUDBarStyle& bar, const glm
 	float fraction, float trailFraction, const glm::vec4& fillColor, float rallyFraction = 0.0f)
 {
 	const float scale = bar.height / (float)glm::max(bar.frame->GetHeight(), 1);
+	// Pixel art: the channel a whole number of the art's pixels long, on whole screen pixels
+	if (style.isPixelArt)
+		channelLength = glm::max(std::round(channelLength / scale), 1.0f) * scale;
 	const glm::vec2 frameSize = glm::vec2(channelLength + (bar.inner.x + bar.inner.z) * scale, bar.height);
 
 	const glm::vec2 channelTopLeft = topLeft + glm::vec2(bar.inner.x, bar.inner.y) * scale;
+	// (a fill grows in whole pixels of the art; any part above nothing shows at least one)
+	const auto toPixels = [&](float part)
+	{
+		const float length = channelLength * glm::clamp(part, 0.0f, 1.0f);
+		if (!style.isPixelArt || length <= 0.0f)
+			return length;
+		return glm::max(std::round(length / scale), 1.0f) * scale;
+	};
 	const float     channelHeight  = bar.height - (bar.inner.y + bar.inner.w) * scale;
 
 	UIRenderer::DrawRectangle(channelTopLeft, glm::vec2(channelLength, channelHeight), style.channelColor);
 
 	const auto drawFill = [&](float part, const glm::vec4& color)
 	{
-		const glm::vec2 size = glm::vec2(channelLength * glm::clamp(part, 0.0f, 1.0f), channelHeight);
+		const glm::vec2 size = glm::vec2(toPixels(part), channelHeight);
 		if (size.x <= 0.0f)
 			return;
 
@@ -196,8 +207,11 @@ glm::vec2 DrawStyledBar(const HUDStyle& style, const HUDBarStyle& bar, const glm
 	// The light on the filled part: a sheen along its top, a shade along its bottom, a bright edge where it ends
 	const auto drawSheen = [&](float part)
 	{
-		const float width = channelLength * glm::clamp(part, 0.0f, 1.0f);
+		const float width = toPixels(part);
 		if (width <= 1.0f)
+			return;
+		// (pixel art: the fill picture has its own light and shade - no smooth sheen over it)
+		if (style.isPixelArt)
 			return;
 		UIRenderer::DrawRectangle(channelTopLeft, glm::vec2(width, channelHeight * 0.3f), BarSheenColor);
 		UIRenderer::DrawRectangle(channelTopLeft + glm::vec2(0.0f, channelHeight * 0.72f), glm::vec2(width, channelHeight * 0.28f), BarShadeColor);
@@ -1191,7 +1205,8 @@ bool HUDSystem::DrawMenuPanel(const glm::vec2& topLeft, const glm::vec2& size, f
 {
 	if (!activeStyle || !activeStyle->menuPanel)
 		return false;
-	UIRenderer::DrawNineSlice(topLeft, size, *activeStyle->menuPanel, glm::vec4(activeStyle->menuPanelBorder), 0.5f,
+	UIRenderer::DrawNineSlice(topLeft, size, *activeStyle->menuPanel, glm::vec4(activeStyle->menuPanelBorder),
+		activeStyle->isPixelArt ? activeStyle->pixelScale : 0.5f,
 		glm::vec4(1.0f, 1.0f, 1.0f, alpha));
 	return true;
 }

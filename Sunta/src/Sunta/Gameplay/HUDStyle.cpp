@@ -61,6 +61,8 @@ namespace StyleKeys
 	constexpr const char* LockOnSize   = "lock_on_size";
 	constexpr const char* MenuPanel    = "menu_panel";
 	constexpr const char* MenuPanelBorder = "menu_panel_border";
+	constexpr const char* PixelArt        = "pixel_art";
+	constexpr const char* PixelScale      = "pixel_scale";
 }
 
 std::unordered_map<std::string, std::unique_ptr<HUDStyle>> styles;
@@ -81,10 +83,13 @@ glm::vec4 ReadVec4(const json& data, const char* key, const glm::vec4& fallback)
 	return glm::vec4(value[0].get<float>(), value[1].get<float>(), value[2].get<float>(), value.size() > 3 ? value[3].get<float>() : 1.0f);
 }
 
+// The style being read is pixel art (its pictures are loaded with hard pixels)
+bool isReadingPixelArt = false;
+
 std::shared_ptr<Texture> ReadImage(const json& data, const char* key, const std::string& stylePath)
 {
 	const std::string path = data.value(key, std::string());
-	std::shared_ptr<Texture> image = UIRenderer::GetImage(path);
+	std::shared_ptr<Texture> image = UIRenderer::GetImage(path, isReadingPixelArt);
 
 	if (!path.empty() && !image)
 		SUNTA_ENGINE_LOG_WARNING("HUD style '{0}': the picture '{1}' ({2}) can't be read", stylePath, path, key);
@@ -123,6 +128,9 @@ std::unique_ptr<HUDStyle> Load(const std::string& path)
 	}
 
 	auto style = std::make_unique<HUDStyle>();
+	style->isPixelArt = data.value(StyleKeys::PixelArt, false);
+	style->pixelScale = data.value(StyleKeys::PixelScale, style->pixelScale);
+	isReadingPixelArt = style->isPixelArt;
 
 	ReadBar(data, StyleKeys::Health,  style->health,  path);
 	ReadBar(data, StyleKeys::Stamina, style->stamina, path);

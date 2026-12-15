@@ -67,6 +67,14 @@ struct EnvironmentComponent
 	float     lightHue        = 80.0f;
 	bool      cleanLines      = true;
 	bool      removeOrphans   = true;
+	// The camera held on the grid of the big pixels (t3ssel8r): it moves in whole pixels as seen this far away
+	// (meters; the follow camera's distance), the picture then slid by the rest - what stands still stays still
+	// instead of its edges and colors crawling as the camera follows the player. 0 = off
+	float     pixelSnapDistance = 0.0f;
+	// How firmly a big pixel keeps its color from the last frame (0..1 of a palette step): a color that wavers on the
+	// border of two steps of its ramp as the camera moves stays on the step it had, instead of flickering between
+	// them (the surface seen in the last frame at the same place in the world). 0 = off
+	float     paletteHysteresis = 0.35f;
 
 	// A painted look (the picture as an oil painting: flat strokes of color with sharp edges between them, which
 	// hides how simple the models and their textures are): 'paintRadius' is the size of a stroke in screen pixels
@@ -115,6 +123,8 @@ struct EnvironmentComponent
 				ADD_PROPERTY_RANGED(EnvironmentComponent, lightHue, PropertyDataType::Float, 0.0f, 360.0f),
 				ADD_PROPERTY(EnvironmentComponent, cleanLines, PropertyDataType::Bool),
 				ADD_PROPERTY(EnvironmentComponent, removeOrphans, PropertyDataType::Bool),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, pixelSnapDistance, PropertyDataType::Float, 0.0f, 100.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, paletteHysteresis, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, paintRadius, PropertyDataType::Int, 0, 8),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, saturation, PropertyDataType::Float, 0.0f, 3.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, contrast, PropertyDataType::Float, 0.0f, 3.0f),

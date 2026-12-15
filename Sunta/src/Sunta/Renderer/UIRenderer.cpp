@@ -167,18 +167,20 @@ void UIRenderer::DrawNineSlice(const glm::vec2& topLeft, const glm::vec2& size, 
 	}
 }
 
-std::shared_ptr<Texture> UIRenderer::GetImage(const std::string& path)
+std::shared_ptr<Texture> UIRenderer::GetImage(const std::string& path, bool isPixelArt)
 {
 	if (path.empty())
 		return nullptr;
 
-	auto found = images.find(path);
+	// (the same file as pixel art is another texture: its own filtering)
+	const std::string key = isPixelArt ? path + "|pixels" : path;
+	auto found = images.find(key);
 	if (found == images.end())
 	{
 		// Loaded once, also when it failed (the error is logged once, not every frame)
 		// Not flipped: the first row of the picture is its top, like the UI's coordinates
-		std::shared_ptr<Texture> texture = Renderer::GetDevice().CreateTexture(VirtualFileSystem::Resolve(path), false);
-		found = images.emplace(path, texture && texture->GetWidth() > 0 ? texture : nullptr).first;
+		std::shared_ptr<Texture> texture = Renderer::GetDevice().CreateTexture(VirtualFileSystem::Resolve(path), false, isPixelArt);
+		found = images.emplace(key, texture && texture->GetWidth() > 0 ? texture : nullptr).first;
 	}
 
 	return found->second;

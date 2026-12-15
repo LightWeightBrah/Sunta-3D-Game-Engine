@@ -40,6 +40,13 @@ struct PostProcessSettings
 	float     lightHue            = 80.0f;
 	bool      cleanLines          = true;
 	bool      removeOrphans       = true;
+	// How far the picture slides on the screen (in big pixels): the rest of the camera's step after it was held on
+	// the pixel grid (see EnvironmentComponent::pixelSnapDistance)
+	glm::vec2 pixelShift          = glm::vec2(0.0f);
+	// The palette's memory of the last frame (see EnvironmentComponent::paletteHysteresis) and the camera's
+	// projection * view of this frame, to find where each pixel was then
+	float     paletteHysteresis   = 0.0f;
+	glm::mat4 viewProjection      = glm::mat4(1.0f);
 
 	// The painted look and the grade of the colors (see EnvironmentComponent)
 	int       paintRadius = 0;
@@ -112,7 +119,12 @@ private:
 	static inline std::shared_ptr<Shader> compositeShader;
 	static inline std::shared_ptr<Shader> pixelArtShader;
 	// The pixel art's low resolution pictures: the scene brought down to them, then inked
-	static inline std::shared_ptr<Framebuffer> pixelTargets[2];
+	// ([0] and [2] take turns as the picture brought down: the other one is the last frame's, the palette's memory)
+	static inline std::shared_ptr<Framebuffer> pixelTargets[3];
+	static inline int       pixelDownIndex      = 0;
+	static inline bool      hasPixelHistory     = false;
+	static inline glm::ivec2 pixelHistorySize   = glm::ivec2(0);
+	static inline glm::mat4 lastViewProjection  = glm::mat4(1.0f);
 
 	// Two triangles over the whole screen
 	static inline std::shared_ptr<VertexArray> screenQuad;

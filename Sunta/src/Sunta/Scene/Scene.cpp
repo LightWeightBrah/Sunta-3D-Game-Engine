@@ -465,6 +465,32 @@ void Scene::Render(Renderer& renderer)
 
 	SceneData sceneData = activeCameraData;
 
+	// Pixel art: the camera held on the grid of the big pixels, the picture slid by the rest at the end (see
+	// EnvironmentComponent::pixelSnapDistance)
+	glm::vec2 pixelShift = glm::vec2(0.0f);
+	{
+		auto& looks = entityManager.GetAllComponents<EnvironmentComponent>();
+		const EnvironmentComponent* look = looks.empty() ? nullptr : &looks.front();
+		if (isPlaying && look && look->isPostProcessingEnabled && look->pixelSize > 1 && look->paintRadius <= 0
+		    && look->pixelSnapDistance > 0.0f && !PostProcessing::isClassicPixelLook && screenSize.y > 0.0f)
+		{
+			const float lowHeight = std::ceil(screenSize.y / (float)look->pixelSize);
+			const float pixelWorld = 2.0f * look->pixelSnapDistance / (sceneData.projectionMatrix[1][1] * lowHeight);
+			const glm::mat4 cameraToWorld = glm::inverse(sceneData.viewMatrix);
+			const glm::vec3 right = glm::vec3(cameraToWorld[0]);
+			const glm::vec3 up    = glm::vec3(cameraToWorld[1]);
+			const glm::vec3 eye   = glm::vec3(cameraToWorld[3]);
+			const glm::vec2 along = glm::vec2(glm::dot(eye, right), glm::dot(eye, up)) / pixelWorld;
+			const glm::vec2 held  = glm::round(along);
+			pixelShift = along - held;
+			const glm::vec3 heldEye = eye - (right * pixelShift.x + up * pixelShift.y) * pixelWorld;
+			glm::mat4 heldCamera = cameraToWorld;
+			heldCamera[3] = glm::vec4(heldEye, 1.0f);
+			sceneData.viewMatrix     = glm::inverse(heldCamera);
+			sceneData.cameraPosition = heldEye;
+		}
+	}
+
 	sceneData.directionalLights.clear();
 	sceneData.pointLights.clear();
 	sceneData.spotlights.clear();
@@ -705,6 +731,9 @@ void Scene::Render(Renderer& renderer)
 		postProcessSettings.lightHue        = environment->lightHue;
 		postProcessSettings.cleanLines      = environment->cleanLines;
 		postProcessSettings.removeOrphans   = environment->removeOrphans;
+		postProcessSettings.pixelShift      = pixelShift;
+		postProcessSettings.paletteHysteresis = environment->paletteHysteresis;
+		postProcessSettings.viewProjection  = sceneData.projectionMatrix * sceneData.viewMatrix;
 		if (PostProcessing::isClassicPixelLook)
 		{
 			postProcessSettings.pixelSize       = 4;

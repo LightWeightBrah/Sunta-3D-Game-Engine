@@ -1,0 +1,125 @@
+{
+  "font": "@engine/Fonts/Crimson_Text/CrimsonText-Bold.ttf",
+  "title_spacing": 0.14,
+  "health": {
+    "frame": "@game/UI/GraveCrownPixel/health_frame.png",
+    "cap_left": 20,
+    "cap_right": 8,
+    "inner": [
+      20,
+      6,
+      8,
+      5
+    ],
+    "height": 48,
+    "offset": [
+      112,
+      20
+    ]
+  },
+  "stamina": {
+    "frame": "@game/UI/GraveCrownPixel/stamina_frame.png",
+    "cap_left": 14,
+    "cap_right": 6,
+    "inner": [
+      14,
+      5,
+      6,
+      4
+    ],
+    "height": 36,
+    "offset": [
+      118,
+      68
+    ]
+  },
+  "wrath": {
+    "frame": "@game/UI/GraveCrownPixel/wrath_frame.png",
+    "cap_left": 14,
+    "cap_right": 6,
+    "inner": [
+      14,
+      5,
+      6,
+      4
+    ],
+    "height": 36,
+    "offset": [
+      118,
+      98
+    ]
+  },
+  "boss": {
+    "frame": "@game/UI/GraveCrownPixel/boss_frame.png",
+    "cap_left": 20,
+    "cap_right": 8,
+    "inner": [
+      20,
+      6,
+      8,
+      5
+    ],
+    "height": 48,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  "fill": "@game/UI/GraveCrownPixel/bar_fill.png",
+  "health_color": [
+    0.78,
+    0.12,
+    0.14
+  ],
+  "stamina_color": [
+    0.78,
+    0.7,
+    0.46
+  ],
+  "wrath_color": [
+    0.7,
+    0.38,
+    1.0
+  ],
+  "trail_color": [
+    0.85,
+    0.72,
+    0.55
+  ],
+  "channel_color": [
+    0.02,
+    0.015,
+    0.025,
+    0.92
+  ],
+  "emblem": "@game/UI/GraveCrownPixel/emblem.png",
+  "emblem_lit": "@game/UI/GraveCrownPixel/emblem_lit.png",
+  "emblem_size": [
+    96,
+    96
+  ],
+  "emblem_offset": [
+    18,
+    18
+  ],
+  "slot_frame": "@game/UI/GraveCrownPixel/slot_frame.png",
+  "slot_size": [
+    84,
+    84
+  ],
+  "slot_gap": 12,
+  "flask_icon": "@game/UI/GraveCrownPixel/icon_vial.png",
+  "summon_icon": "@game/UI/GraveCrownPixel/icon_court.png",
+  "currency_icon": "@game/UI/GraveCrownPixel/icon_ash.png",
+  "icon_height": 72,
+  "currency_plain": true,
+  "boss_name_centered": true,
+  "posture_mark": true,
+  "boss_width": 0.46,
+  "lock_on_mark": "@game/UI/GraveCrownPixel/lock_on.png",
+  "lock_on_size": 33,
+  "menu_panel": "@game/UI/GraveCrownPixel/menu_panel.png",
+  "menu_panel_border": 8,
+  "pixel_art": true,
+  "pixel_scale": 3
+}

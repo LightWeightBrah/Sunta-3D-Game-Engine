@@ -43,6 +43,12 @@ uniform float     paletteLevels; // lightness steps of a ramp (0: no palette)
 uniform float     hueShift;      // 0..1: how far the darkest and lightest steps turn towards the shadow and light hues
 uniform float     shadowHue;     // degrees (OKLab hue): 290 a violet
 uniform float     lightHue;      // degrees: 80 a warm yellow
+// The palette's memory: the last frame brought down (alpha: its meters), where each pixel was then
+uniform bool      hasHistory;
+uniform sampler2D history;
+uniform float     paletteHysteresis;
+uniform mat4      inverseViewProjection;
+uniform mat4      previousViewProjection;
 
 // pass 1 and 2
 uniform sampler2D pixels;
@@ -51,6 +57,8 @@ uniform vec3      outlineColor;
 uniform float     outlineFog;
 uniform bool      cleanLines;
 uniform bool      removeOrphans;
+// pass 2: how far the picture slides (screen pixels), the rest of the camera's step off the pixel grid
+uniform vec4      pixelShift;
 
 const float Tau = 6.28318530718;
 
@@ -108,6 +116,70 @@ vec3 ToPalette(vec3 color)
 	chroma = floor(chroma / 0.02 + 0.5) * 0.02;
 	hue    = floor(hue / (Tau / 24.0) + 0.5) * (Tau / 24.0);
 	return FromOklab(vec3(L, chroma * cos(hue), chroma * sin(hue)));
+}
+
+// A step of a quantity (in steps) that keeps the step it had last frame while within 'paletteHysteresis' of it
+float KeepStep(float value, float lastStep, bool hasLast)
+{
+	float step = floor(value + 0.5);
+	if (hasLast && abs(value - lastStep) < 0.5 + paletteHysteresis)
+		step = lastStep;
+	return step;
+}
+
+float SignedHueSteps(float from, float to, float sectors)
+{
+	return mod(to - from + sectors * 1.5, sectors) - sectors * 0.5;
+}
+
+// ToPalette with a memory: each of the three choices (the lightness step, the chroma step, the hue sector) stays as it
+// was last frame ('last', a color of the palette) unless the color moved clearly past the border between steps
+vec3 ToPaletteKept(vec3 color, vec3 last, bool hasLast)
+{
+	vec3  lab    = ToOklab(color);
+	vec3  was    = ToOklab(last);
+	float steps  = paletteLevels;
+	float Lstep  = KeepStep(lab.x * steps - 0.5, floor(was.x * steps), hasLast);
+	float L      = clamp((Lstep + 0.5) / steps, 0.0, 1.0);
+	float chroma = length(lab.yz);
+	float hue    = atan(lab.z, lab.y);
+	float place  = L * 2.0 - 1.0;
+	float target = radians(place < 0.0 ? shadowHue : lightHue);
+	hue    = TurnHue(hue, target, hueShift * abs(place) * 1.1);
+	chroma = chroma * mix(0.75, 1.2, 1.0 - abs(place)) + hueShift * 0.035 * abs(place);
+	chroma = KeepStep(chroma / 0.02, floor(length(was.yz) / 0.02 + 0.5), hasLast) * 0.02;
+	float sector  = Tau / 24.0;
+	float hueNow  = hue / sector;
+	float hueWas  = floor(atan(was.z, was.y) / sector + 0.5);
+	float hueStep = floor(hueNow + 0.5);
+	if (hasLast && abs(SignedHueSteps(hueWas, hueNow, 24.0)) < 0.5 + paletteHysteresis)
+		hueStep = hueWas;
+	hue = hueStep * sector;
+	return FromOklab(vec3(L, chroma * cos(hue), chroma * sin(hue)));
+}
+
+// What this block showed last frame, if the same surface was there: its color in 'outColor'
+bool FindLastColor(vec2 middle, float meters, out vec3 outColor)
+{
+	outColor = vec3(0.0);
+	if (!hasHistory)
+		return false;
+	float depth = texture(sceneDepth, middle).r;
+	vec4 world  = inverseViewProjection * vec4(middle * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+	world /= world.w;
+	vec4 before = previousViewProjection * world;
+	if (before.w <= 0.01)
+		return false;
+	vec2 at = before.xy / before.w * 0.5 + 0.5;
+	if (any(lessThan(at, vec2(0.0))) || any(greaterThanEqual(at, vec2(1.0))))
+		return false;
+	ivec2 size = textureSize(history, 0);
+	vec4 last  = texelFetch(history, ivec2(at * vec2(size)), 0);
+	// (another surface there then - something passed in front of it: no memory)
+	if (abs(last.a - before.w) > before.w * 0.06 + 0.15)
+		return false;
+	outColor = last.rgb;
+	return true;
 }
 
 // A darker, colder step of the pixel's own ramp: the color of its outline
@@ -191,7 +263,11 @@ vec4 Down()
 	mapped *= 1.0 - impact * 0.5 * smoothstep(0.15, 0.55, dot(fromCenter, fromCenter) * 2.0);
 
 	if (paletteLevels > 1.0)
-		mapped = ToPalette(mapped);
+	{
+		vec3 last;
+		bool hasLast = paletteHysteresis > 0.0 && FindLastColor(middle, distance / count, last);
+		mapped = hasLast ? ToPaletteKept(mapped, last, true) : ToPalette(mapped);
+	}
 	return vec4(mapped, distance / count);
 }
 
@@ -272,7 +348,7 @@ vec4 Ink()
 vec4 Up()
 {
 	ivec2 size = textureSize(pixels, 0);
-	ivec2 p    = clamp(ivec2(gl_FragCoord.xy / pixelSize), ivec2(0), size - 1);
+	ivec2 p    = clamp(ivec2(floor((gl_FragCoord.xy + pixelShift.xy) / pixelSize)), ivec2(0), size - 1);
 	return vec4(texelFetch(pixels, p, 0).rgb, 1.0);
 }
 
