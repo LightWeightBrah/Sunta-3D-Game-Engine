@@ -123,7 +123,9 @@ MoveState GetMoveState(float speed, const CharacterControllerComponent* controll
 
 	// A beast (turnRadius) takes its gait from its speed: slowed in a turn it walks, not gallops in slow motion (the
 	// horseman's review, round 2: Gallop at 0.25x through the wheel)
-	if (controller->turnRadius > 0.0f && controller->wantsToRun)
+	// (whether it wants to run or not: reined in from a gallop it still carries 9 m/s, and walked with skating hooves -
+	// the review, round 5)
+	if (controller->turnRadius > 0.0f)
 		return speed >= controller->walkSpeed * BeastGallopFrom ? MoveState::Run : MoveState::Walk;
 
 	return controller->wantsToRun ? MoveState::Run : MoveState::Walk;

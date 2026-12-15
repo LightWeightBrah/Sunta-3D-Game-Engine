@@ -82,44 +82,52 @@ constexpr float ChargeHeldUpSeconds  = 0.5f;
 constexpr float WheelProbeLow        = 0.35f; // (a bonfire is 0.7 m high: probed only at the knee, it was missed)
 constexpr float WheelProbeHigh       = 1.2f;
 constexpr float WheelProbeHalfWidth  = 0.75f; // (half a horse and a margin: at 0.5 the bonfire was hit 1 m off the line)
+constexpr float WheelProbeSpacing    = 0.35f;
+constexpr float ProbeOwnRiderMeters  = 1.2f;
+constexpr float BrakeDeceleration2   = 16.0f; // twice the deceleration it can brake with
+constexpr float BrakeMargin          = 2.6f;  // its nose (1.1 m ahead of its middle) and a margin
 // The joust (see ChaseState::UpdateJoust)
 constexpr float JoustOutBend          = 0.6f;  // riding out, its way bends this much away from the player
-constexpr float JoustOutPerRadius     = 1.0f;  // ...out to the charge's start and one turning circle beyond (at two
-                                               // it rode out among the plain's trees and stones, and lost the king)
+constexpr float JoustOutPerRadius     = 0.45f; // ...out to the charge's start and half a turning circle beyond (further,
+                                               // its U-turn's far end, 22-26 m out, was among the plain's camps and stones)
 constexpr float JoustOutMostSeconds   = 5.0f;  // it turns about after this long riding out anyway
 constexpr float JoustLateSeconds      = 12.0f; // this long without a charge, it charges at a rougher aim...
 constexpr float JoustLateAlignDegrees = 45.0f;
 constexpr float JoustCarryMeters      = 5.0f;  // the line of a charge is probed this far past the player
-constexpr float JoustProbeSeconds     = 0.9f;  // the curve ahead probed for this long at its speed
-constexpr float JoustProbeLeast       = 4.0f;
 constexpr float JoustLongestProbe     = 26.0f;
 constexpr float JoustProbeStep        = 1.0f;
-constexpr float JoustFreeWayMeters    = 6.0f;
 constexpr float JoustAvoidHoldSeconds = 0.8f;
-constexpr float JoustBrakeMeters      = 3.0f;
 constexpr float JoustAimMeters        = 10.0f;
 constexpr float JoustMostTurnDegrees  = 70.0f;
-constexpr float JoustFarBeyond        = 4.0f;  // this far beyond its ride out, it turns in at once
+constexpr float JoustFarBeyond        = 2.5f;  // this far beyond its ride out, it turns in at once
+constexpr float JoustKeepClearMeters  = 6.0f;  // not charging, its line keeps this far from the player (no dry passes)
+constexpr float JoustStuckSpeed       = 1.0f;  // this slow for JoustStuckSeconds it backs off towards open ground
+constexpr float JoustStuckSeconds     = 1.5f;
+constexpr float JoustCurvePerSpeed    = 1.2f;  // a free way is probed as the curve it would ride for this long, and more
+constexpr float JoustCurveMore        = 1.1f;
 constexpr float JoustFreeSideDegrees  = 30.0f; // within this of its nose it steers straight for the wanted way
 
-// Something solid (not a trigger, not a character) in the way of a beast going from 'from' along 'direction' for
-// 'distance' meters (as wide as a horse and a margin)
+// Something solid (not a trigger) in the way of a beast going from 'from' along 'direction' for 'distance' meters, as
+// wide as a horse and a margin, rays at most WheelProbeSpacing apart (a lantern passed between rays 0.75 m apart).
+// Other characters count (it galloped into the wolves), but not its target nor its own rider (on its back)
 bool IsSegmentBlocked(EnemyContext& context, const glm::vec3& from, const glm::vec3& direction, float distance)
 {
 	EntityManager& entityManager = context.GetEntityManager();
 	const glm::vec3 forward = glm::normalize(glm::vec3(direction.x, 0.0f, direction.z));
 	const glm::vec3 side = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), forward);
-	for (int probe = 0; probe < 6; ++probe)
+	const int raysAcross = 2 * static_cast<int>(std::ceil(WheelProbeHalfWidth / WheelProbeSpacing)) + 1;
+	for (int probe = 0; probe < 2 * raysAcross; ++probe)
 	{
-		const float offset = (probe % 3 - 1) * WheelProbeHalfWidth;
-		const float height = probe < 3 ? WheelProbeLow : WheelProbeHigh;
-		std::vector<unsigned int> ignored = { context.GetEntityID() };
+		const float offset = glm::mix(-WheelProbeHalfWidth, WheelProbeHalfWidth, static_cast<float>(probe % raysAcross) / (raysAcross - 1));
+		const float height = probe < raysAcross ? WheelProbeLow : WheelProbeHigh;
+		std::vector<unsigned int> ignored = { context.GetEntityID(), context.GetTargetID() };
 		Ray ray{ from + glm::vec3(0.0f, height, 0.0f) + side * offset, forward };
 		RaycastHit hit;
 		while (Physics::Raycast(entityManager, ray, distance, SightBlockingLayers, ignored, hit))
 		{
 			const BoxColliderComponent* box = entityManager.GetComponent<BoxColliderComponent>(hit.entityID);
-			if ((box && box->isTrigger) || entityManager.GetComponent<CharacterControllerComponent>(hit.entityID))
+			const bool isCharacter = entityManager.GetComponent<CharacterControllerComponent>(hit.entityID) != nullptr;
+			if ((box && box->isTrigger) || (isCharacter && hit.distance < ProbeOwnRiderMeters))
 			{
 				ignored.push_back(hit.entityID);
 				continue;
@@ -128,6 +136,12 @@ bool IsSegmentBlocked(EnemyContext& context, const glm::vec3& from, const glm::v
 		}
 	}
 	return false;
+}
+
+// How far ahead of its middle a beast going this fast must see a stone to stop short of it (v^2 / 2a, and its nose)
+float GetBrakeMeters(float speed)
+{
+	return speed * speed / BrakeDeceleration2 + BrakeMargin;
 }
 
 bool IsWayBlocked(EnemyContext& context, const glm::vec3& direction, float distance)
@@ -404,9 +418,9 @@ private:
 		const CharacterControllerComponent& steering)
 	{
 		const float deltaTime = context.GetDeltaTime();
-		phaseSeconds      += deltaTime;
+		phaseSeconds       += deltaTime;
 		sinceChargeSeconds += deltaTime;
-		avoidSecondsLeft   = glm::max(avoidSecondsLeft - deltaTime, 0.0f);
+		avoidSecondsLeft    = glm::max(avoidSecondsLeft - deltaTime, 0.0f);
 
 		const TransformComponent* transform = context.TryGet<TransformComponent>();
 		const PhysicsBodyComponent* body = context.TryGet<PhysicsBodyComponent>();
@@ -418,6 +432,18 @@ private:
 		const glm::vec3 toTargetDirection = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : nose;
 		const float outDistance = settings.chargeFromDistance + JoustOutPerRadius * steering.turnRadius;
 		const float chargeLeast = settings.chargeFromDistance * ChargeAlignedFrom;
+		const float curveMeters = glm::max(speed, steering.walkSpeed) * JoustCurvePerSpeed + JoustCurveMore;
+
+		// Stood still (wedged among stones, a pack in its way): it backs off towards open ground
+		stuckSeconds = speed < JoustStuckSpeed ? stuckSeconds + deltaTime : 0.0f;
+		if (stuckSeconds > JoustStuckSeconds && avoidSecondsLeft <= 0.0f)
+		{
+			const glm::vec3 back = glm::rotate(glm::quat(glm::vec3(0.0f, glm::radians(160.0f), 0.0f)), nose);
+			avoidDirection   = ChooseFreeWay(context, nose, back, curveMeters, steering.turnRadius, false);
+			avoidSecondsLeft = JoustStuckSeconds;
+			stuckSeconds     = 0.0f;
+			StartPhase(false);
+		}
 
 		glm::vec3 wanted = nose;
 		if (isTurningIn)
@@ -425,50 +451,53 @@ private:
 			wanted = toTargetDirection;
 			const float alignLimit = sinceChargeSeconds > JoustLateSeconds ? JoustLateAlignDegrees : ChargeAlignDegrees;
 			const float offNose = std::abs(GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - GameplayMath::GetYawToFace(nose)));
-			if (context.IsAttackReady() && distance >= chargeLeast && offNose <= alignLimit
-			    && !IsWayBlocked(context, toTargetDirection, glm::min(distance + JoustCarryMeters, JoustLongestProbe)))
+			if (context.IsAttackReady() && distance >= chargeLeast && offNose <= alignLimit && avoidSecondsLeft <= 0.0f
+			    && FindFreeChargeSide(context, settings, distance) != 0.0f)
 			{
 				sinceChargeSeconds = 0.0f;
 				return Charge;
 			}
-			// (come too close turning about, or the charge not ready: it rides out again - never sideways round him)
-			if (distance < chargeLeast || (!context.IsAttackReady() && distance < outDistance * 0.75f))
+			// (too close turning about, or the charge not ready: it rides out again - never sideways round him, and
+			// never on through him without a charge)
+			if (distance < chargeLeast || (!context.IsAttackReady() && distance < outDistance))
 				StartPhase(false);
 		}
-		else
+		if (!isTurningIn)
 		{
-			// (out along its nose, bending away from him)
-			glm::vec3 away = -toTargetDirection;
-			wanted = glm::normalize(nose + away * JoustOutBend);
+			// (out along its nose, bending away from him - hard while its line would pass close by him)
+			const glm::vec3 away = -toTargetDirection;
+			const float ahead = glm::dot(toTarget, nose);
+			const float across = glm::length(toTarget - nose * ahead);
+			const float bend = ahead > 0.0f && across < JoustKeepClearMeters ? 3.0f : JoustOutBend;
+			wanted = glm::normalize(nose + away * bend);
 			if ((distance >= outDistance || phaseSeconds >= JoustOutMostSeconds) && context.IsAttackReady())
 				StartPhase(true);
+			else if (distance >= outDistance + JoustFarBeyond)
+				StartPhase(true); // (ridden too far out, it turns in to him whatever its charge's readiness)
 			else if (distance >= outDistance)
 			{
 				// (out far enough but the charge not ready: it rides round him at that distance)
-				const glm::vec3 around = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), away) * (glm::dot(nose, glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), away)) >= 0.0f ? 1.0f : -1.0f);
-				wanted = around;
+				const glm::vec3 around = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), away);
+				wanted = around * (glm::dot(nose, around) >= 0.0f ? 1.0f : -1.0f);
 			}
 		}
 
-		// The way it will ride: blocked, it takes the freest way round, held a moment (no left-right dither) unless that
-		// way is found blocked too (held blind for 1.5 s at a gallop, it ran 14 m past the 7 m it had looked at)
-		const float freeWayMeters = glm::max(JoustFreeWayMeters, speed * JoustAvoidHoldSeconds);
-		// (ridden too far out, it turns in to him whatever its charge's readiness: it rode out of the fight and gave up)
-		if (!isTurningIn && distance > outDistance + JoustFarBeyond)
-			StartPhase(true);
-		if (avoidSecondsLeft > 0.0f && IsWayBlocked(context, avoidDirection, freeWayMeters * 0.5f))
+		// The way it will ride, probed along its curve: blocked, it takes the nearest free way, held a moment (no
+		// left-right dither) unless that way is found blocked too
+		if (avoidSecondsLeft > 0.0f && IsCurveBlocked(context, nose, avoidDirection, curveMeters, steering.turnRadius))
 			avoidSecondsLeft = 0.0f;
 		if (avoidSecondsLeft > 0.0f)
 			wanted = avoidDirection;
-		else if (IsCurveBlocked(context, nose, wanted, glm::max(speed, steering.walkSpeed), steering.turnRadius))
+		else if (IsCurveBlocked(context, nose, wanted, curveMeters, steering.turnRadius))
 		{
-			avoidDirection   = ChooseFreeWay(context, nose, wanted, freeWayMeters);
+			avoidDirection   = ChooseFreeWay(context, nose, wanted, curveMeters, steering.turnRadius, true);
 			avoidSecondsLeft = JoustAvoidHoldSeconds;
 			wanted = avoidDirection;
 		}
 
-		// (a stone close ahead: it reins in and turns away on the spot - galloping round its circle it would ride on in)
-		const bool isClose = IsWayBlocked(context, nose, JoustBrakeMeters);
+		// (a stone within its braking distance ahead: it reins in and turns away on the spot - galloping round its
+		// circle it would ride on in)
+		const bool isClose = IsWayBlocked(context, nose, GetBrakeMeters(speed));
 		// Never asked to turn more than JoustMostTurnDegrees off its nose at once: it gallops round its circle (asked
 		// to turn about, a beast all but stops - a U-turn at the far end stood it still and pivoting for 4 s)
 		if (!isClose)
@@ -503,17 +532,16 @@ private:
 		return glm::normalize(glm::rotate(glm::quat(glm::vec3(0.0f, turn, 0.0f)), nose));
 	}
 
-	// The curve it will ride for a second or so, turning from its nose towards 'wanted' no tighter than its circle,
+	// The curve it will ride for 'length' meters, turning from its nose towards 'wanted' no tighter than its circle,
 	// probed a meter at a time
-	static bool IsCurveBlocked(EnemyContext& context, const glm::vec3& nose, const glm::vec3& wanted, float speed, float turnRadius)
+	static bool IsCurveBlocked(EnemyContext& context, const glm::vec3& nose, const glm::vec3& wanted, float length, float turnRadius)
 	{
-		const float length = glm::clamp(speed * JoustProbeSeconds, JoustProbeLeast, JoustLongestProbe);
 		const float side   = glm::cross(nose, wanted).y >= 0.0f ? 1.0f : -1.0f;
 		const float wantedTurn = std::acos(glm::clamp(glm::dot(nose, wanted), -1.0f, 1.0f));
 		glm::vec3 position = context.GetPosition();
 		glm::vec3 heading  = nose;
 		float turned = 0.0f;
-		for (float travelled = 0.0f; travelled < length; travelled += JoustProbeStep)
+		for (float travelled = 0.0f; travelled < glm::min(length, JoustLongestProbe); travelled += JoustProbeStep)
 		{
 			const float step = glm::min(JoustProbeStep / turnRadius, wantedTurn - turned);
 			if (step > 0.0f)
@@ -528,24 +556,57 @@ private:
 		return false;
 	}
 
-	// The way nearest to 'wanted' (of a few turned from it) that is free for a while
-	static glm::vec3 ChooseFreeWay(EnemyContext& context, const glm::vec3& nose, const glm::vec3& wanted, float freeMeters)
+	// The way nearest to 'wanted' (of a few turned from it) whose curve is free; 'wanted' itself is skipped when it was
+	// just found blocked (tested by a shorter straight ray, a stone the curve saw came back "free" - round 5)
+	static glm::vec3 ChooseFreeWay(EnemyContext& context, const glm::vec3& nose, const glm::vec3& wanted, float length,
+		float turnRadius, bool isWantedBlocked)
 	{
 		const float preferred = glm::cross(nose, wanted).y >= 0.0f ? 1.0f : -1.0f;
-		for (float degrees : { 0.0f, 30.0f, 60.0f, 90.0f, 120.0f, 150.0f })
+		// (never exactly behind: a turn to a point straight behind it has no side, and it stood wedged for good)
+		for (float degrees : { 0.0f, 25.0f, 50.0f, 75.0f, 100.0f, 125.0f, 150.0f, 170.0f })
 		{
+			if (degrees == 0.0f && isWantedBlocked)
+				continue;
 			for (float sign : { preferred, -preferred })
 			{
 				const glm::vec3 way = glm::rotate(glm::quat(glm::vec3(0.0f, glm::radians(degrees) * sign, 0.0f)), wanted);
-				if (!IsWayBlocked(context, way, freeMeters))
+				if (!IsCurveBlocked(context, nose, way, length, turnRadius))
 					return way;
 				if (degrees == 0.0f)
 					break;
 			}
 		}
-		return -nose;
+		return glm::rotate(glm::quat(glm::vec3(0.0f, glm::radians(170.0f) * preferred, 0.0f)), nose);
 	}
 
+	// The side of the player whose charge line (the real one, beside him, and its carry past him) is free: +1, -1, or 0
+	static float FindFreeChargeSide(EnemyContext& context, const MeleeEnemyComponent& settings, float distance)
+	{
+		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
+		toTarget.y = 0.0f;
+		if (glm::length(toTarget) < 1e-3f)
+			return 0.0f;
+		const glm::vec3 heading = glm::normalize(toTarget);
+		const glm::vec3 right = glm::cross(heading, glm::vec3(0.0f, 1.0f, 0.0f));
+		const float first = RandomSide();
+		for (float side : { first, -first })
+		{
+			glm::vec3 line = context.GetTargetPosition() + right * side * settings.chargePassSide - context.GetPosition();
+			line.y = 0.0f;
+			if (!IsWayBlocked(context, line, glm::min(glm::length(line) + JoustCarryMeters, JoustLongestProbe)))
+			{
+				chosenChargeSide = side;
+				return side;
+			}
+		}
+		return 0.0f;
+	}
+
+public:
+	// The side the last charge was found free on (ChargeState takes it)
+	static inline float chosenChargeSide = 0.0f;
+
+private:
 	float     stoodSeconds       = 0.0f;
 	float     wheelSide          = 1.0f;
 	bool      isTurningIn        = false;
@@ -553,6 +614,7 @@ private:
 	float     sinceChargeSeconds = 0.0f;
 	float     avoidSecondsLeft   = 0.0f;
 	glm::vec3 avoidDirection     = glm::vec3(0.0f);
+	float     stuckSeconds       = 0.0f;
 	bool      hasTurnSide        = false;
 	float     turnSide           = 1.0f;
 };
@@ -697,8 +759,10 @@ public:
 		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
 		toTarget.y = 0.0f;
 		heading = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : glm::vec3(0.0f, 0.0f, 1.0f);
-		// (either side, drawn each time: past the side it came from it always cut from the same flank)
-		side = RandomSide();
+		// (either side, drawn each time: past the side it came from it always cut from the same flank; a jousting beast
+		// takes the side its Chase found free)
+		side = ChaseState::chosenChargeSide != 0.0f ? ChaseState::chosenChargeSide : RandomSide();
+		ChaseState::chosenChargeSide = 0.0f;
 		AimHeadingAtPassingPoint(context);
 		AimPast(context);
 	}
@@ -724,7 +788,16 @@ public:
 
 		// (held up - a stone, a fire in its way - it gives the charge up: it pushed into the plains bonfire for 7 s)
 		const PhysicsBodyComponent* body = context.TryGet<PhysicsBodyComponent>();
-		const bool isHeldUp = body && glm::length(glm::vec2(body->velocity.x, body->velocity.z)) < ChargeHeldUpSpeed;
+		const float speed = body ? glm::length(glm::vec2(body->velocity.x, body->velocity.z)) : 0.0f;
+		const bool isHeldUp = body && speed < ChargeHeldUpSpeed;
+		// (a stone within its braking distance on its line: it gives the charge up before it hits it - it charged into
+		// the rune stone beside the king, 9.6 m/s to nothing)
+		if (const CharacterControllerComponent* steering = context.TryGet<CharacterControllerComponent>();
+		    steering && steering->turnRadius > 0.0f && speed > ChargeHeldUpSpeed && IsWayBlocked(context, heading, GetBrakeMeters(speed)))
+		{
+			context.StartAttackCooldown(ChooseAttackCooldown(settings));
+			return Chase;
+		}
 		heldUpSeconds = isHeldUp && context.GetSecondsInState() > ChargeHeldUpGrace ? heldUpSeconds + context.GetDeltaTime() : 0.0f;
 		if (AlongLine(context) < settings.chargeOverrun - ChargeArrivedDistance && context.GetSecondsInState() < ChargeMostSeconds
 		    && heldUpSeconds < ChargeHeldUpSeconds)
