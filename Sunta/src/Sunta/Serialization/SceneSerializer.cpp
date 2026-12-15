@@ -49,6 +49,7 @@ namespace SceneKeys
 	constexpr const char* PhysicsBodyComponent      = "physics_body";
 	constexpr const char* DirectionalLightComponent = "directional_light";
 	constexpr const char* PointLightComponent	    = "point_light";
+	constexpr const char* LightFlicker              = "flicker";
 	constexpr const char* SpotLightComponent        = "spot_light";
 	constexpr const char* CameraComponent           = "camera";
 	constexpr const char* CharacterControllerComponent = "character_controller";
@@ -1047,7 +1048,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		entityJson[SceneKeys::PointLightComponent] =
 		{
 			{ SceneKeys::Color,       SerializeLightColor(pointLight->color)        },
-			{ SceneKeys::Attenuation, SerializeAttenuation(pointLight->attenuation) }
+			{ SceneKeys::Attenuation, SerializeAttenuation(pointLight->attenuation) },
+			{ SceneKeys::LightFlicker, pointLight->flicker                          }
 		};
 	}
 
@@ -2245,6 +2247,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 
 		if (lightData.contains(SceneKeys::Attenuation))
 			DeserializeAttenuation(lightData[SceneKeys::Attenuation], pointLight.attenuation);
+		pointLight.flicker = lightData.value(SceneKeys::LightFlicker, pointLight.flicker);
 	}
 
 	if (entityJson.contains(SceneKeys::SpotLightComponent))

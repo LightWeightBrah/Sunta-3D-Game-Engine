@@ -12,6 +12,8 @@ MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)
 VIOLET, RED, GOLD = (250.0, 310.0), (340.0, 360.0), (15.0, 55.0)
 GLOWS = {
     "Characters/GraveKing/grave_king": [VIOLET],
+    # the cut faces of the chain blade's shards (chain_blade_texture.py paints them violet)
+    "Characters/GraveKing/grave_chain_blade": [VIOLET],
     # the Chain Warden's armor is veined with the gods' gold
     "Characters/ChainWarden/chain_warden": [GOLD],
     # the golem's lava

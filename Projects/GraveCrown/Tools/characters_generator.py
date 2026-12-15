@@ -541,6 +541,16 @@ KING = {
     # crouched guard (the engine carries him: no root travel)
     "Tether_Throw":   king("GS_Idle", 0, 20),
     "Tether_Zip":     king("GS_Idle", 0, 33),
+    # The greatsword's first sword skill, Sovereign's Arc (plan item 25: one press, three heavy cuts in a flowing chain,
+    # each from guard back to guard, the next begun at the last one's cancel point), and the weapon's change of form
+    # (itself a blow): keyed by hand over his guard and passing through their keys at speed (keyed_moves.arc_rising,
+    # arc_cleave, arc_finisher, weapon_whirl) - a rising diagonal cut out of the tail guard, a level cleave out of a
+    # cocked guard over the right shoulder with the hips unwinding round, an overhead chop that ends planted, and the
+    # blade snapped out to the side, whipped round through the front and over the head into guard
+    "Skill_Arc_1":    king("GS_Idle", 0, 30),
+    "Skill_Arc_2":    king("GS_Idle", 0, 33),
+    "Skill_Arc_3":    king("GS_Idle", 0, 45),
+    "Weapon_Transform": king("GS_Idle", 0, 36),
     # In the saddle (Mesh2Motion's riding clips, CC0; baked by bake_mount_clips.py): the sword in the right fist, the
     # left hand on the reins
     "Ride_Idle":      MotionClip("Mesh2Motion/human/Mount_Idle.glb", rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
@@ -1246,7 +1256,9 @@ KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhe
               "Backstep": ("grounded", {}), "Knockback": ("thrown_back", {"travel": 0.65}),
               "Ride_Attack_L": ("saddle_cut", {"side": "left", "carry": RIDE_CARRY}),
               "Ride_Attack_R": ("saddle_cut", {"side": "right", "carry": RIDE_CARRY}),
-              "Tether_Throw": ("tether_cast", {"part": "throw"}), "Tether_Zip": ("tether_cast", {"part": "zip"})}
+              "Tether_Throw": ("tether_cast", {"part": "throw"}), "Tether_Zip": ("tether_cast", {"part": "zip"}),
+              "Skill_Arc_1": ("arc_rising", {}), "Skill_Arc_2": ("arc_cleave", {}), "Skill_Arc_3": ("arc_finisher", {}),
+              "Weapon_Transform": ("weapon_whirl", {})}
 # (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
 # the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
 # every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)

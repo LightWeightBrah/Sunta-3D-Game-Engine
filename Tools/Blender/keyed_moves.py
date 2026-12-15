@@ -11,13 +11,20 @@ A blow is a list of keys over the clip's progress (0..1), eased from one to the 
     tilt   - degrees the swing's axis is tipped from level about the forward axis: 0 a straight vertical chop, + a
              diagonal cut from the right shoulder down to the left
     lean   - degrees the trunk bends forward (Spine_Low, Spine and Chest share it); - leans back
-    twist  - degrees the trunk turns about the up axis (+ turns the right shoulder forward)
+    twist  - degrees the trunk turns about the up axis (+ turns it to the right: the right shoulder back, the left one
+             forward - measured, 2026-12-15: +40 takes the right shoulder 0.23 m back)
     drop   - meters the hips sink (the knees bend: the feet stay where the Idle plants them)
     ahead  - meters the hips shift forward (the weight onto the front foot)
     travel - meters the blow has carried the character so far (keyed as its root curve: the engine moves the capsule)
     front, back - meters the front (left) and the back (right) foot have stepped along the ground so far; a foot that
              steps less than the travel is left behind (a lunge), and catches up later
     lift_front, lift_back - meters a foot is off the ground while it steps
+    turn   - degrees the hips turn about the up axis (as twist: + to the right, the right hip back; the feet stay
+             planted, the legs turning under them), the trunk turning with them
+    held   - (a key's flag, flowing blows only) the motion stops at this key
+A flowing blow (FLOWING) passes through its keys at speed: the arms, the blade and the trunk (grip, pitch, tilt, twist,
+turn, lean) on a smooth curve through them (spline), stopping only at held keys and the ends - a cut keyed out of its
+wind-up, through the foe and into its follow-through never slows at the foe; the hips and the feet as for every blow
 The weapon hand is pinned to the grip (hand_pinning: the arm solved to reach it), the left fist is put on the haft
 later by clip_finish.hold_left_on_haft, as for every clip.
 
@@ -35,7 +42,10 @@ import hand_pinning
 WEAPON_BONE = "Weapon_R"
 TRUNK = ("Spine_Low", "Spine", "Chest")
 LEGS = (("Shin_L", "Foot_L"), ("Shin_R", "Foot_R"))
-CHANNELS = ("grip", "pitch", "tilt", "lean", "twist", "drop", "ahead", "travel", "front", "back", "lift_front", "lift_back")
+CHANNELS = ("grip", "pitch", "tilt", "lean", "twist", "drop", "ahead", "travel", "front", "back", "lift_front", "lift_back",
+            "turn")
+# the channels a flowing blow passes through on a spline
+SPLINED = ("grip", "pitch", "tilt", "lean", "twist", "turn")
 
 
 def smooth(t):
@@ -71,7 +81,7 @@ def key_pose_bones(armature, matrices, frame):
         bone.keyframe_insert("location", frame=frame)
 
 
-def keyed_blow(armature, action, keys):
+def keyed_blow(armature, action, keys, flowing=False):
     scene = bpy.context.scene
     armature.animation_data.action = action
     first, last = (int(f) for f in action.frame_range)
@@ -94,16 +104,31 @@ def keyed_blow(armature, action, keys):
     curves = {name: channel(keys, name, Vector(grip0) if name == "grip" else 0.0) for name in CHANNELS}
     for name in ("grip",):
         curves[name] = [(p, Vector(v)) for p, v in curves[name]]
+    if flowing:
+        held = {progress for progress, values in keys if values.get("held")}
+        splined = {name: [(p, v, p in held) for p, v in curves[name]] for name in SPLINED}
+
+        def sample_channel(name, progress):
+            if name in splined:
+                return spline(splined[name], progress)
+            return sample(curves[name], progress)
+    else:
+        def sample_channel(name, progress):
+            return sample(curves[name], progress)
 
     # 1. the trunk and the hips, over the Idle
     for frame in range(first, last + 1):
         progress = (frame - first) / span
         scene.frame_set(frame)
-        lean = math.radians(sample(curves["lean"], progress))
-        twist = math.radians(sample(curves["twist"], progress))
+        lean = math.radians(sample_channel("lean", progress))
+        twist = math.radians(sample_channel("twist", progress))
+        turned = math.radians(sample_channel("turn", progress))
         drop, ahead = sample(curves["drop"], progress), sample(curves["ahead"], progress)
         matrices = {}
         hips = bones["Hips"].matrix.copy()
+        if abs(turned) > 1e-6:
+            head = hips.translation.copy()
+            hips = Matrix.Translation(head) @ Quaternion(up, -turned).to_matrix().to_4x4() @ Matrix.Translation(-head) @ hips
         hips.translation += Vector((0.0, ahead, -drop))
         matrices["Hips"] = hips
         key_pose_bones(armature, matrices, frame)
@@ -131,9 +156,9 @@ def keyed_blow(armature, action, keys):
 
     # 3. the weapon hand on its path
     def target(armature, progress):
-        grip = sample(curves["grip"], progress)
-        tilt = math.radians(sample(curves["tilt"], progress))
-        pitch = math.radians(sample(curves["pitch"], progress))
+        grip = sample_channel("grip", progress)
+        tilt = math.radians(sample_channel("tilt", progress))
+        pitch = math.radians(sample_channel("pitch", progress))
         # (the vertical swing turned about the forward axis: + tips the raised blade over the right shoulder)
         turn = Quaternion(forward, tilt) @ Quaternion(right, pitch) @ upright
         weapon = Matrix.Translation(grip) @ turn.to_matrix().to_4x4()
@@ -300,8 +325,125 @@ def thrown_back(travel=0.65, frames=36, carried_by=0.5):
     return sorted(keys, key=lambda key: key[0])
 
 
+# ---------- A sword skill: three heavy cuts in one flowing chain, and the weapon's change of form ----------
+# (flowing blows: each starts and ends in his guard, the next begun by the game at the last one's cancel point. The
+# blade's direction in the swing's plane: tilt tips the plane, pitch turns the blade in it - with the Idle's blade 62
+# degrees above level ahead, a pitch of -62 points it straight ahead, and a tilt of -90 lays the plane level)
+
+def arc_rising(step=0.3):
+    """The first cut: the point dropped past the right knee and drawn out low to the right side (the tip off the
+    ground, the body wound round to the right), a short charge, then a rising diagonal cut up across the foe's middle to high over the left
+    shoulder, the front foot stepping in and the hips turning into it; the back foot catches up as he comes back to
+    guard"""
+    loaded = dict(grip=(0.20, 0.32, 1.06), pitch=-170.0, tilt=-60.0, twist=50.0, turn=14.0, lean=5.0, drop=0.10,
+                  ahead=-0.03, held=True)
+    return [
+        (0.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0, travel=0.0,
+                   front=0.0, back=0.0, lift_front=0.0, lift_back=0.0)),
+        # the point swung down past the right knee, out to the side
+        (0.13, dict(grip=(0.28, 0.40, 1.08), pitch=-120.0, tilt=-45.0, twist=20.0, turn=8.0, lean=3.0)),
+        (0.23, dict(loaded, lift_front=0.0, front=0.0)),
+        (0.28, dict(loaded, pitch=-172.0, lift_front=0.05, front=step * 0.3)),
+        # the blade low past the right knee, the hands already coming forward and up
+        (0.33, dict(grip=(0.14, 0.48, 1.12), pitch=-130.0, tilt=-52.0, twist=14.0, turn=5.0, lean=8.0)),
+        (0.40, dict(grip=(0.10, 0.60, 1.22), pitch=-62.0, tilt=-48.0, twist=-4.0, turn=-4.0, lean=11.0, drop=0.12,
+                    ahead=0.07, travel=step * 0.8, front=step, lift_front=0.0)),
+        (0.48, dict(grip=(-0.14, 0.56, 1.46), pitch=36.0, tilt=-50.0, twist=-28.0, turn=-10.0, lean=3.0, drop=0.09,
+                    ahead=0.05, travel=step, held=True)),
+        (0.57, dict(grip=(-0.15, 0.55, 1.48), pitch=42.0, tilt=-50.0, twist=-30.0, turn=-10.0, lean=2.0, held=True,
+                    back=0.0, lift_back=0.0)),
+        (0.72, dict(lift_back=0.05)),
+        (0.86, dict(back=step, lift_back=0.0)),
+        (1.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0,
+                   travel=step, front=step, back=step)),
+    ]
+
+
+def arc_cleave(step=0.2):
+    """The second cut: the blade tipped back onto the right shoulder and swung out behind it, cocked high (the body
+    wound round to the right), then one level cleave right to left at the waist through everything in front of him,
+    the hips and the shoulders unwinding ~100 degrees round, the front foot stepping across, the blade carried on
+    round past the left hip; up beside the left shoulder and back to guard as the back foot catches up. (The pitch
+    keeps turning the same way all through - 360 is the guard again - so the blade never swings back through the
+    front)"""
+    loaded = dict(grip=(0.22, 0.20, 1.34), pitch=168.0, tilt=-150.0, twist=56.0, turn=24.0, lean=2.0, drop=0.10,
+                  ahead=-0.04, held=True)
+    return [
+        (0.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0, travel=0.0,
+                   front=0.0, back=0.0, lift_front=0.0, lift_back=0.0)),
+        # shouldered: the blade back over the right shoulder
+        (0.12, dict(grip=(0.24, 0.24, 1.40), pitch=113.0, tilt=0.0, twist=34.0, turn=12.0, lean=0.0, drop=0.05)),
+        (0.24, dict(loaded, lift_front=0.0, front=0.0)),
+        (0.30, dict(loaded, pitch=171.0, lift_front=0.05, front=step * 0.4)),
+        # down and round to level beside him, then straight through the front
+        (0.35, dict(grip=(0.30, 0.42, 1.20), pitch=218.0, tilt=-95.0, twist=22.0, turn=12.0, lean=6.0, drop=0.13)),
+        (0.40, dict(grip=(0.04, 0.64, 1.16), pitch=298.0, tilt=-90.0, twist=-8.0, turn=-5.0, lean=8.0, drop=0.14,
+                    ahead=0.06, travel=step * 0.8, front=step, lift_front=0.0)),
+        (0.50, dict(grip=(-0.28, 0.36, 1.18), pitch=416.0, tilt=-75.0, twist=-50.0, turn=-24.0, lean=6.0, drop=0.13,
+                    ahead=0.04, travel=step, held=True)),
+        (0.58, dict(grip=(-0.29, 0.35, 1.19), pitch=420.0, tilt=-75.0, twist=-53.0, turn=-25.0, lean=5.0, held=True,
+                    back=0.0, lift_back=0.0)),
+        (0.72, dict(lift_back=0.05)),
+        (0.86, dict(back=step, lift_back=0.0)),
+        (1.0, dict(grip=IDLE_GRIP, pitch=360.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0,
+                   travel=step, front=step, back=step)),
+    ]
+
+
+def arc_finisher(step=0.45):
+    """The third cut, the finisher: the blade swept up high over the head in both fists (a held apex), a long step in
+    and one overhead chop down through the foe to just above the ground, the knees deep and the trunk bent over it,
+    planted there a long beat; then up and back to guard, the back foot catching up"""
+    apex = dict(grip=(0.06, 0.24, 1.88), pitch=118.0, tilt=0.0, twist=8.0, turn=4.0, lean=-10.0, drop=0.04,
+                ahead=-0.04, held=True)
+    planted = dict(grip=(0.03, 0.92, 0.86), pitch=-92.0, tilt=0.0, twist=-2.0, turn=-2.0, lean=30.0, drop=0.24,
+                   ahead=0.13, held=True)
+    return [
+        (0.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0, travel=0.0,
+                   front=0.0, back=0.0, lift_front=0.0, lift_back=0.0)),
+        (0.13, dict(grip=(0.09, 0.42, 1.72), pitch=40.0, lean=-4.0, drop=0.02, twist=6.0, turn=2.0)),
+        (0.24, dict(apex, lift_front=0.0, front=0.0)),
+        (0.29, dict(apex, grip=(0.06, 0.22, 1.90), pitch=121.0, lift_front=0.08, front=step * 0.3)),
+        (0.36, dict(grip=(0.04, 0.70, 1.46), pitch=12.0, lean=14.0, drop=0.14, ahead=0.08, travel=step * 0.7,
+                    front=step * 0.85, lift_front=0.03)),
+        (0.42, dict(planted, travel=step, front=step, lift_front=0.0)),
+        (0.66, dict(planted, lean=31.0, drop=0.25, back=0.0, lift_back=0.0)),
+        (0.78, dict(lift_back=0.05)),
+        (0.90, dict(back=step, lift_back=0.0)),
+        (1.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0,
+                   travel=step, front=step, back=step)),
+    ]
+
+
+def weapon_whirl(step=0.12):
+    """The weapon's change of form, itself a blow: the blade snapped out and down to the right side, the hands
+    forward (as blood is shaken off a blade), whipped round level through the front (the form changes ~0.45 in, as it
+    passes to the left), on up beside the left shoulder and over the head in one wheel, and down into guard"""
+    out = dict(grip=(0.36, 0.48, 1.18), pitch=-132.0, tilt=-59.0, twist=30.0, turn=12.0, lean=2.0, drop=0.06,
+               held=True)
+    return [
+        (0.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0, travel=0.0,
+                   front=0.0, back=0.0, lift_front=0.0, lift_back=0.0)),
+        (0.15, dict(out)),
+        (0.23, dict(out, pitch=-135.0, lift_front=0.0, front=0.0)),
+        (0.37, dict(grip=(0.06, 0.66, 1.22), pitch=-62.0, tilt=-90.0, twist=-6.0, turn=-4.0, lean=6.0, drop=0.08,
+                    ahead=0.05, travel=step, front=step)),
+        (0.48, dict(grip=(-0.30, 0.52, 1.36), pitch=33.0, tilt=-50.0, twist=-24.0, turn=-10.0, lean=3.0, drop=0.07)),
+        (0.62, dict(grip=(0.04, 0.44, 1.80), pitch=40.0, tilt=0.0, twist=-6.0, turn=-2.0, lean=-6.0, drop=0.04,
+                    back=0.0, lift_back=0.0)),
+        (0.72, dict(lift_back=0.04)),
+        (0.80, dict(grip=(0.16, 0.40, 1.25), pitch=6.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.02,
+                    back=step, lift_back=0.0)),
+        (1.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0,
+                   travel=step, front=step, back=step)),
+    ]
+
+
 BLOWS = {"overhead_chop": overhead_chop, "diagonal_cut": diagonal_cut, "thrust": thrust,
-         "running_thrust": running_thrust, "thrown_back": thrown_back}
+         "running_thrust": running_thrust, "thrown_back": thrown_back, "arc_rising": arc_rising,
+         "arc_cleave": arc_cleave, "arc_finisher": arc_finisher, "weapon_whirl": weapon_whirl}
+# blows keyed through at speed (keyed_blow's 'flowing')
+FLOWING = ("arc_rising", "arc_cleave", "arc_finisher", "weapon_whirl")
 
 
 # ========== Passes over a clip made otherwise ==========
@@ -2014,4 +2156,4 @@ PASSES = {"grounded": grounded, "keyed_roll": keyed_roll, "stand_upright": stand
 def apply(armature, action, blow, **settings):
     if blow in PASSES:
         return PASSES[blow](armature, action, **settings)
-    return keyed_blow(armature, action, BLOWS[blow](**settings))
+    return keyed_blow(armature, action, BLOWS[blow](**settings), flowing=blow in FLOWING)

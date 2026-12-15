@@ -99,6 +99,12 @@ KING_MOVES = [
     # 1-2 m beside the horse from ~0.34 (out of the wind-up) until it passes ahead of the knee (~0.55)
     {"animation": "Ride_Attack_R", "hit_from": 0.34, "hit_to": 0.54, "damage_multiplier": 1.0},
     {"animation": "Ride_Attack_L", "hit_from": 0.34, "hit_to": 0.56, "damage_multiplier": 1.0},
+    # The sword skill Sovereign's Arc (Z, a chain of three) and the change of form (T), keyed by hand (keyed_moves:
+    # arc_rising, arc_cleave, arc_finisher, weapon_whirl; windows from the blade's fastest stretch, 2026-12-15)
+    {"animation": "Skill_Arc_1", "hit_from": 0.31, "hit_to": 0.47, "damage_multiplier": 1.3, "cancel_from": 0.60, "strike_height": 1.3},
+    {"animation": "Skill_Arc_2", "hit_from": 0.33, "hit_to": 0.48, "damage_multiplier": 1.4, "cancel_from": 0.62, "strike_height": 1.2},
+    {"animation": "Skill_Arc_3", "hit_from": 0.33, "hit_to": 0.46, "damage_multiplier": 2.0, "cancel_from": 0.80, "strike_height": 1.1},
+    {"animation": "Weapon_Transform", "hit_from": 0.30, "hit_to": 0.47, "damage_multiplier": 1.0, "cancel_from": 0.75, "strike_height": 1.3},
 ]
 # (from the fist to the tip, WEAPON_HITBOX lines of characters_generator: the fists hold the grip's middle now)
 KING_SWORD_HITBOX = {"local_offset": [0.0, 0.72, 0.0], "half_extents": [0.17, 0.72, 0.07]}
@@ -411,6 +417,44 @@ def add_player(builder):
     builder.add(named("Blade Guard", shield={"damage_through": 0.15, "guard_angle_degrees": 120.0, "stamina_per_damage": 1.2,
                                              "block_effect": "Hit Sparks"}), parent=player, bone="Hand_L")
     return player
+
+
+def add_weapon_forms(builder):
+    """Plan item 25 (AIContext/autonomy/DESIGN_WEAPON_FORMS.md): the king's great sword changes into the Chain Blade
+    (T, unlocked by the Rider's Bone Shard the Skeleton Steed drops) and swings its skill Sovereign's Arc (Z, wrath)"""
+    player = next(i for i, e in enumerate(builder.entities) if e["tag"]["name"] == "Player")
+    # The Chain Blade: the great sword's hilt, its blade broken into seven shards on a chain (gc-3d-artist,
+    # grave_chain_blade.gltf); whip bones swing on springs, hidden until it is the form
+    chain = named("Grave Chain Blade", model={"is_visible": False, "model_name": "grave_chain_blade",
+                                              "emissive_strength": 1.4})
+    chain["animator"] = {"current_animation_name": "Chain_Rest", "spring_bones": "Whip_", "spring_stiffness": 0.12,
+                         "spring_stiffness_falloff": 0.9, "spring_damping": 0.08, "spring_gravity": 9.0,
+                         "spring_most_turn": 60.0, "spring_swing": 35.0, "spring_swing_step": 10.0,
+                         "spring_max_speed": 30.0}
+    chain["hitbox"] = {"local_offset": [0.0, 1.9, 0.0], "half_extents": [0.2, 1.85, 0.2], "damage": 26.0,
+                       "poise_damage": 20.0, "layer": PLAYER_HITBOX_LAYER, "show_gizmos": False, "is_enabled": False,
+                       "hit_stop_seconds": 0.07, "camera_shake": 0.2}
+    chain["weapon_trail"] = {"base_offset": [0.0, 2.8, 0.0], "tip_offset": [0.0, 3.7, 0.0], "color": [0.55, 0.25, 0.95],
+                             "intensity": 0.9, "lifetime_seconds": 0.14, "only_while_striking": True}
+    builder.add(chain, parent=player, bone="Weapon_R")
+    builder.get(player)["weapon_forms"] = {
+        "forms": [
+            {"display_name": "Grave Greatsword", "weapon_entity": "Grave Greatsword"},
+            {"display_name": "Chain Blade", "weapon_entity": "Grave Chain Blade", "unlock_item": "rider_bone_shard"}],
+        "skills": [
+            {"display_name": "Sovereign's Arc", "form": 0, "animations": ["Skill_Arc_1", "Skill_Arc_2", "Skill_Arc_3"],
+             "wrath_cost": 30.0, "stamina_cost": 0.0, "trail_color": [1.0, 0.8, 0.45], "trail_intensity": 1.0,
+             # (a thin gold edge: at 2.2 / 0.25 s it left an opaque sheet over half the screen)
+             "trail_lifetime": 0.12}],
+        "transform_animation": "Weapon_Transform", "transform_switch_at": 0.45,
+        "not_enough_text": "Not enough wrath", "unlocked_form_text": "New weapon form [T]",
+        "unlocked_skill_text": "New sword skill [Z]", "transform_effect": "Wrath Burst"}
+    # The shard the rider's steed leaves when it falls (a template far below the world, copied where it falls)
+    builder.add(named("Loot Rider's Bone Shard", (0.0, -100.0, 0.0), particle_emitter=wisp((0.0, -100.0, 0.0)), pickup={
+        "item_id": "rider_bone_shard", "display_name": "Rider's Bone Shard", "prompt": "Pick up   [E]",
+        "interact_distance": 1.8, "read_text": "", "voice_sound": "", "read_seconds": 0.0, "pickup_sound": ""}))
+    steed = next(e for e in builder.entities if e["tag"]["name"] == "Skeleton Steed" and "health" in e)
+    steed["loot_drop"] = {"pickup_template": "Loot Rider's Bone Shard", "chance": 1.0, "only_once": True}
 
 
 # ========== Enemies ==========
@@ -2312,6 +2356,7 @@ def main():
     undead_horseman(builder, (-6.0, 0.0, -52.0), 160.0)
     add_court_npcs(builder)
     add_books(builder)
+    add_weapon_forms(builder)
     stand_on_terrain(builder)
     TARGET_SCENE.parent.mkdir(parents=True, exist_ok=True)
     # Every fighter eases into a move over 0.13 s (the engine's 0.08 s cut into a blow in about 2 frames: a pop at the
@@ -2319,6 +2364,13 @@ def main():
     for entity in builder.entities:
         if "character_actions" in entity:
             entity["character_actions"]["blend_seconds"] = entity.pop("own_blend_seconds", ACTION_BLEND_SECONDS)
+    # Flames never stand still (VISUAL_ALIVE_STUDY #6): every light of a fire, brazier, candle or lantern flickers;
+    # windows, spells and the moon stay steady
+    for entity in builder.entities:
+        name = str(entity.get("tag", {}).get("tag", entity.get("tag", {}).get("name", ""))).lower()
+        if "point_light" in entity and not any(w in name for w in ("window", "waking", "glow", "spell", "rune")):
+            if any(w in name for w in ("brazier", "candle", "lantern", "torch", "fire", "flame", "censer", "chandelier")):
+                entity["point_light"]["flicker"] = 0.3 if "candle" in name else 0.45
     TARGET_SCENE.write_text(json.dumps({"entities": builder.entities, "scene_name": "Main"}, indent=1), encoding="utf-8")
     print(f"{len(builder.entities)} entities -> {TARGET_SCENE}")
 

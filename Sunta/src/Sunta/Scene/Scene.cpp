@@ -577,6 +577,20 @@ void Scene::Render(Renderer& renderer)
 			data.color		 = pointLightComponent->color;
 			data.attenuation = pointLightComponent->attenuation;
 
+			// A flame: a slow breath and a quick stutter, each light at its own pace (its entity number), and a sway
+			if (pointLightComponent->flicker > 0.0f)
+			{
+				const float own     = (float)i * 1.618f;
+				const float t       = sceneSeconds;
+				const float breath  = glm::sin(t * 2.1f + own) * 0.5f + glm::sin(t * 3.7f + own * 2.3f) * 0.5f;
+				const float stutter = glm::sin(t * 13.0f + own * 5.1f) * glm::sin(t * 7.3f + own * 0.7f);
+				const float scale   = 1.0f + pointLightComponent->flicker * (breath * 0.18f + stutter * 0.12f);
+				data.color.diffuseIntensity  *= scale;
+				data.color.specularIntensity *= scale;
+				data.position += pointLightComponent->flicker * 0.05f
+					* glm::vec3(glm::sin(t * 1.9f + own), glm::sin(t * 2.6f + own * 1.3f) * 0.5f, glm::sin(t * 2.3f + own * 0.4f));
+			}
+
 			sceneData.pointLights.push_back(data);
 		}
 

@@ -671,6 +671,9 @@ struct PointLightComponent
 {
 	LightColor  color;
 	Attenuation attenuation;
+	// A flame's light: 0 = steady, 1 = a torch in the wind - its brightness breathes and stutters (two noises, each
+	// light at its own pace) and it sways a few centimeters, so the shadows and lit walls around it never stand still
+	float       flicker = 0.0f;
 
 	static void RegisterToInspector()
 	{
@@ -682,7 +685,8 @@ struct PointLightComponent
 
 				ADD_PROPERTY(PointLightComponent, attenuation.constant,		PropertyDataType::Float),
 				ADD_PROPERTY(PointLightComponent, attenuation.linear,		PropertyDataType::Float),
-				ADD_PROPERTY(PointLightComponent, attenuation.quadratic,	PropertyDataType::Float)
+				ADD_PROPERTY(PointLightComponent, attenuation.quadratic,	PropertyDataType::Float),
+				ADD_PROPERTY_RANGED(PointLightComponent, flicker,			PropertyDataType::Float, 0.0f, 1.0f)
 			});
 	}
 };

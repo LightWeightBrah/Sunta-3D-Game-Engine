@@ -19,6 +19,8 @@
 #include "GameplayMath.h"
 #include <deque>
 #include "DeveloperCheats.h"
+#include "PickupSystem.h"
+#include "WrathComponent.h"
 #include "Core/EngineTime.h"
 #include "Core/InputPlayback.h"
 #include "Core/Log.h"
@@ -103,6 +105,9 @@ struct PlaceRequest
 	float		yawDegrees = 0.0f;
 };
 std::vector<PlaceRequest> placeRequests;
+// 'give ITEM' (into the player's inventory) and 'wrath N' (the player's wrath set), done on the next update
+std::vector<std::string> giveRequests;
+float wrathRequest = -1.0f;
 
 // "enemyattack": the action is asked for every frame until the enemy starts it (its own state may ask for another
 // thing in the same frame), or for the 'hold' seconds of a block
@@ -179,6 +184,10 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 		hasWalkTarget = false;
 		walkQueue.clear();
 	}
+	else if (command == "give")
+		giveRequests.push_back(a);
+	else if (command == "wrath")
+		wrathRequest = ToFloat(a, 100.0f);
 	else if (command == "immortal")
 		DeveloperCheats::isPlayerImmortal = a != "off"; // (no notification: F1 shows one, over a recorded playthrough)
 	else if (command == "deflect")
@@ -704,6 +713,15 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 	for (const PlaceRequest& request : placeRequests)
 		Place(entityManager, playerID, request);
 	placeRequests.clear();
+	for (const std::string& item : giveRequests)
+		PickupSystem::AddItem(entityManager, playerID, item);
+	giveRequests.clear();
+	if (wrathRequest >= 0.0f)
+	{
+		if (WrathComponent* wrath = entityManager.GetComponent<WrathComponent>(playerID))
+			wrath->currentWrath = glm::min(wrathRequest, wrath->maxWrath);
+		wrathRequest = -1.0f;
+	}
 	KeepCalm(entityManager);
 	KeepAskingForAttacks(entityManager);
 
