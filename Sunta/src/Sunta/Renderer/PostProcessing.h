@@ -46,6 +46,7 @@ struct PostProcessSettings
 	// The palette's memory of the last frame (see EnvironmentComponent::paletteHysteresis) and the camera's
 	// projection * view of this frame, to find where each pixel was then
 	float     paletteHysteresis   = 0.0f;
+	float     paletteTemporal     = 0.0f; // (see EnvironmentComponent::paletteTemporal)
 	glm::mat4 viewProjection      = glm::mat4(1.0f);
 
 	// The painted look and the grade of the colors (see EnvironmentComponent)
@@ -131,7 +132,8 @@ private:
 	static inline std::shared_ptr<Shader> compositeShader;
 	static inline std::shared_ptr<Shader> pixelArtShader;
 	// The pixel art's low resolution pictures: the scene brought down to them, then inked
-	// ([0] and [2] take turns as the picture brought down: the other one is the last frame's, the palette's memory)
+	// ([0] and [2] take turns as the picture brought down: the other one is the last frame's, the palette's memory;
+	// their second picture keeps the colors before the palette, for the temporal blend)
 	static inline std::shared_ptr<Framebuffer> pixelTargets[3];
 	static inline int       pixelDownIndex      = 0;
 	static inline bool      hasPixelHistory     = false;

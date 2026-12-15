@@ -268,6 +268,7 @@ namespace SceneKeys
 	constexpr const char* AntiAliasing              = "anti_aliasing";
 	constexpr const char* PixelSnapDistance         = "pixel_snap_distance";
 	constexpr const char* PaletteHysteresis         = "palette_hysteresis";
+	constexpr const char* PaletteTemporal           = "palette_temporal";
 	constexpr const char* CloudShadow               = "cloud_shadow";
 	constexpr const char* CloudSize                 = "cloud_size";
 	constexpr const char* CloudSpeed                = "cloud_speed";
@@ -1460,6 +1461,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::AntiAliasing,            environment->antiAliasing            },
 			{ SceneKeys::PixelSnapDistance,       environment->pixelSnapDistance       },
 			{ SceneKeys::PaletteHysteresis,       environment->paletteHysteresis       },
+			{ SceneKeys::PaletteTemporal,         environment->paletteTemporal         },
 			{ SceneKeys::CloudShadow,             environment->cloudShadow             },
 			{ SceneKeys::CloudSize,               environment->cloudSize               },
 			{ SceneKeys::CloudSpeed,              environment->cloudSpeed              },
@@ -2721,6 +2723,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		environment.antiAliasing            = environmentData.value(SceneKeys::AntiAliasing,            environment.antiAliasing);
 		environment.pixelSnapDistance       = environmentData.value(SceneKeys::PixelSnapDistance,       environment.pixelSnapDistance);
 		environment.paletteHysteresis       = environmentData.value(SceneKeys::PaletteHysteresis,       environment.paletteHysteresis);
+		environment.paletteTemporal         = environmentData.value(SceneKeys::PaletteTemporal,         environment.paletteTemporal);
 		environment.cloudShadow             = environmentData.value(SceneKeys::CloudShadow,             environment.cloudShadow);
 		environment.cloudSize               = environmentData.value(SceneKeys::CloudSize,               environment.cloudSize);
 		environment.cloudSpeed              = environmentData.value(SceneKeys::CloudSpeed,              environment.cloudSpeed);

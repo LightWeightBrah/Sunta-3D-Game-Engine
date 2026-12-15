@@ -21,7 +21,9 @@ void main()
 //     pixel thick with even steps)
 //  2. up: the low picture over the whole screen, each of its pixels a square of pixelSize screen pixels
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+// pass 0: the color before the palette (alpha: meters), the next frame's temporal blend reads it
+layout (location = 1) out vec4 TemporalColor;
 
 uniform int       pass;
 uniform float     pixelSize;
@@ -49,6 +51,9 @@ uniform sampler2D history;
 uniform float     paletteHysteresis;
 uniform mat4      inverseViewProjection;
 uniform mat4      previousViewProjection;
+// The temporal blend (EnvironmentComponent::paletteTemporal): the last frame's colors before the palette
+uniform float     temporalBlend;
+uniform sampler2D temporalHistory;
 
 // pass 1 and 2
 uniform sampler2D pixels;
@@ -161,8 +166,11 @@ vec3 ToPaletteKept(vec3 color, vec3 last, bool hasLast)
 	return FromOklab(vec3(L, chroma * cos(hue), chroma * sin(hue)));
 }
 
-// What this block showed last frame, if the same surface was there: its color in 'outColor'
-bool FindLastColor(vec2 middle, float meters, out vec3 outColor)
+// What this block showed last frame, if the same surface was there: its color in 'outColor'. Of the four low pixels
+// round where it was, the one of the color nearest to 'now' (the graded color before the palette): the place falls
+// between pixels as the camera turns, and the nearest one alone was now this pixel, now its neighbour - the memory
+// itself flickered
+bool FindLastColor(vec2 middle, vec3 now, out vec3 outColor)
 {
 	outColor = vec3(0.0);
 	if (!hasHistory)
@@ -176,9 +184,40 @@ bool FindLastColor(vec2 middle, float meters, out vec3 outColor)
 	vec2 at = before.xy / before.w * 0.5 + 0.5;
 	if (any(lessThan(at, vec2(0.0))) || any(greaterThanEqual(at, vec2(1.0))))
 		return false;
-	ivec2 size = textureSize(history, 0);
-	vec4 last  = texelFetch(history, ivec2(at * vec2(size)), 0);
-	// (another surface there then - something passed in front of it: no memory)
+	ivec2 size   = textureSize(history, 0);
+	ivec2 corner = ivec2(floor(at * vec2(size) - 0.5));
+	float best   = 1e20;
+	for (int i = 0; i < 4; i++)
+	{
+		vec4 last = texelFetch(history, clamp(corner + ivec2(i & 1, i >> 1), ivec2(0), size - 1), 0);
+		// (another surface there then - something passed in front of it: no memory)
+		if (abs(last.a - before.w) > before.w * 0.06 + 0.15)
+			continue;
+		float apart = dot(last.rgb - now, last.rgb - now);
+		if (apart < best)
+		{
+			best     = apart;
+			outColor = last.rgb;
+		}
+	}
+	return best < 1e19;
+}
+
+// Where this block's surface was last frame, blended between the low pixels there (the slide by parts of a pixel is
+// kept): its color before the palette in 'outColor'. False when another surface was there (something passed before it)
+bool FindEarlierColor(vec2 middle, out vec3 outColor)
+{
+	outColor = vec3(0.0);
+	float depth = texture(sceneDepth, middle).r;
+	vec4 world  = inverseViewProjection * vec4(middle * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+	world /= world.w;
+	vec4 before = previousViewProjection * world;
+	if (before.w <= 0.01)
+		return false;
+	vec2 at = before.xy / before.w * 0.5 + 0.5;
+	if (any(lessThan(at, vec2(0.0))) || any(greaterThanEqual(at, vec2(1.0))))
+		return false;
+	vec4 last = texture(temporalHistory, at);
 	if (abs(last.a - before.w) > before.w * 0.06 + 0.15)
 		return false;
 	outColor = last.rgb;
@@ -208,6 +247,21 @@ vec3 ToneMapACES(vec3 color)
 	return clamp((color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14), 0.0, 1.0);
 }
 
+// Tone mapping and the grade of Down (the impact frame's split left out): for the colors a block spans
+vec3 Graded(vec3 color, vec2 middle)
+{
+	vec3 mapped = ToneMapACES(color * exposure * (1.0 + impact * 0.35));
+	mapped = mix(mapped, smoothstep(0.0, 1.0, mapped), impact * 0.8);
+	mapped *= colorTint;
+	float gray = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+	mapped = clamp(mix(vec3(gray), mapped, saturation), 0.0, 1.0);
+	mapped = clamp((mapped - 0.5) * contrast + 0.5, 0.0, 1.0);
+	vec2 fromCenter = middle - vec2(0.5);
+	mapped *= 1.0 - vignette * smoothstep(0.2, 0.75, length(fromCenter) * 1.4);
+	mapped *= 1.0 - impact * 0.5 * smoothstep(0.15, 0.55, dot(fromCenter, fromCenter) * 2.0);
+	return mapped;
+}
+
 vec4 Down()
 {
 	vec2 screenSize = vec2(textureSize(scene, 0));
@@ -233,12 +287,14 @@ vec4 Down()
 		nearCount += meters[i] <= limit ? 1 : 0;
 	bool  takeNear = nearCount >= 4;
 	vec3  sum = vec3(0.0);
+	vec3  lowest = vec3(1e20), highest = vec3(-1e20);
 	float distance = 0.0, count = 0.0;
 	for (int i = 0; i < 16; i++)
 	{
 		if ((meters[i] <= limit) == takeNear)
 		{
 			sum += colors[i]; distance += meters[i]; count += 1.0;
+			lowest = min(lowest, colors[i]); highest = max(highest, colors[i]);
 		}
 	}
 	vec3 color = sum / count;
@@ -265,10 +321,24 @@ vec4 Down()
 	mapped *= 1.0 - vignette * smoothstep(0.2, 0.75, length(fromCenter) * 1.4);
 	mapped *= 1.0 - impact * 0.5 * smoothstep(0.15, 0.55, dot(fromCenter, fromCenter) * 2.0);
 
+	// The temporal blend: the color of this point of the world last frame (before the palette), held to the colors the
+	// block spans now - the edge of a shape sliding by parts of a pixel glides instead of stepping to and fro
+	if (hasHistory && temporalBlend > 0.0)
+	{
+		vec3 earlier;
+		if (FindEarlierColor(middle, earlier))
+		{
+			vec3 bloomHere = hasBloom ? texture(bloom, middle).rgb * bloomIntensity : vec3(0.0);
+			vec3 a = Graded(lowest + bloomHere, middle), b = Graded(highest + bloomHere, middle);
+			mapped = mix(mapped, clamp(earlier, min(a, b), max(a, b)), temporalBlend);
+		}
+	}
+	TemporalColor = vec4(mapped, distance / count);
+
 	if (paletteLevels > 1.0)
 	{
 		vec3 last;
-		bool hasLast = paletteHysteresis > 0.0 && FindLastColor(middle, distance / count, last);
+		bool hasLast = paletteHysteresis > 0.0 && FindLastColor(middle, mapped, last);
 		mapped = hasLast ? ToPaletteKept(mapped, last, true) : ToPalette(mapped);
 	}
 	return vec4(mapped, distance / count);

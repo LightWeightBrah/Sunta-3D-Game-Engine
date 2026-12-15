@@ -37,6 +37,7 @@ constexpr unsigned int BloomSlot = 1;
 constexpr unsigned int DepthSlot = 2; // the scene's depth, for the outlines of pixel art
 constexpr unsigned int HistorySlot = 3; // the pixel art's last frame (its palette's memory)
 constexpr unsigned int GlowSlot = 4; // the glowing streaks (BeginGlow)
+constexpr unsigned int TemporalSlot = 5; // the last frame's colors before the palette (paletteTemporal)
 
 // The corners of the screen in clip space (-1..1); the shaders make the texture coordinates from them
 const glm::vec3 QuadCorners[] =
@@ -71,12 +72,14 @@ float CurrentImpact()
 	return impact.strength * left * left;
 }
 
-std::shared_ptr<Framebuffer> CreateTarget(int width, int height, bool hasDepth)
+std::shared_ptr<Framebuffer> CreateTarget(int width, int height, bool hasDepth, int colorCount = 1)
 {
 	FramebufferSpecification specification;
 	specification.width       = width;
 	specification.height      = height;
 	specification.attachments = { FramebufferAttachment::RGBA16F };
+	for (int i = 1; i < colorCount; i++)
+		specification.attachments.push_back(FramebufferAttachment::RGBA16F);
 
 	// The scene needs its depth (walls hide what is behind them), the glow doesn't
 	if (hasDepth)
@@ -85,10 +88,10 @@ std::shared_ptr<Framebuffer> CreateTarget(int width, int height, bool hasDepth)
 	return Renderer::GetDevice().CreateFramebuffer(specification);
 }
 
-void ResizeOrCreate(std::shared_ptr<Framebuffer>& target, int width, int height, bool hasDepth)
+void ResizeOrCreate(std::shared_ptr<Framebuffer>& target, int width, int height, bool hasDepth, int colorCount = 1)
 {
 	if (!target)
-		target = CreateTarget(width, height, hasDepth);
+		target = CreateTarget(width, height, hasDepth, colorCount);
 	else
 		target->Resize(width, height);
 }
@@ -331,8 +334,9 @@ void PostProcessing::DrawPixelArt(const PostProcessSettings& settings, int bloom
 	const int size   = glm::max(settings.pixelSize, 1);
 	const int width  = glm::max((scene.width  + size - 1) / size, 1);
 	const int height = glm::max((scene.height + size - 1) / size, 1);
-	for (auto& target : pixelTargets)
-		ResizeOrCreate(target, width, height, false);
+	// ([0] and [2]: the picture and the colors before the palette)
+	for (int i = 0; i < 3; i++)
+		ResizeOrCreate(pixelTargets[i], width, height, false, i == 1 ? 1 : 2);
 	// (a new size: the last frame's picture no longer fits)
 	if (pixelHistorySize != glm::ivec2(width, height))
 		hasPixelHistory = false;
@@ -349,13 +353,16 @@ void PostProcessing::DrawPixelArt(const PostProcessSettings& settings, int bloom
 	{
 		ScopedFramebufferBind bind(*pixelTargets[downIndex]);
 		shader.TrySetUniform1i("pass", 0);
-		const bool usesHistory = hasPixelHistory && settings.paletteHysteresis > 0.0f;
+		const bool usesHistory = hasPixelHistory && (settings.paletteHysteresis > 0.0f || settings.paletteTemporal > 0.0f);
 		shader.TrySetUniformBool("hasHistory", usesHistory);
 		shader.TrySetUniform1f("paletteHysteresis", settings.paletteHysteresis);
+		shader.TrySetUniform1f("temporalBlend", glm::clamp(settings.paletteTemporal, 0.0f, 0.9f));
 		if (usesHistory)
 		{
 			pixelTargets[historyIndex]->BindColorTexture(0, HistorySlot);
 			shader.TrySetUniform1i("history", HistorySlot);
+			pixelTargets[historyIndex]->BindColorTexture(1, TemporalSlot);
+			shader.TrySetUniform1i("temporalHistory", TemporalSlot);
 			shader.TrySetUniformMatrix4fv("inverseViewProjection", glm::inverse(settings.viewProjection));
 			shader.TrySetUniformMatrix4fv("previousViewProjection", lastViewProjection);
 		}

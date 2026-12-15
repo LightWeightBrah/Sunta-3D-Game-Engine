@@ -59,9 +59,11 @@ ENVIRONMENT = {
     # cloud shadows drifting with the grass's wind (AIContext/autonomy/VISUAL_ALIVE_STUDY.md #9)
     "cloud_shadow": 0.45, "cloud_size": 45.0, "cloud_speed": 2.5, "cloud_angle": 35.0,
     # (calm surfaces for the pixel look: the review of 2026-12-15 measured 7-8% of pixels crawling as the camera turns)
-    "texture_blur": 1.0, "texture_detail": 0.5,
+    "texture_blur": 1.0, "texture_detail": 0.2,
     # (the art grid follows the window: 360 lines - 3 screen pixels at 1080p, 2 at 720p - review 2026-12-15 #9)
     "pixel_lines": 360,
+    # (the edges of shapes glide as the camera turns round the king, instead of stepping to and fro - review #1)
+    "palette_temporal": 0.5,
     # (a wall or a pole the camera comes up against is seen through - review 2026-12-15 #8)
     "near_camera_fade": 1.3,
     "skybox_folder": "@game/Skyboxes/VioletStorm", "sky_brightness": 1.0, "is_fog_enabled": True,

@@ -100,6 +100,11 @@ struct EnvironmentComponent
 	// border of two steps of its ramp as the camera moves stays on the step it had, instead of flickering between
 	// them (the surface seen in the last frame at the same place in the world). 0 = off
 	float     paletteHysteresis = 0.35f;
+	// How much of a big pixel's color (before the palette) comes from where that point of the world was last frame
+	// (0..0.9): as the camera turns round the player, the picture slides by parts of a big pixel and the edges of
+	// shapes step to and fro between two pixels; carried over, they glide. Held to the colors of the pixel now (what
+	// moved away leaves no ghost). 0 = off
+	float     paletteTemporal = 0.0f;
 
 	// A painted look (the picture as an oil painting: flat strokes of color with sharp edges between them, which
 	// hides how simple the models and their textures are): 'paintRadius' is the size of a stroke in screen pixels
@@ -158,6 +163,7 @@ struct EnvironmentComponent
 				ADD_PROPERTY(EnvironmentComponent, removeOrphans, PropertyDataType::Bool),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, pixelSnapDistance, PropertyDataType::Float, 0.0f, 100.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, paletteHysteresis, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, paletteTemporal, PropertyDataType::Float, 0.0f, 0.9f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, paintRadius, PropertyDataType::Int, 0, 8),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, saturation, PropertyDataType::Float, 0.0f, 3.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, contrast, PropertyDataType::Float, 0.0f, 3.0f),

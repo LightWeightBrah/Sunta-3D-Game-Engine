@@ -753,6 +753,7 @@ void Scene::Render(Renderer& renderer)
 		postProcessSettings.removeOrphans   = environment->removeOrphans;
 		postProcessSettings.pixelShift      = pixelShift;
 		postProcessSettings.paletteHysteresis = environment->paletteHysteresis;
+		postProcessSettings.paletteTemporal   = environment->paletteTemporal;
 		postProcessSettings.viewProjection  = sceneData.projectionMatrix * sceneData.viewMatrix;
 		if (PostProcessing::isClassicPixelLook)
 		{
