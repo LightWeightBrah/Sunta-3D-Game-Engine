@@ -438,7 +438,7 @@ def add_beacons(builder):
     for name, position, color, size, glow, light, column, column_width, column_height in (
             ("Beacon Monastery Bell", (-28.0, 12.5, -8.0), [0.55, 1.0, 0.9], 0.9, 1.6, [0.25, 0.6, 0.55],
              [0.4, 0.95, 0.85], 0.9, 16.0),
-            ("Beacon Arena", (0.0, 14.0, -146.0), [1.0, 0.5, 0.18], 6.0, 3.5, [0.9, 0.4, 0.12],
+            ("Beacon Arena", (0.0, 14.0, -146.0), [1.0, 0.5, 0.18], 4.0, 3.5, [0.9, 0.4, 0.12],
              [1.0, 0.42, 0.12], 2.6, 80.0)):
         builder.add(named(name, position, glow_sprite={"is_visible": True, "color": color, "size": size,
                                                        "intensity": glow, "fog_amount": 0.35}))
@@ -2270,10 +2270,11 @@ def add_arena(builder):
     add_arena_statues(builder)
     fog = builder.copy_named("Arena Fog")
     builder.get(fog)["transform"] = transform((cx, 0.0, cz + h))
-    # the fog's mist in the world's ash-violet (a grey-white cloud stood out of the haze around it)
+    # the fog's mist in the world's ash-violet (a grey-white cloud stood out of the haze around it), dim: a pink cloud of
+    # puffs was the brightest thing at the gate and fought the arena's beacon (visual review R2 #7)
     for child in builder.entities:
         if child.get("parent", {}).get("index") == fog and "particle_emitter" in child:
-            child["particle_emitter"].update({"start_color": [0.5, 0.38, 0.62], "intensity": 0.3})
+            child["particle_emitter"].update({"start_color": [0.36, 0.3, 0.44], "intensity": 0.16})
     builder.get(fog)["fog_gate"].update({"arena_center": list(ARENA_CENTER), "arena_half_extents": [h, 8.0, h],
                                          "cutscene": "Chain Warden Intro", "victory_message": "A GOD'S HAND SEVERED"})
     add_boss(builder)
