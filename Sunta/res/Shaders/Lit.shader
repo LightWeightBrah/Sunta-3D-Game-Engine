@@ -163,7 +163,12 @@ uniform		float				shadowStrength;		// 0 = no darkening, 1 = only the ambient lig
 uniform		float				shadowNormalOffset;	// meters along the normal before the map is read (no self-shadowing)
 uniform		int					shadowSoftness;		// PCF radius in pixels of the map: 1 = 3x3 samples
 
+// Cloud shadows (see EnvironmentComponent::cloudShadow): x how much, y a cloud's size (m), zw its drift (m/s)
+uniform		vec4				cloudShadow;
+uniform		float				cloudTime;
+
 float CalculateShadowVisibility(vec3 normal);
+float CloudLight(vec3 worldPosition);
 vec3 CalculateDirectionalLights(DirectionalLight light, vec3 normal, 			  vec3 viewerDirection, float lightVisibility);
 vec3 CalculatePointLights(      PointLight       light, vec3 normal, vec3 fragPos, vec3 viewerDirection);
 vec3 CalculateSpotLights(       SpotLight        light, vec3 normal, vec3 fragPos, vec3 viewerDirection);
@@ -214,7 +219,7 @@ void main()
 	vec3 result = vec3(0.0f);
 
 	// Only the first directional light (the moon, the sun) casts shadows
-	float shadowVisibility = CalculateShadowVisibility(normalVector);
+	float shadowVisibility = CalculateShadowVisibility(normalVector) * CloudLight(FragPos);
 
 	for(int i = 0; i < directionalLightsCount; i++)
 		result += CalculateDirectionalLights(directionalLights[i], normalVector, viewerDirection, i == 0 ? shadowVisibility : 1.0f);
@@ -283,6 +288,30 @@ float CalculateShadowVisibility(vec3 normal)
 	shadow *= 1.0f - edgeFade;
 
 	return 1.0f - shadow * shadowStrength;
+}
+
+float CloudHash(vec2 p)
+{
+	return fract(sin(dot(p, vec2(127.1f, 311.7f))) * 43758.5453f);
+}
+
+float CloudNoise(vec2 p)
+{
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0f - 2.0f * f);
+	return mix(mix(CloudHash(i), CloudHash(i + vec2(1.0f, 0.0f)), u.x),
+	           mix(CloudHash(i + vec2(0.0f, 1.0f)), CloudHash(i + vec2(1.0f, 1.0f)), u.x), u.y);
+}
+
+// 1 = open sky above this point, less = under a drifting cloud (two octaves of noise, soft edges)
+float CloudLight(vec3 worldPosition)
+{
+	if (cloudShadow.x <= 0.0f)
+		return 1.0f;
+	vec2 at = (worldPosition.xz - cloudShadow.zw * cloudTime) / cloudShadow.y;
+	float cover = CloudNoise(at) * 0.65f + CloudNoise(at * 2.3f + 7.1f) * 0.35f;
+	return 1.0f - cloudShadow.x * smoothstep(0.48f, 0.62f, cover);
 }
 
 // 'lightVisibility' darkens the light's diffuse and specular part in a shadow (the ambient part stays)

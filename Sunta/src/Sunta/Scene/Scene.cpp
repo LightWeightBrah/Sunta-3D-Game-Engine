@@ -782,6 +782,10 @@ void Scene::Render(Renderer& renderer)
 			sceneData.fogColor   = environment->fogColor;
 			sceneData.fogDensity = environment->fogDensity;
 		}
+		const float cloudRadians = glm::radians(environment->cloudAngle);
+		sceneData.cloudShadow = glm::vec4(environment->cloudShadow, glm::max(environment->cloudSize, 1.0f),
+			glm::cos(cloudRadians) * environment->cloudSpeed, glm::sin(cloudRadians) * environment->cloudSpeed);
+		sceneData.cloudTime   = sceneSeconds;
 
 		SkyboxRenderer::Draw(environment->skyboxFolder, sceneData.viewMatrix, sceneData.projectionMatrix, environment->skyBrightness);
 	}

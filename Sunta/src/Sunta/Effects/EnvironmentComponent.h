@@ -34,6 +34,13 @@ struct EnvironmentComponent
 	glm::vec3 fogColor     = glm::vec3(0.08f, 0.075f, 0.075f);
 	float     fogDensity   = 0.03f;
 
+	// Cloud shadows: soft patches of shade drifting over the land with the wind, dimming the sun ('cloudShadow' how
+	// much, 0 = none; 'cloudSize' meters across a cloud; 'cloudSpeed' m/s towards 'cloudAngle' degrees from +X)
+	float     cloudShadow  = 0.0f;
+	float     cloudSize    = 40.0f;
+	float     cloudSpeed   = 2.5f;
+	float     cloudAngle   = 35.0f;
+
 	// HDR (see PostProcessing): the scene keeps lights brighter than white and is tone mapped onto the screen
 	// 'exposure' brightens or darkens the whole picture. Bloom: what is brighter than 'bloomThreshold' glows around
 	// itself, 'bloomIntensity' strong, 'bloomBlurPasses' wide. Without an Environment the defaults below are used
@@ -106,6 +113,10 @@ struct EnvironmentComponent
 				ADD_PROPERTY(EnvironmentComponent, isFogEnabled, PropertyDataType::Bool),
 				ADD_PROPERTY(EnvironmentComponent, fogColor, PropertyDataType::Color),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, fogDensity, PropertyDataType::Float, 0.0f, MaxFogDensity),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudShadow, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudSize, PropertyDataType::Float, 1.0f, 1000.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudSpeed, PropertyDataType::Float, 0.0f, 100.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudAngle, PropertyDataType::Float, -360.0f, 360.0f),
 				ADD_PROPERTY(EnvironmentComponent, isPostProcessingEnabled, PropertyDataType::Bool),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, exposure, PropertyDataType::Float, 0.0f, MaxExposure),
 				ADD_PROPERTY(EnvironmentComponent, isBloomEnabled, PropertyDataType::Bool),

@@ -264,6 +264,10 @@ namespace SceneKeys
 	constexpr const char* AntiAliasing              = "anti_aliasing";
 	constexpr const char* PixelSnapDistance         = "pixel_snap_distance";
 	constexpr const char* PaletteHysteresis         = "palette_hysteresis";
+	constexpr const char* CloudShadow               = "cloud_shadow";
+	constexpr const char* CloudSize                 = "cloud_size";
+	constexpr const char* CloudSpeed                = "cloud_speed";
+	constexpr const char* CloudAngle                = "cloud_angle";
 	constexpr const char* AmbientOcclusion          = "ambient_occlusion";
 	constexpr const char* OcclusionRadius           = "occlusion_radius";
 	constexpr const char* LightShafts               = "light_shafts";
@@ -1443,6 +1447,10 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::AntiAliasing,            environment->antiAliasing            },
 			{ SceneKeys::PixelSnapDistance,       environment->pixelSnapDistance       },
 			{ SceneKeys::PaletteHysteresis,       environment->paletteHysteresis       },
+			{ SceneKeys::CloudShadow,             environment->cloudShadow             },
+			{ SceneKeys::CloudSize,               environment->cloudSize               },
+			{ SceneKeys::CloudSpeed,              environment->cloudSpeed              },
+			{ SceneKeys::CloudAngle,              environment->cloudAngle              },
 			{ SceneKeys::AmbientOcclusion,        environment->ambientOcclusion        },
 			{ SceneKeys::OcclusionRadius,         environment->occlusionRadius         },
 			{ SceneKeys::LightShafts,             environment->lightShafts             },
@@ -2653,6 +2661,10 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		environment.antiAliasing            = environmentData.value(SceneKeys::AntiAliasing,            environment.antiAliasing);
 		environment.pixelSnapDistance       = environmentData.value(SceneKeys::PixelSnapDistance,       environment.pixelSnapDistance);
 		environment.paletteHysteresis       = environmentData.value(SceneKeys::PaletteHysteresis,       environment.paletteHysteresis);
+		environment.cloudShadow             = environmentData.value(SceneKeys::CloudShadow,             environment.cloudShadow);
+		environment.cloudSize               = environmentData.value(SceneKeys::CloudSize,               environment.cloudSize);
+		environment.cloudSpeed              = environmentData.value(SceneKeys::CloudSpeed,              environment.cloudSpeed);
+		environment.cloudAngle              = environmentData.value(SceneKeys::CloudAngle,              environment.cloudAngle);
 		environment.ambientOcclusion        = environmentData.value(SceneKeys::AmbientOcclusion,        environment.ambientOcclusion);
 		environment.occlusionRadius         = environmentData.value(SceneKeys::OcclusionRadius,         environment.occlusionRadius);
 		environment.lightShafts             = environmentData.value(SceneKeys::LightShafts,             environment.lightShafts);

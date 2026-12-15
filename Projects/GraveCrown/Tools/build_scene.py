@@ -56,6 +56,8 @@ ARENA_HALF = 22.0
 # ========== The look: a dark violet dusk over ash, painted ==========
 
 ENVIRONMENT = {
+    # cloud shadows drifting with the grass's wind (AIContext/autonomy/VISUAL_ALIVE_STUDY.md #9)
+    "cloud_shadow": 0.45, "cloud_size": 45.0, "cloud_speed": 2.5, "cloud_angle": 35.0,
     "skybox_folder": "@game/Skyboxes/VioletStorm", "sky_brightness": 1.0, "is_fog_enabled": True,
     # An ash-violet haze that takes the far hills into layers of silhouettes (the color of the storm's horizon),
     # ink on the near edges fading with it, colors a little drained and warm: one look for the whole world

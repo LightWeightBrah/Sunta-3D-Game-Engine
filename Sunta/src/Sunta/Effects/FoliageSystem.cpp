@@ -226,6 +226,8 @@ void FoliageSystem::Draw(EntityManager& entityManager, const SceneData& sceneDat
 	shader.SetUniform1f("time", seconds);
 	shader.SetUniform1i("diffuseMap", DiffuseSlot);
 	shader.TrySetUniformBool("hasShadows", sceneData.hasShadows);
+	shader.TrySetUniform4f("cloudShadow", sceneData.cloudShadow.x, sceneData.cloudShadow.y, sceneData.cloudShadow.z, sceneData.cloudShadow.w);
+	shader.TrySetUniform1f("cloudTime", sceneData.cloudTime);
 	if (sceneData.hasShadows)
 	{
 		ShadowRenderer::BindShadowMap(ShadowSlot);

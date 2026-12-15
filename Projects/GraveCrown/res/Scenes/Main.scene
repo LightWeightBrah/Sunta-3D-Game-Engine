@@ -68,6 +68,10 @@
      0.19
     ],
     "fog_density": 0.022,
+    "cloud_shadow": 0.45,
+    "cloud_size": 45.0,
+    "cloud_speed": 2.5,
+    "cloud_angle": 35.0,
     "outline_strength": 0.85,
     "outline_color": [
      0.06,

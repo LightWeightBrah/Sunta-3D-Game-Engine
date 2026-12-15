@@ -158,6 +158,8 @@ uniform bool      hasShadows;
 uniform sampler2D shadowMap;
 uniform mat4      lightSpaceMatrix;
 uniform float     shadowStrength;
+uniform vec4      cloudShadow;
+uniform float     cloudTime;
 
 in vec3  worldPosition;
 in vec3  normal;
@@ -187,11 +189,12 @@ float Noise(vec2 p)
 float SunVisibility()
 {
 	if (!hasShadows)
-		return 1.0;
+		return 1.0 - cloudShadow.x * smoothstep(0.48, 0.62, Noise((worldPosition.xz - cloudShadow.zw * cloudTime) / cloudShadow.y) * 0.65
+			+ Noise((worldPosition.xz - cloudShadow.zw * cloudTime) / cloudShadow.y * 2.3 + 7.1) * 0.35);
 	vec4 lightSpace = lightSpaceMatrix * vec4(worldPosition + vec3(0.0, 0.05, 0.0), 1.0);
 	vec3 at = lightSpace.xyz / lightSpace.w * 0.5 + 0.5;
 	if (at.z > 1.0)
-		return 1.0;
+		at.z = 0.0;
 	vec2 texel = 1.0 / vec2(textureSize(shadowMap, 0));
 	float shadow = 0.0;
 	for (int x = -1; x <= 1; ++x)
@@ -200,7 +203,15 @@ float SunVisibility()
 	shadow /= 9.0;
 	vec2 fromCenter = abs(at.xy * 2.0 - 1.0);
 	shadow *= 1.0 - smoothstep(0.8, 1.0, max(fromCenter.x, fromCenter.y));
-	return 1.0 - shadow * shadowStrength;
+	float sunlit = 1.0 - shadow * shadowStrength;
+	// The drifting clouds (the same as Lit.shader's CloudLight: grass and ground darken together)
+	if (cloudShadow.x > 0.0)
+	{
+		vec2 cloudAt = (worldPosition.xz - cloudShadow.zw * cloudTime) / cloudShadow.y;
+		float cover = Noise(cloudAt) * 0.65 + Noise(cloudAt * 2.3 + 7.1) * 0.35;
+		sunlit *= 1.0 - cloudShadow.x * smoothstep(0.48, 0.62, cover);
+	}
+	return sunlit;
 }
 
 void main()

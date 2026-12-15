@@ -57,6 +57,11 @@ struct SceneData
 	float     shadowStrength     = 0.0f;
 	float     shadowNormalOffset = 0.0f;
 	int       shadowSoftness     = 1;
+
+	// Cloud shadows (see EnvironmentComponent::cloudShadow): how much, a cloud's size (m), the drift (m/s on x, z),
+	// and the clock that moves them
+	glm::vec4 cloudShadow        = glm::vec4(0.0f, 40.0f, 0.0f, 0.0f);
+	float     cloudTime          = 0.0f;
 };
 
 }
