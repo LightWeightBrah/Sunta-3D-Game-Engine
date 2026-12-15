@@ -695,6 +695,9 @@ bool IsBetweenLensAndPlayer(EntityManager& entityManager, unsigned int entityID,
 	return false;
 }
 
+// How high a standing thing seen through (fadeBeforeCameraRadius, its origin at its foot) is taken to reach (meters)
+constexpr float StandingReach = 3.5f;
+
 // A swinging thing (ModelComponent::fadeBeforeCameraRadius) near the line from the lens to the player (the monastery QA:
 // a censer swung through the lens)
 bool IsSwingingBeforeLens(EntityManager& entityManager, unsigned int entityID, const glm::vec3& camera, const glm::vec3& pivot)
@@ -706,7 +709,13 @@ bool IsSwingingBeforeLens(EntityManager& entityManager, unsigned int entityID, c
 	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
 	if (!world && !transform)
 		return false;
-	const glm::vec3 position = world ? glm::vec3(world->matrix[3]) : transform->position;
+	glm::vec3 position = world ? glm::vec3(world->matrix[3]) : transform->position;
+	// A thing standing on the ground below the line (a pole, a banner, a brazier: its origin at its foot) reaches up
+	// through it: measured across the ground only (the camp's banner pole stood 3 s between the lens and the king in a
+	// fight - the visual review of 2026-12-15)
+	const float lineBottom = glm::min(camera.y, pivot.y);
+	if (position.y < lineBottom)
+		position.y = glm::clamp(lineBottom, position.y, position.y + StandingReach);
 	float along = 0.0f;
 	const float length = glm::length(pivot - camera);
 	return DistanceFromSegment(position, camera, pivot, along) < model->fadeBeforeCameraRadius && along * length < length - PlayerEndMargin;

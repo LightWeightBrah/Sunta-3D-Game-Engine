@@ -62,6 +62,8 @@ ENVIRONMENT = {
     "texture_blur": 1.0, "texture_detail": 0.5,
     # (the art grid follows the window: 360 lines - 3 screen pixels at 1080p, 2 at 720p - review 2026-12-15 #9)
     "pixel_lines": 360,
+    # (a wall or a pole the camera comes up against is seen through - review 2026-12-15 #8)
+    "near_camera_fade": 1.3,
     "skybox_folder": "@game/Skyboxes/VioletStorm", "sky_brightness": 1.0, "is_fog_enabled": True,
     # An ash-violet haze that takes the far hills into layers of silhouettes (the color of the storm's horizon),
     # ink on the near edges fading with it, colors a little drained and warm: one look for the whole world
@@ -2387,6 +2389,17 @@ def main():
     for entity in builder.entities:
         if "character_actions" in entity and "model" in entity and not entity["model"].get("rim_glow"):
             entity["model"]["rim_glow"] = [0.1, 0.085, 0.16]
+    # Thin standing things (poles, banners, braziers, columns, lanterns): the camera goes past them and they are seen
+    # through while they stand between the lens and the king (visual review 2026-12-15 #8: a banner pole hid him 3 s)
+    for entity in builder.entities:
+        box = entity.get("box_collider")
+        if not box or "model" not in entity or "character_actions" in entity or "parent" in entity:
+            continue
+        half, scale = box.get("half_extents", [1, 1, 1]), entity["transform"].get("scale", [1, 1, 1])
+        if max(half[0] * scale[0], half[2] * scale[2]) <= 0.6 and half[1] * scale[1] >= 0.8:
+            box["blocks_camera"] = False
+            entity["model"].setdefault("fade_before_camera_radius", 0.75)
+
     # Barrels, chests, stools, jugs and urns break under a blow into pieces that stay (VISUAL_ALIVE_STUDY #3;
     # debris_generator.py). Box: (offset y, half x, half y, half z) in the model's own size
     breakables = {"ph_barrel_a": ("debris_wood", (0.45, 0.32, 0.45, 0.32), 9, 1.2),

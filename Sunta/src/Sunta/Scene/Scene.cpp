@@ -804,7 +804,7 @@ void Scene::Render(Renderer& renderer)
 		sceneData.cloudShadow = glm::vec4(environment->cloudShadow, glm::max(environment->cloudSize, 1.0f),
 			glm::cos(cloudRadians) * environment->cloudSpeed, glm::sin(cloudRadians) * environment->cloudSpeed);
 		sceneData.cloudTime   = sceneSeconds;
-		sceneData.textureDetail = glm::vec2(environment->textureBlur, environment->textureDetail);
+		sceneData.textureDetail = glm::vec3(environment->textureBlur, environment->textureDetail, environment->nearCameraFade);
 
 		SkyboxRenderer::Draw(environment->skyboxFolder, sceneData.viewMatrix, sceneData.projectionMatrix, environment->skyBrightness);
 	}

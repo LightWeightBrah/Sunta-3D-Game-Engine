@@ -209,11 +209,16 @@ void main()
 
 	// A body between the camera and the player is seen through: a share of its pixels left out in a fine ordered
 	// pattern (Bayer 4x4), so what is behind shows with no sorting of transparent surfaces
-	if(modelScreenDoor > 0.0)
+	// Near the camera (textureDetail.z meters, see EnvironmentComponent::nearCameraFade) a thing is seen through, more
+	// the nearer: the same pattern as a body before the lens
+	float screenDoor = modelScreenDoor;
+	if(textureDetail.z > 0.0)
+		screenDoor = max(screenDoor, 0.85 * (1.0 - smoothstep(textureDetail.z * 0.35, textureDetail.z, length(viewerPosition - FragPos))));
+	if(screenDoor > 0.0)
 	{
 		const float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 		ivec2 cell = ivec2(gl_FragCoord.xy / max(modelScreenDoorCell, 1.0)) % 4;
-		if((bayer[cell.y * 4 + cell.x] + 0.5) / 16.0 < modelScreenDoor)
+		if((bayer[cell.y * 4 + cell.x] + 0.5) / 16.0 < screenDoor)
 			discard;
 	}
 

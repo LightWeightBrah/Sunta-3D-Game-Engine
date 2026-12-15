@@ -75,6 +75,7 @@
     "texture_blur": 1.0,
     "texture_detail": 0.5,
     "pixel_lines": 360,
+    "near_camera_fade": 1.3,
     "outline_strength": 0.85,
     "outline_color": [
      0.06,
@@ -4140,7 +4141,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4304,7 +4306,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4438,7 +4441,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4453,7 +4457,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4485,7 +4490,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4500,7 +4506,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4532,7 +4539,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4547,7 +4555,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4579,7 +4588,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4594,7 +4604,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4626,7 +4637,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4641,7 +4653,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4673,7 +4686,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4688,7 +4702,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4720,7 +4735,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4735,7 +4751,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4767,7 +4784,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4782,7 +4800,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4814,7 +4833,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4829,7 +4849,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -4861,7 +4882,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -4876,7 +4898,8 @@
      4.0,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -6484,7 +6507,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_candelabra"
+    "model_name": "gc_candelabra",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -6532,7 +6556,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_candelabra"
+    "model_name": "gc_candelabra",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -6580,7 +6605,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_candelabra"
+    "model_name": "gc_candelabra",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -6628,7 +6654,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_candelabra"
+    "model_name": "gc_candelabra",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -7204,7 +7231,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -7447,7 +7475,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -7611,7 +7640,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -7854,7 +7884,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -10480,7 +10511,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_runestone"
+    "model_name": "gc_runestone",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -10495,7 +10527,8 @@
      1.4,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -10527,7 +10560,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_runestone"
+    "model_name": "gc_runestone",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -10542,7 +10576,8 @@
      1.4,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -10574,7 +10609,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_runestone"
+    "model_name": "gc_runestone",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -10589,7 +10625,8 @@
      1.4,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -10621,7 +10658,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_runestone"
+    "model_name": "gc_runestone",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -10636,7 +10674,8 @@
      1.4,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -10668,7 +10707,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_runestone"
+    "model_name": "gc_runestone",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -10683,7 +10723,8 @@
      1.4,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -10715,7 +10756,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_runestone"
+    "model_name": "gc_runestone",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -10730,7 +10772,8 @@
      1.4,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -10762,7 +10805,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_runestone"
+    "model_name": "gc_runestone",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -10777,7 +10821,8 @@
      1.4,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -14544,7 +14589,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_banner"
+    "model_name": "gc_banner",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -14559,7 +14605,8 @@
      2.2,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -14591,7 +14638,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_banner"
+    "model_name": "gc_banner",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -14606,7 +14654,8 @@
      2.2,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -14638,7 +14687,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -14653,7 +14703,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -14757,7 +14808,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -14772,7 +14824,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -15405,7 +15458,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_cage"
+    "model_name": "gc_cage",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -15420,7 +15474,8 @@
      1.9,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -15642,7 +15697,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_banner"
+    "model_name": "gc_banner",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -15657,7 +15713,8 @@
      2.2,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -15689,7 +15746,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_banner"
+    "model_name": "gc_banner",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -15704,7 +15762,8 @@
      2.2,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -15736,7 +15795,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -15751,7 +15811,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -15855,7 +15916,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -15870,7 +15932,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -16693,7 +16756,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_banner"
+    "model_name": "gc_banner",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -16708,7 +16772,8 @@
      2.2,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -16740,7 +16805,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_banner"
+    "model_name": "gc_banner",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -16755,7 +16821,8 @@
      2.2,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -16787,7 +16854,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -16802,7 +16870,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -16906,7 +16975,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -16921,7 +16991,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -17650,7 +17721,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_lantern_post"
+    "model_name": "gc_lantern_post",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -17665,7 +17737,8 @@
      1.3,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -17750,7 +17823,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_lantern_post"
+    "model_name": "gc_lantern_post",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -17765,7 +17839,8 @@
      1.3,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -17797,7 +17872,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_lantern_post"
+    "model_name": "gc_lantern_post",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -17812,7 +17888,8 @@
      1.3,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -17897,7 +17974,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_lantern_post"
+    "model_name": "gc_lantern_post",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -17912,7 +17990,8 @@
      1.3,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -17944,7 +18023,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_lantern_post"
+    "model_name": "gc_lantern_post",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -17959,7 +18039,8 @@
      1.3,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -20872,7 +20953,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "rd_wayside_shrine"
+    "model_name": "rd_wayside_shrine",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -20920,7 +21002,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "rd_cairn"
+    "model_name": "rd_cairn",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -20968,7 +21051,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "rd_cairn"
+    "model_name": "rd_cairn",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -21016,7 +21100,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "rd_wayside_shrine"
+    "model_name": "rd_wayside_shrine",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -21064,7 +21149,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "rd_cairn"
+    "model_name": "rd_cairn",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -21112,7 +21198,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "rd_wayside_shrine"
+    "model_name": "rd_wayside_shrine",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -21160,7 +21247,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "rd_cairn"
+    "model_name": "rd_cairn",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -27666,7 +27754,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -27761,7 +27850,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -27809,7 +27899,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -27824,7 +27915,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -27928,7 +28020,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -27943,7 +28036,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -28094,7 +28188,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -28189,7 +28284,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gc_crypt_column"
+    "model_name": "gc_crypt_column",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -28237,7 +28333,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -28252,7 +28349,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -28356,7 +28454,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -28371,7 +28470,8 @@
      0.85,
      0.0
     ],
-    "show_gizmos": false
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -30690,7 +30790,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [
@@ -30854,7 +30955,8 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "arena_brazier"
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
    },
    "box_collider": {
     "half_extents": [

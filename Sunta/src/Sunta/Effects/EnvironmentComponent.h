@@ -45,6 +45,9 @@ struct EnvironmentComponent
 	// stay against its local average color (1 = all, 0.5 = half the contrast: calm surfaces, big shapes)
 	float     textureBlur   = 0.0f;
 	float     textureDetail = 1.0f;
+	// Things nearer the camera than this (meters, 0 = off) are left out in a fine pattern, more the nearer: a wall or a
+	// pole the camera comes up against is seen through instead of filling the screen with a flat blur
+	float     nearCameraFade = 0.0f;
 
 	// HDR (see PostProcessing): the scene keeps lights brighter than white and is tone mapped onto the screen
 	// 'exposure' brightens or darkens the whole picture. Bloom: what is brighter than 'bloomThreshold' glows around
@@ -134,6 +137,7 @@ struct EnvironmentComponent
 				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudAngle, PropertyDataType::Float, -360.0f, 360.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, textureBlur, PropertyDataType::Float, 0.0f, 4.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, textureDetail, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, nearCameraFade, PropertyDataType::Float, 0.0f, 5.0f),
 				ADD_PROPERTY(EnvironmentComponent, isPostProcessingEnabled, PropertyDataType::Bool),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, exposure, PropertyDataType::Float, 0.0f, MaxExposure),
 				ADD_PROPERTY(EnvironmentComponent, isBloomEnabled, PropertyDataType::Bool),

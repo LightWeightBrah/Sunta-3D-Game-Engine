@@ -62,8 +62,9 @@ struct SceneData
 	// and the clock that moves them
 	glm::vec4 cloudShadow        = glm::vec4(0.0f, 40.0f, 0.0f, 0.0f);
 	float     cloudTime          = 0.0f;
-	// Texture detail (see EnvironmentComponent::textureBlur): mip levels softer, how much of the small shapes stay
-	glm::vec2 textureDetail      = glm::vec2(0.0f, 1.0f);
+	// Texture detail (see EnvironmentComponent::textureBlur): mip levels softer, how much of the small shapes stay, and
+	// the distance from the camera within which things are seen through (nearCameraFade)
+	glm::vec3 textureDetail      = glm::vec3(0.0f, 1.0f, 0.0f);
 };
 
 }
