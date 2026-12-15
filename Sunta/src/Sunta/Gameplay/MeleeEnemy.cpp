@@ -16,6 +16,7 @@
 #include "CharacterActionsComponent.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
+#include "CombatLog.h"
 
 namespace Sunta
 {
@@ -122,7 +123,10 @@ constexpr float JoustWheelDegrees     = 45.0f; // a closing player this far off 
 constexpr float JoustWheelAfterSeconds = 2.0f; // a turn-in still going round him after this long wheels too...
 constexpr float JoustWheelWithin      = 20.0f; // ...within this of him
 constexpr float JoustWheelMostSeconds = 2.5f;  // a wheel lasts at most this long in one turn-in
-constexpr float JoustWheelMargin      = 1.0f;  // ...while this much farther than a closing player's least charge distance  // a player closing on it: it rides out farther by his closing for this long
+constexpr float JoustWheelMargin      = 1.0f;
+constexpr float JoustWheelAimDegrees  = 75.0f; // ready with a free line and him this far off its nose at the abort distance, it wheels to him
+constexpr float JoustForeseeSeconds   = 1.0f;  // a turn-in's circle foreseen this far ahead...
+constexpr float JoustForeseeMeters    = 2.5f;  // ...passing this near him with no charge is given up  // ...while this much farther than a closing player's least charge distance  // a player closing on it: it rides out farther by his closing for this long
 constexpr float JoustCloseOutSpeed    = 3.0f;  // ...counted up to this fast
 constexpr float JoustCloseChargeLeast = 7.0f;  // a player closing on it can be charged from this near
 constexpr float JoustClosingSpeed     = 1.0f;  // ...closing faster than this (m/s)
@@ -547,8 +551,17 @@ private:
 			// never on through him without a charge)
 			// (a turn-in that cannot charge - not ready, a stone on the line, well off its nose - is given up while still
 			// JoustAbortMeters out: given up at the charge's least distance, it grazed the king in a dry pass - round 7)
-			const bool canCharge = context.IsAttackReady() && offNose <= JoustLateAlignDegrees
-				&& FindFreeChargeSide(context, settings, distance, carry) != 0.0f;
+			// (round 16: ready only 0.5 s after it gave up at 12 m, every second loop was wasted - a charge that will be
+			// ready before it comes within its least distance counts as ready here)
+			const float readyIn = context.GetEnemy().attackCooldownLeft;
+			const bool isReadySoon = readyIn <= glm::max(distance - chargeLeast, 0.0f) / glm::max(speed, 1.0f);
+			const bool isLineFree = FindFreeChargeSide(context, settings, distance, carry) != 0.0f;
+			// (round 16: with him 45-60 deg off at 12 m it turned away and came round again - 15-17 s orbits: it wheels
+			// round to him instead, while a wheel is left in this turn-in)
+			const float wheelLeast = JoustCloseChargeLeast + JoustWheelMargin;
+			wheelsToAim = isReadySoon && isLineFree && offNose > JoustLateAlignDegrees && offNose <= JoustWheelAimDegrees
+				&& distance > wheelLeast && wheelSeconds < JoustWheelMostSeconds;
+			const bool canCharge = isReadySoon && isLineFree && (offNose <= JoustLateAlignDegrees || wheelsToAim);
 			// (round 9: its nose on him and the charge not ready, given up at 12 m the ride-out turned towards his side
 			// and grazed him at 2.7 m: it gives up a turning circle sooner and turns away from his side)
 			const bool isNoseOnHim = offNose <= JoustFreeSideDegrees;
@@ -558,16 +571,25 @@ private:
 			// ended with its tail turned and a gallop off - round 14)
 			// (round 15: only a wheel that can charge - ready, a free line - holds on: one that could not swept its nose
 			// across him and galloped on through him at 0.85-1.0 m; it gives up at the abort distance, turning away)
-			const bool wheelCanCharge = isWheeling && context.IsAttackReady() && FindFreeChargeSide(context, settings, distance, carry) != 0.0f;
-			const float wheelLeast = JoustCloseChargeLeast + JoustWheelMargin;
-			if (distance < (wheelCanCharge ? wheelLeast : leastNow)
-			    || (!canCharge && distance < (wheelCanCharge ? wheelLeast : abortMeters)))
+			const bool wheelCanCharge = isWheeling && isReadySoon && isLineFree;
+			// (round 16: a gallop turn-in whose nose never came onto him ran on below 8 m and through a fighting king at
+			// 0.86 m: its turning circle over the next second is foreseen, and one that passes within JoustForeseeMeters
+			// of him gives it up)
+			const bool isCurvingIntoHim = !isWheeling && distance < chargeLeast + JoustWheelMargin && IsCircleIntoTarget(context, nose, speed, steering.turnRadius);
+			const char* reason = distance < (wheelCanCharge ? wheelLeast : leastNow) ? "too near"
+				: !canCharge && distance < (wheelCanCharge ? wheelLeast : abortMeters)
+					? (!isReadySoon ? "not ready" : !isLineFree ? "line blocked" : "off its nose")
+				: isCurvingIntoHim ? "curving into him" : nullptr;
+			if (reason)
 			{
+				if (CombatLog::IsOn())
+					CombatLog::Event("joust give-up " + std::string(reason) + " d " + std::to_string(distance).substr(0, 5)
+						+ " off " + std::to_string(static_cast<int>(offNose)));
 				// (its way round a stone was chosen turning in, to bring it nearer him: kept, the ride-out walked on into
 				// him, 1-1.6 m off his nose by the bonfire and the SW stones - round 12's lead check)
 				StartPhase(false);
 				avoidSecondsLeft = 0.0f;
-				if (isNoseOnHim || isWheeling)
+				if (isNoseOnHim || isWheeling || isCurvingIntoHim)
 				{
 					turnSide    = glm::cross(nose, toTargetDirection).y >= 0.0f ? -1.0f : 1.0f;
 					hasTurnSide = true;
@@ -641,10 +663,34 @@ private:
 		const bool isGoingRound = isTurningIn && phaseSeconds > JoustWheelAfterSeconds && distance < JoustWheelWithin;
 		const bool mayWheel = isTurningIn && offNoseNow > ChargeAlignDegrees && distance > JoustCloseChargeLeast + JoustWheelMargin
 			&& wheelSeconds < JoustWheelMostSeconds;
-		isWheeling = mayWheel && ((closing > JoustClosingSpeed && (isWheeling || offNoseNow > JoustWheelDegrees)) || isGoingRound);
+		isWheeling = mayWheel && ((closing > JoustClosingSpeed && (isWheeling || offNoseNow > JoustWheelDegrees)) || isGoingRound
+			|| wheelsToAim);
+		wheelsToAim = wheelsToAim && isWheeling;
 		wheelSeconds = isWheeling ? wheelSeconds + deltaTime : (isTurningIn ? wheelSeconds : 0.0f);
 		context.MoveTowards(context.GetPosition() + wanted * JoustAimMeters, !isClose && !isWheeling);
 		return "";
+	}
+
+	// Its turning circle (turning towards the player) over the next JoustForeseeSeconds passes within JoustForeseeMeters
+	// of him
+	bool IsCircleIntoTarget(EnemyContext& context, const glm::vec3& nose, float speed, float turnRadius) const
+	{
+		if (turnRadius <= 0.0f)
+			return false;
+		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
+		toTarget.y = 0.0f;
+		const float side = glm::cross(nose, toTarget).y >= 0.0f ? 1.0f : -1.0f;
+		glm::vec3 position = context.GetPosition();
+		glm::vec3 heading  = nose;
+		const float step = 0.1f;
+		for (float t = 0.0f; t < JoustForeseeSeconds; t += step)
+		{
+			heading  = glm::normalize(glm::rotate(glm::quat(glm::vec3(0.0f, speed * step / turnRadius * side, 0.0f)), heading));
+			position += heading * speed * step;
+			if (glm::length(glm::vec2(position.x - context.GetTargetPosition().x, position.z - context.GetTargetPosition().z)) < JoustForeseeMeters)
+				return true;
+		}
+		return false;
 	}
 
 	void StartPhase(bool turnIn)
@@ -858,6 +904,7 @@ private:
 	bool      isWheeling         = false;
 	bool      hasCharged         = false;
 	float     wheelSeconds       = 0.0f;
+	bool      wheelsToAim        = false;
 	float     wayTargetLimit     = 1e9f;
 };
 
