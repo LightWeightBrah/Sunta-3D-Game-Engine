@@ -416,6 +416,7 @@ namespace SceneKeys
 	constexpr const char* IsLockable                = "is_lockable";
 	constexpr const char* AimHeight                 = "aim_height";
 	constexpr const char* AimBone                   = "aim_bone";
+	constexpr const char* KeepLockDistance          = "keep_lock_distance";
 
 	constexpr const char* RollAnimation             = "roll_animation";
 	constexpr const char* BackstepAnimation         = "backstep_animation";
@@ -1133,7 +1134,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		{
 			{ SceneKeys::IsLockable, lockOnTarget->isLockable },
 			{ SceneKeys::AimHeight,  lockOnTarget->aimHeight  },
-			{ SceneKeys::AimBone,    lockOnTarget->aimBone    }
+			{ SceneKeys::AimBone,    lockOnTarget->aimBone    },
+			{ SceneKeys::KeepLockDistance, lockOnTarget->keepLockDistance }
 		};
 	}
 
@@ -2287,6 +2289,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		lockOnTarget.isLockable = targetData.value(SceneKeys::IsLockable, lockOnTarget.isLockable);
 		lockOnTarget.aimHeight  = targetData.value(SceneKeys::AimHeight,  lockOnTarget.aimHeight);
 		lockOnTarget.aimBone    = targetData.value(SceneKeys::AimBone,    lockOnTarget.aimBone);
+		lockOnTarget.keepLockDistance = targetData.value(SceneKeys::KeepLockDistance, lockOnTarget.keepLockDistance);
 	}
 
 	if (entityJson.contains(SceneKeys::CharacterActionsComponent))

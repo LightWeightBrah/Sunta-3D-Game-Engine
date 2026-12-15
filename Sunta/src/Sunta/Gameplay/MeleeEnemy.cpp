@@ -42,6 +42,9 @@ constexpr float AttackStartGraceSeconds = 0.2f;
 
 // Walking home, the enemy turns back only when the player is this much closer than the give-up distance (no flickering at the border)
 constexpr float SeeAgainFactor = 0.8f;
+// A jousting beast going home this slow for this long stands where it is, watching
+constexpr float ReturnHeldUpSpeed   = 0.3f;
+constexpr float ReturnHeldUpSeconds = 2.0f;
 
 // Chasing: a running enemy slows to a walk only this much (meters) inside its run distance, and an enemy that stopped
 // to attack starts walking again only this much outside its attack distance. Without the margin a player standing
@@ -77,6 +80,9 @@ constexpr float ChargeAlignDegrees   = 20.0f;
 constexpr float ChargeAlignedFrom    = 0.8f;
 // A charge held up (a stone, a fire) this long under this speed is given up
 constexpr float ChargeHeldUpSpeed    = 1.5f;
+constexpr float ChargeWalkAcrossSpeed = 0.5f;  // a player walking across a charge's way faster than this picks its side
+// The line of a charge is never nearer than this share of 'chargePassSide' to where the player is now, on its side
+constexpr float ChargeLineLeastShare = 0.8f;
 constexpr float ChargeLeadMostSeconds = 1.5f; // a walking player is led by at most this long of his walk
 constexpr float ChargeHeldUpGrace    = 1.0f;
 constexpr float ChargeHeldUpSeconds  = 0.5f;
@@ -106,7 +112,8 @@ constexpr float JoustAbortMeters      = 12.0f; // turning in unable to charge, i
 constexpr float JoustHomeRamp         = 18.0f; // ...pulled the harder the further past this it is (round 9: from 26 m
                                                // only, its ride-outs climbed the monastery stair 23 m from home)
 constexpr float TurnCircleMeters      = 6.0f;  // where a U-turn's circle lies, to tell which side is nearer home
-constexpr float JoustFarSeconds       = 3.0f;  // this long beyond its out distance (and two turning circles), it turns in
+constexpr float JoustFarSeconds       = 1.5f;  // this long beyond its out distance (and a turning circle), it turns in
+constexpr float JoustFenceMeters      = 31.0f; // its ways count as blocked going out past this far from home
 constexpr float JoustHomeLeash        = 26.0f; // riding out, it bends back towards its home beyond this far from it
                                                // (it rode out through the monastery's portal and never came back)
 constexpr float JoustBehindDegrees    = 150.0f;
@@ -459,7 +466,8 @@ private:
 
 		// (round 9: taking free ways off a stone cluster it rode on away from the king for good - far too long, it turns in
 		// and its avoid way is dropped)
-		farSeconds = distance > outDistance + 2.0f * steering.turnRadius ? farSeconds + deltaTime : 0.0f;
+		// (round 10: from outDistance + 2R after 3 s, its east loops still left the king's 32 m lock for 9 s)
+		farSeconds = distance > outDistance + steering.turnRadius ? farSeconds + deltaTime : 0.0f;
 		if (farSeconds > JoustFarSeconds)
 		{
 			farSeconds       = 0.0f;
@@ -530,7 +538,8 @@ private:
 			wanted = glm::normalize(glm::normalize(toHome) * homePull + wanted);
 		wayHome         = home;
 		wayHomeLimit    = isLeashed ? JoustHomeLeash : 1e9f;
-		wayTargetLimit  = outDistance + 2.0f * steering.turnRadius;
+		wayFenceLimit   = isLeashed ? JoustFenceMeters : 1e9f;
+		wayTargetLimit  = outDistance + steering.turnRadius;
 
 		// The way it will ride, probed along its curve: blocked, it takes the nearest free way, held a moment (no
 		// left-right dither) unless that way is found blocked too
@@ -613,7 +622,7 @@ private:
 
 	// The curve it will ride for 'length' meters, turning from its nose towards 'wanted' no tighter than its circle,
 	// probed a meter at a time
-	static bool IsCurveBlocked(EnemyContext& context, const glm::vec3& nose, const glm::vec3& wanted, float length, float turnRadius,
+	bool IsCurveBlocked(EnemyContext& context, const glm::vec3& nose, const glm::vec3& wanted, float length, float turnRadius,
 		glm::vec3* end = nullptr)
 	{
 		const float side   = glm::cross(nose, wanted).y >= 0.0f ? 1.0f : -1.0f;
@@ -633,6 +642,12 @@ private:
 			if (IsSegmentBlocked(context, position, heading, JoustProbeStep))
 				return true;
 			position += heading * JoustProbeStep;
+			// (its own ground ends at a fence JoustFenceMeters from home, while the player is on it: past it, going on
+			// out counts as blocked - round 11: ridden north past the king, every free way along the monastery's front
+			// led on into its portal)
+			const float fromHome = HorizontalDistanceTo(position, wayHome);
+			if (fromHome > wayFenceLimit && fromHome > HorizontalDistanceTo(position - heading * JoustProbeStep, wayHome))
+				return true;
 		}
 		if (end)
 			*end = position;
@@ -650,6 +665,7 @@ private:
 		const float preferred = glm::cross(nose, wanted).y >= 0.0f ? 1.0f : -1.0f;
 		bool hasFree = false;
 		glm::vec3 firstFree(0.0f);
+		float bestScore = 0.0f;
 		// (never exactly behind: a turn to a point straight behind it has no side, and it stood wedged for good)
 		for (float degrees : { 0.0f, 25.0f, 50.0f, 75.0f, 100.0f, 125.0f, 150.0f, 170.0f })
 		{
@@ -663,8 +679,18 @@ private:
 				{
 					if (IsOnOwnGround(context, end))
 						return way;
-					if (!hasFree)
+					// (none on its own ground: the free way that strays least - beyond the leash, beyond the reach of the
+					// player, or turning in, far from him. Round 10: the first free one pointed 130 degrees away from the
+					// king and the loop broke his lock; round 11: the first free one ran on through the monastery portal)
+					const float fromHome   = HorizontalDistanceTo(end, wayHome);
+					const float fromTarget = HorizontalDistanceTo(end, context.GetTargetPosition());
+					const float score = glm::max(fromHome - wayHomeLimit, 0.0f)
+						+ (isTurningIn ? fromTarget : glm::max(fromTarget - wayTargetLimit, 0.0f));
+					if (!hasFree || score < bestScore)
+					{
 						firstFree = way;
+						bestScore = score;
+					}
 					hasFree = true;
 				}
 				if (degrees == 0.0f)
@@ -674,6 +700,11 @@ private:
 		if (hasFree)
 			return firstFree;
 		return glm::rotate(glm::quat(glm::vec3(0.0f, glm::radians(170.0f) * preferred, 0.0f)), nose);
+	}
+
+	static float HorizontalDistanceTo(const glm::vec3& a, const glm::vec3& b)
+	{
+		return glm::length(glm::vec2(a.x - b.x, a.z - b.z));
 	}
 
 	bool IsOnOwnGround(EnemyContext& context, const glm::vec3& point) const
@@ -686,7 +717,9 @@ private:
 		const float homeNow  = glm::length(glm::vec2(here.x - wayHome.x, here.z - wayHome.z));
 		const float targetThen = glm::length(glm::vec2(point.x - target.x, point.z - target.z));
 		const float targetNow  = glm::length(glm::vec2(here.x - target.x, here.z - target.z));
-		return (homeThen <= wayHomeLimit || homeThen < homeNow) && (targetThen <= wayTargetLimit || targetThen < targetNow);
+		// (turning in, only a way that brings it nearer the player: within the limit, one 130 degrees off him was taken)
+		const bool isNearTarget = isTurningIn ? targetThen < targetNow : (targetThen <= wayTargetLimit || targetThen < targetNow);
+		return (homeThen <= wayHomeLimit || homeThen < homeNow) && isNearTarget;
 	}
 
 	// The side of the player whose charge line (the real one, beside him, and its carry past him) is free: +1, -1, or 0
@@ -698,7 +731,15 @@ private:
 			return 0.0f;
 		const glm::vec3 heading = glm::normalize(toTarget);
 		const glm::vec3 right = glm::cross(heading, glm::vec3(0.0f, 1.0f, 0.0f));
-		const float first = RandomSide();
+		// (a player walking across its way: first the side he walks towards - its line then lies past where he is going,
+		// and he never has to cross it; on the other side he walked into it and the horse stood against him - round 10)
+		float first = RandomSide();
+		if (const PhysicsBodyComponent* targetBody = context.GetEntityManager().GetComponent<PhysicsBodyComponent>(context.GetTargetID()))
+		{
+			const float across = glm::dot(glm::vec3(targetBody->velocity.x, 0.0f, targetBody->velocity.z), right);
+			if (std::abs(across) > ChargeWalkAcrossSpeed)
+				first = across > 0.0f ? 1.0f : -1.0f;
+		}
 		for (float side : { first, -first })
 		{
 			glm::vec3 line = context.GetTargetPosition() + right * side * settings.chargePassSide - context.GetPosition();
@@ -731,6 +772,7 @@ private:
 	float     farSeconds         = 0.0f;
 	glm::vec3 wayHome            = glm::vec3(0.0f);
 	float     wayHomeLimit       = 1e9f;
+	float     wayFenceLimit      = 1e9f;
 	float     wayTargetLimit     = 1e9f;
 };
 
@@ -946,9 +988,10 @@ private:
 			const float secondsToLevel = glm::min(context.GetDistanceToTarget() / speed, ChargeLeadMostSeconds);
 			lead = glm::vec3(targetBody->velocity.x, 0.0f, targetBody->velocity.z) * secondsToLevel;
 		}
-		targetLead = lead;
 		for (int i = 0; i < 3; ++i)
 		{
+			targetLead = lead;
+			ClampLeadToSide(context);
 			glm::vec3 toPoint = PassingPoint(context) - context.GetPosition();
 			toPoint.y = 0.0f;
 			if (glm::length(toPoint) > 1e-3f)
@@ -968,6 +1011,18 @@ private:
 		const float seconds = glm::min(context.GetDistanceToTarget() / speed, ChargeLeadMostSeconds);
 		const glm::vec3 walk = glm::vec3(targetBody->velocity.x, 0.0f, targetBody->velocity.z) * seconds;
 		targetLead = Right() * glm::dot(walk, Right());
+		ClampLeadToSide(context);
+	}
+
+	// The lead never brings the line nearer than ChargeLineLeastShare of the pass distance to where the player is now
+	// (round 10: led towards the side it passes on, the line lay through him and he walked straight into the horse)
+	void ClampLeadToSide(const EnemyContext& context)
+	{
+		const float pass = GetSettings(context).chargePassSide;
+		const float lateral = glm::dot(targetLead, Right()) * side;
+		const float least = -(1.0f - ChargeLineLeastShare) * pass;
+		if (lateral < least)
+			targetLead += Right() * side * (least - lateral);
 	}
 
 	// The line it rides: through the point 'chargePassSide' beside the player, along its heading
@@ -1089,6 +1144,7 @@ public:
 	void Enter(EnemyContext& context) override
 	{
 		context.LookAtTarget(false);
+		heldUpSeconds = 0.0f;
 	}
 
 	std::string Update(EnemyContext& context) override
@@ -1098,6 +1154,24 @@ public:
 		if (context.CanSeeTarget() && isTargetCloseAgain)
 			return Chase;
 
+		// A jousting beast (one that turns in a circle) that wheeled out too far rides back into the fight even unseen -
+		// and, held up on its way home, it stops pushing and stands (the horseman's review, round 11: it pushed a stone on
+		// its way home for 30 s while the king, 27 m off behind the stones, walked about)
+		const CharacterControllerComponent* steering = context.TryGet<CharacterControllerComponent>();
+		if (steering && steering->turnRadius > 0.0f)
+		{
+			if (isTargetCloseAgain)
+				return Chase;
+			const PhysicsBodyComponent* body = context.TryGet<PhysicsBodyComponent>();
+			const float speed = body ? glm::length(glm::vec2(body->velocity.x, body->velocity.z)) : 0.0f;
+			heldUpSeconds = speed < ReturnHeldUpSpeed ? heldUpSeconds + context.GetDeltaTime() : 0.0f;
+			if (heldUpSeconds > ReturnHeldUpSeconds)
+			{
+				heldUpSeconds = 0.0f;
+				return EnemyStateNames::Idle;
+			}
+		}
+
 		const bool isAlly = context.GetEnemy().isAlly;
 		if (context.GetDistanceToHome() <= (isAlly ? AllyArrivedDistance : ArrivedHomeDistance))
 			return EnemyStateNames::Idle;
@@ -1105,6 +1179,9 @@ public:
 		context.MoveTowards(context.GetEnemy().homePosition, isAlly && context.GetDistanceToHome() > AllyRunDistance);
 		return "";
 	}
+
+private:
+	float heldUpSeconds = 0.0f;
 };
 
 }

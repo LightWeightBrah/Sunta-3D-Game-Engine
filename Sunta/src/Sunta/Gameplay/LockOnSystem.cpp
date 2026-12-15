@@ -343,7 +343,7 @@ void DropTargetIfNoLongerValid(Locker& locker)
 		return;
 	}
 
-	if (glm::distance(locker.eyePoint, aimPoint) > lockOn.maxDistance * BreakDistanceFactor)
+	if (glm::distance(locker.eyePoint, aimPoint) > glm::max(lockOn.maxDistance * BreakDistanceFactor, target->keepLockDistance))
 		LockOnSystem::ClearTarget(lockOn);
 }
 

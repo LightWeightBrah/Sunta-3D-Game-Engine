@@ -31,13 +31,18 @@ struct LockOnTargetComponent
 	// ground (a boss leaping, whose entity stays below on the floor). Empty or missing = 'aimHeight'
 	std::string aimBone;
 
+	// A lock on it holds out to this many meters at least (0: the locker's own reach): a mount wheeling wide between its
+	// charges, whose far end passed the usual reach and broke the lock
+	float keepLockDistance = 0.0f;
+
 	static void RegisterToInspector()
 	{
 		InspectorComponentRegistry::RegisterComponent<LockOnTargetComponent>("Lock On Target", EngineAssets::Icons::CharacterTarget,
 			{
 				ADD_PROPERTY(LockOnTargetComponent, isLockable, PropertyDataType::Bool),
 				ADD_PROPERTY_RANGED(LockOnTargetComponent, aimHeight, PropertyDataType::Float, 0.0f, MaxAimHeight),
-				ADD_PROPERTY(LockOnTargetComponent, aimBone, PropertyDataType::String)
+				ADD_PROPERTY(LockOnTargetComponent, aimBone, PropertyDataType::String),
+				ADD_PROPERTY_RANGED(LockOnTargetComponent, keepLockDistance, PropertyDataType::Float, 0.0f, 100.0f)
 			});
 	}
 };

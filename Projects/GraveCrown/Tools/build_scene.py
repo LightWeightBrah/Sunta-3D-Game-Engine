@@ -902,6 +902,8 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
                                        # rear, carried on 2.5 m as it stops: the opening on its flank)
                                        "death_slide_seconds": 1.0, "knockback_animation": "Rear", "knockback_seconds": 1.0})
     horse["own_blend_seconds"] = 0.3
+    # (wheeling wide between charges, its far end passed the king's 32 m and broke his lock - the horseman's review, round 10)
+    horse["lock_on_target"]["keep_lock_distance"] = 45.0
     horse["melee_enemy"].update({"charge_pass_side": 1.15, "charge_from_distance": 9.0, "charge_overrun": 9.0,
                                  "charge_strike_reach": 3.0, "charge_strike_lead_seconds": 0.56,
                                  "attack_cooldown_seconds": 0.8, "attack_cooldown_max_seconds": 2.0,

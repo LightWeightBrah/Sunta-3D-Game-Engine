@@ -87,6 +87,8 @@ glm::vec3	 fixedEye{ 0.0f };
 glm::vec3	 fixedLook{ 0.0f };
 
 bool writesStates = false;
+// 'state on METERS': the characters within that many meters are written (default StateWithinMeters)
+float stateMeters = 0.0f;
 
 struct PlaceRequest
 {
@@ -193,7 +195,10 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 	else if (command == "timescale")
 		EngineTime::timeScale = glm::clamp(ToFloat(a, 1.0f), 0.01f, 10.0f);
 	else if (command == "state")
+	{
 		writesStates = a != "off";
+		stateMeters  = ToFloat(b, 0.0f);
+	}
 	else if (command == "camera")
 	{
 		hasCameraCommand = true;
@@ -629,7 +634,7 @@ void TestBot::AfterFrame(EntityManager& entityManager, bool isCutscene)
 		PlaceReviewCamera(entityManager);
 
 	if (writesStates)
-		CombatLog::WriteFrameStates(entityManager, StateWithinMeters);
+		CombatLog::WriteFrameStates(entityManager, stateMeters > 0.0f ? stateMeters : StateWithinMeters);
 }
 
 void TestBot::Update(EntityManager& entityManager, float deltaTime)

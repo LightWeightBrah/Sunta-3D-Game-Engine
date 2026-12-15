@@ -42834,7 +42834,8 @@
    },
    "lock_on_target": {
     "aim_height": 1.2,
-    "is_lockable": true
+    "is_lockable": true,
+    "keep_lock_distance": 45.0
    },
    "melee_enemy": {
     "attack_cooldown_seconds": 0.8,
