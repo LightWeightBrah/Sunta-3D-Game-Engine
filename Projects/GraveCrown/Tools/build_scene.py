@@ -2024,6 +2024,20 @@ def dress_with_scans(builder):
         piece(builder, "Statue of the Old Faith", "ph_statue", (x, 0.0, z), yaw, (0.7, 0.9, 0.7), (0.0, 0.9, 0.0), scale=1.5)
 
 
+# The grass as one field (the user, 2026-12-15: grass 10x better; AIContext/autonomy/GRASS_STUDY.md): lit as the
+# ground, its root the ground's own color (ash_plains_diffuse.png averages 0.24, 0.23, 0.20), dry ash-olive tips, dark
+# damp patches (rusty in the tall grass), pale accents, wind waves rolling from the south-west, the sway stepped at 8 pictures a second (pixel art)
+GRASS_WIND = {"field_look": True, "root_color": [0.24, 0.23, 0.2], "picture_influence": 0.35, "patch_size": 7.0,
+              "patch_strength": 0.75, "accent_chance": 0.05, "wind_angle": 35.0, "wind_wave_size": 9.0,
+              "wind_wave_speed": 3.2, "sway_frame_rate": 8.0, "push_radius": 0.95}
+GRASS_FIELD_LOOK = {
+    "scan_grass_low": dict(GRASS_WIND, tip_color=[0.44, 0.41, 0.3], patch_color=[0.27, 0.25, 0.19],
+                           accent_color=[0.66, 0.58, 0.42], blade_height=0.5),
+    "scan_grass_tall": dict(GRASS_WIND, tip_color=[0.5, 0.45, 0.32], patch_color=[0.42, 0.3, 0.22],
+                            accent_color=[0.72, 0.64, 0.46], blade_height=0.75, push_radius=1.1),
+}
+
+
 def add_foliage(builder):
     """Ash grass, tall dead grass, pale grave flowers and thistles over the plains (foliage_generator.py; the engine's
     Foliage draws thousands of them near the camera, swaying), off the road, camps and arena (grass_mask.png)"""
@@ -2031,17 +2045,19 @@ def add_foliage(builder):
     for name, model, count, scale, sway, distance, tint, seed in (
             # Poly Haven's scanned clumps rendered into cards (foliage_from_scans.py), toned to the ash; the drawn
             # violet grave flowers and thistles stay for the king's colour
-            ("Ash Grass", "scan_grass_low", 16000, (0.8, 1.3), 0.10, 50.0, [0.62, 0.6, 0.58], 1),
-            ("Tall Grass", "scan_grass_tall", 6000, (0.8, 1.35), 0.14, 60.0, [0.7, 0.66, 0.62], 2),
+            ("Ash Grass", "scan_grass_low", 80000, (0.8, 1.3), 0.10, 50.0, [1.0, 1.0, 1.0], 1),
+            ("Tall Grass", "scan_grass_tall", 12000, (0.8, 1.35), 0.14, 60.0, [1.0, 1.0, 1.0], 2),
             ("Nettles", "scan_nettle", 1600, (0.8, 1.2), 0.08, 45.0, [0.62, 0.6, 0.6], 5),
             ("Ferns", "scan_fern", 900, (0.7, 1.1), 0.06, 45.0, [0.6, 0.58, 0.58], 6),
             ("Celandine", "scan_celandine", 900, (0.8, 1.2), 0.08, 40.0, [0.72, 0.7, 0.68], 7),
             ("Grave Flowers", "grave_flowers", 1000, (0.7, 1.1), 0.08, 45.0, [1.0, 1.0, 1.0], 3),
             ("Thistles", "thistle", 500, (0.8, 1.3), 0.05, 50.0, [1.0, 1.0, 1.0], 4)):
-        builder.add(named(name, center, foliage={
+        foliage = {
             "model_name": model, "count": count, "area_size_x": terrain_map.SIZE_X, "area_size_z": terrain_map.SIZE_Z,
             "density_mask": "@game/Terrain/grass_mask.png", "min_scale": scale[0], "max_scale": scale[1], "sway": sway,
-            "sway_speed": 1.5, "draw_distance": distance, "tint": tint, "tint_variation": 0.25, "seed": seed}))
+            "sway_speed": 1.5, "draw_distance": distance, "tint": tint, "tint_variation": 0.25, "seed": seed}
+        foliage.update(GRASS_FIELD_LOOK.get(model, {}))
+        builder.add(named(name, center, foliage=foliage))
 
 
 def add_plains(builder, rng):

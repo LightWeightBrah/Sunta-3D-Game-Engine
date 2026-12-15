@@ -176,6 +176,21 @@ namespace SceneKeys
 	constexpr const char* FoliageTint               = "tint";
 	constexpr const char* FoliageTintVariation      = "tint_variation";
 	constexpr const char* FoliageSeed               = "seed";
+	constexpr const char* FoliageFieldLook            = "field_look";
+	constexpr const char* FoliageRootColor            = "root_color";
+	constexpr const char* FoliageTipColor             = "tip_color";
+	constexpr const char* FoliagePictureInfluence     = "picture_influence";
+	constexpr const char* FoliagePatchColor           = "patch_color";
+	constexpr const char* FoliagePatchSize            = "patch_size";
+	constexpr const char* FoliagePatchStrength        = "patch_strength";
+	constexpr const char* FoliageAccentColor          = "accent_color";
+	constexpr const char* FoliageAccentChance         = "accent_chance";
+	constexpr const char* FoliageWindAngle            = "wind_angle";
+	constexpr const char* FoliageWindWaveSize         = "wind_wave_size";
+	constexpr const char* FoliageWindWaveSpeed        = "wind_wave_speed";
+	constexpr const char* FoliageSwayFrameRate        = "sway_frame_rate";
+	constexpr const char* FoliageBladeHeight         = "blade_height";
+	constexpr const char* FoliagePushRadius           = "push_radius";
 	constexpr const char* SwarmCount                = "count";
 	constexpr const char* SwarmSeed                 = "seed";
 	constexpr const char* SwarmPieceSize            = "piece_size";
@@ -1541,7 +1556,22 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::FoliageDrawDistance,  foliage->drawDistance  },
 			{ SceneKeys::FoliageTint,          { foliage->tint.x, foliage->tint.y, foliage->tint.z } },
 			{ SceneKeys::FoliageTintVariation, foliage->tintVariation },
-			{ SceneKeys::FoliageSeed,          foliage->seed          }
+			{ SceneKeys::FoliageSeed,          foliage->seed          },
+			{ SceneKeys::FoliageFieldLook, foliage->isFieldLook },
+			{ SceneKeys::FoliageRootColor, { foliage->rootColor.x, foliage->rootColor.y, foliage->rootColor.z } },
+			{ SceneKeys::FoliageTipColor, { foliage->tipColor.x, foliage->tipColor.y, foliage->tipColor.z } },
+			{ SceneKeys::FoliagePictureInfluence, foliage->pictureInfluence },
+			{ SceneKeys::FoliagePatchColor, { foliage->patchColor.x, foliage->patchColor.y, foliage->patchColor.z } },
+			{ SceneKeys::FoliagePatchSize, foliage->patchSize },
+			{ SceneKeys::FoliagePatchStrength, foliage->patchStrength },
+			{ SceneKeys::FoliageAccentColor, { foliage->accentColor.x, foliage->accentColor.y, foliage->accentColor.z } },
+			{ SceneKeys::FoliageAccentChance, foliage->accentChance },
+			{ SceneKeys::FoliageWindAngle, foliage->windAngle },
+			{ SceneKeys::FoliageWindWaveSize, foliage->windWaveSize },
+			{ SceneKeys::FoliageWindWaveSpeed, foliage->windWaveSpeed },
+			{ SceneKeys::FoliageSwayFrameRate, foliage->swayFrameRate },
+			{ SceneKeys::FoliagePushRadius, foliage->pushRadius },
+			{ SceneKeys::FoliageBladeHeight, foliage->bladeHeight }
 		};
 	}
 
@@ -2781,6 +2811,25 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 			foliage.tint = glm::vec3(data[SceneKeys::FoliageTint][0], data[SceneKeys::FoliageTint][1], data[SceneKeys::FoliageTint][2]);
 		foliage.tintVariation = data.value(SceneKeys::FoliageTintVariation, foliage.tintVariation);
 		foliage.seed          = data.value(SceneKeys::FoliageSeed,          foliage.seed);
+		foliage.isFieldLook = data.value(SceneKeys::FoliageFieldLook, foliage.isFieldLook);
+		if (data.contains(SceneKeys::FoliageRootColor) && data[SceneKeys::FoliageRootColor].size() == 3)
+			foliage.rootColor = glm::vec3(data[SceneKeys::FoliageRootColor][0], data[SceneKeys::FoliageRootColor][1], data[SceneKeys::FoliageRootColor][2]);
+		if (data.contains(SceneKeys::FoliageTipColor) && data[SceneKeys::FoliageTipColor].size() == 3)
+			foliage.tipColor = glm::vec3(data[SceneKeys::FoliageTipColor][0], data[SceneKeys::FoliageTipColor][1], data[SceneKeys::FoliageTipColor][2]);
+		foliage.pictureInfluence = data.value(SceneKeys::FoliagePictureInfluence, foliage.pictureInfluence);
+		if (data.contains(SceneKeys::FoliagePatchColor) && data[SceneKeys::FoliagePatchColor].size() == 3)
+			foliage.patchColor = glm::vec3(data[SceneKeys::FoliagePatchColor][0], data[SceneKeys::FoliagePatchColor][1], data[SceneKeys::FoliagePatchColor][2]);
+		foliage.patchSize = data.value(SceneKeys::FoliagePatchSize, foliage.patchSize);
+		foliage.patchStrength = data.value(SceneKeys::FoliagePatchStrength, foliage.patchStrength);
+		if (data.contains(SceneKeys::FoliageAccentColor) && data[SceneKeys::FoliageAccentColor].size() == 3)
+			foliage.accentColor = glm::vec3(data[SceneKeys::FoliageAccentColor][0], data[SceneKeys::FoliageAccentColor][1], data[SceneKeys::FoliageAccentColor][2]);
+		foliage.accentChance = data.value(SceneKeys::FoliageAccentChance, foliage.accentChance);
+		foliage.windAngle = data.value(SceneKeys::FoliageWindAngle, foliage.windAngle);
+		foliage.windWaveSize = data.value(SceneKeys::FoliageWindWaveSize, foliage.windWaveSize);
+		foliage.windWaveSpeed = data.value(SceneKeys::FoliageWindWaveSpeed, foliage.windWaveSpeed);
+		foliage.swayFrameRate = data.value(SceneKeys::FoliageSwayFrameRate, foliage.swayFrameRate);
+		foliage.pushRadius = data.value(SceneKeys::FoliagePushRadius, foliage.pushRadius);
+		foliage.bladeHeight = data.value(SceneKeys::FoliageBladeHeight, foliage.bladeHeight);
 	}
 
 	if (entityJson.contains(SceneKeys::SwarmComponent))

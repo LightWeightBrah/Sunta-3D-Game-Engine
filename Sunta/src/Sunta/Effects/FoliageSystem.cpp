@@ -14,7 +14,9 @@
 #include "Core/VirtualFileSystem.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
+#include "Gameplay/CharacterActionsComponent.h"
 #include "Gameplay/TerrainSystem.h"
+#include "Renderer/ShadowRenderer.h"
 #include "Renderer/ElementBuffer.h"
 #include "Renderer/InstancedDrawer.h"
 #include "Renderer/Material.h"
@@ -35,6 +37,9 @@ namespace
 
 constexpr const char* ShaderPath  = "@engine/Shaders/Foliage.shader";
 constexpr unsigned int DiffuseSlot = 0;
+constexpr unsigned int ShadowSlot  = 10;
+// The characters that part the grass (the nearest to the camera)
+constexpr int MaxPushers = 8;
 // The last part of the draw distance over which the copies shrink away
 constexpr float FadePart = 0.25f;
 // Tries per copy before a sparse mask gives up on it
@@ -171,7 +176,10 @@ void Scatter(EntityManager& entityManager, FoliageComponent& foliage)
 			const float size = glm::mix(lowScale, highScale, unit(random));
 			const float tint = 1.0f + (unit(random) * 2.0f - 1.0f) * foliage.tintVariation;
 			foliage.places.push_back(glm::vec4(place, size));
-			foliage.extras.push_back(glm::vec4(unit(random) * 6.2831853f, tint, unit(random) * 6.2831853f, 0.0f));
+			const float turn  = unit(random) * 6.2831853f;
+			const float phase = unit(random) * 6.2831853f;
+			// (w: a number of its own, 0..1 - which copies are accents, when its sway steps)
+			foliage.extras.push_back(glm::vec4(turn, tint, phase, unit(random)));
 			break;
 		}
 	}
@@ -217,6 +225,31 @@ void FoliageSystem::Draw(EntityManager& entityManager, const SceneData& sceneDat
 	shader.SetUniform1f("fogDensity", sceneData.fogDensity);
 	shader.SetUniform1f("time", seconds);
 	shader.SetUniform1i("diffuseMap", DiffuseSlot);
+	shader.TrySetUniformBool("hasShadows", sceneData.hasShadows);
+	if (sceneData.hasShadows)
+	{
+		ShadowRenderer::BindShadowMap(ShadowSlot);
+		shader.TrySetUniform1i("shadowMap", ShadowSlot);
+		shader.TrySetUniformMatrix4fv("lightSpaceMatrix", sceneData.lightSpaceMatrix);
+		shader.TrySetUniform1f("shadowStrength", sceneData.shadowStrength);
+	}
+
+	// The characters nearest the camera part the grass
+	std::vector<std::pair<float, glm::vec3>> pushers;
+	for (CharacterActionsComponent& actions : entityManager.GetAllComponents<CharacterActionsComponent>())
+	{
+		const TransformComponent* body = entityManager.GetComponent<TransformComponent>(entityManager.GetEntityIDForComponent(actions));
+		if (body)
+			pushers.push_back({ glm::length(body->position - sceneData.cameraPosition), body->position });
+	}
+	std::sort(pushers.begin(), pushers.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+	glm::vec4 pusherPlaces[MaxPushers];
+	const int pusherCount = glm::min((int)pushers.size(), MaxPushers);
+	for (int i = 0; i < pusherCount; ++i)
+		pusherPlaces[i] = glm::vec4(pushers[i].second, 1.0f);
+	shader.TrySetUniform1i("pusherCount", pusherCount);
+	for (int i = 0; i < pusherCount; ++i)
+		shader.TrySetUniform4f("pushers[" + std::to_string(i) + "]", pusherPlaces[i].x, pusherPlaces[i].y, pusherPlaces[i].z, 1.0f);
 
 	static std::vector<Instance> visible;
 	for (FoliageComponent& foliage : all)
@@ -257,6 +290,20 @@ void FoliageSystem::Draw(EntityManager& entityManager, const SceneData& sceneDat
 		shader.SetUniform3f("tint", foliage.tint);
 		shader.SetUniform1f("sway", foliage.sway);
 		shader.SetUniform1f("swaySpeed", foliage.swaySpeed);
+		shader.TrySetUniformBool("isFieldLook", foliage.isFieldLook);
+		shader.TrySetUniform3f("rootColor", foliage.rootColor);
+		shader.TrySetUniform3f("tipColor", foliage.tipColor);
+		shader.TrySetUniform1f("pictureInfluence", foliage.pictureInfluence);
+		shader.TrySetUniform3f("patchColor", foliage.patchColor);
+		shader.TrySetUniform1f("patchSize", foliage.patchSize);
+		shader.TrySetUniform1f("patchStrength", foliage.patchStrength);
+		shader.TrySetUniform3f("accentColor", foliage.accentColor);
+		shader.TrySetUniform1f("accentChance", foliage.accentChance);
+		const float windRadians = glm::radians(foliage.windAngle);
+		shader.TrySetUniform4f("wind", glm::cos(windRadians), glm::sin(windRadians), foliage.windWaveSize, foliage.windWaveSpeed);
+		shader.TrySetUniform1f("swayFrameRate", foliage.swayFrameRate);
+		shader.TrySetUniform1f("pushRadius", foliage.pushRadius);
+		shader.TrySetUniform1f("bladeHeight", foliage.bladeHeight);
 		shader.SetUniformBool("hasDiffuseMap", drawer->diffuse != nullptr);
 		if (drawer->diffuse)
 			drawer->diffuse->Bind(DiffuseSlot);

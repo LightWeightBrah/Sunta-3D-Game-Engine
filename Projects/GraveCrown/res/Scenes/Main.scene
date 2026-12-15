@@ -13952,7 +13952,7 @@
    },
    "foliage": {
     "model_name": "scan_grass_low",
-    "count": 16000,
+    "count": 80000,
     "area_size_x": 200.0,
     "area_size_z": 220.0,
     "density_mask": "@game/Terrain/grass_mask.png",
@@ -13962,12 +13962,43 @@
     "sway_speed": 1.5,
     "draw_distance": 50.0,
     "tint": [
-     0.62,
-     0.6,
-     0.58
+     1.0,
+     1.0,
+     1.0
     ],
     "tint_variation": 0.25,
-    "seed": 1
+    "seed": 1,
+    "field_look": true,
+    "root_color": [
+     0.24,
+     0.23,
+     0.2
+    ],
+    "picture_influence": 0.35,
+    "patch_size": 7.0,
+    "patch_strength": 0.75,
+    "accent_chance": 0.05,
+    "wind_angle": 35.0,
+    "wind_wave_size": 9.0,
+    "wind_wave_speed": 3.2,
+    "sway_frame_rate": 8.0,
+    "push_radius": 0.95,
+    "tip_color": [
+     0.44,
+     0.41,
+     0.3
+    ],
+    "patch_color": [
+     0.27,
+     0.25,
+     0.19
+    ],
+    "accent_color": [
+     0.66,
+     0.58,
+     0.42
+    ],
+    "blade_height": 0.5
    }
   },
   {
@@ -13999,7 +14030,7 @@
    },
    "foliage": {
     "model_name": "scan_grass_tall",
-    "count": 6000,
+    "count": 12000,
     "area_size_x": 200.0,
     "area_size_z": 220.0,
     "density_mask": "@game/Terrain/grass_mask.png",
@@ -14009,12 +14040,43 @@
     "sway_speed": 1.5,
     "draw_distance": 60.0,
     "tint": [
-     0.7,
-     0.66,
-     0.62
+     1.0,
+     1.0,
+     1.0
     ],
     "tint_variation": 0.25,
-    "seed": 2
+    "seed": 2,
+    "field_look": true,
+    "root_color": [
+     0.24,
+     0.23,
+     0.2
+    ],
+    "picture_influence": 0.35,
+    "patch_size": 7.0,
+    "patch_strength": 0.75,
+    "accent_chance": 0.05,
+    "wind_angle": 35.0,
+    "wind_wave_size": 9.0,
+    "wind_wave_speed": 3.2,
+    "sway_frame_rate": 8.0,
+    "push_radius": 1.1,
+    "tip_color": [
+     0.5,
+     0.45,
+     0.32
+    ],
+    "patch_color": [
+     0.42,
+     0.3,
+     0.22
+    ],
+    "accent_color": [
+     0.72,
+     0.64,
+     0.46
+    ],
+    "blade_height": 0.75
    }
   },
   {

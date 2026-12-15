@@ -39,6 +39,31 @@ struct FoliageComponent
 	float       tintVariation = 0.25f;
 	int         seed = 1;
 
+	// ========== The field look (stylized grass, see AIContext/autonomy/GRASS_STUDY.md) ==========
+	// Lit as the ground under it (its normal straight up: a field reads as one mass, not thousands of cards), taking
+	// the shadows of the sun, colored from 'rootColor' at the ground (the ground's own color: no seam) to 'tipColor'
+	// at the top, the card's picture only 'pictureInfluence' of it. Big patches of 'patchColor' over the world
+	// ('patchSize' meters), a few 'accentColor' copies ('accentChance' of them, taller). The wind runs in waves
+	// across the field towards 'windAngle' (degrees from +X), 'windWaveSize' meters apart at 'windWaveSpeed' m/s;
+	// 'swayFrameRate' > 0 steps the sway at that many pictures a second (each copy at its own moment: hand drawn
+	// animation, never all at once). Characters part it within 'pushRadius' meters
+	bool        isFieldLook      = false;
+	glm::vec3   rootColor        = glm::vec3(0.35f, 0.32f, 0.27f);
+	glm::vec3   tipColor         = glm::vec3(0.62f, 0.55f, 0.38f);
+	float       pictureInfluence = 0.3f;
+	glm::vec3   patchColor       = glm::vec3(0.5f, 0.42f, 0.3f);
+	float       patchSize        = 9.0f;
+	float       patchStrength    = 0.5f;
+	glm::vec3   accentColor      = glm::vec3(0.78f, 0.7f, 0.5f);
+	float       accentChance     = 0.06f;
+	float       windAngle        = 30.0f;
+	float       windWaveSize     = 10.0f;
+	float       windWaveSpeed    = 3.0f;
+	float       swayFrameRate    = 0.0f;
+	float       pushRadius       = 0.9f;
+	// How tall the model is (meters, at size 1): where its root ends and its tip is, for the colors
+	float       bladeHeight      = 0.6f;
+
 	// ========== Filled while the game plays, not saved with the scene ==========
 
 	// Every copy: its place (xyz) and size (w), its turn (x, radians), its tint factor (y), its sway phase (z)
@@ -62,7 +87,22 @@ struct FoliageComponent
 				ADD_PROPERTY_RANGED(FoliageComponent, drawDistance, PropertyDataType::Float, 1.0f, MaxDistance),
 				ADD_PROPERTY(FoliageComponent, tint, PropertyDataType::Color),
 				ADD_PROPERTY_RANGED(FoliageComponent, tintVariation, PropertyDataType::Float, 0.0f, 1.0f),
-				ADD_PROPERTY(FoliageComponent, seed, PropertyDataType::Int)
+				ADD_PROPERTY(FoliageComponent, seed, PropertyDataType::Int),
+				ADD_PROPERTY(FoliageComponent, isFieldLook, PropertyDataType::Bool),
+				ADD_PROPERTY(FoliageComponent, rootColor, PropertyDataType::Color),
+				ADD_PROPERTY(FoliageComponent, tipColor, PropertyDataType::Color),
+				ADD_PROPERTY_RANGED(FoliageComponent, pictureInfluence, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY(FoliageComponent, patchColor, PropertyDataType::Color),
+				ADD_PROPERTY_RANGED(FoliageComponent, patchSize, PropertyDataType::Float, 0.5f, 200.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, patchStrength, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY(FoliageComponent, accentColor, PropertyDataType::Color),
+				ADD_PROPERTY_RANGED(FoliageComponent, accentChance, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, windAngle, PropertyDataType::Float, -360.0f, 360.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, windWaveSize, PropertyDataType::Float, 0.5f, 200.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, windWaveSpeed, PropertyDataType::Float, 0.0f, 50.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, swayFrameRate, PropertyDataType::Float, 0.0f, 60.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, pushRadius, PropertyDataType::Float, 0.0f, 10.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, bladeHeight, PropertyDataType::Float, 0.01f, 10.0f)
 			});
 	}
 };
