@@ -697,6 +697,10 @@ bool IsBetweenLensAndPlayer(EntityManager& entityManager, unsigned int entityID,
 
 // How high a standing thing seen through (fadeBeforeCameraRadius, its origin at its foot) is taken to reach (meters)
 constexpr float StandingReach = 3.5f;
+// ...and seen through as well when it stands this near the lens, wherever it is in the picture: a pole at the edge of
+// the screen filled a sixth of it, near black, while its banner (on the line to the king) was seen through - it read as
+// broken (the visual review R2, N4)
+constexpr float NearLensDistance = 2.0f;
 
 // A swinging thing (ModelComponent::fadeBeforeCameraRadius) near the line from the lens to the player (the monastery QA:
 // a censer swung through the lens)
@@ -716,6 +720,8 @@ bool IsSwingingBeforeLens(EntityManager& entityManager, unsigned int entityID, c
 	const float lineBottom = glm::min(camera.y, pivot.y);
 	if (position.y < lineBottom)
 		position.y = glm::clamp(lineBottom, position.y, position.y + StandingReach);
+	if (glm::length(position - camera) < NearLensDistance)
+		return true;
 	float along = 0.0f;
 	const float length = glm::length(pivot - camera);
 	return DistanceFromSegment(position, camera, pivot, along) < model->fadeBeforeCameraRadius && along * length < length - PlayerEndMargin;
