@@ -21,7 +21,8 @@
 //                                    off skips frames (loading, waiting) in both
 //
 // Played by the gameplay test bot (Gameplay/TestBot.cpp). NAME is an entity's Tag, '_' for a space ("Hollow_Knight"):
-//   lockon / unlock                  keep the player locked on to the nearest enemy / drop the lock
+//   lockon [NAME] / unlock           keep the player locked on to the nearest enemy (NAME first, while it lives) /
+//                                    drop the lock
 //   approach DIST SECONDS            walk to the locked enemy until DIST meters from it, for SECONDS
 //   fight SECONDS [DIST] [free]      stay DIST (1.1) meters from the enemy and attack whenever it is in reach
 //                                    ("free": no lock, no walking - only the attacks)
@@ -44,6 +45,9 @@
 //                                    when the command runs, the camera follows the middle of the two
 //   camera X Y Z TX TY TZ            a camera standing at X Y Z looking at TX TY TZ
 //   camera off                       the follow camera again (a cutscene's camera always wins)
+//   walkto X Z [run]                 the camera turns to the world point X Z and the player walks (runs) there,
+//                                    unlocked; stops 1.2 m from it (or at "walkstop")
+//   immortal [off]                   the player's health never runs out (F1 without its notification)
 
 #include "SuntaPreCompiled.h"
 #include "InputPlayback.h"

@@ -16,6 +16,8 @@
 #include "CutsceneSystem.h"
 #include "EnemyContext.h"
 #include "EnemySystem.h"
+#include "GameplayMath.h"
+#include "DeveloperCheats.h"
 #include "Core/EngineTime.h"
 #include "Core/InputPlayback.h"
 #include "Core/Log.h"
@@ -34,8 +36,15 @@ constexpr float SwitchTargetWithin = 15.0f; // a protected target is left only f
 
 bool  isRegistered	 = false;
 bool  keepsLock		 = false;
+std::string lockName;
 float now			 = 0.0f;
 float approachUntil	 = -1.0f;
+// "walkto X Z [run]": the camera turns to the point and W (and Shift) carry the player there - a walk through the world
+// for a recorded playthrough
+bool      hasWalkTarget = false;
+glm::vec3 walkTarget    = glm::vec3(0.0f);
+bool      walkRuns      = false;
+bool      isRunHeld     = false;
 float approachDistance = 1.2f;
 float fightUntil	 = -1.0f;
 float deflectUntil	 = -1.0f; // "deflect": the block raised just before each enemy blow that is coming
@@ -106,7 +115,10 @@ float ToFloat(const std::string& text, float fallback)
 bool Handle(const std::string& command, const std::string& a, const std::string& b, const std::string& c, float)
 {
 	if (command == "lockon")
+	{
 		keepsLock = true;
+		lockName  = a; // ("lockon NAME": that one while it lives, then the nearest again)
+	}
 	else if (command == "unlock")
 	{
 		keepsLock = false;
@@ -128,6 +140,18 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 		approachDistance = ToFloat(a, 1.2f);
 		approachUntil	 = now + ToFloat(b, 5.0f);
 	}
+	else if (command == "walkto")
+	{
+		walkTarget    = glm::vec3(ToFloat(a, 0.0f), 0.0f, ToFloat(b, 0.0f));
+		walkRuns      = c == "run";
+		hasWalkTarget = true;
+		unlockRequested = true;
+		keepsLock = false;
+	}
+	else if (command == "walkstop")
+		hasWalkTarget = false;
+	else if (command == "immortal")
+		DeveloperCheats::isPlayerImmortal = a != "off"; // (no notification: F1 shows one, over a recorded playthrough)
 	else if (command == "deflect")
 		deflectUntil = now + ToFloat(a, 10.0f);
 	else if (command == "place")
@@ -205,8 +229,19 @@ bool IsWorthHitting(EntityManager& entityManager, unsigned int entityID)
 }
 
 // Locked on the nearest enemy worth hitting; on a protected one only while there is no other
+bool TryFindByScriptName(EntityManager& entityManager, const std::string& name, unsigned int& outEntityID);
+
 void KeepLocked(EntityManager& entityManager, LockOnComponent& lockOn, unsigned int playerID)
 {
+	unsigned int namedID = 0;
+	if (!lockName.empty() && TryFindByScriptName(entityManager, lockName, namedID) && IsAlive(entityManager, namedID))
+	{
+		if (!lockOn.hasTarget || lockOn.targetEntityID != namedID)
+			LockOnSystem::TrySetTarget(entityManager, lockOn, namedID);
+		return;
+	}
+	lockName.clear();
+
 	const bool hasLivingTarget = lockOn.hasTarget && IsAlive(entityManager, lockOn.targetEntityID);
 	if (hasLivingTarget && IsWorthHitting(entityManager, lockOn.targetEntityID))
 		return;
@@ -253,6 +288,9 @@ void SetWalking(bool walk)
 // giant raised the block 0.18 s early and lowered it just before the censer landed - QA of the monastery, 2026-12-15)
 constexpr float DeflectLeadSeconds  = 0.12f;
 constexpr float DeflectNear         = 4.0f;
+constexpr float WalkArrivedMeters        = 1.2f;
+constexpr float WalkTurnDegreesPerSecond = 160.0f;
+constexpr float WalkPitchDegrees         = 8.0f;
 constexpr float DeflectHoldSeconds  = 0.3f;
 constexpr float FinisherReach       = 2.5f;
 
@@ -673,8 +711,39 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 		}
 	}
 
+	// Walking to a point: the follow camera turns to it (W goes the way the camera looks)
+	bool isWalkingTo = false;
+	if (hasWalkTarget)
+	{
+		glm::vec3 toTarget = walkTarget - PositionOf(entityManager, playerID);
+		toTarget.y = 0.0f;
+		if (glm::length(toTarget) < WalkArrivedMeters)
+			hasWalkTarget = false;
+		else
+		{
+			isWalkingTo = true;
+			for (FollowCameraComponent& follow : entityManager.GetAllComponents<FollowCameraComponent>())
+			{
+				const float wanted = GameplayMath::GetYawToFace(toTarget) - follow.viewYawOffsetDegrees;
+				const float turn   = GameplayMath::WrapDegrees(wanted - follow.yawDegrees);
+				follow.yawDegrees  = GameplayMath::WrapDegrees(follow.yawDegrees + glm::clamp(turn, -WalkTurnDegreesPerSecond * deltaTime,
+					WalkTurnDegreesPerSecond * deltaTime));
+				follow.pitchDegrees = glm::mix(follow.pitchDegrees, WalkPitchDegrees, glm::min(1.0f, 2.0f * deltaTime));
+			}
+		}
+	}
+	const bool wantsRun = isWalkingTo && walkRuns;
+	if (wantsRun != isRunHeld)
+	{
+		isRunHeld = wantsRun;
+		if (wantsRun)
+			InputPlayback::PressKey("Shift");
+		else
+			InputPlayback::ReleaseKey("Shift");
+	}
+
 	// Locked on, W walks towards the enemy (the character faces it)
-	SetWalking(now < approachUntil && hasEnemy && distance > approachDistance);
+	SetWalking(isWalkingTo || (now < approachUntil && hasEnemy && distance > approachDistance));
 
 	// Deflecting: the block goes up when a blow is coming and down a moment later (each blow gets a fresh raise)
 	if (blockReleaseAt > 0.0f && now >= blockReleaseAt)
