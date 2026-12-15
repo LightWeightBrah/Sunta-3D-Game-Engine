@@ -76,6 +76,7 @@
     "texture_detail": 0.2,
     "pixel_lines": 360,
     "palette_temporal": 0.5,
+    "palette_hysteresis": 0.9,
     "near_camera_fade": 1.3,
     "outline_strength": 0.85,
     "outline_color": [

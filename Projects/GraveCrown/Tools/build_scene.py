@@ -64,6 +64,10 @@ ENVIRONMENT = {
     "pixel_lines": 360,
     # (the edges of shapes glide as the camera turns round the king, instead of stepping to and fro - review #1)
     "palette_temporal": 0.5,
+    # (a big pixel keeps its palette step from the last frame while within 1.4 steps of it: 0.35 -> 0.9 cut the pixels
+    # flipping a frame as the camera turns 4.98% -> ~4.5% in the crypt, ~10% fewer on the plains, no trails seen behind
+    # the fighters - visual review R2 #1)
+    "palette_hysteresis": 0.9,
     # (a wall or a pole the camera comes up against is seen through - review 2026-12-15 #8)
     "near_camera_fade": 1.3,
     "skybox_folder": "@game/Skyboxes/VioletStorm", "sky_brightness": 1.0, "is_fog_enabled": True,
