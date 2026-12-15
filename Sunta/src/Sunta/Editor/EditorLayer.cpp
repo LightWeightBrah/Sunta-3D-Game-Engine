@@ -256,6 +256,7 @@ void EditorLayer::RegisterComponentsToInspector()
 	SwarmComponent::RegisterToInspector();
 	FlockComponent::RegisterToInspector();
 	GroundMarksComponent::RegisterToInspector();
+	WaterAreaComponent::RegisterToInspector();
 	BreakableComponent::RegisterToInspector();
 	FoliageComponent::RegisterToInspector();
 	EffectShapeComponent::RegisterToInspector();

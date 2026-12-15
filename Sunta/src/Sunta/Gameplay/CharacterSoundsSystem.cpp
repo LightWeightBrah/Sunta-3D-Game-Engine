@@ -7,8 +7,10 @@
 #include "Animation/Animation.h"
 #include "Audio/Audio.h"
 #include "Audio/AudioSystem.h"
+#include "Effects/EffectSystem.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
+#include "Effects/WaterAreaComponent.h"
 #include "Scene/EntityHierarchy.h"
 
 namespace Sunta
@@ -90,12 +92,46 @@ void UpdateAttackSound(EntityManager& entityManager, unsigned int entityID, Char
 
 // ========== Footsteps ==========
 
-// The sound of a step, and the ground trembling under a heavy one (footstepCameraShake)
-void PlayFootstep(EntityManager& entityManager, unsigned int entityID, const CharacterSoundsComponent& sounds)
+// The Water Area a foot at 'foot' (world) is in, wading: the feet under its surface, not deeper than its 'depth'
+const WaterAreaComponent* FindWater(EntityManager& entityManager, const glm::vec3& foot, float feetHeight, glm::vec3& outSurfacePoint)
 {
-	AudioSystem::PlayAtEntity(entityManager, entityID, sounds.footstepSound, sounds.volume);
+	for (const WaterAreaComponent& water : entityManager.GetAllComponents<WaterAreaComponent>())
+	{
+		const unsigned int waterID = entityManager.GetEntityIDForComponent(water);
+		const WorldMatrixComponent* world = entityManager.GetComponent<WorldMatrixComponent>(waterID);
+		if (!world)
+			continue;
+		const glm::vec3 local = glm::vec3(glm::inverse(world->matrix) * glm::vec4(foot, 1.0f));
+		if (std::abs(local.x) > water.halfWidth || std::abs(local.z) > water.halfLength)
+			continue;
+		const float surface = world->matrix[3].y;
+		if (feetHeight > surface || feetHeight < surface - water.depth)
+			continue;
+		outSurfacePoint = glm::vec3(foot.x, surface + 0.02f, foot.z);
+		return &water;
+	}
+	return nullptr;
+}
 
+// The sound of a step (or the splash of the water it went into), and the ground trembling under a heavy one
+// (footstepCameraShake). 'foot': where the foot landed (world)
+void PlayFootstep(EntityManager& entityManager, unsigned int entityID, const CharacterSoundsComponent& sounds, const glm::vec3* foot = nullptr)
+{
 	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
+	glm::vec3 surfacePoint(0.0f);
+	const WaterAreaComponent* water = nullptr;
+	if (transform && entityManager.GetAllComponents<WaterAreaComponent>().size() > 0)
+		water = FindWater(entityManager, foot ? *foot : transform->position, transform->position.y, surfacePoint);
+	if (water)
+	{
+		AudioSystem::PlayAtEntity(entityManager, entityID, water->stepSound.empty() ? sounds.footstepSound : water->stepSound,
+			water->stepSound.empty() ? sounds.volume : water->stepVolume);
+		if (!water->stepEffect.empty())
+			EffectSystem::Play(entityManager, water->stepEffect, surfacePoint, glm::vec3(0.0f), water->stepEffectCount);
+	}
+	else
+		AudioSystem::PlayAtEntity(entityManager, entityID, sounds.footstepSound, sounds.volume);
+
 	if (sounds.footstepCameraShake > 0.0f && transform)
 		FollowCameraSystem::ShakeFrom(entityManager, sounds.footstepCameraShake, transform->position, sounds.footstepShakeRadius);
 }
@@ -169,7 +205,17 @@ void UpdateFeet(EntityManager& entityManager, unsigned int entityID, CharacterSo
 
 		sounds.isFootLifted[foot] = false;
 		if (isWalking)
-			PlayFootstep(entityManager, entityID, sounds);
+		{
+			const std::string& bone = foot == LeftFoot ? sounds.leftFootBone : sounds.rightFootBone;
+			glm::mat4 boneWorld;
+			if (EntityHierarchy::TryGetBoneWorldTransform(entityManager, entityID, bone, boneWorld))
+			{
+				const glm::vec3 footPoint(boneWorld[3]);
+				PlayFootstep(entityManager, entityID, sounds, &footPoint);
+			}
+			else
+				PlayFootstep(entityManager, entityID, sounds);
+		}
 	}
 }
 

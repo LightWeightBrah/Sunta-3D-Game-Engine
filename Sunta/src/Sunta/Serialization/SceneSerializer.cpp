@@ -165,6 +165,7 @@ namespace SceneKeys
 	constexpr const char* SwarmComponent            = "swarm";
 	constexpr const char* FlockComponent            = "flock";
 	constexpr const char* GroundMarksComponent      = "ground_marks";
+	constexpr const char* WaterAreaComponent        = "water_area";
 	constexpr const char* HitMark                   = "hit_mark";
 	constexpr const char* BreakableComponent        = "breakable";
 	constexpr const char* FoliageComponent          = "foliage";
@@ -1647,6 +1648,16 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		};
 	}
 
+	if (auto* water = entityManager.GetComponent<WaterAreaComponent>(i))
+	{
+		entityJson[SceneKeys::WaterAreaComponent] =
+		{
+			{ "half_width", water->halfWidth }, { "half_length", water->halfLength }, { "depth", water->depth },
+			{ "step_effect", water->stepEffect }, { "step_effect_count", water->stepEffectCount },
+			{ "step_sound", water->stepSound }, { "step_volume", water->stepVolume }
+		};
+	}
+
 	if (auto* marks = entityManager.GetComponent<GroundMarksComponent>(i))
 	{
 		entityJson[SceneKeys::GroundMarksComponent] =
@@ -2979,6 +2990,19 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		flock.circleRadius = data.value("circle_radius", flock.circleRadius);
 		flock.returnSeconds = data.value("return_seconds", flock.returnSeconds);
 		flock.seed = data.value("seed", flock.seed);
+	}
+
+	if (entityJson.contains(SceneKeys::WaterAreaComponent))
+	{
+		const auto& data = entityJson[SceneKeys::WaterAreaComponent];
+		auto& water = entityManager.AddComponent<WaterAreaComponent>(entity);
+		water.halfWidth       = data.value("half_width", water.halfWidth);
+		water.halfLength      = data.value("half_length", water.halfLength);
+		water.depth           = data.value("depth", water.depth);
+		water.stepEffect      = data.value("step_effect", water.stepEffect);
+		water.stepEffectCount = data.value("step_effect_count", water.stepEffectCount);
+		water.stepSound       = data.value("step_sound", water.stepSound);
+		water.stepVolume      = data.value("step_volume", water.stepVolume);
 	}
 
 	if (entityJson.contains(SceneKeys::GroundMarksComponent))
