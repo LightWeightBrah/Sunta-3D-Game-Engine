@@ -77,6 +77,7 @@ constexpr float ChargeAlignDegrees   = 20.0f;
 constexpr float ChargeAlignedFrom    = 0.8f;
 // A charge held up (a stone, a fire) this long under this speed is given up
 constexpr float ChargeHeldUpSpeed    = 1.5f;
+constexpr float ChargeLeadMostSeconds = 1.5f; // a walking player is led by at most this long of his walk
 constexpr float ChargeHeldUpGrace    = 1.0f;
 constexpr float ChargeHeldUpSeconds  = 0.5f;
 constexpr float WheelProbeLow        = 0.35f; // (a bonfire is 0.7 m high: probed only at the knee, it was missed)
@@ -99,6 +100,7 @@ constexpr float JoustProbeStep        = 1.0f;
 constexpr float JoustAvoidHoldSeconds = 0.8f;
 constexpr float JoustAimMeters        = 10.0f;
 constexpr float JoustMostTurnDegrees  = 70.0f;
+constexpr float JoustChargeLeast      = 9.5f;  // it charges from no closer than this
 constexpr float JoustAbortMeters      = 12.0f; // turning in unable to charge, it rides out again this far from the player
                                                // (charges from 5.5 m, still turning, rammed him - round 7)
 constexpr float JoustHomeLeash        = 26.0f; // riding out, it bends back towards its home beyond this far from it
@@ -436,7 +438,8 @@ private:
 		toTarget.y = 0.0f;
 		const glm::vec3 toTargetDirection = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : nose;
 		const float outDistance = settings.chargeFromDistance + JoustOutPerRadius * steering.turnRadius;
-		const float chargeLeast = settings.chargeFromDistance * ChargeAlignedFrom;
+		// (closer, a charge still turning in passed him too wide and the blade fell short: 10 of 13 missed - round 8)
+		const float chargeLeast = glm::max(settings.chargeFromDistance * ChargeAlignedFrom, JoustChargeLeast);
 		const float curveMeters = glm::max(speed, steering.walkSpeed) * JoustCurvePerSpeed + JoustCurveMore;
 
 		// Stood still (wedged among stones, a pack in its way): it backs off towards open ground
@@ -466,7 +469,8 @@ private:
 			// never on through him without a charge)
 			// (a turn-in that cannot charge - not ready, a stone on the line, well off its nose - is given up while still
 			// JoustAbortMeters out: given up at the charge's least distance, it grazed the king in a dry pass - round 7)
-			const bool canCharge = context.IsAttackReady() && offNose <= JoustLateAlignDegrees;
+			const bool canCharge = context.IsAttackReady() && offNose <= JoustLateAlignDegrees
+				&& FindFreeChargeSide(context, settings, distance) != 0.0f;
 			if (distance < chargeLeast || (!canCharge && distance < JoustAbortMeters))
 				StartPhase(false);
 		}
@@ -478,16 +482,18 @@ private:
 			const float across = glm::length(toTarget - nose * ahead);
 			const float bend = ahead > 0.0f && across < JoustKeepClearMeters ? 3.0f : JoustOutBend;
 			wanted = glm::normalize(nose + away * bend);
-			// (it keeps to its own ground: far from home it rides out homewards)
-			glm::vec3 toHome = context.GetEnemy().homePosition - context.GetPosition();
-			toHome.y = 0.0f;
-			if (glm::length(toHome) > JoustHomeLeash)
-				wanted = glm::normalize(glm::normalize(toHome) * 2.0f + wanted);
 			// (out far enough it turns about whether its charge is ready or not: waiting, its U-turn's far end went
 			// 25 m out and broke the player's lock - round 6)
 			if (distance >= outDistance || phaseSeconds >= JoustOutMostSeconds)
 				StartPhase(true);
 		}
+
+		// (it keeps to its own ground: far from home its way bends homewards, turning in and taking a free way too -
+		// the far ends that strayed came there, not riding out)
+		glm::vec3 toHome = context.GetEnemy().homePosition - context.GetPosition();
+		toHome.y = 0.0f;
+		if (glm::length(toHome) > JoustHomeLeash)
+			wanted = glm::normalize(glm::normalize(toHome) * 2.0f + wanted);
 
 		// The way it will ride, probed along its curve: blocked, it takes the nearest free way, held a moment (no
 		// left-right dither) unless that way is found blocked too
@@ -830,13 +836,24 @@ private:
 	float     side    = 1.0f;
 	bool      hasStruck = false;
 	float     heldUpSeconds = 0.0f;
+	glm::vec3 targetLead = glm::vec3(0.0f);
 
 	glm::vec3 Right() const { return glm::cross(heading, glm::vec3(0.0f, 1.0f, 0.0f)); }
 
 	// The line runs from where it is through the point beside the player (aimed at the player himself, it started 1.3 m
-	// off its own line and passed him at ~1.0 m - the review of the horseman)
-	void AimHeadingAtPassingPoint(const EnemyContext& context)
+	// off its own line and passed him at ~1.0 m - the review of the horseman). A player walking is led: the point is
+	// beside where he will be when it comes level (aimed at where he was, it stopped dead against his chest - round 8)
+	void AimHeadingAtPassingPoint(EnemyContext& context)
 	{
+		glm::vec3 lead(0.0f);
+		if (const PhysicsBodyComponent* targetBody = context.GetEntityManager().GetComponent<PhysicsBodyComponent>(context.GetTargetID()))
+		{
+			const PhysicsBodyComponent* body = context.TryGet<PhysicsBodyComponent>();
+			const float speed = body ? glm::max(glm::length(glm::vec2(body->velocity.x, body->velocity.z)), 1.0f) : 1.0f;
+			const float secondsToLevel = glm::min(context.GetDistanceToTarget() / speed, ChargeLeadMostSeconds);
+			lead = glm::vec3(targetBody->velocity.x, 0.0f, targetBody->velocity.z) * secondsToLevel;
+		}
+		targetLead = lead;
 		for (int i = 0; i < 3; ++i)
 		{
 			glm::vec3 toPoint = PassingPoint(context) - context.GetPosition();
@@ -849,7 +866,7 @@ private:
 	// The line it rides: through the point 'chargePassSide' beside the player, along its heading
 	glm::vec3 PassingPoint(const EnemyContext& context) const
 	{
-		return context.GetTargetPosition() + Right() * side * GetSettings(context).chargePassSide;
+		return context.GetTargetPosition() + targetLead + Right() * side * GetSettings(context).chargePassSide;
 	}
 
 	// How far along that line it is (0: level with the player)
