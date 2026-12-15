@@ -22,6 +22,10 @@ public:
 	// Whether a form / a skill of the entity's Weapon Forms is unlocked (its item carried; a skill also needs its form)
 	static bool IsFormUnlocked(EntityManager& entityManager, unsigned int entityID, int form);
 	static bool IsSkillUnlocked(EntityManager& entityManager, unsigned int entityID, int skill);
+
+	// The skill Z uses in its form: choose an unlocked one; which one a form uses now (-1: none)
+	static bool ChooseSkill(EntityManager& entityManager, unsigned int entityID, int skill);
+	static int  ChosenSkill(EntityManager& entityManager, unsigned int entityID, int form);
 };
 
 }

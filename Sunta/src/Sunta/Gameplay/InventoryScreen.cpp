@@ -158,6 +158,9 @@ void InventoryScreen::Update(EntityManager& entityManager)
 		if (InputManager::IsKeyDown(SUNTA_KEY_S) || InputManager::IsKeyDown(SUNTA_KEY_DOWN))
 			selectedWeapon = (selectedWeapon + 1) % rows;
 		selectedWeapon = glm::clamp(selectedWeapon, 0, rows - 1);
+		const WeaponRow row = WeaponRows(*weapon)[selectedWeapon];
+		if (row.isSkill && (InputManager::IsKeyDown(SUNTA_KEY_ENTER) || InputManager::IsKeyDown(SUNTA_KEY_SPACE)))
+			WeaponFormsSystem::ChooseSkill(entityManager, playerID, row.index);
 		return;
 	}
 
@@ -302,6 +305,10 @@ void InventoryScreen::DrawWeaponPage(EntityManager& entityManager, unsigned int 
 		const glm::vec4 color = !unlocked ? DimColor : (i == chosenRow ? TitleColor : TextColor);
 		UIRenderer::DrawTextAt(unlocked ? nameOf(row) : weapon.lockedName, glm::vec2(textLeft, rowCenter.y - unit * RowTextHeight * 0.5f),
 			unit * RowTextHeight, color);
+		// The skill its form uses under Z
+		if (row.isSkill && unlocked && WeaponFormsSystem::ChosenSkill(entityManager, playerID, weapon.skills[row.index].form) == row.index)
+			UIRenderer::DrawTextAt("[Z]", glm::vec2(listTopLeft.x + listSize.x - margin - UIRenderer::MeasureText("[Z]", unit * RowTextHeight),
+				rowCenter.y - unit * RowTextHeight * 0.5f), unit * RowTextHeight, DimColor);
 	}
 
 	// The chosen one: its name, what it is, its words (or the locked words), and its key
@@ -341,7 +348,8 @@ void InventoryScreen::DrawWeaponPage(EntityManager& entityManager, unsigned int 
 	if (chosen.isSkill)
 	{
 		const WeaponSkill& skill = weapon.skills[chosen.index];
-		use = "[Z] use";
+		const bool isChosen = WeaponFormsSystem::ChosenSkill(entityManager, playerID, skill.form) == chosen.index;
+		use = isChosen ? "[Z] use" : "[Enter] use under [Z]";
 		if (skill.wrathCost > 0.0f)
 			use += "      cost " + std::to_string((int)std::round(skill.wrathCost)) + " wrath";
 		if (skill.staminaCost > 0.0f)

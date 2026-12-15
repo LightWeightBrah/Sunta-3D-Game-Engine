@@ -99,8 +99,9 @@ int NextUnlockedForm(EntityManager& entityManager, unsigned int entityID, const 
 
 int ChooseSkill(EntityManager& entityManager, unsigned int entityID, const WeaponFormsComponent& weapon)
 {
-	if (SkillUnlocked(entityManager, entityID, weapon, weapon.chosenSkill) && weapon.skills[weapon.chosenSkill].form == weapon.currentForm)
-		return weapon.chosenSkill;
+	const int chosen = weapon.currentForm >= 0 && weapon.currentForm < (int)weapon.chosenSkills.size() ? weapon.chosenSkills[weapon.currentForm] : -1;
+	if (SkillUnlocked(entityManager, entityID, weapon, chosen) && weapon.skills[chosen].form == weapon.currentForm)
+		return chosen;
 	for (int skill = 0; skill < (int)weapon.skills.size(); skill++)
 		if (weapon.skills[skill].form == weapon.currentForm && SkillUnlocked(entityManager, entityID, weapon, skill))
 			return skill;
@@ -299,8 +300,18 @@ void TellUnlocks(EntityManager& entityManager, unsigned int entityID, WeaponForm
 	for (int skill = 0; skill < (int)weapon.skills.size(); skill++)
 	{
 		const bool isUnlocked = SkillUnlocked(entityManager, entityID, weapon, skill);
-		if (isUnlocked && !weapon.skillsKnown[skill] && !weapon.unlockedSkillText.empty())
-			HUDSystem::ShowNotification(entityManager, weapon.unlockedSkillText + ": " + weapon.skills[skill].displayName);
+		if (isUnlocked && !weapon.skillsKnown[skill])
+		{
+			// (the new one is ready under Z at once)
+			const int form = weapon.skills[skill].form;
+			if (form >= 0 && form < (int)weapon.forms.size())
+			{
+				weapon.chosenSkills.resize(weapon.forms.size(), -1);
+				weapon.chosenSkills[form] = skill;
+			}
+			if (!weapon.unlockedSkillText.empty())
+				HUDSystem::ShowNotification(entityManager, weapon.unlockedSkillText + ": " + weapon.skills[skill].displayName);
+		}
 		weapon.skillsKnown[skill] = isUnlocked;
 	}
 }
@@ -338,6 +349,7 @@ void WeaponFormsSystem::PrepareForPlay(EntityManager& entityManager)
 		// (what is unlocked when the game starts is not news)
 		weapon.formsKnown.assign(weapon.forms.size(), false);
 		weapon.skillsKnown.assign(weapon.skills.size(), false);
+		weapon.chosenSkills.assign(weapon.forms.size(), -1);
 		for (int form = 0; form < (int)weapon.forms.size(); form++)
 			weapon.formsKnown[form] = FormUnlocked(entityManager, entityID, weapon, form);
 		for (int skill = 0; skill < (int)weapon.skills.size(); skill++)
@@ -402,6 +414,33 @@ bool WeaponFormsSystem::IsFormUnlocked(EntityManager& entityManager, unsigned in
 {
 	const WeaponFormsComponent* weapon = entityManager.GetComponent<WeaponFormsComponent>(entityID);
 	return weapon && FormUnlocked(entityManager, entityID, *weapon, form);
+}
+
+bool WeaponFormsSystem::ChooseSkill(EntityManager& entityManager, unsigned int entityID, int skill)
+{
+	WeaponFormsComponent* weapon = entityManager.GetComponent<WeaponFormsComponent>(entityID);
+	if (!weapon || !SkillUnlocked(entityManager, entityID, *weapon, skill))
+		return false;
+	weapon->chosenSkills.resize(weapon->forms.size(), -1);
+	const int form = weapon->skills[skill].form;
+	if (form < 0 || form >= (int)weapon->forms.size())
+		return false;
+	weapon->chosenSkills[form] = skill;
+	return true;
+}
+
+int WeaponFormsSystem::ChosenSkill(EntityManager& entityManager, unsigned int entityID, int form)
+{
+	WeaponFormsComponent* weapon = entityManager.GetComponent<WeaponFormsComponent>(entityID);
+	if (!weapon || form < 0 || form >= (int)weapon->forms.size())
+		return -1;
+	const int saved = form < (int)weapon->chosenSkills.size() ? weapon->chosenSkills[form] : -1;
+	if (SkillUnlocked(entityManager, entityID, *weapon, saved) && weapon->skills[saved].form == form)
+		return saved;
+	for (int skill = 0; skill < (int)weapon->skills.size(); skill++)
+		if (weapon->skills[skill].form == form && SkillUnlocked(entityManager, entityID, *weapon, skill))
+			return skill;
+	return -1;
 }
 
 bool WeaponFormsSystem::IsSkillUnlocked(EntityManager& entityManager, unsigned int entityID, int skill)

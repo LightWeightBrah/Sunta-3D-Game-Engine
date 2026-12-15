@@ -88,8 +88,9 @@ struct WeaponFormsComponent
 	// ========== Filled while the game plays, not saved with the scene ==========
 
 	int currentForm = 0;
-	// The skill chosen for Z in each form (-1: the first unlocked one of the form)
-	int chosenSkill = -1;
+	// The skill chosen for Z in each form, by form (-1 or missing: the first unlocked one of the form). A skill just
+	// unlocked is chosen for its form; the weapon page of the inventory chooses another (Enter)
+	std::vector<int> chosenSkills;
 
 	// The transform playing now (the attack number of its blow), the form it goes to, and whether it swapped already
 	bool         isTransforming      = false;
