@@ -13,40 +13,40 @@
     ],
     "height": 48,
     "offset": [
-      112,
-      20
+      120,
+      18
     ]
   },
   "stamina": {
     "frame": "@game/UI/GraveCrownPixel/stamina_frame.png",
-    "cap_left": 14,
+    "cap_left": 20,
     "cap_right": 6,
     "inner": [
-      14,
+      20,
       5,
       6,
       4
     ],
     "height": 36,
     "offset": [
-      118,
-      68
+      120,
+      72
     ]
   },
   "wrath": {
     "frame": "@game/UI/GraveCrownPixel/wrath_frame.png",
-    "cap_left": 14,
+    "cap_left": 20,
     "cap_right": 6,
     "inner": [
-      14,
+      20,
       5,
       6,
       4
     ],
     "height": 36,
     "offset": [
-      118,
-      98
+      120,
+      114
     ]
   },
   "boss": {
@@ -100,7 +100,7 @@
   ],
   "emblem_offset": [
     18,
-    18
+    24
   ],
   "slot_frame": "@game/UI/GraveCrownPixel/slot_frame.png",
   "slot_size": [

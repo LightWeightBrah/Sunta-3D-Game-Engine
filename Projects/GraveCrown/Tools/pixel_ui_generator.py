@@ -261,6 +261,7 @@ def save(image, name):
     image.save(os.path.join(OUT, name))
 
 
+# All bars share the left edge and the socket width (the gems stand one under another), 2 art pixels apart
 def main():
     os.makedirs(OUT, exist_ok=True)
     violet = (VIOLET_0, VIOLET_1, VIOLET_2, VIOLET_3)
@@ -268,8 +269,8 @@ def main():
     gold = (GOLD_0, GOLD_1, GOLD_2, (255, 240, 200, 255))
 
     health, health_inner = bar_frame(16, 6, 10, 20, 8, 8, red)
-    stamina, stamina_inner = bar_frame(12, 5, 7, 14, 6, 8, gold)
-    wrath, wrath_inner = bar_frame(12, 5, 7, 14, 6, 8, violet)
+    stamina, stamina_inner = bar_frame(12, 5, 7, 20, 6, 8, gold)
+    wrath, wrath_inner = bar_frame(12, 5, 7, 20, 6, 8, violet)
     boss, boss_inner = bar_frame(16, 6, 10, 20, 8, 8, red)
     save(health, "health_frame.png")
     save(stamina, "stamina_frame.png")
@@ -292,13 +293,13 @@ def main():
     style = json.load(open(os.path.join(SOURCE, "hud_style.json"), encoding="utf-8"))
     style.update({
         "pixel_art": True, "pixel_scale": SCALE,
-        "health": bar("health_frame.png", health, health_inner, [112, 20]),
-        "stamina": bar("stamina_frame.png", stamina, stamina_inner, [118, 68]),
-        "wrath": bar("wrath_frame.png", wrath, wrath_inner, [118, 98]),
+        "health": bar("health_frame.png", health, health_inner, [120, 18]),
+        "stamina": bar("stamina_frame.png", stamina, stamina_inner, [120, 72]),
+        "wrath": bar("wrath_frame.png", wrath, wrath_inner, [120, 114]),
         "boss": bar("boss_frame.png", boss, boss_inner, [0, 0]),
         "fill": "@game/UI/GraveCrownPixel/bar_fill.png",
         "emblem": "@game/UI/GraveCrownPixel/emblem.png", "emblem_lit": "@game/UI/GraveCrownPixel/emblem_lit.png",
-        "emblem_size": [32 * SCALE, 32 * SCALE], "emblem_offset": [18, 18],
+        "emblem_size": [32 * SCALE, 32 * SCALE], "emblem_offset": [18, 24],
         "slot_frame": "@game/UI/GraveCrownPixel/slot_frame.png", "slot_size": [28 * SCALE, 28 * SCALE],
         "flask_icon": "@game/UI/GraveCrownPixel/icon_vial.png",
         "summon_icon": "@game/UI/GraveCrownPixel/icon_court.png",
