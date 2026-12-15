@@ -33,6 +33,8 @@ constexpr int ThrowKey = SUNTA_KEY_C;
 constexpr float AheadCosine = 0.5f;
 // Where the chain leaves from when the hand bone can't be found: this high above the thrower's feet
 constexpr float FallbackHandHeight = 1.3f;
+// A pull ends this close to its stop distance (meters)
+constexpr float ArrivedMargin = 0.1f;
 // Particles burst where it hooks
 constexpr int HookBurst = 40;
 
@@ -106,8 +108,9 @@ bool WantsToThrow(EntityManager& entityManager, unsigned int throwerID)
 
 void Start(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether, unsigned int targetID)
 {
-	tether.phase        = TetherComponent::Phase::Flying;
+	tether.phase        = tether.releaseSeconds > 0.0f ? TetherComponent::Phase::Winding : TetherComponent::Phase::Flying;
 	tether.targetID     = targetID;
+	tether.isHoldingPull = false;
 	tether.phaseSeconds = 0.0f;
 	tether.cooldownLeft = tether.cooldownSeconds;
 
@@ -153,6 +156,32 @@ void Hook(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 		ParticleSystem::BurstAt(entityManager, tether.hookEffect, point, HookBurst);
 }
 
+// The pull animation held in its flight pose (see pullHoldAt) plays on
+void ReleaseHeldPull(EntityManager& entityManager, TetherComponent& tether, unsigned int throwerID)
+{
+	if (!tether.isHoldingPull)
+		return;
+	tether.isHoldingPull = false;
+	if (AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(throwerID))
+		animator->animator.SetPlaybackSpeed(1.0f);
+}
+
+// Pulled along the chain, the thrower's pull animation stops in its flight pose until the pull ends
+void HoldPullPose(EntityManager& entityManager, TetherComponent& tether, unsigned int throwerID)
+{
+	if (tether.isHoldingPull || !tether.pullsThrower || tether.pullAnimation.empty() || tether.pullHoldAt <= 0.0f)
+		return;
+	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(throwerID);
+	AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(throwerID);
+	if (!actions || !animator || actions->currentAction != CharacterAction::Special || actions->specialAnimation != tether.pullAnimation)
+		return;
+	if (animator->animator.GetProgress() >= tether.pullHoldAt)
+	{
+		animator->animator.SetPlaybackSpeed(0.0f);
+		tether.isHoldingPull = true;
+	}
+}
+
 void Stop(EntityManager& entityManager, TetherComponent& tether, unsigned int draggedID)
 {
 	if (PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(draggedID))
@@ -160,6 +189,8 @@ void Stop(EntityManager& entityManager, TetherComponent& tether, unsigned int dr
 		body->velocity.x = 0.0f;
 		body->velocity.z = 0.0f;
 	}
+	if (tether.pullsThrower)
+		ReleaseHeldPull(entityManager, tether, draggedID);
 	tether.phase = TetherComponent::Phase::Idle;
 }
 
@@ -173,13 +204,15 @@ void Pull(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 	PhysicsBodyComponent*     body    = entityManager.GetComponent<PhysicsBodyComponent>(draggedID);
 	if (!dragged || !anchor || !body)
 	{
+		ReleaseHeldPull(entityManager, tether, throwerID);
 		tether.phase = TetherComponent::Phase::Idle;
 		return;
 	}
 
 	const glm::vec3 to = KeepOnlyHorizontalPart(anchor->position - dragged->position);
 	const float distance = glm::length(to);
-	if (distance <= tether.stopDistance || tether.phaseSeconds >= tether.maxPullSeconds)
+	// (the pull slows to a stop the last stretch, so it never quite reaches the stop distance: within a few cm is there)
+	if (distance <= tether.stopDistance + ArrivedMargin || tether.phaseSeconds >= tether.maxPullSeconds)
 	{
 		Stop(entityManager, tether, draggedID);
 		return;
@@ -189,6 +222,7 @@ void Pull(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 	body->velocity.x = velocity.x;
 	body->velocity.z = velocity.z;
 	body->isSleeping = false;
+	HoldPullPose(entityManager, tether, throwerID);
 }
 
 // The chain from the hand to where it reached (its model stretched along its +Y), hidden while no tether is out
@@ -202,7 +236,7 @@ void PlaceChain(EntityManager& entityManager, unsigned int throwerID, TetherComp
 		return;
 
 	glm::vec3 targetPoint;
-	const bool isOut = tether.phase != TetherComponent::Phase::Idle
+	const bool isOut = tether.phase != TetherComponent::Phase::Idle && tether.phase != TetherComponent::Phase::Winding
 	                && LockOnSystem::TryGetAimPointOf(entityManager, tether.targetID, targetPoint);
 	model->isVisible = isOut;
 	if (!isOut)
@@ -250,6 +284,11 @@ void UpdateTether(EntityManager& entityManager, unsigned int throwerID, TetherCo
 	}
 	else if (!IsLivingEnemy(entityManager, tether.targetID))
 		Stop(entityManager, tether, tether.pullsThrower ? throwerID : tether.targetID);
+	else if (tether.phase == TetherComponent::Phase::Winding && tether.phaseSeconds >= tether.releaseSeconds)
+	{
+		tether.phase        = TetherComponent::Phase::Flying;
+		tether.phaseSeconds = 0.0f;
+	}
 	else if (tether.phase == TetherComponent::Phase::Flying && tether.phaseSeconds >= tether.flightSeconds)
 		Hook(entityManager, throwerID, tether);
 	else if (tether.phase == TetherComponent::Phase::Pulling)

@@ -17,7 +17,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.1,
       "wrist_bend_left_deg": 13,
       "wrist_bend_right_deg": 52
     }
@@ -40,7 +40,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.1,
       "wrist_bend_left_deg": 14,
       "wrist_bend_right_deg": 58
     }
@@ -63,10 +63,10 @@
       "frames": 19,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 1.0,
+      "blade_deepest_cm": 1.1,
       "blade_in": {},
-      "left_fist_off_haft_cm": 1.5,
-      "wrist_bend_left_deg": 18,
+      "left_fist_off_haft_cm": 1.4,
+      "wrist_bend_left_deg": 17,
       "wrist_bend_right_deg": 76
     }
   },
@@ -88,7 +88,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.1,
       "wrist_bend_left_deg": 15,
       "wrist_bend_right_deg": 57
     }
@@ -111,7 +111,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.1,
       "wrist_bend_left_deg": 6,
       "wrist_bend_right_deg": 50
     }
@@ -125,7 +125,7 @@
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
       "wrist_bend_left_deg": 28,
-      "wrist_bend_right_deg": 49
+      "wrist_bend_right_deg": 50
     },
     "stuck": [],
     "after": {
@@ -134,9 +134,9 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.1,
       "wrist_bend_left_deg": 8,
-      "wrist_bend_right_deg": 49
+      "wrist_bend_right_deg": 50
     }
   },
   "Attack_Light_1": {
@@ -155,7 +155,7 @@
       "frames": 34,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 0.5,
+      "blade_deepest_cm": 0.6,
       "blade_in": {},
       "left_fist_off_haft_cm": 2.7,
       "wrist_bend_left_deg": 56,
@@ -180,7 +180,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.1,
+      "left_fist_off_haft_cm": 0.2,
       "wrist_bend_left_deg": 58,
       "wrist_bend_right_deg": 111
     }
@@ -225,12 +225,12 @@
       "frames": 43,
       "blade_in_body_frames": 2,
       "blade_in_body_share": 0.047,
-      "blade_deepest_cm": 1.8,
+      "blade_deepest_cm": 1.9,
       "blade_in": {
         "Head": 1,
         "Chest": 1
       },
-      "left_fist_off_haft_cm": 1.9,
+      "left_fist_off_haft_cm": 1.8,
       "wrist_bend_left_deg": 57,
       "wrist_bend_right_deg": 81
     }
@@ -257,7 +257,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.1,
+      "left_fist_off_haft_cm": 0.2,
       "wrist_bend_left_deg": 58,
       "wrist_bend_right_deg": 112
     }
@@ -267,7 +267,7 @@
       "frames": 55,
       "blade_in_body_frames": 3,
       "blade_in_body_share": 0.055,
-      "blade_deepest_cm": 7.7,
+      "blade_deepest_cm": 7.2,
       "blade_in": {
         "Head": 3
       },
@@ -282,7 +282,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 1.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.1,
+      "left_fist_off_haft_cm": 0.2,
       "wrist_bend_left_deg": 63,
       "wrist_bend_right_deg": 40
     }
@@ -305,7 +305,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 1.9,
+      "left_fist_off_haft_cm": 2.0,
       "wrist_bend_left_deg": 43,
       "wrist_bend_right_deg": 78
     }
@@ -328,7 +328,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 4.2,
+      "left_fist_off_haft_cm": 4.3,
       "wrist_bend_left_deg": 45,
       "wrist_bend_right_deg": 77
     }
@@ -351,7 +351,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.7,
       "blade_in": {},
-      "left_fist_off_haft_cm": 2.1,
+      "left_fist_off_haft_cm": 2.0,
       "wrist_bend_left_deg": 73,
       "wrist_bend_right_deg": 165
     }
@@ -364,7 +364,7 @@
       "blade_deepest_cm": 0.0,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 31,
+      "wrist_bend_left_deg": 30,
       "wrist_bend_right_deg": 41
     },
     "unspin": [
@@ -394,7 +394,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.2,
       "wrist_bend_left_deg": 14,
       "wrist_bend_right_deg": 70
     }
@@ -417,7 +417,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.1,
       "wrist_bend_left_deg": 8,
       "wrist_bend_right_deg": 31
     }
@@ -440,7 +440,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.1,
       "wrist_bend_left_deg": 8,
       "wrist_bend_right_deg": 31
     }
@@ -463,7 +463,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.1,
       "wrist_bend_left_deg": 13,
       "wrist_bend_right_deg": 52
     }
@@ -486,7 +486,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 1.2,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.1,
+      "left_fist_off_haft_cm": 0.2,
       "wrist_bend_left_deg": 17,
       "wrist_bend_right_deg": 58
     }
@@ -509,7 +509,7 @@
       "blade_in_body_share": 0.0,
       "blade_deepest_cm": 0.0,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.0,
+      "left_fist_off_haft_cm": 0.2,
       "wrist_bend_left_deg": 15,
       "wrist_bend_right_deg": 29
     }
@@ -542,7 +542,7 @@
       "frames": 79,
       "blade_in_body_frames": 8,
       "blade_in_body_share": 0.101,
-      "blade_deepest_cm": 9.2,
+      "blade_deepest_cm": 9.1,
       "blade_in": {
         "Head": 6,
         "Shoulder_R": 2
@@ -609,7 +609,7 @@
       "frames": 39,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 0.7,
+      "blade_deepest_cm": 0.9,
       "blade_in": {},
       "left_fist_off_haft_cm": 15.0,
       "wrist_bend_left_deg": 117,
@@ -644,11 +644,11 @@
   "Taunt": {
     "before": {
       "frames": 106,
-      "blade_in_body_frames": 26,
-      "blade_in_body_share": 0.245,
+      "blade_in_body_frames": 27,
+      "blade_in_body_share": 0.255,
       "blade_deepest_cm": 8.6,
       "blade_in": {
-        "Shoulder_R": 26
+        "Shoulder_R": 27
       },
       "left_fist_off_haft_cm": 0.0,
       "wrist_bend_left_deg": 62,
@@ -659,11 +659,59 @@
       "frames": 106,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 0.7,
+      "blade_deepest_cm": 0.5,
       "blade_in": {},
-      "left_fist_off_haft_cm": 0.1,
+      "left_fist_off_haft_cm": 0.2,
       "wrist_bend_left_deg": 36,
       "wrist_bend_right_deg": 50
+    }
+  },
+  "Tether_Throw": {
+    "before": {
+      "frames": 21,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 33,
+      "wrist_bend_right_deg": 35
+    },
+    "stuck": [],
+    "after": {
+      "frames": 21,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 0.0,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 33,
+      "wrist_bend_right_deg": 35
+    }
+  },
+  "Tether_Zip": {
+    "before": {
+      "frames": 34,
+      "blade_in_body_frames": 9,
+      "blade_in_body_share": 0.265,
+      "blade_deepest_cm": 6.7,
+      "blade_in": {
+        "Shoulder_R": 9
+      },
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 24,
+      "wrist_bend_right_deg": 58
+    },
+    "stuck": [],
+    "after": {
+      "frames": 34,
+      "blade_in_body_frames": 0,
+      "blade_in_body_share": 0.0,
+      "blade_deepest_cm": 1.2,
+      "blade_in": {},
+      "left_fist_off_haft_cm": 0.0,
+      "wrist_bend_left_deg": 24,
+      "wrist_bend_right_deg": 58
     }
   },
   "Ride_Idle": {
@@ -733,7 +781,7 @@
       "frames": 13,
       "blade_in_body_frames": 0,
       "blade_in_body_share": 0.0,
-      "blade_deepest_cm": 0.4,
+      "blade_deepest_cm": 0.3,
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
       "wrist_bend_left_deg": 9,
@@ -745,7 +793,7 @@
       "frames": 37,
       "blade_in_body_frames": 2,
       "blade_in_body_share": 0.054,
-      "blade_deepest_cm": 3.3,
+      "blade_deepest_cm": 3.4,
       "blade_in": {
         "Shoulder_R": 2
       },
@@ -770,13 +818,13 @@
       "frames": 37,
       "blade_in_body_frames": 2,
       "blade_in_body_share": 0.054,
-      "blade_deepest_cm": 3.5,
+      "blade_deepest_cm": 3.6,
       "blade_in": {
         "Chest": 1,
         "Shoulder_R": 1
       },
       "left_fist_off_haft_cm": 0.0,
-      "wrist_bend_left_deg": 71,
+      "wrist_bend_left_deg": 72,
       "wrist_bend_right_deg": 89
     },
     "stuck": [],
@@ -788,7 +836,7 @@
       "blade_in": {},
       "left_fist_off_haft_cm": 0.0,
       "wrist_bend_left_deg": 71,
-      "wrist_bend_right_deg": 90
+      "wrist_bend_right_deg": 89
     }
   }
 }

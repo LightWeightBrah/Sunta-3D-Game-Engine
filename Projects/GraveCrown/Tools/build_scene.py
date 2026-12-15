@@ -382,11 +382,13 @@ def add_player(builder):
                        "duration_seconds": 8.0, "damage_multiplier": 1.4, "posture_multiplier": 1.6,
                        "glow_color": [0.72, 0.3, 1.0], "release_effect": "Wrath Burst"}
     # The chain on his wrist (the concept: "pull enemies in"): C hooks the foe he looks at within 12 m - a man or a beast
-    # is dragged to his blade, reeling; a giant or a boss (300 kg and up) pulls the king to him instead
-    entity["tether"] = {"reach": 12.0, "flight_seconds": 0.16, "pull_speed": 15.0, "stop_distance": 2.2,
+    # is dragged to his blade, reeling; a giant or a boss (300 kg and up) pulls the king to him instead. The cast is a lash
+    # of the left arm on his upper body (Tether_Throw); pulled to a giant he is yanked off his feet along the chain and
+    # lands in a crouched guard (Tether_Zip, the whole body)
+    entity["tether"] = {"reach": 12.0, "flight_seconds": 0.16, "release_seconds": 0.2, "pull_hold_at": 0.3, "pull_speed": 15.0, "stop_distance": 2.2,
                         "max_pull_seconds": 1.2, "heavy_mass": 250.0, "posture_damage": 18.0, "stamina_cost": 18.0,
-                        "cooldown_seconds": 2.5, "throw_animation": "", "hand_bone": "Hand_L",
-                        "chain_entity": "Wrist Chain", "hook_effect": "Wrath Burst"}
+                        "cooldown_seconds": 2.5, "throw_animation": "Tether_Throw", "pull_animation": "Tether_Zip",
+                        "hand_bone": "Hand_L", "chain_entity": "Wrist Chain", "hook_effect": "Wrath Burst"}
     # A king's guard holds a long time, but a reckless one breaks: blocks wear his posture, a broken guard is a
     # quarter of his life to a finisher
     entity["posture"] = {"max_posture": 120.0, "from_hits": 0.4, "from_blocks": 0.7, "from_being_parried": 30.0,

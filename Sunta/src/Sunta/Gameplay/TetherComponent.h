@@ -17,7 +17,9 @@ namespace Sunta
 // upper body as it is thrown (nothing when empty or missing); 'pullAnimation' plays on the whole body while the thrower
 // is pulled to a foe too heavy to move (a leap along the chain; empty: he slides on his feet). 'chainEntity': the name of an entity with a Model whose
 // mesh is 1 m long along its +Y from its origin - it is stretched from the 'handBone' to the target while the tether
-// flies and pulls, hidden otherwise. 'hookEffect': an entity with a Particle Emitter, burst where it hooks
+// flies and pulls, hidden otherwise. 'releaseSeconds': the chain leaves the hand that long after the throw starts (when
+// the throw's arm swings forward). 'pullHoldAt': the pull animation stops at that part of it (0-1, its flight pose) while
+// the pull lasts, and plays on (the landing) when it ends; 0: it just plays. 'hookEffect': an entity with a Particle Emitter, burst where it hooks
 struct TetherComponent
 {
 	// Limits of the sliders in the Inspector
@@ -27,6 +29,8 @@ struct TetherComponent
 
 	float reach           = 12.0f;
 	float flightSeconds   = 0.18f;
+	float releaseSeconds  = 0.0f;
+	float pullHoldAt      = 0.0f;
 	float pullSpeed       = 16.0f;
 	float stopDistance    = 1.7f;
 	float maxPullSeconds  = 1.2f;
@@ -43,7 +47,7 @@ struct TetherComponent
 
 	// ========== Filled while the game plays, not saved with the scene ==========
 
-	enum class Phase { Idle, Flying, Pulling };
+	enum class Phase { Idle, Winding, Flying, Pulling };
 	Phase        phase         = Phase::Idle;
 	unsigned int targetID      = 0;
 	bool         pullsThrower  = false;
@@ -51,6 +55,7 @@ struct TetherComponent
 	float        cooldownLeft  = 0.0f;
 	unsigned int chainEntityID = 0;
 	bool         hasChainEntity = false;
+	bool         isHoldingPull  = false;
 
 	bool IsBusy() const { return phase != Phase::Idle; }
 
@@ -60,6 +65,8 @@ struct TetherComponent
 			{
 				ADD_PROPERTY_RANGED(TetherComponent, reach,           PropertyDataType::Float, 1.0f, MaxReach),
 				ADD_PROPERTY_RANGED(TetherComponent, flightSeconds,   PropertyDataType::Float, 0.0f, 2.0f),
+				ADD_PROPERTY_RANGED(TetherComponent, releaseSeconds,  PropertyDataType::Float, 0.0f, 2.0f),
+				ADD_PROPERTY_RANGED(TetherComponent, pullHoldAt,      PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, pullSpeed,       PropertyDataType::Float, 1.0f, MaxSpeed),
 				ADD_PROPERTY_RANGED(TetherComponent, stopDistance,    PropertyDataType::Float, 0.5f, 10.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, maxPullSeconds,  PropertyDataType::Float, 0.1f, MaxSeconds),

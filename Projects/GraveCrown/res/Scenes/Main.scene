@@ -475,6 +475,8 @@
    "tether": {
     "reach": 12.0,
     "flight_seconds": 0.16,
+    "release_seconds": 0.2,
+    "pull_hold_at": 0.3,
     "pull_speed": 15.0,
     "stop_distance": 2.2,
     "max_pull_seconds": 1.2,
@@ -482,7 +484,8 @@
     "posture_damage": 18.0,
     "stamina_cost": 18.0,
     "cooldown_seconds": 2.5,
-    "throw_animation": "",
+    "throw_animation": "Tether_Throw",
+    "pull_animation": "Tether_Zip",
     "hand_bone": "Hand_L",
     "chain_entity": "Wrist Chain",
     "hook_effect": "Wrath Burst"

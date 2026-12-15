@@ -1769,10 +1769,246 @@ def saddle_fall(armature, action, seat_drop, seat_height=0.87, source="Death", s
             "haft_tilt_most_deg": round(math.degrees(max(tilts)), 1), "haft_tilt_frames": sum(1 for v in tilts if v > 1e-4)}
 
 
+# ========== The wrist chain (the tether): cast with the left hand, the sword kept in the right ==========
+
+def tether_keys(part="throw"):
+    """The keys of the chain's two clips, over the clip's progress:
+    body    - keyed_blow's keys (the trunk, the hips, the feet, the sword fist on its path)
+    hips    - degrees the whole body pitches forward from the hips (the trunk's lean comes on top of it)
+    arm     - meters the left wrist is from the left shoulder (x right, y forward, z up); the hand is in line with the
+              arm (the fingers along the shoulder-to-wrist line: a straight wrist)
+    elbow   - which way the elbow points from the shoulder-to-wrist line (turned from key to key, never through the
+              line; on the haft it points back): the hand turns as the forearm carries it, no twist at the wrist
+    roll    - degrees the free forearm turns over (the hand whole with it, the upper arm a little): the palm's way
+    haft    - how much the left fist is on the haft as the Idle holds it (1: in guard, 0: on the 'arm' path)
+    reach   - degrees the left shoulder comes forward (protracted: the arm's reach)
+    open    - how far the left fingers open from the fist (0..1): the chain let go
+    toes    - degrees the feet point (toes down) while they are off the ground
+    look    - the share of the body's forward pitch the neck and the head take back (the eyes kept on the foe)"""
+    if part == "throw":
+        # ~0.67 s on the upper body: the left fist leaves the haft, drawn back by the left hip (the trunk coiled, the left
+        # shoulder back), lashes forward and up to chest height (the chain leaves the open hand ~0.2-0.27 s in), follows through
+        # and comes back onto the haft; the sword stays up in the right fist, drawn a little back out of the arm's way
+        body = [
+            (0.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, lean=0.0, drop=0.0)),
+            (0.18, dict(grip=(0.19, 0.40, 1.12), pitch=4.0, twist=16.0, lean=-2.0, drop=0.03)),
+            (0.40, dict(grip=(0.22, 0.40, 1.10), pitch=0.0, twist=-20.0, lean=9.0, drop=0.04)),
+            (0.55, dict(grip=(0.22, 0.40, 1.10), pitch=0.0, twist=-18.0, lean=8.0, drop=0.04)),
+            (1.0, dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, lean=0.0, drop=0.0)),
+        ]
+        # (a lash from the hip, not over the head: up by the ear the upper arm swung ~150 degrees in three frames
+        # and, straight from the haft, the wrist passed by the shoulder - the arm folded flat and the elbow flipped)
+        left = [
+            (0.0, dict(haft=1.0, arm=(0.30, 0.05, -0.30), elbow=(0.0, -1.0, 0.0), reach=0.0, open=0.0, roll=0.0)),
+            (0.18, dict(haft=0.0, arm=(-0.18, -0.20, -0.34), elbow=(-0.22, -0.89, 0.4), reach=-6.0, open=0.0)),
+            (0.30, dict(open=0.0)),
+            (0.40, dict(arm=(0.10, 0.42, 0.08), elbow=(-0.6, -0.1, -0.8), reach=22.0, open=0.9, roll=90.0)),
+            (0.55, dict(arm=(0.09, 0.42, -0.02), reach=18.0)),
+            (0.62, dict(haft=0.0, open=0.4, roll=90.0)),
+            (0.75, dict(elbow=(0.0, -1.0, -0.2))),
+            (0.94, dict(haft=1.0, reach=0.0, open=0.0, roll=0.0)),
+            (1.0, dict(haft=1.0, reach=0.0, open=0.0)),
+        ]
+        return dict(body=body, left=left, hips=[(0.0, 0.0), (1.0, 0.0)], toes=[(0.0, 0.0), (1.0, 0.0)], look=0.6)
+    # "zip": ~1.1 s on the whole body, played as the chain hooks a foe too heavy to drag: yanked off his feet along
+    # the chain - the body pitched hard forward, the left arm out along the chain, the feet trailing off the ground,
+    # the sword cocked back over the right shoulder in its fist (where its wrist bends the least) - then the feet come
+    # down, the knees take the landing deep and he rises a little into a crouched guard, both fists on the grip (no
+    # root travel: the engine carries him)
+    body = [
+        (0.0, dict(grip=(0.22, 0.40, 1.10), pitch=0.0, tilt=0.0, twist=-15.0, lean=6.0, drop=0.03, ahead=0.0,
+                   front=0.0, back=0.0, lift_front=0.0, lift_back=0.0)),
+        (0.08, dict(grip=(0.27, 0.52, 1.10), pitch=18.0, tilt=-4.0, twist=-14.0, lean=14.0, drop=-0.02, ahead=0.14,
+                    front=-0.06, back=-0.18, lift_front=0.10, lift_back=0.14)),
+        (0.20, dict(grip=(0.34, 0.76, 1.05), pitch=70.0, tilt=-12.0, twist=-12.0, lean=18.0, drop=-0.06, ahead=0.22,
+                    front=-0.18, back=-0.48, lift_front=0.26, lift_back=0.36)),
+        (0.48, dict(grip=(0.34, 0.75, 1.04), pitch=70.0, tilt=-12.0, twist=-12.0, lean=18.0, drop=-0.05, ahead=0.22,
+                    front=-0.16, back=-0.46, lift_front=0.24, lift_back=0.34)),
+        (0.62, dict(grip=(0.28, 0.40, 1.00), pitch=10.0, tilt=5.0, twist=-4.0, lean=12.0, drop=0.22, ahead=0.10,
+                    front=0.06, back=-0.22, lift_front=0.0, lift_back=0.0)),
+        (0.72, dict(grip=(0.20, 0.46, 0.94), pitch=-4.0, tilt=0.0, twist=0.0, lean=14.0, drop=0.30, ahead=0.08)),
+        (1.0, dict(grip=(0.16, 0.44, 1.00), pitch=0.0, tilt=0.0, twist=0.0, lean=8.0, drop=0.14, ahead=0.04,
+                   front=0.06, back=-0.12, lift_front=0.0, lift_back=0.0)),
+    ]
+    left = [
+        (0.0, dict(haft=0.0, arm=(0.10, 0.42, 0.06), elbow=(-0.6, -0.1, -0.8), reach=20.0, open=0.0, roll=90.0)),
+        (0.08, dict(arm=(0.06, 0.38, 0.20), reach=24.0)),
+        (0.36, dict(roll=90.0)),
+        (0.48, dict(haft=0.0, arm=(0.06, 0.38, 0.20), elbow=(-0.6, -0.1, -0.8), reach=24.0, roll=0.0)),
+        (0.66, dict(haft=0.5, arm=(0.22, 0.28, -0.28), elbow=(-0.5, -0.5, -0.7), reach=8.0)),
+        (0.84, dict(haft=1.0, reach=0.0)),
+        (1.0, dict(haft=1.0, reach=0.0, open=0.0)),
+    ]
+    hips = [(0.0, 0.0), (0.08, 22.0), (0.20, 30.0), (0.48, 30.0), (0.62, 12.0), (0.72, 14.0), (1.0, 6.0)]
+    toes = [(0.0, 0.0), (0.12, 30.0), (0.48, 30.0), (0.60, 0.0), (1.0, 0.0)]
+    return dict(body=body, left=left, hips=hips, toes=toes, look=0.6)
+
+
+def tether_cast(armature, action, part="throw", spacing=0.10, reference="Idle"):
+    """The wrist chain's clips (tether_keys) keyed over the Idle: the whole body pitched from the hips, then keyed_blow
+    (the trunk, the feet, the sword fist), the neck and the head kept looking ahead, the feet pointed off the ground,
+    and the left arm keyed on its path - from the haft, out along the chain, back onto the haft (the clip is one-
+    handed for the finishing: nothing puts the left fist back on the haft but these keys). On the haft it is where the
+    finishing puts it in every two-handed clip (clip_finish.hold_left_on_haft: 'spacing' m from the right fist, turned
+    as the 'reference' clip holds it), not where the retargeted Idle had it"""
+    import clip_finish
+    keys = tether_keys(part)
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    to_armature = world.inverted()
+    right, up = Vector((1, 0, 0)), Vector((0, 0, 1))
+    hips_curve = hand_pinning.curve(keys["hips"])
+    toes_curve = hand_pinning.curve(keys["toes"])
+
+    # how the finished clips hold the haft with the left fist (relative to the weapon bone), and the arm's lengths
+    grip, haft, right_center = clip_finish.left_grip_by_mirror(armature)
+    left_on_weapon = hand_pinning.left_fist_on_haft(armature, WEAPON_BONE, grip, haft, right_center, spacing,
+                                                    bpy.data.actions[reference])
+    armature.animation_data.action = action
+    scene.frame_set(first)
+    rest_bones = armature.data.bones
+    upper_length = (rest_bones["LowerArm_L"].head_local - rest_bones["UpperArm_L"].head_local).length
+    lower_length = (rest_bones["Hand_L"].head_local - rest_bones["LowerArm_L"].head_local).length
+
+    def turned(name, quaternion, frame):
+        matrix = world @ bones[name].matrix
+        head = matrix.translation.copy()
+        rotated = Matrix.Translation(head) @ quaternion.to_matrix().to_4x4() @ Matrix.Translation(-head) @ matrix
+        key_pose_bones(armature, {name: to_armature @ rotated}, frame)
+
+    # 1. the whole body pitched forward from the hips (keyed_blow then adds its own on top)
+    for frame in range(first, last + 1):
+        progress = (frame - first) / span
+        scene.frame_set(frame)
+        pitch = math.radians(hips_curve(progress))
+        if abs(pitch) > 1e-5:
+            turned("Hips", Quaternion(right, -pitch), frame)
+    blown = keyed_blow(armature, action, keys["body"])
+
+    # 2. the head kept on the foe, the feet pointed while off the ground, the left shoulder brought forward
+    body_lean = channel(keys["body"], "lean", 0.0)
+    left = keys["left"]
+
+    def left_channel(name, default):
+        return hand_pinning.curve([(p, values[name]) for p, values in left if name in values] or [(0.0, default), (1.0, default)])
+    reach_curve, open_curve, haft_curve = left_channel("reach", 0.0), left_channel("open", 0.0), left_channel("haft", 1.0)
+    roll_curve = left_channel("roll", 0.0)
+    arm_points = [(p, Vector(values["arm"])) for p, values in left if "arm" in values]
+    digits = [b.name for b in bones if b.name.startswith(("Finger", "Thumb")) and b.name.endswith("_L")]
+    for frame in range(first, last + 1):
+        progress = (frame - first) / span
+        scene.frame_set(frame)
+        pitch = hips_curve(progress) + sample(body_lean, progress)
+        for name in ("Neck", "Head"):
+            turned(name, Quaternion(right, math.radians(pitch * keys["look"] * 0.5)), frame)
+        toes = math.radians(toes_curve(progress))
+        if abs(toes) > 1e-5:
+            for _, foot in LEGS:
+                turned(foot, Quaternion(right, -toes), frame)
+        reach = math.radians(reach_curve(progress))
+        if abs(reach) > 1e-5:
+            turned("Shoulder_L", Quaternion(up, -reach), frame)
+        opened = open_curve(progress)
+        for name in digits:
+            bone = bones[name]
+            bone.rotation_mode = "QUATERNION"
+            bone.rotation_quaternion = bone.rotation_quaternion.slerp(Quaternion(), opened)
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+
+    # 3. the left arm: on the haft as the finished clips hold it (solve_arm), or out from the shoulder along the
+    # chain - put there whole: the elbow where 'elbow' points, the upper arm rolled so the elbow hinges in the arm's
+    # plane as at rest, the forearm only bent from it, the hand in line with the forearm (no twist anywhere: left to
+    # solve_arm, which turns the upper arm the least from the Idle's, it rolled over by ~150 degrees on the way up from
+    # the haft and the forearm popped). Between the two the wrist and the elbow's way go over smoothly, the bones'
+    # turns eased from one to the other
+    upper_name, lower_name, hand_name = hand_pinning.arm_bones("_L")
+    rest_q = {name: hand_pinning.rest_world_matrix(armature, name).to_quaternion() for name in (upper_name, lower_name, hand_name)}
+    rest_s, rest_e, rest_w = (rest_bones[name].head_local.copy() for name in (upper_name, lower_name, hand_name))
+    rest_u, rest_f = (rest_e - rest_s).normalized(), (rest_w - rest_e).normalized()
+    rest_n = rest_u.cross(rest_f).normalized()
+
+    def frame_of(first_axis, normal):
+        return Matrix((first_axis, normal, first_axis.cross(normal))).transposed()
+
+    def whole_arm(shoulder, wrist, pole):
+        reach_line = wrist - shoulder
+        along = reach_line.normalized()
+        pole = pole - along * pole.dot(along)
+        pole = pole.normalized() if pole.length > 1e-4 else Vector((0.0, 0.0, -1.0))
+        reach = max(min(reach_line.length, (upper_length + lower_length) * 0.999), abs(upper_length - lower_length) * 1.001)
+        to_middle = (upper_length ** 2 - lower_length ** 2 + reach ** 2) / (2.0 * reach)
+        height = math.sqrt(max(upper_length ** 2 - to_middle ** 2, 0.0))
+        elbow = shoulder + along * to_middle + pole * height
+        u = (elbow - shoulder).normalized()
+        f = (shoulder + along * reach - elbow).normalized()
+        normal = u.cross(f)
+        normal = normal.normalized() if normal.length > 1e-4 else u.cross(pole).normalized()
+        upper_turn = (frame_of(u, normal) @ frame_of(rest_u, rest_n).transposed()).to_quaternion()
+        lower_turn = (frame_of(f, normal) @ frame_of(rest_f, rest_n).transposed()).to_quaternion()
+        return {upper_name: upper_turn @ rest_q[upper_name], lower_name: lower_turn @ rest_q[lower_name],
+                hand_name: lower_turn @ rest_q[hand_name]}
+
+    elbow_points = [(p, Vector(values["elbow"]).normalized()) for p, values in left if "elbow" in values]
+
+    def turned_between(points, progress):
+        """A direction turned from key to key (eased): never through zero, as a straight blend of opposite ways was"""
+        if progress <= points[0][0]:
+            return points[0][1]
+        for (start, a), (end, b) in zip(points, points[1:]):
+            if progress <= end:
+                t = smooth((progress - start) / max(end - start, 1e-6))
+                return a.slerp(b, t, a) if a.angle(b, 0.0) > 1e-4 else a
+        return points[-1][1]
+    upper_from_rest = rest_e - rest_s
+    for frame in range(first, last + 1):
+        progress = (frame - first) / span
+        scene.frame_set(frame)
+        shoulder = (world @ bones[upper_name].matrix).translation.copy()
+        share = haft_curve(progress)
+        wrist = shoulder + sample(arm_points, progress)
+        pole = turned_between(elbow_points, progress)
+        held = None
+        if share > 1e-4:
+            on_haft = (world @ bones[WEAPON_BONE].matrix) @ left_on_weapon
+            held = hand_pinning.solve_arm(armature, "_L", on_haft)
+            held[hand_name] = on_haft.to_quaternion()
+            haft_elbow = shoulder + (held[upper_name] @ rest_q[upper_name].inverted()) @ upper_from_rest
+            line = (on_haft.translation - shoulder).normalized()
+            haft_pole = haft_elbow - shoulder
+            haft_pole = (haft_pole - line * haft_pole.dot(line)).normalized()
+            wrist = wrist.lerp(on_haft.translation, share)
+            pole = pole.slerp(haft_pole, share, pole) if pole.angle(haft_pole, 0.0) > 1e-4 else pole
+        rotations = whole_arm(shoulder, wrist, pole)
+        # the forearm turned over (pronated: the palm down as it lashes out), the hand with it, the upper arm a little
+        roll = math.radians(roll_curve(progress))
+        if abs(roll) > 1e-5:
+            forearm_axis = (rotations[lower_name] @ rest_q[lower_name].inverted()) @ rest_f
+            upper_axis = (rotations[upper_name] @ rest_q[upper_name].inverted()) @ rest_u
+            rotations[hand_name] = Quaternion(forearm_axis, roll) @ rotations[hand_name]
+            rotations[lower_name] = Quaternion(forearm_axis, roll * 0.7) @ rotations[lower_name]
+            rotations[upper_name] = Quaternion(upper_axis, roll * 0.3) @ rotations[upper_name]
+        if held is not None:
+            rotations = {name: rotations[name].slerp(held[name], share) for name in rotations}
+        hand_pinning.key_rotations(armature, rotations, frame)
+
+    # the measures: the left wrist and the hips over the clip
+    path = []
+    for frame in range(first, last + 1, 3):
+        scene.frame_set(frame)
+        path.append((round((frame - first) / span, 2), [round(v, 2) for v in (world @ bones["Hand_L"].matrix).translation],
+                     round((world @ bones["Hips"].matrix).translation.z, 3)))
+    return {"part": part, "frames": blown["frames"], "left_wrist_hips": path}
+
+
 PASSES = {"grounded": grounded, "keyed_roll": keyed_roll, "stand_upright": stand_upright, "defeat_kneel": defeat_kneel,
           "restride": restride, "arm_turn": arm_turn, "stand_on_feet": stand_on_feet,
           "slow_start": slow_start, "free_arm": free_arm, "lunge_limit": lunge_limit,
-          "mirror_blade": mirror_blade, "saddle_cut": saddle_cut, "saddle_fall": saddle_fall}
+          "mirror_blade": mirror_blade, "saddle_cut": saddle_cut, "saddle_fall": saddle_fall,
+          "tether_cast": tether_cast}
 
 
 def apply(armature, action, blow, **settings):

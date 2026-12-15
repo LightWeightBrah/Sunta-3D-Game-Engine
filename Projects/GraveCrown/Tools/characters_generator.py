@@ -533,6 +533,14 @@ KING = {
     "Stand_Up":       king("Campfire", 188, 238, speed=1.3),
     "Drink":          king("Drinking", 60, 180, speed=1.6),
     "Taunt":          king("GS_Power_Up"),
+    # The chain on his wrist (C), keyed by hand over his guard (keyed_moves.tether_cast): the cast, on the upper body
+    # (0.67 s) - the left fist off the haft, cocked by the ear, whipped forward at chest height (the chain let go from
+    # the open hand ~0.2 s in), back onto the haft, the sword up in the right fist all through; and the zip, on the
+    # whole body (1.1 s) as the chain hooks a foe too heavy to drag and pulls him to it - pitched forward off his feet
+    # along the chain, the left arm out holding it, the sword cocked over the right shoulder, then landing deep into a
+    # crouched guard (the engine carries him: no root travel)
+    "Tether_Throw":   king("GS_Idle", 0, 20),
+    "Tether_Zip":     king("GS_Idle", 0, 33),
     # In the saddle (Mesh2Motion's riding clips, CC0; baked by bake_mount_clips.py): the sword in the right fist, the
     # left hand on the reins
     "Ride_Idle":      MotionClip("Mesh2Motion/human/Mount_Idle.glb", rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
@@ -1106,7 +1114,8 @@ KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhe
               "Riposte": ("thrust", {"step": 0.2}), "Attack_Running": ("running_thrust", {}), "Roll": ("keyed_roll", {}),
               "Backstep": ("grounded", {}), "Knockback": ("thrown_back", {"travel": 0.65}),
               "Ride_Attack_L": ("saddle_cut", {"side": "left", "carry": RIDE_CARRY}),
-              "Ride_Attack_R": ("saddle_cut", {"side": "right", "carry": RIDE_CARRY})}
+              "Ride_Attack_R": ("saddle_cut", {"side": "right", "carry": RIDE_CARRY}),
+              "Tether_Throw": ("tether_cast", {"part": "throw"}), "Tether_Zip": ("tether_cast", {"part": "zip"})}
 # (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
 # the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
 # every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)
@@ -1127,7 +1136,8 @@ KING_FINISHED = finish_character.FinishedCharacter(
     # (the second review of his clips: the combo's steps still closed to 1.1-1.2 m between the bodies by the third cut,
     # heads clashing - the second cut steps half as far, the third ~0.1 m)
     root_scale={"Attack_Light_2": 0.5, "Attack_Light_3": 0.15},
-    one_hand=RIDING + ("Drink", "Death"), in_guard=("Backstep",), brightness=0.9,
+    # (the chain's clips key the left fist themselves: off the haft and back onto it)
+    one_hand=RIDING + ("Drink", "Death", "Tether_Throw", "Tether_Zip"), in_guard=("Backstep",), brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
     # (the fists side by side on the grip: a hand's width apart, as a long sword is held)
