@@ -104,6 +104,8 @@ constexpr float NotificationFadeOut = 1.2f;
 constexpr float NotificationHeight  = 72.0f;
 constexpr float NotificationAreaY   = 0.3f; // part of the HUD area from the top
 constexpr float NotificationUnderReadingY = 0.72f;
+// Under a menu (the level up at a grave reaches down to about 0.74 of the screen: GRAVE KINDLED lay over its bottom)
+constexpr float NotificationUnderMenuY    = 0.86f;
 // A lesson of the fight: low, over the item slots, a little smaller than a message
 constexpr float HintAreaY      = 0.8f;
 constexpr float HintHeightPart = 0.8f;
@@ -520,7 +522,7 @@ void DrawNotification(const HUDArea& area, const PlayerHUDComponent& hud, bool i
 	// (and while a menu is open: the level up at a bonfire fills the upper half)
 	// A lesson goes low, over the item slots, and smaller: high in the middle it covered the horizon while exploring and
 	// the enemy's head in a fight (the visual review of 2026-12-15)
-	float areaY = (hud.readingSecondsLeft > 0.0f || isMenuOpen) ? NotificationUnderReadingY : NotificationAreaY;
+	float areaY = isMenuOpen ? NotificationUnderMenuY : hud.readingSecondsLeft > 0.0f ? NotificationUnderReadingY : NotificationAreaY;
 	if (hud.isNotificationHint && hud.readingSecondsLeft <= 0.0f && !isMenuOpen)
 		areaY = HintAreaY;
 	const glm::vec2 center = glm::vec2(area.topLeft.x + area.size.x * 0.5f, area.topLeft.y + area.size.y * areaY);
@@ -1083,8 +1085,12 @@ bool DrawBossBar(EntityManager& entityManager, const HUDArea& area, const EnemyH
 		if (style->isBossNameCentered)
 			nameTopLeft.x = topLeft.x + (frameWidth - UIRenderer::MeasureText(name, BossNameHeight)) * 0.5f;
 		UIRenderer::DrawTextAt(name, nameTopLeft, BossNameHeight, BossNameColor);
+		// (over the name as drawn: a pixel title font is drawn taller than asked, up from the line's bottom, and the
+		// posture's mark lay on the name)
+		const float nameTop = nameTopLeft.y + BossNameHeight - UIRenderer::MeasureTextHeight(BossNameHeight);
 		UIRenderer::EndTitle();
-		DrawPostureBar(entityManager, enemyID, glm::vec2(topLeft.x + frameWidth * 0.5f, nameTopLeft.y - PostureBarGap - PostureBarHeight),
+		const float markHalf = (style->hasPostureMark ? PostureBarHeight * 1.6f : PostureBarHeight * 0.5f) + 1.0f;
+		DrawPostureBar(entityManager, enemyID, glm::vec2(topLeft.x + frameWidth * 0.5f, glm::min(nameTop, nameTopLeft.y) - PostureBarGap - markHalf),
 			channelLength * BossPostureWidth);
 		return true;
 	}

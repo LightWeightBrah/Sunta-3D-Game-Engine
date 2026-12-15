@@ -379,6 +379,11 @@ float UIRenderer::MeasureText(const std::string& text, float pixelHeight)
 	return font->MeasureWidth(text, pixelHeight) + glm::max(spaced, 0.0f);
 }
 
+float UIRenderer::MeasureTextHeight(float pixelHeight)
+{
+	return (font && font->IsLoaded()) ? font->GetDrawnHeight(pixelHeight) : pixelHeight;
+}
+
 bool UIRenderer::TryProjectToScreen(const glm::vec3& worldPoint, const glm::mat4& viewProjection, glm::vec2& outPixel)
 {
 	const glm::vec4 clip = viewProjection * glm::vec4(worldPoint, 1.0f);

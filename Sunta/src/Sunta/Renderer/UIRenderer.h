@@ -61,6 +61,8 @@ public:
 	static void DrawTextAt(const std::string& text, const glm::vec2& topLeft, float pixelHeight, const glm::vec4& color);
 	static void DrawTextCentered(const std::string& text, const glm::vec2& center, float pixelHeight, const glm::vec4& color);
 	static float MeasureText(const std::string& text, float pixelHeight);
+	// How tall a line asked at 'pixelHeight' is drawn (a pixel font: whole multiples of its pixels, often taller)
+	static float MeasureTextHeight(float pixelHeight);
 
 	// The font of the UI from now on (a game's own, e.g. @game/UI/Fonts/...ttf); an empty path or a file that can't be
 	// read keeps the engine's. Loaded once per path. 'pixelsPerEm' > 0: a pixel font (see Font::TryLoad) - crisp, at
