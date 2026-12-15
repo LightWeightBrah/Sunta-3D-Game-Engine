@@ -1294,12 +1294,15 @@ def add_monastery(builder):
     bonfire = builder.copy_named("Gate Bonfire")
     builder.get(bonfire)["tag"]["name"] = "Monastery Bonfire"
     grave_shrine(builder, bonfire)
-    bonfire_yaw = mon_yaw(-1.0, 0.0)
-    builder.get(bonfire)["transform"] = transform(mon_at(5.6, 2.0), bonfire_yaw)
-    # (risen from it in the open narthex, 1.6 m from the pillar's corner, the nave's length behind the camera's back -
-    # the QA, 2026-12-14: risen at (4.4, 3.4) he stood against the pillar)
-    bonfire_x, _, bonfire_z = mon_at(5.6, 2.0)
-    rise_x, _, rise_z = mon_at(2.0, 1.8)
+    # (on the nave's axis between its first pillars, its face to the door: the king kneels to it and rises from it
+    # facing down the nave, the moonlit fog at its end in the middle of the view - the QA, 2026-12-15: in the narthex's
+    # north corner it faced him out of the door, the camera against the portal's pier, and the rest view a pillar)
+    bonfire_yaw = mon_yaw(0.0, -1.0)
+    builder.get(bonfire)["transform"] = transform(mon_at(0.0, 5.0), bonfire_yaw)
+    # (risen 1.7 m before it at the nave's mouth, clear of the portal for the camera, 3.7 m from the first censer's
+    # swing, 12.6 m from the moonlit knight, who sees 9, 14 m from the chapel's knight behind the nave's first pillar)
+    bonfire_x, _, bonfire_z = mon_at(0.0, 5.0)
+    rise_x, _, rise_z = mon_at(0.4, 3.3)
     builder.get(bonfire)["bonfire"]["respawn_offset"] = local_offset(bonfire_yaw, rise_x - bonfire_x, rise_z - bonfire_z)
     piece(builder, "Monastery Rubble", "mon_rubble", mon_at(-5.6, 2.2), 35.0, (1.5, 0.5, 1.4), (0.0, 0.5, 0.0),
           blocks_camera=False)
@@ -1370,7 +1373,7 @@ def add_monastery(builder):
     # lies 3.6 m and more from each, out of reach while he reads it)
     for i, (u, v) in enumerate(((-11.4, 13.4), (-11.4, 16.0), (-11.4, 18.6)), 1):
         flame_font(builder, "Monastery Font {}".format(i), u, v)
-    mon_light(builder, "Monastery Reliquary Light", mon_at(-12.0, 16.0, 3.2), (0.5, 0.28, 0.85), 0.12, 0.06)
+    mon_light(builder, "Monastery Reliquary Light", mon_at(-12.0, 16.0, 3.2), (0.3, 0.6, 0.64), 0.12, 0.06)
     piece(builder, "Monastery Rubble", "mon_rubble", mon_at(-14.2, 13.0), 200.0, scale=0.6)
     # ---- the abbot's hall: the altar between the windows, still censers either side, candles ----
     piece(builder, "Monastery Altar", "mon_altar", mon_at(0.0, 33.0), mon_yaw(0.0, -1.0), (1.4, 0.9, 1.25), (0.0, 0.9, 0.0),
@@ -1385,11 +1388,15 @@ def add_monastery(builder):
         candles(builder, mon_at(side * 2.2, 31.8))
     piece(builder, "Monastery Rubble", "mon_rubble", mon_at(-6.2, 35.0), 70.0, scale=0.7)
     # ---- who keeps it ----
-    # (the first in the moonlit bay 4 m out from the fog - under the hall's buttress the camera had no room; the second
-    # in the south aisle before the first censer, off the chapel: from the north aisle he followed the king into the
-    # chapel to its cultist - the QA, 2026-12-14)
-    monastery_knight(builder, mon_at(0.6, 15.9), mon_yaw(0.0, -1.0), "Monastery Knight")
-    monastery_knight(builder, mon_at(-5.9, 8.0), mon_yaw(0.5, -1.0), "Monastery Knight 2")
+    # (the first in the moonlit bay 4 m out from the fog - under the hall's buttress the camera had no room, the QA,
+    # 2026-12-14)
+    # (the QA, 2026-12-15: the second knight, 10 m from the bonfire, killed the king as he rose, and the two always fought
+    # him together in the first censer's swing. Now one knight keeps the nave, seeing only 9 m: he wakes as the king
+    # passes the first censer; the second keeps the bell chapel at its back, 14 m from the bonfire behind the nave's
+    # first pillar - a fight of its own for the one who turns in)
+    knight = monastery_knight(builder, mon_at(0.6, 15.9), mon_yaw(0.0, -1.0), "Monastery Knight")
+    builder.get(knight)["enemy"]["sight_distance"] = 9.0
+    monastery_knight(builder, mon_at(14.0, 7.0), mon_yaw(-1.0, -0.1), "Monastery Knight 2")
     for u, v, face in ((12.0, 9.4, (-1.0, -0.4)), (-5.9, 18.3, (0.2, -1.0))):
         cultist = gods_cultist(builder, mon_at(u, v), mon_yaw(*face))
         builder.get(cultist)["tag"]["name"] = "Monastery Cultist" + (" 2" if u < 0 else "")
@@ -2046,14 +2053,18 @@ def add_arena(builder):
                          ((cx + h * 0.55, 4.0, cz + h), (h * 0.45, 8.0, 0.5))):
         invisible_wall(builder, center, half)
     # The church's walls: whole stretches and gaps, its arches standing alone where the walls fell
+    # (the facade on the road's side fell first, and the side walls' ends with it: low broken stubs, so the cathedral on
+    # the crags stands over the court from the road - the QA, 2026-12-15: a whole wall was a flat brick box before it)
     rng = random.Random(31)
+    fallen = random.Random(47)
     for side, yaw in ((-1.0, -90.0), (1.0, 90.0)):
         for i in range(11):
             z = cz - h + 2.0 + i * 4.0
             if i in (3, 7):
                 piece(builder, "Arena Arch", "gc_arch_ruin", (cx + side * (h + 0.5), 0.0, z), yaw)
             elif rng.random() < 0.8:
-                piece(builder, "Arena Wall", "gc_crypt_wall", (cx + side * (h + 0.5), 0.0, z), yaw)
+                height = fallen.uniform(0.35, 0.5) if i == 10 else fallen.uniform(0.55, 0.75) if i == 9 else 1.0
+                piece(builder, "Arena Wall", "gc_crypt_wall", (cx + side * (h + 0.5), 0.0, z), yaw, scale=(1.0, height, 1.0))
     for i in range(11):
         x = cx - h + 2.0 + i * 4.0
         if i == 5:
@@ -2063,7 +2074,8 @@ def add_arena(builder):
     for i in range(11):
         x = cx - h + 2.0 + i * 4.0
         if abs(x - cx) > 4.0 and rng.random() < 0.7:
-            piece(builder, "Arena Wall", "gc_crypt_wall", (x, 0.0, cz + h + 0.5), 0.0)
+            piece(builder, "Arena Wall", "gc_crypt_wall", (x, 0.0, cz + h + 0.5), 0.0,
+                  scale=(1.0, fallen.uniform(0.3, 0.55), 1.0))
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
             # the chains rise towards the middle of the court, over the Warden
