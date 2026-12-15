@@ -149,7 +149,8 @@ constexpr float BeastTurnShare      = 0.45f;
 // round 3); standing, it turns at least this many degrees a second
 constexpr float BeastTurnRoundFrom  = 110.0f;
 constexpr float BeastTurnRoundShare = 0.12f;
-constexpr float BeastSlowestTurn    = 50.0f;
+constexpr float BeastSlowestTurn    = 70.0f;  // (50: a horse wheeling round at a walk took 2 s, and a king walking at it
+                                              // closed 4 m meanwhile - the horseman's review, round 14)
 
 glm::vec3 GetBeastVelocity(const TransformComponent& transform, const CharacterControllerComponent& controller)
 {

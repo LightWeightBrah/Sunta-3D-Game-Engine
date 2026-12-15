@@ -489,6 +489,21 @@ private:
 		// (round 11: from outDistance + R it still looped out to 36 m through the stone pockets for 5-7 s: the clock runs
 		// from the out distance, and with the player well behind its nose out there it turns in at once)
 		const float offNoseNow = std::abs(GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - GameplayMath::GetYawToFace(nose)));
+		// Back from a charge: it rides on out, turning away from his side (round 13: still turning in, a charge ended
+		// short of him turned back into him at 0.9 m; round 14: the ride-out started with the charge, its clock ran
+		// through the pass and it circled a standing king for 12-17 s)
+		if (hasCharged)
+		{
+			hasCharged = false;
+			if (distance < outDistance)
+			{
+				StartPhase(false);
+				avoidSecondsLeft = 0.0f;
+				turnSide    = glm::cross(nose, toTargetDirection).y >= 0.0f ? -1.0f : 1.0f;
+				hasTurnSide = true;
+				keepsTurnSideSeconds = JoustAvoidHoldSeconds;
+			}
+		}
 		farSeconds = distance > outDistance ? farSeconds + deltaTime : 0.0f;
 		if (farSeconds > JoustFarSeconds || (distance > outDistance && offNoseNow > JoustFarBehindDegrees && !isTurningIn))
 		{
@@ -522,9 +537,7 @@ private:
 			    && FindFreeChargeSide(context, settings, distance, carry) != 0.0f)
 			{
 				sinceChargeSeconds = 0.0f;
-				// (after the pass it rides on out: still turning in, a charge ended short of him turned back into him and
-				// passed 0.9 m from him at 7 m/s - round 13)
-				StartPhase(false);
+				hasCharged = true;
 				return Charge;
 			}
 			// (too close turning about, or the charge not ready: it rides out again - never sideways round him, and
@@ -538,7 +551,10 @@ private:
 			const bool isNoseOnHim = offNose <= JoustFreeSideDegrees;
 			const float abortMeters = JoustAbortMeters + (isNoseOnHim ? steering.turnRadius : 0.0f);
 			// (round 12: not given up under a closing king, it galloped past him at 1.7 m and pivoted 1.9 m from him)
-			if (distance < leastNow || (!canCharge && distance < abortMeters))
+			// (wheeling round at a walk, it holds on until a closing king is this near: given up at 12 m, 21 of 72 wheels
+			// ended with its tail turned and a gallop off - round 14)
+			const float wheelLeast = JoustCloseChargeLeast + JoustWheelMargin;
+			if (distance < (isWheeling ? wheelLeast : leastNow) || (!canCharge && distance < (isWheeling ? wheelLeast : abortMeters)))
 			{
 				// (its way round a stone was chosen turning in, to bring it nearer him: kept, the ride-out walked on into
 				// him, 1-1.6 m off his nose by the bonfire and the SW stones - round 12's lead check)
@@ -828,6 +844,7 @@ private:
 	float     wayFenceLimit      = 1e9f;
 	bool      wayPrefersTarget   = false;
 	bool      isWheeling         = false;
+	bool      hasCharged         = false;
 	float     wayTargetLimit     = 1e9f;
 };
 
