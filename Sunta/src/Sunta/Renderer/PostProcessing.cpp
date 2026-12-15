@@ -274,7 +274,19 @@ void PostProcessing::End(const PostProcessSettings& settings)
 	compositeShader->TrySetUniform1f("contrast", settings.contrast);
 	compositeShader->TrySetUniform3f("colorTint", settings.colorTint);
 	compositeShader->TrySetUniform1f("vignette", settings.vignette);
-	if (settings.outlineStrength > 0.0f)
+	compositeShader->TrySetUniformBool("antiAliasing", settings.antiAliasing);
+	compositeShader->TrySetUniform1f("ambientOcclusion", settings.ambientOcclusion);
+	compositeShader->TrySetUniform1f("occlusionRadius", settings.occlusionRadius);
+	compositeShader->TrySetUniform1f("pixelsPerMeter", settings.pixelsPerMeter);
+	compositeShader->TrySetUniform1f("lightShafts", settings.lightShafts);
+	compositeShader->TrySetUniform3f("lightOnScreen", settings.lightOnScreen);
+	compositeShader->TrySetUniform3f("lightShaftColor", settings.lightShaftColor);
+	compositeShader->TrySetUniform1f("sharpen", settings.sharpen);
+	compositeShader->TrySetUniform1f("filmGrain", settings.filmGrain);
+	static float grainClock = 0.0f;
+	grainClock = std::fmod(grainClock + 0.6180339f, 97.0f);
+	compositeShader->TrySetUniform1f("grainSeed", grainClock);
+	if (settings.outlineStrength > 0.0f || settings.ambientOcclusion > 0.0f || settings.lightShafts > 0.0f)
 	{
 		sceneTarget->BindDepthTexture(DepthSlot);
 		compositeShader->TrySetUniform1i("sceneDepth", DepthSlot);

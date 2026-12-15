@@ -78,6 +78,17 @@ struct EnvironmentComponent
 	glm::vec3 colorTint       = glm::vec3(1.0f);
 	float     vignette        = 0.0f;
 
+	// The finish of a full resolution picture (pixelSize 1, no paint): 'antiAliasing' smooths the stairs of edges
+	// (FXAA), 'ambientOcclusion' 0..2 darkens creases and the ground under things (from the depth, within
+	// 'occlusionRadius' meters), 'lightShafts' 0..2 the rays of the shadow light (the sun, the moon) through gaps in
+	// what stands before the sky, 'sharpen' 0..1 crisper textures, 'filmGrain' 0..1 a fine moving grain
+	bool      antiAliasing     = true;
+	float     ambientOcclusion = 0.0f;
+	float     occlusionRadius  = 0.6f;
+	float     lightShafts      = 0.0f;
+	float     sharpen          = 0.0f;
+	float     filmGrain        = 0.0f;
+
 	static void RegisterToInspector()
 	{
 		InspectorComponentRegistry::RegisterComponent<EnvironmentComponent>("Environment", EngineAssets::Icons::Bonfire,
@@ -108,7 +119,13 @@ struct EnvironmentComponent
 				ADD_PROPERTY_RANGED(EnvironmentComponent, saturation, PropertyDataType::Float, 0.0f, 3.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, contrast, PropertyDataType::Float, 0.0f, 3.0f),
 				ADD_PROPERTY(EnvironmentComponent, colorTint, PropertyDataType::Color),
-				ADD_PROPERTY_RANGED(EnvironmentComponent, vignette, PropertyDataType::Float, 0.0f, 1.0f)
+				ADD_PROPERTY_RANGED(EnvironmentComponent, vignette, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY(EnvironmentComponent, antiAliasing, PropertyDataType::Bool),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, ambientOcclusion, PropertyDataType::Float, 0.0f, 2.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, occlusionRadius, PropertyDataType::Float, 0.05f, 4.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, lightShafts, PropertyDataType::Float, 0.0f, 2.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, sharpen, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, filmGrain, PropertyDataType::Float, 0.0f, 1.0f)
 			});
 	}
 };

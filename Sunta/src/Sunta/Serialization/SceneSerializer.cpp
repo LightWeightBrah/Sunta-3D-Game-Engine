@@ -246,6 +246,12 @@ namespace SceneKeys
 	constexpr const char* Contrast                  = "contrast";
 	constexpr const char* ColorTint                 = "color_tint";
 	constexpr const char* Vignette                  = "vignette";
+	constexpr const char* AntiAliasing              = "anti_aliasing";
+	constexpr const char* AmbientOcclusion          = "ambient_occlusion";
+	constexpr const char* OcclusionRadius           = "occlusion_radius";
+	constexpr const char* LightShafts               = "light_shafts";
+	constexpr const char* Sharpen                   = "sharpen";
+	constexpr const char* FilmGrain                 = "film_grain";
 	constexpr const char* ParticleDrag              = "drag";
 	constexpr const char* ParticleStretch           = "stretch";
 	constexpr const char* HasMiddleColor            = "has_middle_color";
@@ -1416,7 +1422,13 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::Saturation,              environment->saturation              },
 			{ SceneKeys::Contrast,                environment->contrast                },
 			{ SceneKeys::ColorTint,               SerializeVec3(environment->colorTint) },
-			{ SceneKeys::Vignette,                environment->vignette                }
+			{ SceneKeys::Vignette,                environment->vignette                },
+			{ SceneKeys::AntiAliasing,            environment->antiAliasing            },
+			{ SceneKeys::AmbientOcclusion,        environment->ambientOcclusion        },
+			{ SceneKeys::OcclusionRadius,         environment->occlusionRadius         },
+			{ SceneKeys::LightShafts,             environment->lightShafts             },
+			{ SceneKeys::Sharpen,                 environment->sharpen                 },
+			{ SceneKeys::FilmGrain,               environment->filmGrain               }
 		};
 	}
 
@@ -2604,6 +2616,12 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		environment.saturation              = environmentData.value(SceneKeys::Saturation,              environment.saturation);
 		environment.contrast                = environmentData.value(SceneKeys::Contrast,                environment.contrast);
 		environment.vignette                = environmentData.value(SceneKeys::Vignette,                environment.vignette);
+		environment.antiAliasing            = environmentData.value(SceneKeys::AntiAliasing,            environment.antiAliasing);
+		environment.ambientOcclusion        = environmentData.value(SceneKeys::AmbientOcclusion,        environment.ambientOcclusion);
+		environment.occlusionRadius         = environmentData.value(SceneKeys::OcclusionRadius,         environment.occlusionRadius);
+		environment.lightShafts             = environmentData.value(SceneKeys::LightShafts,             environment.lightShafts);
+		environment.sharpen                 = environmentData.value(SceneKeys::Sharpen,                 environment.sharpen);
+		environment.filmGrain               = environmentData.value(SceneKeys::FilmGrain,               environment.filmGrain);
 		if (environmentData.contains(SceneKeys::ColorTint))
 			environment.colorTint = DeserializeVec3(environmentData[SceneKeys::ColorTint], environment.colorTint);
 

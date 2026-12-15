@@ -719,6 +719,25 @@ void Scene::Render(Renderer& renderer)
 		postProcessSettings.contrast        = environment->contrast;
 		postProcessSettings.colorTint       = environment->colorTint;
 		postProcessSettings.vignette        = environment->vignette;
+		postProcessSettings.antiAliasing     = environment->antiAliasing;
+		postProcessSettings.ambientOcclusion = environment->ambientOcclusion;
+		postProcessSettings.occlusionRadius  = environment->occlusionRadius;
+		postProcessSettings.pixelsPerMeter   = screenSize.y * 0.5f * sceneData.projectionMatrix[1][1];
+		postProcessSettings.lightShafts      = environment->lightShafts;
+		postProcessSettings.sharpen          = environment->sharpen;
+		postProcessSettings.filmGrain        = environment->filmGrain;
+		if (shadowLight && environment->lightShafts > 0.0f)
+		{
+			// Where the light comes from, far out along it, on the screen
+			const glm::vec4 towardsLight = sceneData.projectionMatrix * sceneData.viewMatrix * glm::vec4(-shadowLightDirection * 1000.0f, 0.0f);
+			const glm::vec3 viewDirection = glm::vec3(sceneData.viewMatrix * glm::vec4(-shadowLightDirection, 0.0f));
+			const float facing = glm::clamp(-viewDirection.z, 0.0f, 1.0f);
+			if (towardsLight.w > 0.0001f)
+				postProcessSettings.lightOnScreen = glm::vec3(glm::vec2(towardsLight) / towardsLight.w * 0.5f + 0.5f, facing);
+			else
+				postProcessSettings.lightOnScreen = glm::vec3(0.5f, 0.5f, 0.0f);
+			postProcessSettings.lightShaftColor = shadowLight->color.diffuseIntensity;
+		}
 	}
 
 	const glm::vec4 background = Renderer::GetClearColor();

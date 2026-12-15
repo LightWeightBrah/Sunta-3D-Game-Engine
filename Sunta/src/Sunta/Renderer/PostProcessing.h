@@ -47,6 +47,19 @@ struct PostProcessSettings
 	float     contrast    = 1.0f;
 	glm::vec3 colorTint   = glm::vec3(1.0f);
 	float     vignette    = 0.0f;
+
+	// The finish of a full resolution picture (see EnvironmentComponent); 'pixelsPerMeter' = how many screen pixels
+	// one meter is at one meter from the camera (the ambient occlusion's reach), 'lightOnScreen' = where the shadow
+	// light is on the screen (0..1) and in 'z' how much it faces the camera (0: behind it, no shafts)
+	bool      antiAliasing     = false;
+	float     ambientOcclusion = 0.0f;
+	float     occlusionRadius  = 0.6f;
+	float     pixelsPerMeter   = 1000.0f;
+	float     lightShafts      = 0.0f;
+	glm::vec3 lightOnScreen    = glm::vec3(0.5f, 0.5f, 0.0f);
+	glm::vec3 lightShaftColor  = glm::vec3(1.0f);
+	float     sharpen          = 0.0f;
+	float     filmGrain        = 0.0f;
 };
 
 // HDR and bloom (see learnopengl.com: HDR, Bloom)
