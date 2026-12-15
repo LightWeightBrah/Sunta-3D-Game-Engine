@@ -492,8 +492,10 @@ def add_weapon_forms(builder):
     player = next(i for i, e in enumerate(builder.entities) if e["tag"]["name"] == "Player")
     # The Chain Blade: the great sword's hilt, its blade broken into seven shards on a chain (gc-3d-artist,
     # grave_chain_blade.gltf); whip bones swing on springs, hidden until it is the form
+    # (no weapon trail: a trail runs straight out of the hilt, but the whip bends on its springs - the trail drew a violet
+    # streak to the edge of the screen where no chain was, visual review R2 N5; its burning shards glow brighter instead)
     chain = named("Grave Chain Blade", model={"is_visible": False, "model_name": "grave_chain_blade",
-                                              "emissive_strength": 1.4})
+                                              "emissive_strength": 2.2})
     chain["animator"] = {"current_animation_name": "Chain_Rest", "spring_bones": "Whip_", "spring_stiffness": 0.12,
                          "spring_stiffness_falloff": 0.9, "spring_damping": 0.08, "spring_gravity": 9.0,
                          "spring_most_turn": 60.0, "spring_swing": 35.0, "spring_swing_step": 10.0,
@@ -501,8 +503,6 @@ def add_weapon_forms(builder):
     chain["hitbox"] = {"local_offset": [0.0, 1.9, 0.0], "half_extents": [0.2, 1.85, 0.2], "damage": 26.0,
                        "poise_damage": 20.0, "layer": PLAYER_HITBOX_LAYER, "show_gizmos": False, "is_enabled": False,
                        "hit_stop_seconds": 0.07, "camera_shake": 0.2}
-    chain["weapon_trail"] = {"base_offset": [0.0, 2.8, 0.0], "tip_offset": [0.0, 3.7, 0.0], "color": [0.55, 0.25, 0.95],
-                             "intensity": 0.9, "lifetime_seconds": 0.14, "only_while_striking": True}
     builder.add(chain, parent=player, bone="Weapon_R")
     builder.get(player)["weapon_forms"] = {
         "forms": [
