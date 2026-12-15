@@ -127,6 +127,9 @@ constexpr float JoustWheelMargin      = 1.0f;  // ...while this much farther tha
 constexpr float JoustWheelAimDegrees  = 75.0f; // ready with a free line and him this far off its nose at the abort distance, it wheels to him
 constexpr float JoustForeseeSeconds   = 1.0f;  // a turn-in's circle foreseen this far ahead...
 constexpr float JoustForeseeMeters    = 2.5f;  // ...passing this near him with no charge is given up
+constexpr float JoustFlipDegrees      = 80.0f; // riding out with him this near its nose and its side turning into him...
+constexpr float JoustFlipLeastMeters  = 4.0f;  // ...its circle passing this near him: the side flips
+constexpr float ChargeOtherSideFrom   = 10.0f; // a charge held up by a stone tries his other side only from this far
 constexpr float JoustSwerveSpeed      = 3.0f;  // riding out faster than this within JoustAbortMeters, a circle into him is swerved off
 constexpr float JoustGiveUpOutSeconds = 1.2f;  // a turn-in given up rides out at least this long before the next
 constexpr float JoustWheelTurning     = 20.0f; // a wheel's clock runs only while it turns faster than this (deg/s)
@@ -678,9 +681,17 @@ private:
 		// by a stone too: asked to turn straight about there, the turn's side flipped with every frame (round 6)
 		// (round 17: a ride-out kept the side it was sent to turn after a give-up, and with him ahead of it that side went
 		// round into him: once the side is no longer forced, riding out never keeps turning towards a player ahead)
-		if (!isTurningIn && hasTurnSide && keepsTurnSideSeconds <= 0.0f && offNoseNow < 90.0f
-			&& (glm::cross(nose, toTarget).y >= 0.0f ? 1.0f : -1.0f) == turnSide)
+		// (round 18: flipped at any distance at the 90 deg line it twitched on the spot and snaked at a gallop - only
+		// near him, inside its out distance, under JoustFlipDegrees and with its circle on that side truly coming near him;
+		// the side it flips to is then held)
+		if (!isTurningIn && hasTurnSide && keepsTurnSideSeconds <= 0.0f && offNoseNow < JoustFlipDegrees
+			&& distance < glm::min(JoustAbortMeters, outDistance)
+			&& (glm::cross(nose, toTarget).y >= 0.0f ? 1.0f : -1.0f) == turnSide
+			&& ForeseenLeast(context, nose, speed, steering.turnRadius, turnSide) < JoustFlipLeastMeters)
+		{
 			turnSide = -turnSide;
+			keepsTurnSideSeconds = JoustAvoidHoldSeconds;
+		}
 		wanted = LimitTurn(context, nose, wanted);
 		// (round 17: riding out on a side kept from before, it turned the long way round at 70 deg/s and swept past a
 		// fighting king at 1.84 m, 7 m/s - its circle on the side it turns is foreseen, and one passing near him is swerved
@@ -1163,7 +1174,9 @@ public:
 			const bool isEarly = !hasStruck && context.GetSecondsInState() < ChargeEarlyGiveUpSeconds;
 			// (round 17: 11 of 74 charges at a fighting king dropped within 0.3-0.6 s by a stone on the line, then it
 			// pivoted beside him: early, it first tries passing him on his other side)
-			if (isEarly && !hasTriedOtherSide)
+			// (round 18: tried 7 m from him it swerved across his front and missed at 0.96 m - only from
+			// ChargeOtherSideFrom)
+			if (isEarly && !hasTriedOtherSide && context.GetDistanceToTarget() >= ChargeOtherSideFrom)
 			{
 				hasTriedOtherSide = true;
 				const float keptSide = side;

@@ -1796,6 +1796,15 @@ def in_rider_ring(x, z, half=0.0):
     return math.hypot(x - RIDER_RING[0], z - RIDER_RING[1]) < RIDER_RING[2] + half
 
 
+# the ground round the rider's home where he fights a king who came to him (x, z, radius) - round 18 of his review: a
+# king by the Rune Stone and the Statue of the Old Faith 9 m from home got no charge in 45 s (every line blocked)
+RIDER_HOME = (-6.0, -52.0, 15.0)
+
+
+def in_rider_home(x, z, half=0.0):
+    return math.hypot(x - RIDER_HOME[0], z - RIDER_HOME[1]) < RIDER_HOME[2] + half
+
+
 def out_of_rider_ring(x, z, half):
     """A scattered solid thing moved out along its line from the ring's middle until its box clears the ring"""
     dx, dz = x - RIDER_RING[0], z - RIDER_RING[1]
@@ -1856,6 +1865,9 @@ def dress_plains(builder, rng):
             # its draws kept so the rest keep their places)
             yaw = 90.0 * side + rng.uniform(-12, 12)
             if stands_back and in_rider_ring(x, z_stone, 0.5):
+                continue
+            # (moved out to the home ground's edge they walled in its south-west side: left out, like the lane's one)
+            if in_rider_home(x, z_stone, 0.6):
                 continue
             piece(builder, "Rune Stone", "gc_runestone", (x, 0.0, z_stone), yaw,
                   (0.5, 1.4, 0.25), (0.0, 1.4, 0.0))
@@ -1970,7 +1982,8 @@ def dress_camps(builder, rng):
             builder.add(named("Road Lantern Light", (x - side * 0.65, 2.0, z), point_light={
                 "attenuation": {"attenuation_constant": 1.0, "attenuation_linear": 0.14, "attenuation_quadratic": 0.07},
                 "color": {"ambient": [0.01, 0.005, 0.015], "diffuse": [0.55, 0.3, 0.85], "specular": [0.3, 0.2, 0.5]}}))
-    for x, z, yaw in ((9.0, -58.0, 30.0), (-9.5, -104.0, 200.0)):
+    # (round 18: the first, at (9, -58) by a boulder, was where the rider galloped into a prop after his charges)
+    for x, z, yaw in ((14.0, -64.0, 30.0), (-9.5, -104.0, 200.0)):
         piece(builder, "Broken Cart", "gc_cart", (x, 0.0, z), yaw, (1.1, 0.6, 0.6), (0.0, 0.6, 0.0))
 
 
@@ -2004,7 +2017,8 @@ def dress_with_scans(builder):
                   half, (0.0, half[1], 0.0) if half else None, scale=size)
     # (the first stood 1.6 m from the rider's lane, its box reaching into it; then at (-12.5, -28.5) inside the ring the
     # rider wheels round the king in (RIDER_RING): by the road west of the plains bonfire now, out of both)
-    for x, z, yaw in ((-13.0, -58.0, 60.0), (8.5, -84.0, 250.0)):
+    # (round 18: a third, at (-13, -58) 9 m from the rider's home, blocked his charges at a king beside it - left out)
+    for x, z, yaw in ((8.5, -84.0, 250.0),):
         piece(builder, "Statue of the Old Faith", "ph_statue", (x, 0.0, z), yaw, (0.7, 0.9, 0.7), (0.0, 0.9, 0.0), scale=1.5)
 
 
