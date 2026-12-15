@@ -99,7 +99,10 @@ constexpr float JoustProbeStep        = 1.0f;
 constexpr float JoustAvoidHoldSeconds = 0.8f;
 constexpr float JoustAimMeters        = 10.0f;
 constexpr float JoustMostTurnDegrees  = 70.0f;
-constexpr float JoustFarBeyond        = 2.5f;  // this far beyond its ride out, it turns in at once
+constexpr float JoustChargeLeast      = 5.5f;  // aligned, it charges from as close as this (closer it rides out again)
+constexpr float JoustNotReadyShare    = 0.75f; // turning in with its charge not ready, it rides out again this share in
+constexpr float JoustBehindDegrees    = 150.0f;
+constexpr float JoustSideProbeMeters  = 4.0f;
 constexpr float JoustKeepClearMeters  = 6.0f;  // not charging, its line keeps this far from the player (no dry passes)
 constexpr float JoustStuckSpeed       = 1.0f;  // this slow for JoustStuckSeconds it backs off towards open ground
 constexpr float JoustStuckSeconds     = 1.5f;
@@ -431,7 +434,7 @@ private:
 		toTarget.y = 0.0f;
 		const glm::vec3 toTargetDirection = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : nose;
 		const float outDistance = settings.chargeFromDistance + JoustOutPerRadius * steering.turnRadius;
-		const float chargeLeast = settings.chargeFromDistance * ChargeAlignedFrom;
+		const float chargeLeast = glm::min(settings.chargeFromDistance * ChargeAlignedFrom, JoustChargeLeast);
 		const float curveMeters = glm::max(speed, steering.walkSpeed) * JoustCurvePerSpeed + JoustCurveMore;
 
 		// Stood still (wedged among stones, a pack in its way): it backs off towards open ground
@@ -459,7 +462,7 @@ private:
 			}
 			// (too close turning about, or the charge not ready: it rides out again - never sideways round him, and
 			// never on through him without a charge)
-			if (distance < chargeLeast || (!context.IsAttackReady() && distance < outDistance))
+			if (distance < chargeLeast || (!context.IsAttackReady() && distance < outDistance * JoustNotReadyShare))
 				StartPhase(false);
 		}
 		if (!isTurningIn)
@@ -470,27 +473,24 @@ private:
 			const float across = glm::length(toTarget - nose * ahead);
 			const float bend = ahead > 0.0f && across < JoustKeepClearMeters ? 3.0f : JoustOutBend;
 			wanted = glm::normalize(nose + away * bend);
-			if ((distance >= outDistance || phaseSeconds >= JoustOutMostSeconds) && context.IsAttackReady())
+			// (out far enough it turns about whether its charge is ready or not: waiting, its U-turn's far end went
+			// 25 m out and broke the player's lock - round 6)
+			if (distance >= outDistance || phaseSeconds >= JoustOutMostSeconds)
 				StartPhase(true);
-			else if (distance >= outDistance + JoustFarBeyond)
-				StartPhase(true); // (ridden too far out, it turns in to him whatever its charge's readiness)
-			else if (distance >= outDistance)
-			{
-				// (out far enough but the charge not ready: it rides round him at that distance)
-				const glm::vec3 around = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), away);
-				wanted = around * (glm::dot(nose, around) >= 0.0f ? 1.0f : -1.0f);
-			}
 		}
 
 		// The way it will ride, probed along its curve: blocked, it takes the nearest free way, held a moment (no
 		// left-right dither) unless that way is found blocked too
-		if (avoidSecondsLeft > 0.0f && IsCurveBlocked(context, nose, avoidDirection, curveMeters, steering.turnRadius))
+		// (nearly standing it pivots on the spot, so its ways are straight lines from there: every curve started forward,
+		// into the stone, and its back-off way was cancelled the frame after - round 6)
+		const float probeRadius = speed < JoustStuckSpeed ? 0.0f : steering.turnRadius;
+		if (avoidSecondsLeft > 0.0f && IsCurveBlocked(context, nose, avoidDirection, curveMeters, probeRadius))
 			avoidSecondsLeft = 0.0f;
 		if (avoidSecondsLeft > 0.0f)
 			wanted = avoidDirection;
-		else if (IsCurveBlocked(context, nose, wanted, curveMeters, steering.turnRadius))
+		else if (IsCurveBlocked(context, nose, wanted, curveMeters, probeRadius))
 		{
-			avoidDirection   = ChooseFreeWay(context, nose, wanted, curveMeters, steering.turnRadius, true);
+			avoidDirection   = ChooseFreeWay(context, nose, wanted, curveMeters, probeRadius, true);
 			avoidSecondsLeft = JoustAvoidHoldSeconds;
 			wanted = avoidDirection;
 		}
@@ -499,9 +499,9 @@ private:
 		// circle it would ride on in)
 		const bool isClose = IsWayBlocked(context, nose, GetBrakeMeters(speed));
 		// Never asked to turn more than JoustMostTurnDegrees off its nose at once: it gallops round its circle (asked
-		// to turn about, a beast all but stops - a U-turn at the far end stood it still and pivoting for 4 s)
-		if (!isClose)
-			wanted = LimitTurn(nose, wanted);
+		// to turn about, a beast all but stops - a U-turn at the far end stood it still and pivoting for 4 s). Always,
+		// by a stone too: asked to turn straight about there, the turn's side flipped with every frame (round 6)
+		wanted = LimitTurn(context, nose, wanted);
 		context.MoveTowards(context.GetPosition() + wanted * JoustAimMeters, !isClose);
 		return "";
 	}
@@ -515,7 +515,7 @@ private:
 
 	// 'wanted' turned no more than JoustMostTurnDegrees from the nose, on the side kept while it turns (one way round,
 	// not the nearer side frame by frame: a player straight behind it swapped sides and it twitched left-right)
-	glm::vec3 LimitTurn(const glm::vec3& nose, const glm::vec3& wanted)
+	glm::vec3 LimitTurn(EnemyContext& context, const glm::vec3& nose, const glm::vec3& wanted)
 	{
 		const float off = std::acos(glm::clamp(glm::dot(nose, wanted), -1.0f, 1.0f));
 		if (off < glm::radians(JoustFreeSideDegrees))
@@ -525,7 +525,14 @@ private:
 		}
 		if (!hasTurnSide)
 		{
-			turnSide    = glm::cross(nose, wanted).y >= 0.0f ? 1.0f : -1.0f;
+			// (nearly straight behind, the nearer side is noise: it turns to the freer side)
+			if (off > glm::radians(JoustBehindDegrees))
+			{
+				const glm::vec3 left = glm::rotate(glm::quat(glm::vec3(0.0f, glm::half_pi<float>(), 0.0f)), nose);
+				turnSide = IsWayBlocked(context, left, JoustSideProbeMeters) && !IsWayBlocked(context, -left, JoustSideProbeMeters) ? -1.0f : 1.0f;
+			}
+			else
+				turnSide = glm::cross(nose, wanted).y >= 0.0f ? 1.0f : -1.0f;
 			hasTurnSide = true;
 		}
 		const float turn = glm::min(off, glm::radians(JoustMostTurnDegrees)) * turnSide;
@@ -543,7 +550,8 @@ private:
 		float turned = 0.0f;
 		for (float travelled = 0.0f; travelled < glm::min(length, JoustLongestProbe); travelled += JoustProbeStep)
 		{
-			const float step = glm::min(JoustProbeStep / turnRadius, wantedTurn - turned);
+			// (turnRadius 0: it turns on the spot first, then goes straight)
+			const float step = turnRadius > 0.0f ? glm::min(JoustProbeStep / turnRadius, wantedTurn - turned) : wantedTurn - turned;
 			if (step > 0.0f)
 			{
 				heading = glm::normalize(glm::rotate(glm::quat(glm::vec3(0.0f, step * side, 0.0f)), heading));
