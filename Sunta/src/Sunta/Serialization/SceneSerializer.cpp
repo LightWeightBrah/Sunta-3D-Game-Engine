@@ -250,6 +250,7 @@ namespace SceneKeys
 	constexpr const char* BloomBlurPasses           = "bloom_blur_passes";
 	constexpr const char* HitImpactFrame            = "hit_impact_frame";
 	constexpr const char* PixelSize                 = "pixel_size";
+	constexpr const char* PixelLines                = "pixel_lines";
 	constexpr const char* PaletteLevels             = "palette_levels";
 	constexpr const char* DitherStrength            = "dither_strength";
 	constexpr const char* OutlineStrength           = "outline_strength";
@@ -1438,6 +1439,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::BloomBlurPasses,         environment->bloomBlurPasses         },
 			{ SceneKeys::HitImpactFrame,          environment->hitImpactFrame          },
 			{ SceneKeys::PixelSize,               environment->pixelSize               },
+			{ SceneKeys::PixelLines,              environment->pixelLines              },
 			{ SceneKeys::PaletteLevels,           environment->paletteLevels           },
 			{ SceneKeys::DitherStrength,          environment->ditherStrength          },
 			{ SceneKeys::OutlineStrength,         environment->outlineStrength         },
@@ -2694,6 +2696,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		environment.bloomBlurPasses         = environmentData.value(SceneKeys::BloomBlurPasses,         environment.bloomBlurPasses);
 		environment.hitImpactFrame          = environmentData.value(SceneKeys::HitImpactFrame,          environment.hitImpactFrame);
 		environment.pixelSize               = environmentData.value(SceneKeys::PixelSize,               environment.pixelSize);
+		environment.pixelLines              = environmentData.value(SceneKeys::PixelLines,              environment.pixelLines);
 		environment.paletteLevels           = environmentData.value(SceneKeys::PaletteLevels,           environment.paletteLevels);
 		environment.hueShift                = environmentData.value(SceneKeys::HueShift,                environment.hueShift);
 		environment.shadowHue               = environmentData.value(SceneKeys::ShadowHue,               environment.shadowHue);

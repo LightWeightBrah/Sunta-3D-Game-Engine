@@ -103,6 +103,9 @@ constexpr float NotificationFadeOut = 1.2f;
 constexpr float NotificationHeight  = 72.0f;
 constexpr float NotificationAreaY   = 0.3f; // part of the HUD area from the top
 constexpr float NotificationUnderReadingY = 0.72f;
+// A lesson of the fight: low, over the item slots, a little smaller than a message
+constexpr float HintAreaY      = 0.8f;
+constexpr float HintHeightPart = 0.8f;
 constexpr float NotificationWidestPart   = 0.8f; // of the HUD area: a longer message is broken into lines
 const glm::vec4 NotificationColor   = glm::vec4(0.95f, 0.78f, 0.38f, 1.0f);
 
@@ -513,16 +516,20 @@ void DrawNotification(const HUDArea& area, const PlayerHUDComponent& hud, bool i
 	const float alpha  = glm::clamp(hud.notificationSecondsLeft / NotificationFadeOut, 0.0f, 1.0f);
 	// While a text is read (a book's panel in the upper part of the screen) the message goes low, under it
 	// (and while a menu is open: the level up at a bonfire fills the upper half)
-	const float areaY = (hud.readingSecondsLeft > 0.0f || isMenuOpen) ? NotificationUnderReadingY : NotificationAreaY;
+	// A lesson goes low, over the item slots, and smaller: high in the middle it covered the horizon while exploring and
+	// the enemy's head in a fight (the visual review of 2026-12-15)
+	float areaY = (hud.readingSecondsLeft > 0.0f || isMenuOpen) ? NotificationUnderReadingY : NotificationAreaY;
+	if (hud.isNotificationHint && hud.readingSecondsLeft <= 0.0f && !isMenuOpen)
+		areaY = HintAreaY;
 	const glm::vec2 center = glm::vec2(area.topLeft.x + area.size.x * 0.5f, area.topLeft.y + area.size.y * areaY);
 
 	// A long message is broken into lines (and a smaller text) so it never runs off the screen
 	const float widest = area.size.x * NotificationWidestPart;
-	float height = NotificationHeight;
+	float height = hud.isNotificationHint ? NotificationHeight * HintHeightPart : NotificationHeight;
 	std::vector<std::string> lines = { hud.notificationText };
 	if (UIRenderer::MeasureText(hud.notificationText, height) > widest)
 	{
-		height = NotificationHeight * 0.75f;
+		height *= 0.75f;
 		lines  = WrapText(hud.notificationText, widest, height);
 	}
 	float lineWidth = 0.0f;

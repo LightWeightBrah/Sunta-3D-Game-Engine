@@ -475,10 +475,10 @@ void Scene::Render(Renderer& renderer)
 	{
 		auto& looks = entityManager.GetAllComponents<EnvironmentComponent>();
 		const EnvironmentComponent* look = looks.empty() ? nullptr : &looks.front();
-		if (isPlaying && look && look->isPostProcessingEnabled && look->pixelSize > 1 && look->paintRadius <= 0
+		if (isPlaying && look && look->isPostProcessingEnabled && look->GetPixelSize(screenSize.y) > 1 && look->paintRadius <= 0
 		    && look->pixelSnapDistance > 0.0f && !PostProcessing::isClassicPixelLook && screenSize.y > 0.0f)
 		{
-			const float lowHeight = std::ceil(screenSize.y / (float)look->pixelSize);
+			const float lowHeight = std::ceil(screenSize.y / (float)look->GetPixelSize(screenSize.y));
 			const float pixelWorld = 2.0f * look->pixelSnapDistance / (sceneData.projectionMatrix[1][1] * lowHeight);
 			const glm::mat4 cameraToWorld = glm::inverse(sceneData.viewMatrix);
 			const glm::vec3 right = glm::vec3(cameraToWorld[0]);
@@ -739,7 +739,7 @@ void Scene::Render(Renderer& renderer)
 		postProcessSettings.bloomIntensity  = environment->bloomIntensity;
 		postProcessSettings.bloomBlurPasses = environment->bloomBlurPasses;
 		PostProcessing::hitKickPerShake     = environment->hitImpactFrame;
-		postProcessSettings.pixelSize       = environment->pixelSize;
+		postProcessSettings.pixelSize       = environment->GetPixelSize(screenSize.y);
 		postProcessSettings.paletteLevels   = environment->paletteLevels;
 		postProcessSettings.ditherStrength  = environment->ditherStrength;
 		postProcessSettings.outlineStrength = environment->outlineStrength;

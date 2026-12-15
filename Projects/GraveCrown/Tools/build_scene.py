@@ -60,6 +60,8 @@ ENVIRONMENT = {
     "cloud_shadow": 0.45, "cloud_size": 45.0, "cloud_speed": 2.5, "cloud_angle": 35.0,
     # (calm surfaces for the pixel look: the review of 2026-12-15 measured 7-8% of pixels crawling as the camera turns)
     "texture_blur": 1.0, "texture_detail": 0.5,
+    # (the art grid follows the window: 360 lines - 3 screen pixels at 1080p, 2 at 720p - review 2026-12-15 #9)
+    "pixel_lines": 360,
     "skybox_folder": "@game/Skyboxes/VioletStorm", "sky_brightness": 1.0, "is_fog_enabled": True,
     # An ash-violet haze that takes the far hills into layers of silhouettes (the color of the storm's horizon),
     # ink on the near edges fading with it, colors a little drained and warm: one look for the whole world

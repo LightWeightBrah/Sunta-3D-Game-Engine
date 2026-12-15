@@ -74,6 +74,7 @@
     "cloud_angle": 35.0,
     "texture_blur": 1.0,
     "texture_detail": 0.5,
+    "pixel_lines": 360,
     "outline_strength": 0.85,
     "outline_color": [
      0.06,

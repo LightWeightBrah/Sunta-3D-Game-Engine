@@ -14,6 +14,7 @@ uniform float newerLife;
 
 out float alongBlade;
 out float life;
+out float eyeDistance;
 
 void main()
 {
@@ -22,6 +23,7 @@ void main()
 
 	vec3 worldPosition = isNewer ? (isTip ? newerTip : newerBase) : (isTip ? olderTip : olderBase);
 	gl_Position = viewProjection * vec4(worldPosition, 1.0);
+	eyeDistance = gl_Position.w;
 
 	alongBlade = isTip ? 1.0 : 0.0;
 	life       = isNewer ? newerLife : olderLife;
@@ -33,6 +35,7 @@ uniform vec3 color;
 
 in float alongBlade;
 in float life;
+in float eyeDistance;
 
 out vec4 FragColor;
 
@@ -40,6 +43,9 @@ void main()
 {
 	// Brightest towards the tip (it moves fastest), fading with age; added to the picture (additive blending)
 	float strength = life * life * mix(0.15, 1.0, alongBlade);
+	// Gone close to the camera: a ribbon swept through the lens would be a flat sheet over the screen (the visual
+	// review of 2026-12-15 saw a third of the screen washed lavender by a spin)
+	strength *= smoothstep(0.8, 2.0, eyeDistance);
 
 	if (strength <= 0.0)
 		discard;

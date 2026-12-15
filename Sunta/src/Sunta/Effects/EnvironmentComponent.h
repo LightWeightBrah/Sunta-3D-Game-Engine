@@ -66,6 +66,16 @@ struct EnvironmentComponent
 	// meet); 'outlineStrength' 0..1 darkens the edges of things against what is behind them (from the depth),
 	// 'outlineColor' is that dark ink
 	int       pixelSize       = 1;
+	// The picture's height in big pixels (0 = off, 'pixelSize' as it is): the size of a big pixel follows the window
+	// (360: 2 screen pixels at 720p, 3 at 1080p, 4 at 1440p), so the look is the same on every screen
+	int       pixelLines      = 0;
+
+	int GetPixelSize(float screenHeight) const
+	{
+		if (pixelLines <= 0 || pixelSize <= 1 || screenHeight <= 0.0f)
+			return pixelSize;
+		return glm::max(2, (int)std::lround(screenHeight / (float)pixelLines));
+	}
 	int       paletteLevels   = 0;
 	float     ditherStrength  = 0.5f;
 	float     outlineStrength = 0.0f;
@@ -132,6 +142,7 @@ struct EnvironmentComponent
 				ADD_PROPERTY(EnvironmentComponent, bloomBlurPasses, PropertyDataType::Int),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, hitImpactFrame, PropertyDataType::Float, 0.0f, 2.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, pixelSize, PropertyDataType::Int, 1, MaxPixelSize),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, pixelLines, PropertyDataType::Int, 0, 2160),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, paletteLevels, PropertyDataType::Int, 0, 64),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, ditherStrength, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, outlineStrength, PropertyDataType::Float, 0.0f, 1.0f),

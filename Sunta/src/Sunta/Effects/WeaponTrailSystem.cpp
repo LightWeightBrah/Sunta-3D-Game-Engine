@@ -88,6 +88,9 @@ void WeaponTrailSystem::Update(EntityManager& entityManager, float deltaTime)
 		const unsigned int entityID = entityManager.GetEntityIDForComponent(trail);
 		if (trail.onlyWhileStriking && !IsSwinging(FindOwner(entityManager, entityID)))
 			continue;
+		// A weapon put away (its model hidden: another form of it is in the hand) leaves no trail
+		if (const ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID); model && !model->isVisible)
+			continue;
 
 		const WorldMatrixComponent* world = entityManager.GetComponent<WorldMatrixComponent>(entityID);
 		if (!world)
