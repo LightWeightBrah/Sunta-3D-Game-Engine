@@ -10444,53 +10444,6 @@
    },
    "transform": {
     "position": [
-     -11.0,
-     1.343164528089649,
-     -35.89235398707993
-    ],
-    "rotation": [
-     0.0,
-     -93.22346599409795,
-     0.0
-    ],
-    "rotation_quaternion": [
-     0.6869387088523818,
-     0.0,
-     -0.7267153571242475,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "gc_runestone"
-   },
-   "box_collider": {
-    "half_extents": [
-     0.5,
-     1.4,
-     0.25
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     1.4,
-     0.0
-    ],
-    "show_gizmos": false
-   }
-  },
-  {
-   "tag": {
-    "name": "Rune Stone"
-   },
-   "transform": {
-    "position": [
      5.2,
      0.0028360698232682622,
      -37.326003225675876
@@ -17920,9 +17873,9 @@
    },
    "transform": {
     "position": [
-     10.639530039310628,
-     1.8934316500396113,
-     -44.614045977435325
+     13.87803322299396,
+     1.8817821604703617,
+     -45.51206428397907
     ],
     "rotation": [
      0.0,
@@ -20902,7 +20855,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 470
+    "index": 469
    },
    "point_light": {
     "attenuation": {
@@ -21247,7 +21200,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 472,
+    "index": 471,
     "bone_name": "Weapon_R"
    }
   },
@@ -21285,7 +21238,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 472,
+    "index": 471,
     "bone_name": "Hand_L"
    }
   },
@@ -21581,7 +21534,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 475,
+    "index": 474,
     "bone_name": "Weapon_R"
    }
   },
@@ -21619,7 +21572,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 475,
+    "index": 474,
     "bone_name": "Hand_L"
    }
   },
@@ -21914,7 +21867,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 478,
+    "index": 477,
     "bone_name": "Weapon_L"
    }
   },
@@ -21946,7 +21899,7 @@
     ]
    },
    "parent": {
-    "index": 479,
+    "index": 478,
     "bone_name": ""
    },
    "spell_caster": {
@@ -21992,7 +21945,7 @@
     ]
    },
    "parent": {
-    "index": 479,
+    "index": 478,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22038,7 +21991,7 @@
     ]
    },
    "parent": {
-    "index": 479,
+    "index": 478,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22084,7 +22037,7 @@
     ]
    },
    "parent": {
-    "index": 479,
+    "index": 478,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22130,7 +22083,7 @@
     ]
    },
    "parent": {
-    "index": 479,
+    "index": 478,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22194,7 +22147,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 478,
+    "index": 477,
     "bone_name": "Hand_R"
    }
   },
@@ -22490,7 +22443,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 486,
+    "index": 485,
     "bone_name": "Weapon_R"
    }
   },
@@ -22528,7 +22481,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 486,
+    "index": 485,
     "bone_name": "Hand_L"
    }
   },
@@ -22818,7 +22771,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 489,
+    "index": 488,
     "bone_name": "Weapon_L"
    }
   },
@@ -22850,7 +22803,7 @@
     ]
    },
    "parent": {
-    "index": 490,
+    "index": 489,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22896,7 +22849,7 @@
     ]
    },
    "parent": {
-    "index": 490,
+    "index": 489,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22942,7 +22895,7 @@
     ]
    },
    "parent": {
-    "index": 490,
+    "index": 489,
     "bone_name": ""
    },
    "spell_caster": {
@@ -22988,7 +22941,7 @@
     ]
    },
    "parent": {
-    "index": 490,
+    "index": 489,
     "bone_name": ""
    },
    "spell_caster": {
@@ -23034,7 +22987,7 @@
     ]
    },
    "parent": {
-    "index": 490,
+    "index": 489,
     "bone_name": ""
    },
    "spell_caster": {
@@ -23098,7 +23051,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 489,
+    "index": 488,
     "bone_name": "Hand_R"
    }
   },
@@ -23399,7 +23352,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 497,
+    "index": 496,
     "bone_name": "Weapon_R"
    }
   },
@@ -23437,7 +23390,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 497,
+    "index": 496,
     "bone_name": "Hand_L"
    }
   },
@@ -23733,7 +23686,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 500,
+    "index": 499,
     "bone_name": "Weapon_R"
    }
   },
@@ -23771,7 +23724,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 500,
+    "index": 499,
     "bone_name": "Hand_L"
    }
   },
@@ -24061,7 +24014,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 503,
+    "index": 502,
     "bone_name": "Weapon_L"
    }
   },
@@ -24093,7 +24046,7 @@
     ]
    },
    "parent": {
-    "index": 504,
+    "index": 503,
     "bone_name": ""
    },
    "spell_caster": {
@@ -24139,7 +24092,7 @@
     ]
    },
    "parent": {
-    "index": 504,
+    "index": 503,
     "bone_name": ""
    },
    "spell_caster": {
@@ -24185,7 +24138,7 @@
     ]
    },
    "parent": {
-    "index": 504,
+    "index": 503,
     "bone_name": ""
    },
    "spell_caster": {
@@ -24231,7 +24184,7 @@
     ]
    },
    "parent": {
-    "index": 504,
+    "index": 503,
     "bone_name": ""
    },
    "spell_caster": {
@@ -24277,7 +24230,7 @@
     ]
    },
    "parent": {
-    "index": 504,
+    "index": 503,
     "bone_name": ""
    },
    "spell_caster": {
@@ -24341,7 +24294,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 503,
+    "index": 502,
     "bone_name": "Hand_R"
    }
   },
@@ -24604,7 +24557,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 511,
+    "index": 510,
     "bone_name": "head"
    }
   },
@@ -24867,7 +24820,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 513,
+    "index": 512,
     "bone_name": "head"
    }
   },
@@ -25130,7 +25083,7 @@
     "camera_shake": 0.15
    },
    "parent": {
-    "index": 515,
+    "index": 514,
     "bone_name": "head"
    }
   },
@@ -25423,7 +25376,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 517,
+    "index": 516,
     "bone_name": "Weapon_R"
    }
   },
@@ -25490,7 +25443,7 @@
     "max_particles": 320
    },
    "parent": {
-    "index": 517,
+    "index": 516,
     "bone_name": ""
    }
   },
@@ -25540,7 +25493,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 517,
+    "index": 516,
     "bone_name": "Hand_L"
    }
   },
@@ -28615,7 +28568,7 @@
     ]
    },
    "parent": {
-    "index": 597
+    "index": 596
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -28962,7 +28915,7 @@
     ]
    },
    "parent": {
-    "index": 599
+    "index": 598
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -29034,7 +28987,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 599,
+    "index": 598,
     "bone_name": "Hand_L"
    }
   },
@@ -29088,7 +29041,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 599,
+    "index": 598,
     "bone_name": "Weapon_R"
    }
   },
@@ -29159,7 +29112,7 @@
     ]
    },
    "parent": {
-    "index": 603,
+    "index": 602,
     "bone_name": ""
    }
   },
@@ -29191,7 +29144,7 @@
     ]
    },
    "parent": {
-    "index": 603,
+    "index": 602,
     "bone_name": ""
    }
   },
@@ -29271,7 +29224,7 @@
     ]
    },
    "parent": {
-    "index": 606,
+    "index": 605,
     "bone_name": ""
    }
   },
@@ -29303,7 +29256,7 @@
     ]
    },
    "parent": {
-    "index": 606,
+    "index": 605,
     "bone_name": ""
    }
   },
@@ -29335,7 +29288,7 @@
     ]
    },
    "parent": {
-    "index": 606,
+    "index": 605,
     "bone_name": ""
    }
   },
@@ -29367,7 +29320,7 @@
     ]
    },
    "parent": {
-    "index": 606,
+    "index": 605,
     "bone_name": ""
    }
   },
@@ -29436,7 +29389,7 @@
     ]
    },
    "parent": {
-    "index": 611,
+    "index": 610,
     "bone_name": ""
    }
   },
@@ -29468,7 +29421,7 @@
     ]
    },
    "parent": {
-    "index": 611,
+    "index": 610,
     "bone_name": ""
    }
   },
@@ -29539,7 +29492,7 @@
     ]
    },
    "parent": {
-    "index": 614,
+    "index": 613,
     "bone_name": ""
    }
   },
@@ -29571,7 +29524,7 @@
     ]
    },
    "parent": {
-    "index": 614,
+    "index": 613,
     "bone_name": ""
    }
   },
@@ -29644,7 +29597,7 @@
     ]
    },
    "parent": {
-    "index": 617,
+    "index": 616,
     "bone_name": ""
    }
   },
@@ -29676,7 +29629,7 @@
     ]
    },
    "parent": {
-    "index": 617,
+    "index": 616,
     "bone_name": ""
    }
   },
@@ -29754,7 +29707,7 @@
     ]
    },
    "parent": {
-    "index": 620,
+    "index": 619,
     "bone_name": ""
    }
   },
@@ -29786,7 +29739,7 @@
     ]
    },
    "parent": {
-    "index": 620,
+    "index": 619,
     "bone_name": ""
    }
   },
@@ -29856,7 +29809,7 @@
     ]
    },
    "parent": {
-    "index": 623,
+    "index": 622,
     "bone_name": ""
    }
   },
@@ -29888,7 +29841,7 @@
     ]
    },
    "parent": {
-    "index": 623,
+    "index": 622,
     "bone_name": ""
    }
   },
@@ -35589,7 +35542,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 765
+    "index": 764
    },
    "point_light": {
     "attenuation": {
@@ -37880,7 +37833,7 @@
     "fade_before_camera_radius": 0.9
    },
    "parent": {
-    "index": 824,
+    "index": 823,
     "bone_name": ""
    }
   },
@@ -37918,7 +37871,7 @@
     "fade_before_camera_radius": 1.1
    },
    "parent": {
-    "index": 824,
+    "index": 823,
     "bone_name": ""
    }
   },
@@ -37985,7 +37938,7 @@
     "max_particles": 60
    },
    "parent": {
-    "index": 824,
+    "index": 823,
     "bone_name": ""
    }
   },
@@ -38052,7 +38005,7 @@
     "max_particles": 60
    },
    "parent": {
-    "index": 824,
+    "index": 823,
     "bone_name": ""
    }
   },
@@ -38175,7 +38128,7 @@
     "fade_before_camera_radius": 0.9
    },
    "parent": {
-    "index": 830,
+    "index": 829,
     "bone_name": ""
    }
   },
@@ -38213,7 +38166,7 @@
     "fade_before_camera_radius": 1.1
    },
    "parent": {
-    "index": 830,
+    "index": 829,
     "bone_name": ""
    }
   },
@@ -38280,7 +38233,7 @@
     "max_particles": 60
    },
    "parent": {
-    "index": 830,
+    "index": 829,
     "bone_name": ""
    }
   },
@@ -38347,7 +38300,7 @@
     "max_particles": 60
    },
    "parent": {
-    "index": 830,
+    "index": 829,
     "bone_name": ""
    }
   },
@@ -38717,7 +38670,7 @@
     "spawn_radius": 1.15
    },
    "parent": {
-    "index": 841,
+    "index": 840,
     "bone_name": ""
    }
   },
@@ -38902,7 +38855,7 @@
     "spawn_radius": 1.15
    },
    "parent": {
-    "index": 844,
+    "index": 843,
     "bone_name": ""
    }
   },
@@ -39087,7 +39040,7 @@
     "spawn_radius": 1.15
    },
    "parent": {
-    "index": 847,
+    "index": 846,
     "bone_name": ""
    }
   },
@@ -39458,7 +39411,7 @@
     "fade_before_camera_radius": 0.9
    },
    "parent": {
-    "index": 855,
+    "index": 854,
     "bone_name": ""
    }
   },
@@ -39496,7 +39449,7 @@
     "fade_before_camera_radius": 1.1
    },
    "parent": {
-    "index": 855,
+    "index": 854,
     "bone_name": ""
    }
   },
@@ -39563,7 +39516,7 @@
     "max_particles": 60
    },
    "parent": {
-    "index": 855,
+    "index": 854,
     "bone_name": ""
    }
   },
@@ -39770,7 +39723,7 @@
     "fade_before_camera_radius": 0.9
    },
    "parent": {
-    "index": 862,
+    "index": 861,
     "bone_name": ""
    }
   },
@@ -39808,7 +39761,7 @@
     "fade_before_camera_radius": 1.1
    },
    "parent": {
-    "index": 862,
+    "index": 861,
     "bone_name": ""
    }
   },
@@ -39875,7 +39828,7 @@
     "max_particles": 60
    },
    "parent": {
-    "index": 862,
+    "index": 861,
     "bone_name": ""
    }
   },
@@ -40340,7 +40293,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 870,
+    "index": 869,
     "bone_name": "Weapon_R"
    }
   },
@@ -40378,7 +40331,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 870,
+    "index": 869,
     "bone_name": "Hand_L"
    }
   },
@@ -40675,7 +40628,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 873,
+    "index": 872,
     "bone_name": "Weapon_R"
    }
   },
@@ -40713,7 +40666,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 873,
+    "index": 872,
     "bone_name": "Hand_L"
    }
   },
@@ -41003,7 +40956,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 876,
+    "index": 875,
     "bone_name": "Weapon_L"
    }
   },
@@ -41035,7 +40988,7 @@
     ]
    },
    "parent": {
-    "index": 877,
+    "index": 876,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41081,7 +41034,7 @@
     ]
    },
    "parent": {
-    "index": 877,
+    "index": 876,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41127,7 +41080,7 @@
     ]
    },
    "parent": {
-    "index": 877,
+    "index": 876,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41173,7 +41126,7 @@
     ]
    },
    "parent": {
-    "index": 877,
+    "index": 876,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41219,7 +41172,7 @@
     ]
    },
    "parent": {
-    "index": 877,
+    "index": 876,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41283,7 +41236,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 876,
+    "index": 875,
     "bone_name": "Hand_R"
    }
   },
@@ -41573,7 +41526,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 884,
+    "index": 883,
     "bone_name": "Weapon_L"
    }
   },
@@ -41605,7 +41558,7 @@
     ]
    },
    "parent": {
-    "index": 885,
+    "index": 884,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41651,7 +41604,7 @@
     ]
    },
    "parent": {
-    "index": 885,
+    "index": 884,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41697,7 +41650,7 @@
     ]
    },
    "parent": {
-    "index": 885,
+    "index": 884,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41743,7 +41696,7 @@
     ]
    },
    "parent": {
-    "index": 885,
+    "index": 884,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41789,7 +41742,7 @@
     ]
    },
    "parent": {
-    "index": 885,
+    "index": 884,
     "bone_name": ""
    },
    "spell_caster": {
@@ -41853,7 +41806,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 884,
+    "index": 883,
     "bone_name": "Hand_R"
    }
   },
@@ -41946,7 +41899,7 @@
     ]
    },
    "parent": {
-    "index": 892
+    "index": 891
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -42314,7 +42267,7 @@
     ]
    },
    "parent": {
-    "index": 894
+    "index": 893
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -42403,7 +42356,7 @@
     "camera_shake": 0.4
    },
    "parent": {
-    "index": 894,
+    "index": 893,
     "bone_name": "Weapon_R"
    }
   },
@@ -42470,7 +42423,7 @@
     "max_particles": 90
    },
    "parent": {
-    "index": 896,
+    "index": 895,
     "bone_name": ""
    }
   },
@@ -42601,7 +42554,7 @@
     "max_particles": 60
    },
    "parent": {
-    "index": 896,
+    "index": 895,
     "bone_name": ""
    }
   },
@@ -43135,7 +43088,7 @@
     "camera_shake": 0.25
    },
    "parent": {
-    "index": 902,
+    "index": 901,
     "bone_name": "Weapon_R"
    }
   },

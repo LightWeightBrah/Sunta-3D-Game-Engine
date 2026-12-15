@@ -1792,6 +1792,20 @@ RIDER_LANE = (-9.0, -3.0, -62.0, -20.0)
 RIDER_RING = (-6.0, -40.0, 17.0)
 
 
+def in_rider_ring(x, z, half=0.0):
+    return math.hypot(x - RIDER_RING[0], z - RIDER_RING[1]) < RIDER_RING[2] + half
+
+
+def out_of_rider_ring(x, z, half):
+    """A scattered solid thing moved out along its line from the ring's middle until its box clears the ring"""
+    dx, dz = x - RIDER_RING[0], z - RIDER_RING[1]
+    d = math.hypot(dx, dz)
+    least = RIDER_RING[2] + half
+    if d >= least or d < 1e-3:
+        return x, z
+    return RIDER_RING[0] + dx / d * least, RIDER_RING[1] + dz / d * least
+
+
 def in_rider_lane(x, z, margin=0.0):
     return RIDER_LANE[0] - margin <= x <= RIDER_LANE[1] + margin and RIDER_LANE[2] - margin <= z <= RIDER_LANE[3] + margin
 
@@ -1834,9 +1848,16 @@ def dress_plains(builder, rng):
         for side in (-1.0, 1.0):
             x = side * 5.2
             z_stone = z + rng.uniform(-1.5, 1.5)
-            if in_rider_lane(x, z_stone):
+            stands_back = in_rider_lane(x, z_stone)
+            if stands_back:
                 x = RIDER_LANE[0] - 2.0
-            piece(builder, "Rune Stone", "gc_runestone", (x, 0.0, z_stone), 90.0 * side + rng.uniform(-12, 12),
+            # (the horseman's review, round 11: the one stood back from the lane at (-11, -36) was 6.5 m inside the
+            # ring he wheels round the king in - every turn-in near it swerved off its charge: that one is left out,
+            # its draws kept so the rest keep their places)
+            yaw = 90.0 * side + rng.uniform(-12, 12)
+            if stands_back and in_rider_ring(x, z_stone, 0.5):
+                continue
+            piece(builder, "Rune Stone", "gc_runestone", (x, 0.0, z_stone), yaw,
                   (0.5, 1.4, 0.25), (0.0, 1.4, 0.0))
     for x, z in scatter(rng, 7, x_range, z_range, 10.0, camps):
         piece(builder, "Ruined Arch", "gc_arch_ruin", (x, 0.0, z), rng.uniform(0, 360), scale=rng.uniform(0.9, 1.25))
@@ -1970,6 +1991,8 @@ def dress_with_scans(builder):
             size = rng.uniform(*sizes)
             if half:
                 x, z = clear_of_camps(x, z, 12.0 + max(half[0], half[2]) * size)
+                # (round 11: the moss rocks' 5 m slab reached 1 m into the rider's ring by the road's east side)
+                x, z = out_of_rider_ring(x, z, max(half[0], half[2]) * size + 1.0)
             # (the model's own half: the transform's scale scales the box, see dress_plains)
             piece(builder, model.replace("ph_", "").replace("_", " ").title(), model, (x, 0.0, z), rng.uniform(0, 360),
                   half, (0.0, half[1], 0.0) if half else None, scale=size)

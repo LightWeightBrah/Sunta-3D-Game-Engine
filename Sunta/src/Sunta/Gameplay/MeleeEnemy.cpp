@@ -112,6 +112,10 @@ constexpr float JoustAbortMeters      = 12.0f; // turning in unable to charge, i
 constexpr float JoustHomeRamp         = 18.0f; // ...pulled the harder the further past this it is (round 9: from 26 m
                                                // only, its ride-outs climbed the monastery stair 23 m from home)
 constexpr float TurnCircleMeters      = 6.0f;  // where a U-turn's circle lies, to tell which side is nearer home
+constexpr float JoustFarBehindDegrees = 120.0f; // ...and at once with the player this far behind its nose
+constexpr float JoustCloseChargeLeast = 7.0f;  // a player closing on it can be charged from this near
+constexpr float JoustClosingSpeed     = 1.0f;  // ...closing faster than this (m/s)
+constexpr float JoustLateCarryMeters  = 2.0f;  // late, a charge's line need only be free this far past the player
 constexpr float JoustFarSeconds       = 1.5f;  // this long beyond its out distance (and a turning circle), it turns in
 constexpr float JoustFenceMeters      = 31.0f; // its ways count as blocked going out past this far from home
 constexpr float JoustHomeLeash        = 26.0f; // riding out, it bends back towards its home beyond this far from it
@@ -467,8 +471,11 @@ private:
 		// (round 9: taking free ways off a stone cluster it rode on away from the king for good - far too long, it turns in
 		// and its avoid way is dropped)
 		// (round 10: from outDistance + 2R after 3 s, its east loops still left the king's 32 m lock for 9 s)
-		farSeconds = distance > outDistance + steering.turnRadius ? farSeconds + deltaTime : 0.0f;
-		if (farSeconds > JoustFarSeconds)
+		// (round 11: from outDistance + R it still looped out to 36 m through the stone pockets for 5-7 s: the clock runs
+		// from the out distance, and with the player well behind its nose out there it turns in at once)
+		const float offNoseNow = std::abs(GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - GameplayMath::GetYawToFace(nose)));
+		farSeconds = distance > outDistance ? farSeconds + deltaTime : 0.0f;
+		if (farSeconds > JoustFarSeconds || (distance > outDistance && offNoseNow > JoustFarBehindDegrees && !isTurningIn))
 		{
 			farSeconds       = 0.0f;
 			avoidSecondsLeft = 0.0f;
@@ -480,10 +487,20 @@ private:
 		if (isTurningIn)
 		{
 			wanted = toTargetDirection;
-			const float alignLimit = sinceChargeSeconds > JoustLateSeconds ? JoustLateAlignDegrees : ChargeAlignDegrees;
+			const bool isLate = sinceChargeSeconds > JoustLateSeconds;
+			const float alignLimit = isLate ? JoustLateAlignDegrees : ChargeAlignDegrees;
+			// (round 11: a king walking in at it got 0-3 charges in 39 s - each turn-in fell under the abort distance as he
+			// closed: closing on it, he can be charged from nearer, and the charge leads him)
+			float closing = 0.0f;
+			if (const PhysicsBodyComponent* targetBody = context.GetEntityManager().GetComponent<PhysicsBodyComponent>(context.GetTargetID()))
+				closing = -glm::dot(glm::vec3(targetBody->velocity.x, 0.0f, targetBody->velocity.z), toTargetDirection);
+			const float leastNow = closing > JoustClosingSpeed ? glm::min(chargeLeast, JoustCloseChargeLeast) : chargeLeast;
+			const float carry = isLate ? JoustLateCarryMeters : JoustCarryMeters;
 			const float offNose = std::abs(GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - GameplayMath::GetYawToFace(nose)));
-			if (context.IsAttackReady() && distance >= chargeLeast && offNose <= alignLimit && avoidSecondsLeft <= 0.0f
-			    && FindFreeChargeSide(context, settings, distance) != 0.0f)
+			// (round 11: a king fighting it got no charge in 39 s - aligned, its charge line free, it still held a way
+			// round some stone off its curve and passed him by: the free line is what the charge rides, so it charges)
+			if (context.IsAttackReady() && distance >= leastNow && offNose <= alignLimit
+			    && FindFreeChargeSide(context, settings, distance, carry) != 0.0f)
 			{
 				sinceChargeSeconds = 0.0f;
 				return Charge;
@@ -493,12 +510,12 @@ private:
 			// (a turn-in that cannot charge - not ready, a stone on the line, well off its nose - is given up while still
 			// JoustAbortMeters out: given up at the charge's least distance, it grazed the king in a dry pass - round 7)
 			const bool canCharge = context.IsAttackReady() && offNose <= JoustLateAlignDegrees
-				&& FindFreeChargeSide(context, settings, distance) != 0.0f;
+				&& FindFreeChargeSide(context, settings, distance, carry) != 0.0f;
 			// (round 9: its nose on him and the charge not ready, given up at 12 m the ride-out turned towards his side
 			// and grazed him at 2.7 m: it gives up a turning circle sooner and turns away from his side)
 			const bool isNoseOnHim = offNose <= JoustFreeSideDegrees;
 			const float abortMeters = JoustAbortMeters + (isNoseOnHim ? steering.turnRadius : 0.0f);
-			if (distance < chargeLeast || (!canCharge && distance < abortMeters))
+			if (distance < leastNow || (!canCharge && distance < abortMeters && closing <= JoustClosingSpeed))
 			{
 				StartPhase(false);
 				if (isNoseOnHim)
@@ -540,6 +557,7 @@ private:
 		wayHomeLimit    = isLeashed ? JoustHomeLeash : 1e9f;
 		wayFenceLimit   = isLeashed ? JoustFenceMeters : 1e9f;
 		wayTargetLimit  = outDistance + steering.turnRadius;
+		wayPrefersTarget = isTurningIn || distance > outDistance;
 
 		// The way it will ride, probed along its curve: blocked, it takes the nearest free way, held a moment (no
 		// left-right dither) unless that way is found blocked too
@@ -685,7 +703,7 @@ private:
 					const float fromHome   = HorizontalDistanceTo(end, wayHome);
 					const float fromTarget = HorizontalDistanceTo(end, context.GetTargetPosition());
 					const float score = glm::max(fromHome - wayHomeLimit, 0.0f)
-						+ (isTurningIn ? fromTarget : glm::max(fromTarget - wayTargetLimit, 0.0f));
+						+ (wayPrefersTarget ? fromTarget : glm::max(fromTarget - wayTargetLimit, 0.0f));
 					if (!hasFree || score < bestScore)
 					{
 						firstFree = way;
@@ -718,12 +736,14 @@ private:
 		const float targetThen = glm::length(glm::vec2(point.x - target.x, point.z - target.z));
 		const float targetNow  = glm::length(glm::vec2(here.x - target.x, here.z - target.z));
 		// (turning in, only a way that brings it nearer the player: within the limit, one 130 degrees off him was taken)
-		const bool isNearTarget = isTurningIn ? targetThen < targetNow : (targetThen <= wayTargetLimit || targetThen < targetNow);
+		// (round 11: beyond its out distance too, in any phase - riding out it took ways straight away from him)
+		const bool isNearTarget = wayPrefersTarget ? targetThen < targetNow : (targetThen <= wayTargetLimit || targetThen < targetNow);
 		return (homeThen <= wayHomeLimit || homeThen < homeNow) && isNearTarget;
 	}
 
 	// The side of the player whose charge line (the real one, beside him, and its carry past him) is free: +1, -1, or 0
-	static float FindFreeChargeSide(EnemyContext& context, const MeleeEnemyComponent& settings, float distance)
+	static float FindFreeChargeSide(EnemyContext& context, const MeleeEnemyComponent& settings, float distance,
+		float carry = JoustCarryMeters)
 	{
 		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
 		toTarget.y = 0.0f;
@@ -744,7 +764,7 @@ private:
 		{
 			glm::vec3 line = context.GetTargetPosition() + right * side * settings.chargePassSide - context.GetPosition();
 			line.y = 0.0f;
-			if (!IsWayBlocked(context, line, glm::min(glm::length(line) + JoustCarryMeters, JoustLongestProbe)))
+			if (!IsWayBlocked(context, line, glm::min(glm::length(line) + carry, JoustLongestProbe)))
 			{
 				chosenChargeSide = side;
 				return side;
@@ -773,6 +793,7 @@ private:
 	glm::vec3 wayHome            = glm::vec3(0.0f);
 	float     wayHomeLimit       = 1e9f;
 	float     wayFenceLimit      = 1e9f;
+	bool      wayPrefersTarget   = false;
 	float     wayTargetLimit     = 1e9f;
 };
 
