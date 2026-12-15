@@ -2383,6 +2383,25 @@ def main():
     for entity in builder.entities:
         if "character_actions" in entity and "model" in entity and not entity["model"].get("rim_glow"):
             entity["model"]["rim_glow"] = [0.1, 0.085, 0.16]
+    # Barrels, chests, stools, jugs and urns break under a blow into pieces that stay (VISUAL_ALIVE_STUDY #3;
+    # debris_generator.py). Box: (offset y, half x, half y, half z) in the model's own size
+    breakables = {"ph_barrel_a": ("debris_wood", (0.45, 0.32, 0.45, 0.32), 9, 1.2),
+                  "ph_barrel_b": ("debris_wood", (0.45, 0.32, 0.45, 0.32), 9, 1.2),
+                  "ph_chest": ("debris_wood", (0.3, 0.45, 0.3, 0.3), 8, 1.1),
+                  "ph_stool": ("debris_wood", (0.25, 0.22, 0.25, 0.22), 5, 0.8),
+                  "ph_jug": ("debris_pottery", (0.18, 0.13, 0.18, 0.13), 6, 0.9),
+                  "ph_urn": ("debris_pottery", (0.3, 0.2, 0.3, 0.2), 8, 1.2),
+                  "ph_vase": ("debris_pottery", (0.3, 0.2, 0.3, 0.2), 8, 1.2)}
+    for entity in builder.entities:
+        found = breakables.get(entity.get("model", {}).get("model_name"))
+        if not found or "parent" in entity:
+            continue
+        debris, (offset_y, hx, hy, hz), count, size = found
+        entity["breakable"] = {"local_offset": [0.0, offset_y, 0.0], "half_extents": [hx, hy, hz],
+                               "debris_model": debris, "debris_count": count, "debris_size": size,
+                               "debris_speed": 3.5, "effect": "Bone Dust",
+                               "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg", "sound_volume": 0.9}
+
     # Flames never stand still (VISUAL_ALIVE_STUDY #6): every light of a fire, brazier, candle or lantern flickers;
     # windows, spells and the moon stay steady
     for entity in builder.entities:

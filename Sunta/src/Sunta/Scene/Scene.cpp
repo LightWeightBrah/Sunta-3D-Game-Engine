@@ -54,6 +54,7 @@
 #include "Effects/SwarmSystem.h"
 #include "Effects/FoliageSystem.h"
 #include "Effects/FlockSystem.h"
+#include "Gameplay/BreakableSystem.h"
 #include "Effects/EffectSystem.h"
 #include "Gameplay/DeveloperCheats.h"
 #include "Effects/WeaponTrailSystem.h"
@@ -419,6 +420,7 @@ void Scene::Update()
 		// Before the particles: the copies that land ask for their bursts
 		SwarmSystem::Update(entityManager, gameDeltaTime);
 		FlockSystem::Update(entityManager, gameDeltaTime);
+		BreakableSystem::Update(entityManager, gameDeltaTime);
 		ParticleSystem::Update(entityManager, gameDeltaTime);
 		EffectSystem::Update(entityManager, gameDeltaTime);
 		WeaponTrailSystem::Update(entityManager, gameDeltaTime);
@@ -1043,6 +1045,7 @@ void Scene::BeginPlay()
 	TerrainSystem::PrepareForPlay(entityManager);
 	FoliageSystem::PrepareForPlay(entityManager);
 	FlockSystem::PrepareForPlay(entityManager);
+	BreakableSystem::PrepareForPlay(entityManager);
 	RespawnSystem::PrepareForPlay(entityManager);
 	BossSystem::PrepareForPlay(entityManager);
 	ParticleSystem::Clear(entityManager);

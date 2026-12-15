@@ -164,6 +164,7 @@ namespace SceneKeys
 	constexpr const char* LiquidOrbComponent        = "liquid_orb";
 	constexpr const char* SwarmComponent            = "swarm";
 	constexpr const char* FlockComponent            = "flock";
+	constexpr const char* BreakableComponent        = "breakable";
 	constexpr const char* FoliageComponent          = "foliage";
 	constexpr const char* FoliageModel              = "model_name";
 	constexpr const char* FoliageCount              = "count";
@@ -1588,6 +1589,22 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		};
 	}
 
+	if (auto* breakable = entityManager.GetComponent<BreakableComponent>(i))
+	{
+		entityJson[SceneKeys::BreakableComponent] =
+		{
+			{ "local_offset", { breakable->localOffset.x, breakable->localOffset.y, breakable->localOffset.z } },
+			{ "half_extents", { breakable->halfExtents.x, breakable->halfExtents.y, breakable->halfExtents.z } },
+			{ "debris_model", breakable->debrisModel },
+			{ "debris_count", breakable->debrisCount },
+			{ "debris_size", breakable->debrisSize },
+			{ "debris_speed", breakable->debrisSpeed },
+			{ "effect", breakable->effect },
+			{ "sound", breakable->sound },
+			{ "sound_volume", breakable->soundVolume }
+		};
+	}
+
 	if (auto* flock = entityManager.GetComponent<FlockComponent>(i))
 	{
 		entityJson[SceneKeys::FlockComponent] =
@@ -2871,6 +2888,23 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		foliage.swayFrameRate = data.value(SceneKeys::FoliageSwayFrameRate, foliage.swayFrameRate);
 		foliage.pushRadius = data.value(SceneKeys::FoliagePushRadius, foliage.pushRadius);
 		foliage.bladeHeight = data.value(SceneKeys::FoliageBladeHeight, foliage.bladeHeight);
+	}
+
+	if (entityJson.contains(SceneKeys::BreakableComponent))
+	{
+		const auto& data = entityJson[SceneKeys::BreakableComponent];
+		auto& breakable = entityManager.AddComponent<BreakableComponent>(entity);
+		if (data.contains("local_offset") && data["local_offset"].size() == 3)
+			breakable.localOffset = glm::vec3(data["local_offset"][0], data["local_offset"][1], data["local_offset"][2]);
+		if (data.contains("half_extents") && data["half_extents"].size() == 3)
+			breakable.halfExtents = glm::vec3(data["half_extents"][0], data["half_extents"][1], data["half_extents"][2]);
+		breakable.debrisModel = data.value("debris_model", breakable.debrisModel);
+		breakable.debrisCount = data.value("debris_count", breakable.debrisCount);
+		breakable.debrisSize = data.value("debris_size", breakable.debrisSize);
+		breakable.debrisSpeed = data.value("debris_speed", breakable.debrisSpeed);
+		breakable.effect = data.value("effect", breakable.effect);
+		breakable.sound = data.value("sound", breakable.sound);
+		breakable.soundVolume = data.value("sound_volume", breakable.soundVolume);
 	}
 
 	if (entityJson.contains(SceneKeys::FlockComponent))

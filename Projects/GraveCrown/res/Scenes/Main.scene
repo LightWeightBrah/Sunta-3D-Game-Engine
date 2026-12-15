@@ -14954,6 +14954,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_a"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "half_extents": [
+     0.32,
+     0.45,
+     0.32
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 9,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -14986,6 +15005,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_b"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "half_extents": [
+     0.32,
+     0.45,
+     0.32
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 9,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -15018,6 +15056,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_chest"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.45,
+     0.3,
+     0.3
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 8,
+    "debris_size": 1.1,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -15142,6 +15199,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_stool"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.25,
+     0.0
+    ],
+    "half_extents": [
+     0.22,
+     0.25,
+     0.22
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 5,
+    "debris_size": 0.8,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -15174,6 +15250,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_jug"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.18,
+     0.0
+    ],
+    "half_extents": [
+     0.13,
+     0.18,
+     0.13
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 6,
+    "debris_size": 0.9,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -15206,6 +15301,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_urn"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.2,
+     0.3,
+     0.2
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 8,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -15238,6 +15352,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_vase"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.2,
+     0.3,
+     0.2
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 8,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -15919,6 +16052,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_a"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "half_extents": [
+     0.32,
+     0.45,
+     0.32
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 9,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -15951,6 +16103,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_b"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "half_extents": [
+     0.32,
+     0.45,
+     0.32
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 9,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -15983,6 +16154,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_chest"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.45,
+     0.3,
+     0.3
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 8,
+    "debris_size": 1.1,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -16107,6 +16297,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_stool"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.25,
+     0.0
+    ],
+    "half_extents": [
+     0.22,
+     0.25,
+     0.22
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 5,
+    "debris_size": 0.8,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -16139,6 +16348,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_jug"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.18,
+     0.0
+    ],
+    "half_extents": [
+     0.13,
+     0.18,
+     0.13
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 6,
+    "debris_size": 0.9,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -16171,6 +16399,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_urn"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.2,
+     0.3,
+     0.2
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 8,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -16203,6 +16450,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_vase"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.2,
+     0.3,
+     0.2
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 8,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -16837,6 +17103,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_a"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "half_extents": [
+     0.32,
+     0.45,
+     0.32
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 9,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -16869,6 +17154,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_barrel_b"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "half_extents": [
+     0.32,
+     0.45,
+     0.32
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 9,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -16901,6 +17205,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_chest"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.45,
+     0.3,
+     0.3
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 8,
+    "debris_size": 1.1,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -17025,6 +17348,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_stool"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.25,
+     0.0
+    ],
+    "half_extents": [
+     0.22,
+     0.25,
+     0.22
+    ],
+    "debris_model": "debris_wood",
+    "debris_count": 5,
+    "debris_size": 0.8,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -17057,6 +17399,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_jug"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.18,
+     0.0
+    ],
+    "half_extents": [
+     0.13,
+     0.18,
+     0.13
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 6,
+    "debris_size": 0.9,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -17089,6 +17450,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_urn"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.2,
+     0.3,
+     0.2
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 8,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {
@@ -17121,6 +17501,25 @@
    "model": {
     "is_visible": true,
     "model_name": "ph_vase"
+   },
+   "breakable": {
+    "local_offset": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "half_extents": [
+     0.2,
+     0.3,
+     0.2
+    ],
+    "debris_model": "debris_pottery",
+    "debris_count": 8,
+    "debris_size": 1.2,
+    "debris_speed": 3.5,
+    "effect": "Bone Dust",
+    "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg",
+    "sound_volume": 0.9
    }
   },
   {

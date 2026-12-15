@@ -12,6 +12,7 @@
 #include <cmath>
 
 #include "CharacterActionsSystem.h"
+#include "BreakableSystem.h"
 #include "CombatLog.h"
 #include "WrathSystem.h"
 #include "CharacterSoundsSystem.h"
@@ -1037,6 +1038,8 @@ void CombatSystem::Update(EntityManager& entityManager, float deltaTime)
 
 		StartNewSwingIfNeeded(hitbox, *owner);
 		HitTargetsInReach(entityManager, hitbox, weaponEntityID, ownerID, *owner);
+		if (const TransformComponent* attacker = entityManager.GetComponent<TransformComponent>(ownerID))
+			BreakableSystem::HitBy(entityManager, GetWorldBox(entityManager, weaponEntityID, hitbox), attacker->position);
 		LandRiposte(entityManager, hitbox, weaponEntityID, ownerID, *owner);
 	}
 }

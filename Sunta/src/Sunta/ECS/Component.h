@@ -25,6 +25,7 @@
 #include "Effects/LiquidOrbComponent.h"
 #include "Effects/SwarmComponent.h"
 #include "Effects/FlockComponent.h"
+#include "Gameplay/BreakableComponent.h"
 #include "Effects/FoliageComponent.h"
 #include "Effects/EffectShapeComponent.h"
 #include "Gameplay/CutsceneComponent.h"
