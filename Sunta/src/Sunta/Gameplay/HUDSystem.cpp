@@ -257,7 +257,8 @@ bool IsScreenBusy(EntityManager& entityManager, const PlayerHUDComponent& hud)
 }
 
 // The player's eyes are on something of its own: a menu (resting at a bonfire) or a text being read - a lesson waits
-constexpr float FightingWithinMeters = 18.0f;
+constexpr float FightingWithinMeters   = 18.0f;
+constexpr float PromptHoldsHintsSeconds = 1.0f;
 
 // In a fight: locked on to a foe, or a boss awake and not yet beaten (a lesson shown over a boss fight is noise - the
 // QA of the monastery, 2026-12-15: the hints rotated through the abbot's fight)
@@ -288,7 +289,10 @@ bool IsPlayerFighting(EntityManager& entityManager, unsigned int playerID)
 bool IsPlayerBusy(EntityManager& entityManager, unsigned int playerID, const PlayerHUDComponent& hud)
 {
 	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(playerID);
-	return (actions && actions->IsResting()) || hud.readingSecondsLeft > 0.0f || IsPlayerFighting(entityManager, playerID);
+	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(playerID);
+	// (dead, or just back at a bonfire: a lesson showed over "YOU FELL AGAIN" - the QA of the monastery, 2026-12-15)
+	return (actions && actions->IsResting()) || hud.readingSecondsLeft > 0.0f || (health && health->isDead)
+		|| hud.secondsSincePrompt < PromptHoldsHintsSeconds || IsPlayerFighting(entityManager, playerID);
 }
 
 void UpdatePlayer(EntityManager& entityManager, float deltaTime)
@@ -317,8 +321,16 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 			hud->heldNotifications.push_front(hud->notificationText);
 		hud->notificationSecondsLeft = 0.0f;
 	}
+	else if (hud->isNotificationHint && hud->notificationSecondsLeft > NotificationFadeOut && IsPlayerBusy(entityManager, playerID, *hud))
+	{
+		// (a lesson showing as the player gets busy is taken back, shown again once he is free)
+		hud->heldHints.push_front(hud->notificationText);
+		hud->notificationSecondsLeft = 0.0f;
+		hud->isNotificationHint = false;
+	}
 	else if (hud->notificationSecondsLeft <= 0.0f && !hud->heldNotifications.empty() && hud->freeScreenSeconds >= HeldNotificationGap)
 	{
+		hud->isNotificationHint      = false;
 		hud->notificationText        = hud->heldNotifications.front();
 		hud->notificationSecondsLeft = NotificationSeconds;
 		hud->heldNotifications.pop_front();
@@ -326,12 +338,14 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 	else if (hud->notificationSecondsLeft <= 0.0f && hud->heldNotifications.empty() && !hud->heldHints.empty()
 	         && hud->freeScreenSeconds >= HeldNotificationGap && !IsPlayerBusy(entityManager, playerID, *hud))
 	{
+		hud->isNotificationHint      = true;
 		hud->notificationText        = hud->heldHints.front();
 		hud->notificationSecondsLeft = NotificationSeconds;
 		hud->heldHints.pop_front();
 	}
 	hud->notificationSecondsLeft = glm::max(hud->notificationSecondsLeft - deltaTime, 0.0f);
 	hud->readingSecondsLeft      = glm::max(hud->readingSecondsLeft - deltaTime, 0.0f);
+	hud->secondsSincePrompt     += deltaTime;
 
 	if (!hud->victoryText.empty())
 	{
@@ -1234,7 +1248,10 @@ bool HUDSystem::IsShowingNotification(EntityManager& entityManager)
 void HUDSystem::ShowPrompt(EntityManager& entityManager, const std::string& text)
 {
 	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
+	{
 		hud->promptText = text;
+		hud->secondsSincePrompt = 0.0f;
+	}
 }
 
 void HUDSystem::ShowVictory(EntityManager& entityManager, const std::string& text, float afterSeconds)

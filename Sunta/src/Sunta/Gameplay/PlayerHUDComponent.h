@@ -52,6 +52,10 @@ struct PlayerHUDComponent
 	// How long the screen has been free of them (a held message waits a moment more: it came while the banner still
 	// faded out)
 	float freeScreenSeconds = 0.0f;
+	// The message showing is a lesson (it is taken back and shown again later if the player gets busy), and how long
+	// since a prompt was last shown (a lesson waits while the player is offered something: "Kneel [E]")
+	bool  isNotificationHint = false;
+	float secondsSincePrompt = 10.0f;
 
 	// A book or a letter read aloud (see PickupComponent): its title and words on a panel while it is read
 	std::string readingTitle;
