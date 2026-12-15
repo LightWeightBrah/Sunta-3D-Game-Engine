@@ -44597,6 +44597,350 @@
     "return_seconds": 14.0,
     "seed": 14
    }
+  },
+  {
+   "tag": {
+    "name": "King Eye Flame L"
+   },
+   "transform": {
+    "position": [
+     -0.032,
+     0.113,
+     -0.138
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 0.34,
+    "spawn_half_extents": [
+     0.004,
+     0.004,
+     0.004
+    ],
+    "velocity": [
+     0.0,
+     0.35,
+     0.0
+    ],
+    "velocity_randomness": 0.08,
+    "gravity": [
+     0.0,
+     0.7,
+     0.0
+    ],
+    "start_size": 0.04,
+    "end_size": 0.006,
+    "size_randomness": 0.3,
+    "start_color": [
+     0.85,
+     0.7,
+     1.0
+    ],
+    "has_middle_color": true,
+    "middle_color": [
+     0.62,
+     0.22,
+     1.0
+    ],
+    "end_color": [
+     0.18,
+     0.02,
+     0.32
+    ],
+    "intensity": 1.7,
+    "style": 1,
+    "drag": 1.5,
+    "max_particles": 80
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/eye_flame.lua"
+    }
+   ],
+   "parent": {
+    "index": 2,
+    "bone_name": "Head"
+   }
+  },
+  {
+   "tag": {
+    "name": "King Eye Flame R"
+   },
+   "transform": {
+    "position": [
+     0.032,
+     0.113,
+     -0.138
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 0.34,
+    "spawn_half_extents": [
+     0.004,
+     0.004,
+     0.004
+    ],
+    "velocity": [
+     0.0,
+     0.35,
+     0.0
+    ],
+    "velocity_randomness": 0.08,
+    "gravity": [
+     0.0,
+     0.7,
+     0.0
+    ],
+    "start_size": 0.04,
+    "end_size": 0.006,
+    "size_randomness": 0.3,
+    "start_color": [
+     0.85,
+     0.7,
+     1.0
+    ],
+    "has_middle_color": true,
+    "middle_color": [
+     0.62,
+     0.22,
+     1.0
+    ],
+    "end_color": [
+     0.18,
+     0.02,
+     0.32
+    ],
+    "intensity": 1.7,
+    "style": 1,
+    "drag": 1.5,
+    "max_particles": 80
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/eye_flame.lua"
+    }
+   ],
+   "parent": {
+    "index": 2,
+    "bone_name": "Head"
+   }
+  },
+  {
+   "tag": {
+    "name": "Beacon Monastery Bell"
+   },
+   "transform": {
+    "position": [
+     -28.0,
+     12.5,
+     -8.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     0.55,
+     1.0,
+     0.9
+    ],
+    "size": 4.5,
+    "intensity": 3.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Beacon Monastery Bell Light"
+   },
+   "transform": {
+    "position": [
+     -28.0,
+     12.5,
+     -8.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "flicker": 0.25,
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.06,
+     "attenuation_quadratic": 0.012
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      0.25,
+      0.6,
+      0.55
+     ],
+     "specular": [
+      0.125,
+      0.3,
+      0.275
+     ]
+    }
+   }
+  },
+  {
+   "tag": {
+    "name": "Beacon Arena"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     14.0,
+     -146.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.5,
+     0.18
+    ],
+    "size": 10.0,
+    "intensity": 3.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Beacon Arena Light"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     14.0,
+     -146.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "flicker": 0.25,
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.06,
+     "attenuation_quadratic": 0.012
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      0.9,
+      0.4,
+      0.12
+     ],
+     "specular": [
+      0.45,
+      0.2,
+      0.06
+     ]
+    }
+   }
   }
  ],
  "scene_name": "Main"

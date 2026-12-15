@@ -184,6 +184,7 @@ vec3 CalculateCrystal(vec3 lit, vec3 normal, vec3 viewerDirection);
 // softer, and its small shapes brought 'y' of the way from its local average color (two mip levels coarser). Fine
 // blotches that would cross a palette step and crawl as the camera turns are gone, the big shapes stay
 uniform vec3 textureDetail;
+uniform bool hasAnimations;
 
 vec3 DiffuseColor()
 {
@@ -212,7 +213,7 @@ void main()
 	// Near the camera (textureDetail.z meters, see EnvironmentComponent::nearCameraFade) a thing is seen through, more
 	// the nearer: the same pattern as a body before the lens
 	float screenDoor = modelScreenDoor;
-	if(textureDetail.z > 0.0)
+	if(textureDetail.z > 0.0 && !hasAnimations) // (not a character: the king close before the lens stays whole)
 		screenDoor = max(screenDoor, 0.85 * (1.0 - smoothstep(textureDetail.z * 0.35, textureDetail.z, length(viewerPosition - FragPos))));
 	if(screenDoor > 0.0)
 	{

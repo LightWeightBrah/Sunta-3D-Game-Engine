@@ -48,6 +48,7 @@ struct WrathComponent
 	float currentWrath     = 0.0f;
 	float activeLeft       = 0.0f;
 	float secondsSinceFill = 1000.0f;
+	glm::vec3 restingRimGlow = glm::vec3(0.0f); // the model's outline before it burned
 
 	bool  IsActive() const { return activeLeft > 0.0f; }
 	bool  IsFull()   const { return currentWrath >= maxWrath; }

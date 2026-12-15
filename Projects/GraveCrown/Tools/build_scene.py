@@ -425,6 +425,36 @@ def add_player(builder):
     return player
 
 
+def add_beacons(builder):
+    """A signature light over each place to go, seen across the plains through the haze (visual review 2026-12-15 #7:
+    the eye had nowhere to go): the monastery's bell tower burns pale teal, the Chain Warden's arena glows ember orange
+    under its chains. A glow (not fogged away) and a light on what is around it"""
+    for name, position, color, size, light in (
+            ("Beacon Monastery Bell", (-28.0, 12.5, -8.0), [0.55, 1.0, 0.9], 4.5, [0.25, 0.6, 0.55]),
+            ("Beacon Arena", (0.0, 14.0, -146.0), [1.0, 0.5, 0.18], 10.0, [0.9, 0.4, 0.12])):
+        builder.add(named(name, position, glow_sprite={"is_visible": True, "color": color, "size": size,
+                                                       "intensity": 3.5}))
+        builder.add(named(name + " Light", position, point_light={
+            "flicker": 0.25,
+            "attenuation": {"attenuation_constant": 1.0, "attenuation_linear": 0.06, "attenuation_quadratic": 0.012},
+            "color": {"ambient": [0.0, 0.0, 0.0], "diffuse": light, "specular": [c * 0.5 for c in light]}}))
+
+
+def add_eye_flames(builder):
+    """A flame burning out of each of the king's eyes in his great moments (the wrath, a sword skill, a riposte - the
+    user, 2026-12-15: the look of a flame in the eye, not all the time; eye_flame.lua). Violet as his eyes and cracks:
+    a white-violet core streaming back into dark violet; the specks stay where they were born, so it trails as he moves"""
+    player = next(i for i, e in enumerate(builder.entities) if e["tag"]["name"] == "Player")
+    for side, x in (("L", -0.032), ("R", 0.032)):
+        builder.add(named("King Eye Flame " + side, (x, 0.113, -0.138), particle_emitter={
+            "is_emitting": False, "particles_per_second": 0.0, "lifetime_seconds": 0.34,
+            "spawn_half_extents": [0.004, 0.004, 0.004], "velocity": [0.0, 0.35, 0.0], "velocity_randomness": 0.08,
+            "gravity": [0.0, 0.7, 0.0], "start_size": 0.04, "end_size": 0.006, "size_randomness": 0.3,
+            "start_color": [0.85, 0.7, 1.0], "has_middle_color": True, "middle_color": [0.62, 0.22, 1.0],
+            "end_color": [0.18, 0.02, 0.32], "intensity": 1.7, "style": 1, "drag": 1.5, "max_particles": 80},
+            script=[{"script_path": "@game/Scripts/eye_flame.lua"}]), parent=player, bone="Head")
+
+
 def add_crows(builder):
     """Crows pecking on the plains that burst up when the king comes near, circle and land when it is quiet
     (VISUAL_ALIVE_STUDY #2; crow_generator.py). Each flock sits over 14 m from any enemy (enemies startle them too)"""
@@ -2377,6 +2407,8 @@ def main():
     add_books(builder)
     add_weapon_forms(builder)
     add_crows(builder)
+    add_eye_flames(builder)
+    add_beacons(builder)
     stand_on_terrain(builder)
     TARGET_SCENE.parent.mkdir(parents=True, exist_ok=True)
     # Every fighter eases into a move over 0.13 s (the engine's 0.08 s cut into a blow in about 2 frames: a pop at the

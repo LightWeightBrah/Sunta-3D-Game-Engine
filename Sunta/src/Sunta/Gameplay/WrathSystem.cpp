@@ -43,11 +43,14 @@ void Fill(WrathComponent& wrath, float amount)
 	wrath.secondsSinceFill = 0.0f;
 }
 
-void SetBurning(EntityManager& entityManager, unsigned int entityID, const WrathComponent& wrath, bool isBurning)
+void SetBurning(EntityManager& entityManager, unsigned int entityID, WrathComponent& wrath, bool isBurning)
 {
 	if (ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID))
 	{
-		model->rimGlow = isBurning ? wrath.glowColor * RimStrength : glm::vec3(0.0f);
+		// (the outline it had before - the scene's rim light - comes back after)
+		if (isBurning)
+			wrath.restingRimGlow = model->rimGlow;
+		model->rimGlow = isBurning ? wrath.glowColor * RimStrength : wrath.restingRimGlow;
 		model->aura    = isBurning ? wrath.glowColor * AuraStrength : glm::vec3(0.0f);
 		if (isBurning)
 			model->auraSize = AuraSize;
