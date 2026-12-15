@@ -5,6 +5,7 @@
 
 #include "BaseEnemyStates.h"
 #include "CharacterControllerSystem.h"
+#include "MountSystem.h"
 #include "EnemyStateMachine.h"
 #include "EntityName.h"
 #include "HUDStyle.h"
@@ -1269,6 +1270,11 @@ bool HUDSystem::IsShowingNotification(EntityManager& entityManager)
 
 void HUDSystem::ShowPrompt(EntityManager& entityManager, const std::string& text)
 {
+	// (not to a rider: see MountSystem::HidesPrompt)
+	unsigned int playerID = 0;
+	if (CharacterControllerSystem::TryFindPlayer(entityManager, playerID) && MountSystem::HidesPrompt(entityManager, playerID, text))
+		return;
+
 	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
 	{
 		hud->promptText = text;

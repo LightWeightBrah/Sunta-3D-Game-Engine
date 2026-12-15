@@ -480,4 +480,15 @@ bool MountSystem::IsRiding(EntityManager& entityManager, unsigned int riderID)
 	return false;
 }
 
+bool MountSystem::HidesPrompt(EntityManager& entityManager, unsigned int riderID, const std::string& prompt)
+{
+	for (MountComponent& mount : entityManager.GetAllComponents<MountComponent>())
+	{
+		if (!mount.isRidden || mount.riderID != riderID)
+			continue;
+		return prompt != mount.dismountPrompt;
+	}
+	return false;
+}
+
 }

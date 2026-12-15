@@ -24,6 +24,10 @@ public:
 	// The player rides something now (scripts, the HUD)
 	static bool IsRiding(EntityManager& entityManager, unsigned int riderID);
 
+	// A prompt of the world ("Kneel at the grave [E]") is not shown to a rider: in the saddle the key gets off (the
+	// visual review of 2026-12-15 saw it flash by at a gallop) - true while riding, for any prompt but getting off
+	static bool HidesPrompt(EntityManager& entityManager, unsigned int riderID, const std::string& prompt);
+
 	// Gets off at once (a script: a cutscene, a fall, a blow that throws the rider)
 	static void Dismount(EntityManager& entityManager, unsigned int mountID);
 
