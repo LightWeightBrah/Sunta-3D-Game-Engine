@@ -113,11 +113,15 @@ constexpr float JoustHomeRamp         = 18.0f; // ...pulled the harder the furth
                                                // only, its ride-outs climbed the monastery stair 23 m from home)
 constexpr float TurnCircleMeters      = 6.0f;  // where a U-turn's circle lies, to tell which side is nearer home
 constexpr float JoustFarBehindDegrees = 120.0f; // ...and at once with the player this far behind its nose
+constexpr float JoustLateFromMeters   = 11.0f; // ...but only from this far
+constexpr float JoustCloseOutSeconds  = 2.5f;  // a player closing on it: it rides out farther by his closing for this long
+constexpr float JoustCloseOutSpeed    = 3.0f;  // ...counted up to this fast
 constexpr float JoustCloseChargeLeast = 7.0f;  // a player closing on it can be charged from this near
 constexpr float JoustClosingSpeed     = 1.0f;  // ...closing faster than this (m/s)
 constexpr float JoustLateCarryMeters  = 2.0f;  // late, a charge's line need only be free this far past the player
 constexpr float JoustFarSeconds       = 1.5f;  // this long beyond its out distance (and a turning circle), it turns in
-constexpr float JoustFenceMeters      = 31.0f; // its ways count as blocked going out past this far from home
+constexpr float JoustFenceMeters      = 27.0f; // its ways count as blocked going out past this far from home
+                                               // (round 12: from 31 m it still pivoted 3 s inside the knights' camp)
 constexpr float JoustHomeLeash        = 26.0f; // riding out, it bends back towards its home beyond this far from it
                                                // (it rode out through the monastery's portal and never came back)
 constexpr float JoustBehindDegrees    = 150.0f;
@@ -452,7 +456,13 @@ private:
 		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
 		toTarget.y = 0.0f;
 		const glm::vec3 toTargetDirection = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : nose;
-		const float outDistance = settings.chargeFromDistance + JoustOutPerRadius * steering.turnRadius;
+		// (a player closing on it, at it while it turns about: round 12, a king fighting it walked into every U-turn and
+		// got no charge in 45 s - it rides out the farther, by what he closes while it turns)
+		float closing = 0.0f;
+		if (const PhysicsBodyComponent* targetBody = context.GetEntityManager().GetComponent<PhysicsBodyComponent>(context.GetTargetID()))
+			closing = -glm::dot(glm::vec3(targetBody->velocity.x, 0.0f, targetBody->velocity.z), toTargetDirection);
+		const float outDistance = settings.chargeFromDistance + JoustOutPerRadius * steering.turnRadius
+			+ glm::clamp(closing, 0.0f, JoustCloseOutSpeed) * JoustCloseOutSeconds;
 		// (closer, a charge still turning in passed him too wide and the blade fell short: 10 of 13 missed - round 8)
 		const float chargeLeast = glm::max(settings.chargeFromDistance * ChargeAlignedFrom, JoustChargeLeast);
 		const float curveMeters = glm::max(speed, steering.walkSpeed) * JoustCurvePerSpeed + JoustCurveMore;
@@ -488,13 +498,17 @@ private:
 		{
 			wanted = toTargetDirection;
 			const bool isLate = sinceChargeSeconds > JoustLateSeconds;
-			const float alignLimit = isLate ? JoustLateAlignDegrees : ChargeAlignDegrees;
+			// (round 12: late charges from 7.5-11 m at 42 deg off its nose curved into the king and stopped dead on him:
+			// the rougher aim only from JoustLateFromMeters out)
+			// (a closing king walks into its U-turn and stands ~2R to its side when it comes round: the rougher aim for him
+			// too - round 12's kill12b got no charge in 85 s; a mount now goes round a fighter in its way, KeepOffFighters)
+			const float alignLimit = (isLate || closing > JoustClosingSpeed) && distance >= JoustLateFromMeters
+				? JoustLateAlignDegrees : ChargeAlignDegrees;
 			// (round 11: a king walking in at it got 0-3 charges in 39 s - each turn-in fell under the abort distance as he
 			// closed: closing on it, he can be charged from nearer, and the charge leads him)
-			float closing = 0.0f;
-			if (const PhysicsBodyComponent* targetBody = context.GetEntityManager().GetComponent<PhysicsBodyComponent>(context.GetTargetID()))
-				closing = -glm::dot(glm::vec3(targetBody->velocity.x, 0.0f, targetBody->velocity.z), toTargetDirection);
-			const float leastNow = closing > JoustClosingSpeed ? glm::min(chargeLeast, JoustCloseChargeLeast) : chargeLeast;
+			// (round 12: only with its nose on him - turning in at a closing king from wider, it came within 2 m uncharged)
+			const bool isAlignedNow = closing > JoustClosingSpeed && glm::degrees(std::acos(glm::clamp(glm::dot(nose, toTargetDirection), -1.0f, 1.0f))) <= ChargeAlignDegrees;
+			const float leastNow = isAlignedNow ? glm::min(chargeLeast, JoustCloseChargeLeast) : chargeLeast;
 			const float carry = isLate ? JoustLateCarryMeters : JoustCarryMeters;
 			const float offNose = std::abs(GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - GameplayMath::GetYawToFace(nose)));
 			// (round 11: a king fighting it got no charge in 39 s - aligned, its charge line free, it still held a way
@@ -515,9 +529,13 @@ private:
 			// and grazed him at 2.7 m: it gives up a turning circle sooner and turns away from his side)
 			const bool isNoseOnHim = offNose <= JoustFreeSideDegrees;
 			const float abortMeters = JoustAbortMeters + (isNoseOnHim ? steering.turnRadius : 0.0f);
-			if (distance < leastNow || (!canCharge && distance < abortMeters && closing <= JoustClosingSpeed))
+			// (round 12: not given up under a closing king, it galloped past him at 1.7 m and pivoted 1.9 m from him)
+			if (distance < leastNow || (!canCharge && distance < abortMeters))
 			{
+				// (its way round a stone was chosen turning in, to bring it nearer him: kept, the ride-out walked on into
+				// him, 1-1.6 m off his nose by the bonfire and the SW stones - round 12's lead check)
 				StartPhase(false);
+				avoidSecondsLeft = 0.0f;
 				if (isNoseOnHim)
 				{
 					turnSide    = glm::cross(nose, toTargetDirection).y >= 0.0f ? -1.0f : 1.0f;

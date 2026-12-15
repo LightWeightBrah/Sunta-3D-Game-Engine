@@ -45,6 +45,10 @@ float approachUntil	 = -1.0f;
 bool      hasWalkTarget = false;
 glm::vec3 walkTarget    = glm::vec3(0.0f);
 bool      walkRuns      = false;
+// "walkto X Z lock": the lock is kept and W/A/S/D carry the player there round the locked enemy (a walk that keeps a
+// lock - the horseman's reviews could not test a king walking while locked on)
+bool      walkKeepsLock = false;
+char      heldWalkKeys[5] = "";
 // Points asked while it still walks to one wait their turn (a walk cut short by the next one went off its path)
 struct WalkPoint
 {
@@ -163,8 +167,12 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 			walkRuns      = c == "run";
 			hasWalkTarget = true;
 		}
-		unlockRequested = true;
-		keepsLock = false;
+		walkKeepsLock = c == "lock";
+		if (!walkKeepsLock)
+		{
+			unlockRequested = true;
+			keepsLock = false;
+		}
 	}
 	else if (command == "walkstop")
 	{
@@ -293,6 +301,30 @@ void KeepLocked(EntityManager& entityManager, LockOnComponent& lockOn, unsigned 
 
 	if (nearest != 0)
 		LockOnSystem::TrySetTarget(entityManager, lockOn, nearest);
+}
+
+// The keys of the eight directions nearest to 'relativeDegrees' off the camera's look (0: W, 90: A, -90: D)
+void HoldWalkKeys(bool walk, float relativeDegrees)
+{
+	std::string wanted;
+	if (walk)
+	{
+		const float radians = glm::radians(relativeDegrees);
+		const float ahead = std::cos(radians);
+		const float left  = std::sin(radians);
+		if (ahead > 0.38f)  wanted += 'W';
+		if (ahead < -0.38f) wanted += 'S';
+		if (left > 0.38f)   wanted += 'A';
+		if (left < -0.38f)  wanted += 'D';
+	}
+	const std::string held = heldWalkKeys;
+	for (char key : held)
+		if (wanted.find(key) == std::string::npos)
+			InputPlayback::ReleaseKey(std::string(1, key));
+	for (char key : wanted)
+		if (held.find(key) == std::string::npos)
+			InputPlayback::PressKey(std::string(1, key));
+	std::snprintf(heldWalkKeys, sizeof(heldWalkKeys), "%s", wanted.c_str());
 }
 
 void SetWalking(bool walk)
@@ -751,6 +783,15 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 				walkQueue.pop_front();
 			}
 		}
+		else if (walkKeepsLock && lockOn->hasTarget)
+		{
+			// (the camera looks at the locked enemy: the keys go the point's way off its look)
+			for (FollowCameraComponent& follow : entityManager.GetAllComponents<FollowCameraComponent>())
+			{
+				HoldWalkKeys(true, GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - follow.viewYawOffsetDegrees - follow.yawDegrees));
+				break;
+			}
+		}
 		else
 		{
 			isWalkingTo = true;
@@ -764,6 +805,8 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 			}
 		}
 	}
+	if (!hasWalkTarget || !walkKeepsLock || !lockOn->hasTarget)
+		HoldWalkKeys(false, 0.0f);
 	const bool wantsRun = isWalkingTo && walkRuns;
 	if (wantsRun != isRunHeld)
 	{

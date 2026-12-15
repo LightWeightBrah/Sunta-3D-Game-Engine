@@ -512,8 +512,11 @@ void CharacterControllerSystem::Update(EntityManager& entityManager, float delta
 		MoveBody(*body, *transform, controller, deltaTime);
 		// (the enemies too: knights fighting each other closed to 1.1 m and their bodies and capes passed into each other)
 		glm::vec3 lockedPoint;
+		// (a beast that turns in a circle goes round a fighter too: stopped dead against him, a charging horse stood on
+		// the king's flank for a second - the horseman's review, round 12)
 		KeepOffFighters(entityManager, entityID, *transform, *body,
-			controller.isPlayerControlled && !TryGetPointToFace(entityManager, entityID, controller, lockedPoint));
+			(controller.isPlayerControlled && !TryGetPointToFace(entityManager, entityID, controller, lockedPoint))
+			|| controller.turnRadius > 0.0f);
 
 		const float turnSeconds = deltaTime * GetTurnShare(entityID) * GetBeastTurnShare(controller, glm::length(KeepOnlyHorizontalPart(body->velocity)));
 		glm::vec3 pointToFace;
