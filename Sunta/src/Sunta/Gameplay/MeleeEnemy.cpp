@@ -118,15 +118,20 @@ constexpr float JoustLateFromMeters   = 14.0f; // ...but only from this far (rou
                                                // swerved past him and missed)
 constexpr float ChargeEarlyGiveUpSeconds = 1.5f; // a charge given up this soon, before its blow...
 constexpr float ChargeEarlyGiveUpPause   = 0.6f; // ...waits only this long for the next
-constexpr float JoustCloseOutSeconds  = 2.5f;
+constexpr float JoustCloseOutSeconds  = 2.5f;  // a player closing on it: it rides out farther by his closing for this long
 constexpr float JoustWheelDegrees     = 45.0f; // a closing player this far off its nose: it wheels round at a walk
 constexpr float JoustWheelAfterSeconds = 2.0f; // a turn-in still going round him after this long wheels too...
 constexpr float JoustWheelWithin      = 20.0f; // ...within this of him
 constexpr float JoustWheelMostSeconds = 2.5f;  // a wheel lasts at most this long in one turn-in
-constexpr float JoustWheelMargin      = 1.0f;
+constexpr float JoustWheelMargin      = 1.0f;  // ...while this much farther than a closing player's least charge distance
 constexpr float JoustWheelAimDegrees  = 75.0f; // ready with a free line and him this far off its nose at the abort distance, it wheels to him
 constexpr float JoustForeseeSeconds   = 1.0f;  // a turn-in's circle foreseen this far ahead...
-constexpr float JoustForeseeMeters    = 2.5f;  // ...passing this near him with no charge is given up  // ...while this much farther than a closing player's least charge distance  // a player closing on it: it rides out farther by his closing for this long
+constexpr float JoustForeseeMeters    = 2.5f;  // ...passing this near him with no charge is given up
+constexpr float JoustSwerveSpeed      = 3.0f;  // riding out faster than this within JoustAbortMeters, a circle into him is swerved off
+constexpr float JoustGiveUpOutSeconds = 1.2f;  // a turn-in given up rides out at least this long before the next
+constexpr float JoustWheelTurning     = 20.0f; // a wheel's clock runs only while it turns faster than this (deg/s)
+constexpr float JoustNearAlignDegrees = 30.0f; // ready, this near its least distance, it charges this far off its nose
+constexpr float JoustNearAlignMeters  = 2.0f;
 constexpr float JoustCloseOutSpeed    = 3.0f;  // ...counted up to this fast
 constexpr float JoustCloseChargeLeast = 7.0f;  // a player closing on it can be charged from this near
 constexpr float JoustClosingSpeed     = 1.0f;  // ...closing faster than this (m/s)
@@ -141,6 +146,7 @@ constexpr float JoustSideProbeMeters  = 4.0f;
 constexpr float JoustKeepClearMeters  = 6.0f;  // not charging, its line keeps this far from the player (no dry passes)
 constexpr float JoustStuckSpeed       = 1.0f;  // this slow for JoustStuckSeconds it backs off towards open ground
 constexpr float JoustStuckSeconds     = 1.5f;
+constexpr float JoustStuckSmoothing   = 0.5f;  // its speed smoothed over this long for that
 constexpr float JoustCurvePerSpeed    = 1.2f;  // a free way is probed as the curve it would ride for this long, and more
 constexpr float JoustCurveMore        = 1.1f;
 constexpr float JoustFreeSideDegrees  = 30.0f; // within this of its nose it steers straight for the wanted way
@@ -465,6 +471,10 @@ private:
 		const glm::vec3 nose = transform ? GameplayMath::GetDirectionFromYawAndPitch(transform->rotation.y - steering.facingOffsetDegrees, 0.0f)
 		                                 : glm::vec3(0.0f, 0.0f, -1.0f);
 		const float speed = body ? glm::length(glm::vec2(body->velocity.x, body->velocity.z)) : 0.0f;
+		const float noseYaw = transform ? transform->rotation.y : 0.0f;
+		const float turnRate = hasNoseYaw && deltaTime > 0.0f ? std::abs(GameplayMath::WrapDegrees(noseYaw - lastNoseYaw)) / deltaTime : 0.0f;
+		lastNoseYaw = noseYaw;
+		hasNoseYaw  = true;
 		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
 		toTarget.y = 0.0f;
 		const glm::vec3 toTargetDirection = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : nose;
@@ -480,8 +490,12 @@ private:
 		const float curveMeters = glm::max(speed, steering.walkSpeed) * JoustCurvePerSpeed + JoustCurveMore;
 
 		// Stood still (wedged among stones, a pack in its way): it backs off towards open ground
-		stuckSeconds = speed < JoustStuckSpeed ? stuckSeconds + deltaTime : 0.0f;
-		if (stuckSeconds > JoustStuckSeconds && avoidSecondsLeft <= 0.0f)
+		// (round 17's lead check: pinned at its fence with a king at its flank, it pivoted left-right on the spot for 15 s -
+		// its speed flickered over JoustStuckSpeed and a new way round was taken every moment: the speed is smoothed, and
+		// stuck twice as long it backs off whatever way it holds)
+		smoothSpeed += (speed - smoothSpeed) * glm::min(deltaTime / JoustStuckSmoothing, 1.0f);
+		stuckSeconds = smoothSpeed < JoustStuckSpeed ? stuckSeconds + deltaTime : 0.0f;
+		if (stuckSeconds > JoustStuckSeconds && (avoidSecondsLeft <= 0.0f || stuckSeconds > 2.0f * JoustStuckSeconds))
 		{
 			const glm::vec3 back = glm::rotate(glm::quat(glm::vec3(0.0f, glm::radians(160.0f), 0.0f)), nose);
 			avoidDirection   = ChooseFreeWay(context, nose, back, curveMeters, steering.turnRadius, false);
@@ -516,7 +530,9 @@ private:
 		{
 			farSeconds       = 0.0f;
 			avoidSecondsLeft = 0.0f;
-			if (!isTurningIn)
+			// (round 17: a 'line blocked' give-up beyond outDistance turned in again the same frame - it galloped on at
+			// him giving up every frame down to 12 m, then turned away: a give-up rides out a moment first)
+			if (!isTurningIn && phaseSeconds >= outLeastSeconds)
 				StartPhase(true);
 		}
 
@@ -529,8 +545,11 @@ private:
 			// the rougher aim only from JoustLateFromMeters out)
 			// (a closing king walks into its U-turn and stands ~2R to its side when it comes round: the rougher aim for him
 			// too - round 12's kill12b got no charge in 85 s; a mount now goes round a fighter in its way, KeepOffFighters)
+			// (round 17: converging slowly, it came to its least distance 20-30 deg off and gave up 'too near': ready,
+			// the last JoustNearAlignMeters before it allow JoustNearAlignDegrees)
 			const float alignLimit = (isLate || closing > JoustClosingSpeed) && distance >= JoustLateFromMeters
-				? JoustLateAlignDegrees : ChargeAlignDegrees;
+				? JoustLateAlignDegrees
+				: context.IsAttackReady() && distance < chargeLeast + JoustNearAlignMeters ? JoustNearAlignDegrees : ChargeAlignDegrees;
 			// (round 11: a king walking in at it got 0-3 charges in 39 s - each turn-in fell under the abort distance as he
 			// closed: closing on it, he can be charged from nearer, and the charge leads him)
 			// (round 12: only with its nose on him - turning in at a closing king from wider, it came within 2 m uncharged)
@@ -575,7 +594,9 @@ private:
 			// (round 16: a gallop turn-in whose nose never came onto him ran on below 8 m and through a fighting king at
 			// 0.86 m: its turning circle over the next second is foreseen, and one that passes within JoustForeseeMeters
 			// of him gives it up)
-			const bool isCurvingIntoHim = !isWheeling && distance < chargeLeast + JoustWheelMargin && IsCircleIntoTarget(context, nose, speed, steering.turnRadius);
+			const float sideToHim = glm::cross(nose, toTarget).y >= 0.0f ? 1.0f : -1.0f;
+			const bool isCurvingIntoHim = !isWheeling && distance < chargeLeast + JoustWheelMargin
+				&& ForeseenLeast(context, nose, speed, steering.turnRadius, sideToHim) < JoustForeseeMeters;
 			const char* reason = distance < (wheelCanCharge ? wheelLeast : leastNow) ? "too near"
 				: !canCharge && distance < (wheelCanCharge ? wheelLeast : abortMeters)
 					? (!isReadySoon ? "not ready" : !isLineFree ? "line blocked" : "off its nose")
@@ -589,6 +610,7 @@ private:
 				// him, 1-1.6 m off his nose by the bonfire and the SW stones - round 12's lead check)
 				StartPhase(false);
 				avoidSecondsLeft = 0.0f;
+				outLeastSeconds  = JoustGiveUpOutSeconds;
 				if (isNoseOnHim || isWheeling || isCurvingIntoHim)
 				{
 					turnSide    = glm::cross(nose, toTargetDirection).y >= 0.0f ? -1.0f : 1.0f;
@@ -607,7 +629,9 @@ private:
 			wanted = glm::normalize(nose + away * bend);
 			// (out far enough it turns about whether its charge is ready or not: waiting, its U-turn's far end went
 			// 25 m out and broke the player's lock - round 6)
-			if (distance >= outDistance || phaseSeconds >= JoustOutMostSeconds)
+			// (round 17: turned in by the 5 s cap 3.2-3.8 m from him, it gave up 'too near' at once)
+			if (phaseSeconds >= outLeastSeconds
+				&& (distance >= outDistance || (phaseSeconds >= JoustOutMostSeconds && distance >= chargeLeast)))
 				StartPhase(true);
 		}
 
@@ -652,7 +676,51 @@ private:
 		// Never asked to turn more than JoustMostTurnDegrees off its nose at once: it gallops round its circle (asked
 		// to turn about, a beast all but stops - a U-turn at the far end stood it still and pivoting for 4 s). Always,
 		// by a stone too: asked to turn straight about there, the turn's side flipped with every frame (round 6)
+		// (round 17: a ride-out kept the side it was sent to turn after a give-up, and with him ahead of it that side went
+		// round into him: once the side is no longer forced, riding out never keeps turning towards a player ahead)
+		if (!isTurningIn && hasTurnSide && keepsTurnSideSeconds <= 0.0f && offNoseNow < 90.0f
+			&& (glm::cross(nose, toTarget).y >= 0.0f ? 1.0f : -1.0f) == turnSide)
+			turnSide = -turnSide;
 		wanted = LimitTurn(context, nose, wanted);
+		// (round 17: riding out on a side kept from before, it turned the long way round at 70 deg/s and swept past a
+		// fighting king at 1.84 m, 7 m/s - its circle on the side it turns is foreseen, and one passing near him is swerved
+		// off to the side that keeps clearest of him, held a moment)
+		if (!isTurningIn && distance < JoustAbortMeters && speed > JoustSwerveSpeed)
+		{
+			const bool isTurning = std::acos(glm::clamp(glm::dot(nose, wanted), -1.0f, 1.0f)) > glm::radians(5.0f);
+			const float sideNow = isTurning ? (glm::cross(nose, wanted).y >= 0.0f ? 1.0f : -1.0f) : 0.0f;
+			const float leastNow = ForeseenLeast(context, nose, speed, steering.turnRadius, sideNow);
+			if (leastNow < JoustForeseeMeters)
+			{
+				// (a free way preferred; with none free - the probe meets the player himself - the clearest of him)
+				float bestSide = 0.0f;
+				float bestLeast = leastNow;
+				bool isBestFree = false;
+				for (const float side : { 1.0f, -1.0f })
+				{
+					const float least = ForeseenLeast(context, nose, speed, steering.turnRadius, side);
+					const glm::vec3 way = glm::rotate(glm::quat(glm::vec3(0.0f, glm::radians(JoustMostTurnDegrees) * side, 0.0f)), nose);
+					const bool isFree = !IsCurveBlocked(context, nose, way, curveMeters, probeRadius);
+					if (least > leastNow && ((isFree && !isBestFree) || (isFree == isBestFree && least > bestLeast)))
+					{
+						bestSide   = side;
+						bestLeast  = least;
+						isBestFree = isFree;
+					}
+				}
+				if (bestSide != 0.0f && bestSide != sideNow)
+				{
+					if (CombatLog::IsOn())
+						CombatLog::Event("joust swerve d " + std::to_string(distance).substr(0, 5) + " least "
+							+ std::to_string(leastNow).substr(0, 4) + " to " + std::to_string(bestLeast).substr(0, 4));
+					turnSide    = bestSide;
+					hasTurnSide = true;
+					keepsTurnSideSeconds = JoustAvoidHoldSeconds;
+					avoidSecondsLeft = 0.0f;
+					wanted = glm::normalize(glm::rotate(glm::quat(glm::vec3(0.0f, glm::radians(JoustMostTurnDegrees) * bestSide, 0.0f)), nose));
+				}
+			}
+		}
 		// (turning in at a player closing on it with him well off its nose, it reins in and wheels round at a walk:
 		// galloping round its circle, a king walking at it drifted off its nose as fast as it turned - his bearing fell
 		// 45 deg a second, never under 20 deg, and a fighting king got 0-1 charges in 39 s - round 13's lead check)
@@ -666,31 +734,29 @@ private:
 		isWheeling = mayWheel && ((closing > JoustClosingSpeed && (isWheeling || offNoseNow > JoustWheelDegrees)) || isGoingRound
 			|| wheelsToAim);
 		wheelsToAim = wheelsToAim && isWheeling;
-		wheelSeconds = isWheeling ? wheelSeconds + deltaTime : (isTurningIn ? wheelSeconds : 0.0f);
+		// (round 17: walking straight with a way round a stone it spent the 2.5 s cap and stopped 56 deg off him)
+		wheelSeconds = isWheeling ? wheelSeconds + (turnRate > JoustWheelTurning ? deltaTime : 0.0f) : (isTurningIn ? wheelSeconds : 0.0f);
 		context.MoveTowards(context.GetPosition() + wanted * JoustAimMeters, !isClose && !isWheeling);
 		return "";
 	}
 
-	// Its turning circle (turning towards the player) over the next JoustForeseeSeconds passes within JoustForeseeMeters
-	// of him
-	bool IsCircleIntoTarget(EnemyContext& context, const glm::vec3& nose, float speed, float turnRadius) const
+	// How near the player its turning circle on 'side' (+1 left, -1 right, 0 straight on) passes over the next
+	// JoustForeseeSeconds
+	float ForeseenLeast(EnemyContext& context, const glm::vec3& nose, float speed, float turnRadius, float side) const
 	{
-		if (turnRadius <= 0.0f)
-			return false;
-		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
-		toTarget.y = 0.0f;
-		const float side = glm::cross(nose, toTarget).y >= 0.0f ? 1.0f : -1.0f;
+		const glm::vec3 target = context.GetTargetPosition();
 		glm::vec3 position = context.GetPosition();
 		glm::vec3 heading  = nose;
+		float least = glm::length(glm::vec2(position.x - target.x, position.z - target.z));
 		const float step = 0.1f;
+		const float turnPerStep = turnRadius > 0.0f ? speed * step / turnRadius * side : 0.0f;
 		for (float t = 0.0f; t < JoustForeseeSeconds; t += step)
 		{
-			heading  = glm::normalize(glm::rotate(glm::quat(glm::vec3(0.0f, speed * step / turnRadius * side, 0.0f)), heading));
+			heading  = glm::normalize(glm::rotate(glm::quat(glm::vec3(0.0f, turnPerStep, 0.0f)), heading));
 			position += heading * speed * step;
-			if (glm::length(glm::vec2(position.x - context.GetTargetPosition().x, position.z - context.GetTargetPosition().z)) < JoustForeseeMeters)
-				return true;
+			least = glm::min(least, glm::length(glm::vec2(position.x - target.x, position.z - target.z)));
 		}
-		return false;
+		return least;
 	}
 
 	void StartPhase(bool turnIn)
@@ -698,6 +764,7 @@ private:
 		isTurningIn  = turnIn;
 		phaseSeconds = 0.0f;
 		hasTurnSide  = false;
+		outLeastSeconds = 0.0f;
 	}
 
 	// 'wanted' turned no more than JoustMostTurnDegrees from the nose, on the side kept while it turns (one way round,
@@ -905,6 +972,10 @@ private:
 	bool      hasCharged         = false;
 	float     wheelSeconds       = 0.0f;
 	bool      wheelsToAim        = false;
+	float     outLeastSeconds    = 0.0f;
+	float     smoothSpeed        = 0.0f;
+	float     lastNoseYaw        = 0.0f;
+	bool      hasNoseYaw         = false;
 	float     wayTargetLimit     = 1e9f;
 };
 
@@ -1045,6 +1116,7 @@ public:
 		context.LookAtTarget(false);
 		hasStruck = false;
 		heldUpSeconds = 0.0f;
+		hasTriedOtherSide = false;
 		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
 		toTarget.y = 0.0f;
 		heading = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : glm::vec3(0.0f, 0.0f, 1.0f);
@@ -1089,6 +1161,28 @@ public:
 			// (given up at once, before its blow, it re-aims after a moment: 13 of 46 charges at a fighting king were
 			// dropped within 1.4 s and the full pause after them cost the next one - round 13)
 			const bool isEarly = !hasStruck && context.GetSecondsInState() < ChargeEarlyGiveUpSeconds;
+			// (round 17: 11 of 74 charges at a fighting king dropped within 0.3-0.6 s by a stone on the line, then it
+			// pivoted beside him: early, it first tries passing him on his other side)
+			if (isEarly && !hasTriedOtherSide)
+			{
+				hasTriedOtherSide = true;
+				const float keptSide = side;
+				const glm::vec3 keptHeading = heading;
+				side = -side;
+				AimHeadingAtPassingPoint(context);
+				if (!IsWayBlocked(context, heading, GetBrakeMeters(speed)))
+				{
+					if (CombatLog::IsOn())
+						CombatLog::Event("charge other side d " + std::to_string(context.GetDistanceToTarget()).substr(0, 5));
+					AimPast(context);
+					return "";
+				}
+				side    = keptSide;
+				heading = keptHeading;
+			}
+			if (CombatLog::IsOn())
+				CombatLog::Event(std::string("charge drop") + (isEarly ? " early" : "") + " d "
+					+ std::to_string(context.GetDistanceToTarget()).substr(0, 5));
 			context.StartAttackCooldown(isEarly ? ChargeEarlyGiveUpPause : ChooseAttackCooldown(settings));
 			return Chase;
 		}
@@ -1105,6 +1199,7 @@ private:
 	glm::vec3 aim     = glm::vec3(0.0f);
 	float     side    = 1.0f;
 	bool      hasStruck = false;
+	bool      hasTriedOtherSide = false;
 	float     heldUpSeconds = 0.0f;
 	glm::vec3 targetLead = glm::vec3(0.0f);
 
