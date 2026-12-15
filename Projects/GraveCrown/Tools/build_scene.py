@@ -368,7 +368,7 @@ def add_player(builder):
     entity["stamina"].update({"max_stamina": 110.0, "light_attack_cost": 18.0, "heavy_attack_cost": 32.0})
     entity["box_collider"]["half_extents"] = [0.34, 1.0, 0.34]
     entity["box_collider"]["local_offset"] = [0.0, 1.0, 0.0]
-    entity["lock_on"]["max_distance"] = 20.0
+    entity["lock_on"]["max_distance"] = 26.0
     entity["inventory"] = {}
     # The bestiary: the first lock on to each kind of enemy tells its name and one thing worth knowing
     entity["script"] = [{"script_path": "@game/Scripts/bestiary.lua"}]

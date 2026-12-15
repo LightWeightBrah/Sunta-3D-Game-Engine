@@ -357,7 +357,7 @@
    "lock_on": {
     "eye_height": 1.5,
     "is_player_controlled": true,
-    "max_distance": 20.0,
+    "max_distance": 26.0,
     "require_line_of_sight": true,
     "search_angle_degrees": 60.0,
     "switch_mouse_distance": 120.0

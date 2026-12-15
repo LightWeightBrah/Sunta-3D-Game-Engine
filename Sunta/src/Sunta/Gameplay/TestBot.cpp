@@ -17,6 +17,7 @@
 #include "EnemyContext.h"
 #include "EnemySystem.h"
 #include "GameplayMath.h"
+#include <deque>
 #include "DeveloperCheats.h"
 #include "Core/EngineTime.h"
 #include "Core/InputPlayback.h"
@@ -44,6 +45,13 @@ float approachUntil	 = -1.0f;
 bool      hasWalkTarget = false;
 glm::vec3 walkTarget    = glm::vec3(0.0f);
 bool      walkRuns      = false;
+// Points asked while it still walks to one wait their turn (a walk cut short by the next one went off its path)
+struct WalkPoint
+{
+	glm::vec3 point;
+	bool      runs;
+};
+std::deque<WalkPoint> walkQueue;
 bool      isRunHeld     = false;
 float approachDistance = 1.2f;
 float fightUntil	 = -1.0f;
@@ -119,6 +127,7 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 		keepsLock = true;
 		lockName  = a; // ("lockon NAME": that one while it lives, then the nearest again)
 		hasWalkTarget = false; // (locked on, W goes to the enemy: a walk still on went after it for good)
+		walkQueue.clear();
 	}
 	else if (command == "unlock")
 	{
@@ -143,14 +152,23 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 	}
 	else if (command == "walkto")
 	{
-		walkTarget    = glm::vec3(ToFloat(a, 0.0f), 0.0f, ToFloat(b, 0.0f));
-		walkRuns      = c == "run";
-		hasWalkTarget = true;
+		const glm::vec3 point(ToFloat(a, 0.0f), 0.0f, ToFloat(b, 0.0f));
+		if (hasWalkTarget)
+			walkQueue.push_back({ point, c == "run" });
+		else
+		{
+			walkTarget    = point;
+			walkRuns      = c == "run";
+			hasWalkTarget = true;
+		}
 		unlockRequested = true;
 		keepsLock = false;
 	}
 	else if (command == "walkstop")
+	{
 		hasWalkTarget = false;
+		walkQueue.clear();
+	}
 	else if (command == "immortal")
 		DeveloperCheats::isPlayerImmortal = a != "off"; // (no notification: F1 shows one, over a recorded playthrough)
 	else if (command == "deflect")
@@ -719,7 +737,15 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 		glm::vec3 toTarget = walkTarget - PositionOf(entityManager, playerID);
 		toTarget.y = 0.0f;
 		if (glm::length(toTarget) < WalkArrivedMeters)
-			hasWalkTarget = false;
+		{
+			hasWalkTarget = !walkQueue.empty();
+			if (hasWalkTarget)
+			{
+				walkTarget = walkQueue.front().point;
+				walkRuns   = walkQueue.front().runs;
+				walkQueue.pop_front();
+			}
+		}
 		else
 		{
 			isWalkingTo = true;

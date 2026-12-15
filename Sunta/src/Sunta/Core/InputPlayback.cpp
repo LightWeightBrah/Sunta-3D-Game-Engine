@@ -46,7 +46,8 @@
 //   camera X Y Z TX TY TZ            a camera standing at X Y Z looking at TX TY TZ
 //   camera off                       the follow camera again (a cutscene's camera always wins)
 //   walkto X Z [run]                 the camera turns to the world point X Z and the player walks (runs) there,
-//                                    unlocked; stops 1.2 m from it (or at "walkstop")
+//                                    unlocked; stops 1.2 m from it (or at "walkstop"); asked while still walking,
+//                                    the point waits its turn (a path of points); "lockon" ends the walk
 //   immortal [off]                   the player's health never runs out (F1 without its notification)
 
 #include "SuntaPreCompiled.h"

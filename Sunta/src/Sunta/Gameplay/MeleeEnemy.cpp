@@ -99,8 +99,10 @@ constexpr float JoustProbeStep        = 1.0f;
 constexpr float JoustAvoidHoldSeconds = 0.8f;
 constexpr float JoustAimMeters        = 10.0f;
 constexpr float JoustMostTurnDegrees  = 70.0f;
-constexpr float JoustChargeLeast      = 5.5f;  // aligned, it charges from as close as this (closer it rides out again)
-constexpr float JoustNotReadyShare    = 0.75f; // turning in with its charge not ready, it rides out again this share in
+constexpr float JoustAbortMeters      = 12.0f; // turning in unable to charge, it rides out again this far from the player
+                                               // (charges from 5.5 m, still turning, rammed him - round 7)
+constexpr float JoustHomeLeash        = 26.0f; // riding out, it bends back towards its home beyond this far from it
+                                               // (it rode out through the monastery's portal and never came back)
 constexpr float JoustBehindDegrees    = 150.0f;
 constexpr float JoustSideProbeMeters  = 4.0f;
 constexpr float JoustKeepClearMeters  = 6.0f;  // not charging, its line keeps this far from the player (no dry passes)
@@ -434,7 +436,7 @@ private:
 		toTarget.y = 0.0f;
 		const glm::vec3 toTargetDirection = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : nose;
 		const float outDistance = settings.chargeFromDistance + JoustOutPerRadius * steering.turnRadius;
-		const float chargeLeast = glm::min(settings.chargeFromDistance * ChargeAlignedFrom, JoustChargeLeast);
+		const float chargeLeast = settings.chargeFromDistance * ChargeAlignedFrom;
 		const float curveMeters = glm::max(speed, steering.walkSpeed) * JoustCurvePerSpeed + JoustCurveMore;
 
 		// Stood still (wedged among stones, a pack in its way): it backs off towards open ground
@@ -462,7 +464,10 @@ private:
 			}
 			// (too close turning about, or the charge not ready: it rides out again - never sideways round him, and
 			// never on through him without a charge)
-			if (distance < chargeLeast || (!context.IsAttackReady() && distance < outDistance * JoustNotReadyShare))
+			// (a turn-in that cannot charge - not ready, a stone on the line, well off its nose - is given up while still
+			// JoustAbortMeters out: given up at the charge's least distance, it grazed the king in a dry pass - round 7)
+			const bool canCharge = context.IsAttackReady() && offNose <= JoustLateAlignDegrees;
+			if (distance < chargeLeast || (!canCharge && distance < JoustAbortMeters))
 				StartPhase(false);
 		}
 		if (!isTurningIn)
@@ -473,6 +478,11 @@ private:
 			const float across = glm::length(toTarget - nose * ahead);
 			const float bend = ahead > 0.0f && across < JoustKeepClearMeters ? 3.0f : JoustOutBend;
 			wanted = glm::normalize(nose + away * bend);
+			// (it keeps to its own ground: far from home it rides out homewards)
+			glm::vec3 toHome = context.GetEnemy().homePosition - context.GetPosition();
+			toHome.y = 0.0f;
+			if (glm::length(toHome) > JoustHomeLeash)
+				wanted = glm::normalize(glm::normalize(toHome) * 2.0f + wanted);
 			// (out far enough it turns about whether its charge is ready or not: waiting, its U-turn's far end went
 			// 25 m out and broke the player's lock - round 6)
 			if (distance >= outDistance || phaseSeconds >= JoustOutMostSeconds)
