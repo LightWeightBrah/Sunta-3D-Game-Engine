@@ -894,8 +894,18 @@ void DrawPlayer(EntityManager& entityManager, const glm::mat4& viewProjection, c
 		DrawPlayerBars(area, *hud, health, entityManager.GetComponent<StaminaComponent>(playerID));
 
 	// The player's own posture (Sekiro): low in the middle of the screen, where the eyes are during a duel
-	DrawPostureBar(entityManager, playerID, glm::vec2(area.topLeft.x + area.size.x * 0.5f, area.topLeft.y + area.size.y - PlayerPostureFromBottom),
-		area.size.x * PlayerPostureWidth);
+	// (over the boss bars as drawn, their names and posture: a pixel title font is taller and it lay on the boss's name)
+	{
+		const float markHalf = (activeStyle && activeStyle->hasPostureMark ? PostureBarHeight * 1.6f : PostureBarHeight * 0.5f) + 1.0f;
+		float postureY = area.topLeft.y + area.size.y - PlayerPostureFromBottom;
+		if (bossBarsTop > 0.0f && postureY + markHalf + PostureBarGap > bossBarsTop)
+			postureY = bossBarsTop - PostureBarGap - markHalf;
+		const PostureComponent* posture = entityManager.GetComponent<PostureComponent>(playerID);
+		DrawPostureBar(entityManager, playerID, glm::vec2(area.topLeft.x + area.size.x * 0.5f, postureY), area.size.x * PlayerPostureWidth);
+		// (a lesson or a note goes over it too, when it shows)
+		if (bossBarsTop > 0.0f && posture && (posture->currentPosture > 0.0f || posture->IsBroken()))
+			bossBarsTop = glm::min(bossBarsTop, postureY - markHalf);
+	}
 
 	if (const WrathComponent* wrath = entityManager.GetComponent<WrathComponent>(playerID))
 	{
