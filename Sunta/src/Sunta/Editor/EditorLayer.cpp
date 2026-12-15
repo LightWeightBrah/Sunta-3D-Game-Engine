@@ -254,6 +254,7 @@ void EditorLayer::RegisterComponentsToInspector()
 	GlowSpriteComponent::RegisterToInspector();
 	LiquidOrbComponent::RegisterToInspector();
 	SwarmComponent::RegisterToInspector();
+	FlockComponent::RegisterToInspector();
 	FoliageComponent::RegisterToInspector();
 	EffectShapeComponent::RegisterToInspector();
 	CutsceneComponent::RegisterToInspector();

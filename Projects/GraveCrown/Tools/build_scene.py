@@ -419,6 +419,19 @@ def add_player(builder):
     return player
 
 
+def add_crows(builder):
+    """Crows pecking on the plains that burst up when the king comes near, circle and land when it is quiet
+    (VISUAL_ALIVE_STUDY #2; crow_generator.py). Each flock sits over 14 m from any enemy (enemies startle them too)"""
+    for name, position, count, seed in (("Crows Crypt Road", (-4.0, 0.0, -8.0), 7, 11),
+                                        ("Crows Cart", (18.0, 0.0, -66.0), 9, 12),
+                                        ("Crows Titan Skull", (-37.0, 0.0, -67.0), 12, 13),
+                                        ("Crows South Cart", (-10.0, 0.0, -101.0), 8, 14)):
+        builder.add(named(name, position, flock={
+            "model_name": "crow", "count": count, "area_radius": 2.6, "size": 1.0, "tint": [1.0, 1.0, 1.0],
+            "wing_root": 0.045, "flee_distance": 5.5, "alarm_distance": 11.0, "fly_speed": 7.5, "circle_height": 10.0,
+            "circle_radius": 8.0, "return_seconds": 14.0, "seed": seed}))
+
+
 def add_weapon_forms(builder):
     """Plan item 25 (AIContext/autonomy/DESIGN_WEAPON_FORMS.md): the king's great sword changes into the Chain Blade
     (T, unlocked by the Rider's Bone Shard the Skeleton Steed drops) and swings its skill Sovereign's Arc (Z, wrath)"""
@@ -2357,6 +2370,7 @@ def main():
     add_court_npcs(builder)
     add_books(builder)
     add_weapon_forms(builder)
+    add_crows(builder)
     stand_on_terrain(builder)
     TARGET_SCENE.parent.mkdir(parents=True, exist_ok=True)
     # Every fighter eases into a move over 0.13 s (the engine's 0.08 s cut into a blow in about 2 frames: a pop at the

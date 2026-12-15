@@ -43905,6 +43905,194 @@
     "read_seconds": 0.0,
     "pickup_sound": ""
    }
+  },
+  {
+   "tag": {
+    "name": "Crows Crypt Road"
+   },
+   "transform": {
+    "position": [
+     -4.0,
+     0.0,
+     -8.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "flock": {
+    "model_name": "crow",
+    "count": 7,
+    "area_radius": 2.6,
+    "size": 1.0,
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "wing_root": 0.045,
+    "flee_distance": 5.5,
+    "alarm_distance": 11.0,
+    "fly_speed": 7.5,
+    "circle_height": 10.0,
+    "circle_radius": 8.0,
+    "return_seconds": 14.0,
+    "seed": 11
+   }
+  },
+  {
+   "tag": {
+    "name": "Crows Cart"
+   },
+   "transform": {
+    "position": [
+     18.0,
+     1.9322916271775221,
+     -66.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "flock": {
+    "model_name": "crow",
+    "count": 9,
+    "area_radius": 2.6,
+    "size": 1.0,
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "wing_root": 0.045,
+    "flee_distance": 5.5,
+    "alarm_distance": 11.0,
+    "fly_speed": 7.5,
+    "circle_height": 10.0,
+    "circle_radius": 8.0,
+    "return_seconds": 14.0,
+    "seed": 12
+   }
+  },
+  {
+   "tag": {
+    "name": "Crows Titan Skull"
+   },
+   "transform": {
+    "position": [
+     -37.0,
+     0.9674973512808214,
+     -67.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "flock": {
+    "model_name": "crow",
+    "count": 12,
+    "area_radius": 2.6,
+    "size": 1.0,
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "wing_root": 0.045,
+    "flee_distance": 5.5,
+    "alarm_distance": 11.0,
+    "fly_speed": 7.5,
+    "circle_height": 10.0,
+    "circle_radius": 8.0,
+    "return_seconds": 14.0,
+    "seed": 13
+   }
+  },
+  {
+   "tag": {
+    "name": "Crows South Cart"
+   },
+   "transform": {
+    "position": [
+     -10.0,
+     0.0,
+     -101.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "flock": {
+    "model_name": "crow",
+    "count": 8,
+    "area_radius": 2.6,
+    "size": 1.0,
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "wing_root": 0.045,
+    "flee_distance": 5.5,
+    "alarm_distance": 11.0,
+    "fly_speed": 7.5,
+    "circle_height": 10.0,
+    "circle_radius": 8.0,
+    "return_seconds": 14.0,
+    "seed": 14
+   }
   }
  ],
  "scene_name": "Main"

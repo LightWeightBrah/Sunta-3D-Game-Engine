@@ -53,6 +53,7 @@
 #include "Effects/LiquidOrbRenderer.h"
 #include "Effects/SwarmSystem.h"
 #include "Effects/FoliageSystem.h"
+#include "Effects/FlockSystem.h"
 #include "Effects/EffectSystem.h"
 #include "Gameplay/DeveloperCheats.h"
 #include "Effects/WeaponTrailSystem.h"
@@ -417,6 +418,7 @@ void Scene::Update()
 		BossSystem::Update(entityManager, gameDeltaTime);
 		// Before the particles: the copies that land ask for their bursts
 		SwarmSystem::Update(entityManager, gameDeltaTime);
+		FlockSystem::Update(entityManager, gameDeltaTime);
 		ParticleSystem::Update(entityManager, gameDeltaTime);
 		EffectSystem::Update(entityManager, gameDeltaTime);
 		WeaponTrailSystem::Update(entityManager, gameDeltaTime);
@@ -843,6 +845,8 @@ void Scene::Render(Renderer& renderer)
 
 	// Grass and flowers near the camera, swaying
 	FoliageSystem::Draw(entityManager, sceneData, sceneSeconds);
+	// The birds that live around the world
+	FlockSystem::Draw(entityManager, sceneData, sceneSeconds);
 
 	// The balls of liquid bend the sky of the scene: after the solid things (they are a little see-through)
 	sceneSeconds += EngineTime::deltaTime;
@@ -1038,6 +1042,7 @@ void Scene::BeginPlay()
 	PickupSystem::PrepareForPlay(entityManager);
 	TerrainSystem::PrepareForPlay(entityManager);
 	FoliageSystem::PrepareForPlay(entityManager);
+	FlockSystem::PrepareForPlay(entityManager);
 	RespawnSystem::PrepareForPlay(entityManager);
 	BossSystem::PrepareForPlay(entityManager);
 	ParticleSystem::Clear(entityManager);

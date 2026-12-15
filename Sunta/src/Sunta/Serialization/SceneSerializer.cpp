@@ -163,6 +163,7 @@ namespace SceneKeys
 	constexpr const char* GlowSpriteComponent       = "glow_sprite";
 	constexpr const char* LiquidOrbComponent        = "liquid_orb";
 	constexpr const char* SwarmComponent            = "swarm";
+	constexpr const char* FlockComponent            = "flock";
 	constexpr const char* FoliageComponent          = "foliage";
 	constexpr const char* FoliageModel              = "model_name";
 	constexpr const char* FoliageCount              = "count";
@@ -1587,6 +1588,26 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		};
 	}
 
+	if (auto* flock = entityManager.GetComponent<FlockComponent>(i))
+	{
+		entityJson[SceneKeys::FlockComponent] =
+		{
+			{ "model_name", flock->modelName },
+			{ "count", flock->count },
+			{ "area_radius", flock->areaRadius },
+			{ "size", flock->size },
+			{ "tint", { flock->tint.x, flock->tint.y, flock->tint.z } },
+			{ "wing_root", flock->wingRoot },
+			{ "flee_distance", flock->fleeDistance },
+			{ "alarm_distance", flock->alarmDistance },
+			{ "fly_speed", flock->flySpeed },
+			{ "circle_height", flock->circleHeight },
+			{ "circle_radius", flock->circleRadius },
+			{ "return_seconds", flock->returnSeconds },
+			{ "seed", flock->seed }
+		};
+	}
+
 	if (auto* swarm = entityManager.GetComponent<SwarmComponent>(i))
 	{
 		entityJson[SceneKeys::SwarmComponent] =
@@ -2850,6 +2871,26 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		foliage.swayFrameRate = data.value(SceneKeys::FoliageSwayFrameRate, foliage.swayFrameRate);
 		foliage.pushRadius = data.value(SceneKeys::FoliagePushRadius, foliage.pushRadius);
 		foliage.bladeHeight = data.value(SceneKeys::FoliageBladeHeight, foliage.bladeHeight);
+	}
+
+	if (entityJson.contains(SceneKeys::FlockComponent))
+	{
+		const auto& data = entityJson[SceneKeys::FlockComponent];
+		auto& flock = entityManager.AddComponent<FlockComponent>(entity);
+		flock.modelName = data.value("model_name", flock.modelName);
+		flock.count = data.value("count", flock.count);
+		flock.areaRadius = data.value("area_radius", flock.areaRadius);
+		flock.size = data.value("size", flock.size);
+		if (data.contains("tint") && data["tint"].size() == 3)
+			flock.tint = glm::vec3(data["tint"][0], data["tint"][1], data["tint"][2]);
+		flock.wingRoot = data.value("wing_root", flock.wingRoot);
+		flock.fleeDistance = data.value("flee_distance", flock.fleeDistance);
+		flock.alarmDistance = data.value("alarm_distance", flock.alarmDistance);
+		flock.flySpeed = data.value("fly_speed", flock.flySpeed);
+		flock.circleHeight = data.value("circle_height", flock.circleHeight);
+		flock.circleRadius = data.value("circle_radius", flock.circleRadius);
+		flock.returnSeconds = data.value("return_seconds", flock.returnSeconds);
+		flock.seed = data.value("seed", flock.seed);
 	}
 
 	if (entityJson.contains(SceneKeys::SwarmComponent))
