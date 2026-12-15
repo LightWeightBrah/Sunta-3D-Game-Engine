@@ -1866,6 +1866,10 @@ def dress_plains(builder, rng):
               (0.6, 1.0, 0.6), (0.0, 1.0, 0.0), scale=rng.uniform(1.4, 2.0))
     for x, z in scatter(rng, 26, x_range, z_range, 8.0, camps):
         x, z = clear_of_camps(x, z, 12.5)
+        # (the horseman's review, round 13: a dead tree and a boulder just outside the ring made a pocket south-west
+        # of his home that his line to the king ran through - he pivoted there with his nose on the king: they stand
+        # a few meters further out)
+        x, z = out_of_rider_ring(x, z, 3.0)
         piece(builder, "Dead Tree", "dead_quiver_trunk", (x, 0.0, z), rng.uniform(0, 360), (0.3, 2.0, 0.3), (0.0, 2.0, 0.0),
               scale=rng.uniform(2.0, 3.2))
     for model, count, sizes, half in (("namaqualand_boulder_02", 8, (1.0, 2.2), (1.1, 0.7, 0.6)),
@@ -1877,6 +1881,7 @@ def dress_plains(builder, rng):
             size = rng.uniform(*sizes)
             if half:
                 x, z = clear_of_camps(x, z, 12.0 + max(half[0], half[2]) * size)
+                x, z = out_of_rider_ring(x, z, max(half[0], half[2]) * size + 4.0)
             # (the half is the model's own: the transform's scale already scales the box - multiplied by the size
             # again, a boulder of 2.2 stood in a 10 x 6 m unseen wall, QA 2026-12-14: the horse jammed on the plains)
             piece(builder, model.replace("_", " ").title(), model, (x, 0.0, z), rng.uniform(0, 360), half,
@@ -1887,7 +1892,8 @@ def dress_plains(builder, rng):
         rng.uniform(-6, 6), rng.uniform(0, 360)
         for k in range(2):
             rng.uniform(0, 2 * math.pi), rng.uniform(0, 360)
-    for x, z in ((-20.0, -60.0), (26.0, -76.0)):
+    # (the west one stood at (-20, -60), in the stone pocket south-west of the rider's home - round 13)
+    for x, z in ((-30.0, -56.0), (26.0, -76.0)):
         piece(builder, "Sword Graves", "arena_sword_graves", (x, 0.0, z), rng.uniform(0, 360), (0.99, 0.75, 0.95))
     # Cliffs along the edges of the world
     for i in range(12):

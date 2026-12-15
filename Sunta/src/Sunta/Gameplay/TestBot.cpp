@@ -45,7 +45,7 @@ float approachUntil	 = -1.0f;
 bool      hasWalkTarget = false;
 glm::vec3 walkTarget    = glm::vec3(0.0f);
 bool      walkRuns      = false;
-// "walkto X Z lock": the lock is kept and W/A/S/D carry the player there round the locked enemy (a walk that keeps a
+// "walkto X Z lock" (or "lockrun"): the lock is kept and W/A/S/D carry the player there round the locked enemy (a walk that keeps a
 // lock - the horseman's reviews could not test a king walking while locked on)
 bool      walkKeepsLock = false;
 char      heldWalkKeys[5] = "";
@@ -160,14 +160,14 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 	{
 		const glm::vec3 point(ToFloat(a, 0.0f), 0.0f, ToFloat(b, 0.0f));
 		if (hasWalkTarget)
-			walkQueue.push_back({ point, c == "run" });
+			walkQueue.push_back({ point, c == "run" || c == "lockrun" });
 		else
 		{
 			walkTarget    = point;
-			walkRuns      = c == "run";
+			walkRuns      = c == "run" || c == "lockrun";
 			hasWalkTarget = true;
 		}
-		walkKeepsLock = c == "lock";
+		walkKeepsLock = c == "lock" || c == "lockrun"; // ("lockrun": running, the lock kept)
 		if (!walkKeepsLock)
 		{
 			unlockRequested = true;
@@ -769,6 +769,7 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 
 	// Walking to a point: the follow camera turns to it (W goes the way the camera looks)
 	bool isWalkingTo = false;
+	bool isWalkingLocked = false;
 	if (hasWalkTarget)
 	{
 		glm::vec3 toTarget = walkTarget - PositionOf(entityManager, playerID);
@@ -786,6 +787,7 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 		else if (walkKeepsLock && lockOn->hasTarget)
 		{
 			// (the camera looks at the locked enemy: the keys go the point's way off its look)
+			isWalkingLocked = true;
 			for (FollowCameraComponent& follow : entityManager.GetAllComponents<FollowCameraComponent>())
 			{
 				HoldWalkKeys(true, GameplayMath::WrapDegrees(GameplayMath::GetYawToFace(toTarget) - follow.viewYawOffsetDegrees - follow.yawDegrees));
@@ -807,7 +809,7 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 	}
 	if (!hasWalkTarget || !walkKeepsLock || !lockOn->hasTarget)
 		HoldWalkKeys(false, 0.0f);
-	const bool wantsRun = isWalkingTo && walkRuns;
+	const bool wantsRun = (isWalkingTo || isWalkingLocked) && walkRuns;
 	if (wantsRun != isRunHeld)
 	{
 		isRunHeld = wantsRun;

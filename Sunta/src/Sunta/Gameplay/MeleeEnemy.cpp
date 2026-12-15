@@ -113,8 +113,13 @@ constexpr float JoustHomeRamp         = 18.0f; // ...pulled the harder the furth
                                                // only, its ride-outs climbed the monastery stair 23 m from home)
 constexpr float TurnCircleMeters      = 6.0f;  // where a U-turn's circle lies, to tell which side is nearer home
 constexpr float JoustFarBehindDegrees = 120.0f; // ...and at once with the player this far behind its nose
-constexpr float JoustLateFromMeters   = 11.0f; // ...but only from this far
-constexpr float JoustCloseOutSeconds  = 2.5f;  // a player closing on it: it rides out farther by his closing for this long
+constexpr float JoustLateFromMeters   = 14.0f; // ...but only from this far (round 13: from 11-14 m at 40 deg, 7 of 16
+                                               // swerved past him and missed)
+constexpr float ChargeEarlyGiveUpSeconds = 1.5f; // a charge given up this soon, before its blow...
+constexpr float ChargeEarlyGiveUpPause   = 0.6f; // ...waits only this long for the next
+constexpr float JoustCloseOutSeconds  = 2.5f;
+constexpr float JoustWheelDegrees     = 45.0f; // a closing player this far off its nose: it wheels round at a walk
+constexpr float JoustWheelMargin      = 1.0f;  // ...while this much farther than a closing player's least charge distance  // a player closing on it: it rides out farther by his closing for this long
 constexpr float JoustCloseOutSpeed    = 3.0f;  // ...counted up to this fast
 constexpr float JoustCloseChargeLeast = 7.0f;  // a player closing on it can be charged from this near
 constexpr float JoustClosingSpeed     = 1.0f;  // ...closing faster than this (m/s)
@@ -517,6 +522,9 @@ private:
 			    && FindFreeChargeSide(context, settings, distance, carry) != 0.0f)
 			{
 				sinceChargeSeconds = 0.0f;
+				// (after the pass it rides on out: still turning in, a charge ended short of him turned back into him and
+				// passed 0.9 m from him at 7 m/s - round 13)
+				StartPhase(false);
 				return Charge;
 			}
 			// (too close turning about, or the charge not ready: it rides out again - never sideways round him, and
@@ -600,7 +608,14 @@ private:
 		// to turn about, a beast all but stops - a U-turn at the far end stood it still and pivoting for 4 s). Always,
 		// by a stone too: asked to turn straight about there, the turn's side flipped with every frame (round 6)
 		wanted = LimitTurn(context, nose, wanted);
-		context.MoveTowards(context.GetPosition() + wanted * JoustAimMeters, !isClose);
+		// (turning in at a player closing on it with him well off its nose, it reins in and wheels round at a walk:
+		// galloping round its circle, a king walking at it drifted off its nose as fast as it turned - his bearing fell
+		// 45 deg a second, never under 20 deg, and a fighting king got 0-1 charges in 39 s - round 13's lead check)
+		// (once wheeling it goes on until its nose is on him: stopped at 45 deg it galloped on round its circle and he
+		// drifted off its nose again)
+		isWheeling = isTurningIn && closing > JoustClosingSpeed && offNoseNow > ChargeAlignDegrees
+			&& (isWheeling || offNoseNow > JoustWheelDegrees) && distance > JoustCloseChargeLeast + JoustWheelMargin;
+		context.MoveTowards(context.GetPosition() + wanted * JoustAimMeters, !isClose && !isWheeling);
 		return "";
 	}
 
@@ -812,6 +827,7 @@ private:
 	float     wayHomeLimit       = 1e9f;
 	float     wayFenceLimit      = 1e9f;
 	bool      wayPrefersTarget   = false;
+	bool      isWheeling         = false;
 	float     wayTargetLimit     = 1e9f;
 };
 
@@ -993,7 +1009,10 @@ public:
 		if (const CharacterControllerComponent* steering = context.TryGet<CharacterControllerComponent>();
 		    steering && steering->turnRadius > 0.0f && speed > ChargeHeldUpSpeed && IsWayBlocked(context, heading, GetBrakeMeters(speed)))
 		{
-			context.StartAttackCooldown(ChooseAttackCooldown(settings));
+			// (given up at once, before its blow, it re-aims after a moment: 13 of 46 charges at a fighting king were
+			// dropped within 1.4 s and the full pause after them cost the next one - round 13)
+			const bool isEarly = !hasStruck && context.GetSecondsInState() < ChargeEarlyGiveUpSeconds;
+			context.StartAttackCooldown(isEarly ? ChargeEarlyGiveUpPause : ChooseAttackCooldown(settings));
 			return Chase;
 		}
 		heldUpSeconds = isHeldUp && context.GetSecondsInState() > ChargeHeldUpGrace ? heldUpSeconds + context.GetDeltaTime() : 0.0f;
