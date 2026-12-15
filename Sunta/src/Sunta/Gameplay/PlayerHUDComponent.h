@@ -55,6 +55,8 @@ struct PlayerHUDComponent
 	// The message showing is a lesson (it is taken back and shown again later if the player gets busy), and how long
 	// since a prompt was last shown (a lesson waits while the player is offered something: "Kneel [E]")
 	bool  isNotificationHint = false;
+	// ...or a note of the fight (HUDSystem::ShowNote): drawn as a lesson, but kept on the screen through the fight
+	bool  isNotificationNote = false;
 	float secondsSincePrompt = 10.0f;
 
 	// A book or a letter read aloud (see PickupComponent): its title and words on a panel while it is read

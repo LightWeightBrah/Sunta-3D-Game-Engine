@@ -172,6 +172,8 @@ void DrawBar(const glm::vec2& topLeft, const glm::vec2& size, float fraction, fl
 
 // The player's HUD style for this frame (set by HUDSystem::Draw; nullptr = the plain look)
 const HUDStyle* activeStyle = nullptr;
+// The top of the boss bars drawn this frame, their names and posture included (0: none) - a lesson goes over them
+float bossBarsTop = 0.0f;
 
 // ========== Bars with pictures (a HUD style) ==========
 
@@ -341,8 +343,10 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 		if (hud->notificationSecondsLeft > NotificationFadeOut)
 			hud->heldNotifications.push_front(hud->notificationText);
 		hud->notificationSecondsLeft = 0.0f;
+		hud->isNotificationNote = false;
 	}
-	else if (hud->isNotificationHint && hud->notificationSecondsLeft > NotificationFadeOut && IsPlayerBusy(entityManager, playerID, *hud))
+	else if (hud->isNotificationHint && !hud->isNotificationNote && hud->notificationSecondsLeft > NotificationFadeOut
+	         && IsPlayerBusy(entityManager, playerID, *hud))
 	{
 		// (a lesson showing as the player gets busy is taken back, shown again once he is free)
 		hud->heldHints.push_front(hud->notificationText);
@@ -352,6 +356,7 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 	else if (hud->notificationSecondsLeft <= 0.0f && !hud->heldNotifications.empty() && hud->freeScreenSeconds >= HeldNotificationGap)
 	{
 		hud->isNotificationHint      = false;
+		hud->isNotificationNote      = false;
 		hud->notificationText        = hud->heldNotifications.front();
 		hud->notificationSecondsLeft = NotificationSeconds;
 		hud->heldNotifications.pop_front();
@@ -360,6 +365,7 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 	         && hud->freeScreenSeconds >= HeldNotificationGap && !IsPlayerBusy(entityManager, playerID, *hud))
 	{
 		hud->isNotificationHint      = true;
+		hud->isNotificationNote      = false;
 		hud->notificationText        = hud->heldHints.front();
 		hud->notificationSecondsLeft = NotificationSeconds;
 		hud->heldHints.pop_front();
@@ -525,7 +531,7 @@ void DrawNotification(const HUDArea& area, const PlayerHUDComponent& hud, bool i
 	float areaY = isMenuOpen ? NotificationUnderMenuY : hud.readingSecondsLeft > 0.0f ? NotificationUnderReadingY : NotificationAreaY;
 	if (hud.isNotificationHint && hud.readingSecondsLeft <= 0.0f && !isMenuOpen)
 		areaY = HintAreaY;
-	const glm::vec2 center = glm::vec2(area.topLeft.x + area.size.x * 0.5f, area.topLeft.y + area.size.y * areaY);
+	glm::vec2 center = glm::vec2(area.topLeft.x + area.size.x * 0.5f, area.topLeft.y + area.size.y * areaY);
 
 	// A long message is broken into lines (and a smaller text) so it never runs off the screen
 	// (a lesson of the style's own height: always that size, at most half the screen wide - one size for all of them,
@@ -546,6 +552,9 @@ void DrawNotification(const HUDArea& area, const PlayerHUDComponent& hud, bool i
 	for (const std::string& line : lines)
 		lineWidth = glm::max(lineWidth, UIRenderer::MeasureText(line, height));
 	const float bandHeight = height * (1.5f + 1.15f * (float)(lines.size() - 1));
+	// (a lesson or a note over a boss's bar, its name and posture: low over the slots it lay on the name)
+	if (hud.isNotificationHint && bossBarsTop > 0.0f)
+		center.y = glm::min(center.y, bossBarsTop - bandHeight * 0.5f - 6.0f);
 
 	// (a faint dark band behind it and gold lines above and below, as the great messages of souls-likes)
 	const float width = lineWidth + height * 3.0f;
@@ -1090,8 +1099,9 @@ bool DrawBossBar(EntityManager& entityManager, const HUDArea& area, const EnemyH
 		const float nameTop = nameTopLeft.y + BossNameHeight - UIRenderer::MeasureTextHeight(BossNameHeight);
 		UIRenderer::EndTitle();
 		const float markHalf = (style->hasPostureMark ? PostureBarHeight * 1.6f : PostureBarHeight * 0.5f) + 1.0f;
-		DrawPostureBar(entityManager, enemyID, glm::vec2(topLeft.x + frameWidth * 0.5f, glm::min(nameTop, nameTopLeft.y) - PostureBarGap - markHalf),
-			channelLength * BossPostureWidth);
+		const float postureY = glm::min(nameTop, nameTopLeft.y) - PostureBarGap - markHalf;
+		DrawPostureBar(entityManager, enemyID, glm::vec2(topLeft.x + frameWidth * 0.5f, postureY), channelLength * BossPostureWidth);
+		bossBarsTop = bossBarsTop > 0.0f ? glm::min(bossBarsTop, postureY - markHalf) : postureY - markHalf;
 		return true;
 	}
 
@@ -1102,6 +1112,8 @@ bool DrawBossBar(EntityManager& entityManager, const HUDArea& area, const EnemyH
 	DrawBar(topLeft, size, GetFraction(health.currentHealth, health.maxHealth), GetFraction(bar.trailingHealth, health.maxHealth), HealthColor);
 	DrawPostureBar(entityManager, enemyID, glm::vec2(topLeft.x + size.x * 0.5f, topLeft.y - BossNameHeight - BossNameGap - PostureBarGap - PostureBarHeight),
 		size.x * BossPostureWidth);
+	const float top = topLeft.y - BossNameHeight - BossNameGap - PostureBarGap - PostureBarHeight * 1.5f;
+	bossBarsTop = bossBarsTop > 0.0f ? glm::min(bossBarsTop, top) : top;
 	return true;
 }
 
@@ -1335,6 +1347,25 @@ void HUDSystem::ShowNotification(EntityManager& entityManager, const std::string
 		}
 		hud->notificationText        = text;
 		hud->notificationSecondsLeft = NotificationSeconds;
+		hud->isNotificationHint      = false;
+		hud->isNotificationNote      = false;
+	}
+}
+
+void HUDSystem::ShowNote(EntityManager& entityManager, const std::string& text)
+{
+	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
+	{
+		// (over a cutscene or a fall: it waits as a message does)
+		if (IsScreenBusy(entityManager, *hud))
+		{
+			ShowNotification(entityManager, text);
+			return;
+		}
+		hud->notificationText        = text;
+		hud->notificationSecondsLeft = NotificationSeconds;
+		hud->isNotificationHint      = true;
+		hud->isNotificationNote      = true;
 	}
 }
 
@@ -1361,6 +1392,7 @@ void HUDSystem::Draw(EntityManager& entityManager, const glm::mat4& viewProjecti
 		activeStyle ? activeStyle->titleFontPixelsPerEm : 0.0f, activeStyle ? activeStyle->titleFontMinPixelSize : 1.0f);
 
 	// The enemies first: the player's own bars and the death message stay on top
+	bossBarsTop = 0.0f;
 	DrawEnemies(entityManager, viewProjection, area);
 	DrawPlayer(entityManager, viewProjection, area);
 

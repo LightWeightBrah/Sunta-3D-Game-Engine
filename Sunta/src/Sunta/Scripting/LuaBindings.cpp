@@ -1132,6 +1132,12 @@ void LuaBindings::RegisterWorld(sol::state& lua)
 					HUDSystem::ShowHint(*world.entityManager, text);
 			},
 
+		"note", [](const WorldHandle& world, const std::string& text)
+			{
+				if (world.entityManager)
+					HUDSystem::ShowNote(*world.entityManager, text);
+			},
+
 		"prompt", [](const WorldHandle& world, const std::string& text)
 			{
 				if (world.entityManager)
