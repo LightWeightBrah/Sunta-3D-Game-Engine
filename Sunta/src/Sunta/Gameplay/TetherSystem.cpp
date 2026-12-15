@@ -35,6 +35,14 @@ constexpr float AheadCosine = 0.5f;
 constexpr float FallbackHandHeight = 1.3f;
 // A pull ends this close to its stop distance (meters)
 constexpr float ArrivedMargin = 0.1f;
+// The pull gathers speed over this long after its delay, and slows over its last stretch: speed <= what is left / this
+constexpr float PullRampSeconds = 0.1f;
+constexpr float PullEaseSeconds = 0.1f;
+// A heavy foe nearer than this past the stop distance: the thrower just steps in, no leap
+constexpr float LeastLeapMeters = 0.8f;
+// The pull animation is paced no slower or faster than this
+constexpr float SlowestPace = 0.5f;
+constexpr float FastestPace = 3.0f;
 // Particles burst where it hooks
 constexpr int HookBurst = 40;
 
@@ -106,11 +114,48 @@ bool WantsToThrow(EntityManager& entityManager, unsigned int throwerID)
 	return controller && controller->isPlayerControlled && !controller->isHeldByCutscene && InputManager::IsKeyDown(ThrowKey);
 }
 
+float GetStopDistance(const TetherComponent& tether)
+{
+	return tether.pullsThrower && tether.heavyStopDistance > 0.0f ? tether.heavyStopDistance : tether.stopDistance;
+}
+
+// How far the pull will carry: from here to the stop distance
+float GetPullLength(EntityManager& entityManager, unsigned int throwerID, const TetherComponent& tether)
+{
+	const TransformComponent* thrower = entityManager.GetComponent<TransformComponent>(throwerID);
+	const TransformComponent* target  = entityManager.GetComponent<TransformComponent>(tether.targetID);
+	if (!thrower || !target)
+		return 0.0f;
+	return glm::length(KeepOnlyHorizontalPart(target->position - thrower->position)) - GetStopDistance(tether);
+}
+
+bool HasModelAnimation(EntityManager& entityManager, unsigned int entityID, const std::string& name)
+{
+	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID);
+	return model && model->modelData && model->modelData->animations.find(name) != model->modelData->animations.end();
+}
+
+// Winding up the throw, the thrower turns to the target at its turning speed
+void TurnToTarget(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether, float deltaTime)
+{
+	TransformComponent* thrower = entityManager.GetComponent<TransformComponent>(throwerID);
+	if (!tether.isTurning || !thrower)
+		return;
+	const float off = GameplayMath::WrapDegrees(tether.turnYaw - thrower->rotation.y);
+	const float step = tether.turnDegreesPerSecond * deltaTime;
+	thrower->rotation.y = std::abs(off) <= step ? tether.turnYaw : thrower->rotation.y + glm::sign(off) * step;
+	if (std::abs(off) <= step)
+		tether.isTurning = false;
+	thrower->rotationQuaternion = glm::quat(glm::radians(thrower->rotation));
+	thrower->isDirty = true;
+}
+
 void Start(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether, unsigned int targetID)
 {
 	tether.phase        = tether.releaseSeconds > 0.0f ? TetherComponent::Phase::Winding : TetherComponent::Phase::Flying;
 	tether.targetID     = targetID;
-	tether.isHoldingPull = false;
+	tether.isPacingPull = false;
+	tether.isTurning    = false;
 	tether.phaseSeconds = 0.0f;
 	tether.cooldownLeft = tether.cooldownSeconds;
 
@@ -127,9 +172,19 @@ void Start(EntityManager& entityManager, unsigned int throwerID, TetherComponent
 		{
 			const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(throwerID);
 			const float offset = controller ? controller->facingOffsetDegrees : 0.0f;
-			thrower->rotation.y = glm::degrees(std::atan2(-to.x, -to.z)) + offset;
-			thrower->rotationQuaternion = glm::quat(glm::radians(thrower->rotation));
-			thrower->isDirty = true;
+			const float yaw = glm::degrees(std::atan2(-to.x, -to.z)) + offset;
+			// (turned in one frame, an unlocked throw snapped the body round up to 60 degrees - the chain's review, round 1)
+			if (tether.turnDegreesPerSecond > 0.0f && tether.releaseSeconds > 0.0f)
+			{
+				tether.turnYaw   = yaw;
+				tether.isTurning = true;
+			}
+			else
+			{
+				thrower->rotation.y = yaw;
+				thrower->rotationQuaternion = glm::quat(glm::radians(thrower->rotation));
+				thrower->isDirty = true;
+			}
 		}
 	}
 
@@ -144,9 +199,16 @@ void Hook(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 	tether.phase        = TetherComponent::Phase::Pulling;
 	tether.phaseSeconds = 0.0f;
 
+	tether.isTurning    = false;
+
 	if (!tether.pullsThrower)
-		CharacterActionsSystem::PlayHitReaction(entityManager, tether.targetID, true);
-	else if (!tether.pullAnimation.empty())
+	{
+		// (dragged in a backwards flinch, a knight skated upright on planted feet - round 1)
+		if (tether.pulledAnimation.empty() || !HasModelAnimation(entityManager, tether.targetID, tether.pulledAnimation)
+		    || !CharacterActionsSystem::PlaySpecial(entityManager, tether.targetID, tether.pulledAnimation))
+			CharacterActionsSystem::PlayHitReaction(entityManager, tether.targetID, true);
+	}
+	else if (!tether.pullAnimation.empty() && GetPullLength(entityManager, throwerID, tether) >= LeastLeapMeters)
 		CharacterActionsSystem::PlaySpecial(entityManager, throwerID, tether.pullAnimation);
 	if (tether.postureDamage > 0.0f)
 		CombatSystem::FillPosture(entityManager, tether.targetID, tether.postureDamage);
@@ -156,30 +218,37 @@ void Hook(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 		ParticleSystem::BurstAt(entityManager, tether.hookEffect, point, HookBurst);
 }
 
-// The pull animation held in its flight pose (see pullHoldAt) plays on
-void ReleaseHeldPull(EntityManager& entityManager, TetherComponent& tether, unsigned int throwerID)
+// The pull animation plays at its own speed again
+void ReleasePace(EntityManager& entityManager, TetherComponent& tether, unsigned int throwerID)
 {
-	if (!tether.isHoldingPull)
+	if (!tether.isPacingPull)
 		return;
-	tether.isHoldingPull = false;
+	tether.isPacingPull = false;
 	if (AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(throwerID))
 		animator->animator.SetPlaybackSpeed(1.0f);
 }
 
-// Pulled along the chain, the thrower's pull animation stops in its flight pose until the pull ends
-void HoldPullPose(EntityManager& entityManager, TetherComponent& tether, unsigned int throwerID)
+// Pulled along the chain, the thrower's pull animation is paced so its feet touch down as the pull arrives (stopped
+// dead while the clip's flight ran on, he hung still in the air 0.3-0.45 s - the chain's review, round 1)
+void PacePullClip(EntityManager& entityManager, TetherComponent& tether, unsigned int throwerID, float secondsLeft)
 {
-	if (tether.isHoldingPull || !tether.pullsThrower || tether.pullAnimation.empty() || tether.pullHoldAt <= 0.0f)
+	if (!tether.pullsThrower || tether.pullAnimation.empty() || tether.pullLandAt <= 0.0f)
 		return;
 	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(throwerID);
 	AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(throwerID);
-	if (!actions || !animator || actions->currentAction != CharacterAction::Special || actions->specialAnimation != tether.pullAnimation)
+	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(throwerID);
+	if (!actions || !animator || !model || !model->modelData || actions->currentAction != CharacterAction::Special
+	    || actions->specialAnimation != tether.pullAnimation)
 		return;
-	if (animator->animator.GetProgress() >= tether.pullHoldAt)
-	{
-		animator->animator.SetPlaybackSpeed(0.0f);
-		tether.isHoldingPull = true;
-	}
+	auto found = model->modelData->animations.find(tether.pullAnimation);
+	if (found == model->modelData->animations.end())
+		return;
+	const float ticksPerSecond = found->second.GetTicksPerSecond() != 0.0f ? found->second.GetTicksPerSecond() : 25.0f;
+	const float clipSeconds = found->second.GetDuration() / ticksPerSecond;
+	const float left = (tether.pullLandAt - animator->animator.GetProgress()) * clipSeconds;
+	const float pace = left <= 0.0f ? 0.0f : glm::clamp(left / glm::max(secondsLeft, 0.01f), SlowestPace, FastestPace);
+	animator->animator.SetPlaybackSpeed(pace);
+	tether.isPacingPull = true;
 }
 
 void Stop(EntityManager& entityManager, TetherComponent& tether, unsigned int draggedID)
@@ -190,7 +259,8 @@ void Stop(EntityManager& entityManager, TetherComponent& tether, unsigned int dr
 		body->velocity.z = 0.0f;
 	}
 	if (tether.pullsThrower)
-		ReleaseHeldPull(entityManager, tether, draggedID);
+		ReleasePace(entityManager, tether, draggedID);
+	tether.isTurning = false;
 	tether.phase = TetherComponent::Phase::Idle;
 }
 
@@ -204,25 +274,33 @@ void Pull(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 	PhysicsBodyComponent*     body    = entityManager.GetComponent<PhysicsBodyComponent>(draggedID);
 	if (!dragged || !anchor || !body)
 	{
-		ReleaseHeldPull(entityManager, tether, throwerID);
+		ReleasePace(entityManager, tether, throwerID);
 		tether.phase = TetherComponent::Phase::Idle;
 		return;
 	}
 
 	const glm::vec3 to = KeepOnlyHorizontalPart(anchor->position - dragged->position);
 	const float distance = glm::length(to);
+	const float stopDistance = GetStopDistance(tether);
 	// (the pull slows to a stop the last stretch, so it never quite reaches the stop distance: within a few cm is there)
-	if (distance <= tether.stopDistance + ArrivedMargin || tether.phaseSeconds >= tether.maxPullSeconds)
+	if (distance <= stopDistance + ArrivedMargin || tether.phaseSeconds >= tether.maxPullSeconds)
 	{
 		Stop(entityManager, tether, draggedID);
 		return;
 	}
 
-	const glm::vec3 velocity = to / distance * glm::min(tether.pullSpeed, (distance - tether.stopDistance) / 0.05f);
+	// (it waits for the push-off, then gathers speed: at full speed on the clip's first frame, he slid 1.5 m on his feet
+	// in a standing stride - round 1; and it eases in at the end instead of stopping dead)
+	const float gathered = glm::clamp((tether.phaseSeconds - tether.pullDelaySeconds) / PullRampSeconds, 0.0f, 1.0f);
+	const float left = distance - stopDistance;
+	const float speed = glm::min(tether.pullSpeed * gathered, left / PullEaseSeconds);
+	const glm::vec3 velocity = to / distance * speed;
 	body->velocity.x = velocity.x;
 	body->velocity.z = velocity.z;
 	body->isSleeping = false;
-	HoldPullPose(entityManager, tether, throwerID);
+
+	const float waitLeft = glm::max(tether.pullDelaySeconds + PullRampSeconds * 0.5f - tether.phaseSeconds, 0.0f);
+	PacePullClip(entityManager, tether, throwerID, waitLeft + left / tether.pullSpeed + PullEaseSeconds);
 }
 
 // The chain from the hand to where it reached (its model stretched along its +Y), hidden while no tether is out
@@ -294,6 +372,8 @@ void UpdateTether(EntityManager& entityManager, unsigned int throwerID, TetherCo
 	else if (tether.phase == TetherComponent::Phase::Pulling)
 		Pull(entityManager, throwerID, tether);
 
+	if (tether.phase == TetherComponent::Phase::Winding || tether.phase == TetherComponent::Phase::Flying)
+		TurnToTarget(entityManager, throwerID, tether, deltaTime);
 	PlaceChain(entityManager, throwerID, tether);
 }
 

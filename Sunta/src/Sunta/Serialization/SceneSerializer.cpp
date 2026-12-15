@@ -94,7 +94,11 @@ namespace SceneKeys
 	constexpr const char* TetherReach               = "reach";
 	constexpr const char* TetherFlightSeconds       = "flight_seconds";
 	constexpr const char* TetherReleaseSeconds      = "release_seconds";
-	constexpr const char* TetherPullHoldAt          = "pull_hold_at";
+	constexpr const char* TetherPullLandAt          = "pull_land_at";
+	constexpr const char* TetherPullDelay           = "pull_delay_seconds";
+	constexpr const char* TetherHeavyStopDistance   = "heavy_stop_distance";
+	constexpr const char* TetherTurnSpeed           = "turn_degrees_per_second";
+	constexpr const char* TetherPulledAnimation     = "pulled_animation";
 	constexpr const char* TetherPullSpeed           = "pull_speed";
 	constexpr const char* TetherStopDistance        = "stop_distance";
 	constexpr const char* TetherMaxPullSeconds      = "max_pull_seconds";
@@ -1740,7 +1744,11 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::TetherReach,          tether->reach           },
 			{ SceneKeys::TetherFlightSeconds,  tether->flightSeconds   },
 			{ SceneKeys::TetherReleaseSeconds, tether->releaseSeconds  },
-			{ SceneKeys::TetherPullHoldAt,     tether->pullHoldAt      },
+			{ SceneKeys::TetherPullLandAt,     tether->pullLandAt      },
+			{ SceneKeys::TetherPullDelay,      tether->pullDelaySeconds },
+			{ SceneKeys::TetherHeavyStopDistance, tether->heavyStopDistance },
+			{ SceneKeys::TetherTurnSpeed,      tether->turnDegreesPerSecond },
+			{ SceneKeys::TetherPulledAnimation, tether->pulledAnimation },
 			{ SceneKeys::TetherPullSpeed,      tether->pullSpeed       },
 			{ SceneKeys::TetherStopDistance,   tether->stopDistance    },
 			{ SceneKeys::TetherMaxPullSeconds, tether->maxPullSeconds  },
@@ -2933,7 +2941,11 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		tether.reach           = data.value(SceneKeys::TetherReach,          tether.reach);
 		tether.flightSeconds   = data.value(SceneKeys::TetherFlightSeconds,  tether.flightSeconds);
 		tether.releaseSeconds  = data.value(SceneKeys::TetherReleaseSeconds, tether.releaseSeconds);
-		tether.pullHoldAt      = data.value(SceneKeys::TetherPullHoldAt,     tether.pullHoldAt);
+		tether.pullLandAt      = data.value(SceneKeys::TetherPullLandAt,     tether.pullLandAt);
+		tether.pullDelaySeconds = data.value(SceneKeys::TetherPullDelay,     tether.pullDelaySeconds);
+		tether.heavyStopDistance = data.value(SceneKeys::TetherHeavyStopDistance, tether.heavyStopDistance);
+		tether.turnDegreesPerSecond = data.value(SceneKeys::TetherTurnSpeed, tether.turnDegreesPerSecond);
+		tether.pulledAnimation = data.value(SceneKeys::TetherPulledAnimation, tether.pulledAnimation);
 		tether.pullSpeed       = data.value(SceneKeys::TetherPullSpeed,      tether.pullSpeed);
 		tether.stopDistance    = data.value(SceneKeys::TetherStopDistance,   tether.stopDistance);
 		tether.maxPullSeconds  = data.value(SceneKeys::TetherMaxPullSeconds, tether.maxPullSeconds);
