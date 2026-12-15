@@ -54,6 +54,10 @@ public:
 	// the whole body. Only a character free to act, with the stamina for it. False otherwise
 	static bool Attack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName,
 		const std::string& fromBone = "");
+	// The next blow of a chain (a weapon skill, a change of weapon form swung as a blow): it cuts the attack playing now
+	// short once that one may be cut (its Attack Move's 'cancelFrom'), with no stamina of its own. False before that
+	// moment, when the character isn't attacking on its whole body, or has no such animation
+	static bool ChainAttack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName);
 
 	// The character's model was swapped (a new Animator): what it is doing starts again on the new body, so an action
 	// played once ends with its animation instead of waiting forever for one the new Animator never plays

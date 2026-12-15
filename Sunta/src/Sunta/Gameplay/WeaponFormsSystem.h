@@ -1,0 +1,23 @@
+#pragma once
+
+namespace Sunta
+{
+
+class EntityManager;
+
+// Weapons that change form and their special moves (see WeaponFormsComponent): T changes the form, Z uses a skill
+class WeaponFormsSystem
+{
+public:
+	// Call when the game starts: every weapon in its first form, the attacks of the Character Actions remembered
+	static void PrepareForPlay(EntityManager& entityManager);
+
+	// Call BEFORE the Character Actions: the next blow of a skill must start before a remembered light attack would
+	static void Update(EntityManager& entityManager, float deltaTime);
+
+	// A script: change to the next unlocked form / use a skill (-1: the current form's chosen one). False when it can't now
+	static bool Transform(EntityManager& entityManager, unsigned int entityID);
+	static bool UseSkill(EntityManager& entityManager, unsigned int entityID, int skill = -1);
+};
+
+}

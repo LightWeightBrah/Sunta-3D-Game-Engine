@@ -965,8 +965,9 @@ void StartAction(EntityManager& entityManager, Character& character, CharacterAc
 			ParticleSystem::BurstAt(entityManager, actions.perilousWarningEffect, character.transform->position + glm::vec3(0.0f, 2.0f, 0.0f), 40);
 		if (IsAimedAtPlayer(entityManager, character))
 		{
-			// (stronger and longer than before: the short faint flash was lost on a dark arena)
-			HUDSystem::FlashScreen(glm::vec3(0.95f, 0.06f, 0.03f), 0.55f, 0.12f, 0.38f);
+			// (the user, 2026-12-15: the whole screen going red "hurts the eyes" - a faint tint only, the sign over
+			// the middle carries the warning)
+			HUDSystem::FlashScreen(glm::vec3(0.95f, 0.06f, 0.03f), 0.35f, 0.05f, 0.1f);
 			HUDSystem::ShowPerilousSign();
 		}
 	}
@@ -1534,6 +1535,28 @@ bool CharacterActionsSystem::Attack(EntityManager& entityManager, unsigned int e
 	actions->isRunningAttack  = false;
 	actions->hasRiposteTarget = false;
 	actions->upperBodyAttackBone = fromBone;
+	StartAction(entityManager, character, CharacterAction::LightAttack, animationName);
+	return true;
+}
+
+bool CharacterActionsSystem::ChainAttack(EntityManager& entityManager, unsigned int entityID, const std::string& animationName)
+{
+	CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(entityID);
+
+	Character character;
+	if (!actions || !actions->IsAttacking() || !actions->upperBodyAttackBone.empty() || actions->isAirborne
+	    || !TryGetCharacter(entityManager, *actions, character) || !HasAnimation(character, animationName))
+		return false;
+
+	const AttackMove* move   = actions->FindCurrentMove();
+	const float cancelFrom   = (move && move->cancelFrom >= 0.0f) ? move->cancelFrom : actions->cancelFrom;
+	if (actions->actionProgress < cancelFrom)
+		return false;
+
+	actions->lightAttackStep  = 0;
+	actions->heavyAttackStep  = 0;
+	actions->isRunningAttack  = false;
+	actions->hasRiposteTarget = false;
 	StartAction(entityManager, character, CharacterAction::LightAttack, animationName);
 	return true;
 }

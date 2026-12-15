@@ -34,6 +34,7 @@
 #include "Gameplay/BonfireSystem.h"
 #include "Gameplay/MountSystem.h"
 #include "Gameplay/TetherSystem.h"
+#include "Gameplay/WeaponFormsSystem.h"
 #include "Gameplay/PickupSystem.h"
 #include "Gameplay/TerrainSystem.h"
 #include "Gameplay/CharacterActionsSystem.h"
@@ -379,6 +380,7 @@ void Scene::Update()
 			EnemySystem::Update(entityManager, gameDeltaTime);
 		MountSystem::Update(entityManager, gameDeltaTime, cameraForward, isMouseOwnedByGame);
 		CharacterControllerSystem::Update(entityManager, gameDeltaTime, cameraForward);
+		WeaponFormsSystem::Update(entityManager, gameDeltaTime);
 		CharacterActionsSystem::Update(entityManager, isMouseOwnedByGame, gameDeltaTime);
 		HealingFlaskSystem::Update(entityManager);
 		WrathSystem::Update(entityManager, gameDeltaTime);
@@ -966,6 +968,7 @@ void Scene::BeginPlay()
 	BonfireSystem::PrepareForPlay(entityManager);
 	MountSystem::PrepareForPlay(entityManager);
 	TetherSystem::PrepareForPlay(entityManager);
+	WeaponFormsSystem::PrepareForPlay(entityManager);
 	PickupSystem::PrepareForPlay(entityManager);
 	TerrainSystem::PrepareForPlay(entityManager);
 	FoliageSystem::PrepareForPlay(entityManager);

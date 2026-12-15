@@ -91,6 +91,7 @@ namespace SceneKeys
 	constexpr const char* WrathReleaseEffect        = "release_effect";
 	constexpr const char* MountComponent            = "mount";
 	constexpr const char* TetherComponent           = "tether";
+	constexpr const char* WeaponFormsComponent      = "weapon_forms";
 	constexpr const char* TetherReach               = "reach";
 	constexpr const char* TetherFlightSeconds       = "flight_seconds";
 	constexpr const char* TetherReleaseSeconds      = "release_seconds";
@@ -1768,6 +1769,31 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		};
 	}
 
+	if (auto* weapon = entityManager.GetComponent<WeaponFormsComponent>(i))
+	{
+		nlohmann::json forms = nlohmann::json::array();
+		for (const WeaponForm& form : weapon->forms)
+			forms.push_back({ { "display_name", form.displayName }, { "weapon_entity", form.weaponEntity },
+				{ "light_attack_1_animation", form.lightAttack1Animation }, { "light_attack_2_animation", form.lightAttack2Animation },
+				{ "light_attack_3_animation", form.lightAttack3Animation }, { "heavy_attack_animation", form.heavyAttackAnimation },
+				{ "heavy_attack_2_animation", form.heavyAttack2Animation }, { "running_attack_animation", form.runningAttackAnimation },
+				{ "dodge_attack_animation", form.dodgeAttackAnimation }, { "transform_animation", form.transformAnimation },
+				{ "unlock_item", form.unlockItem } });
+		nlohmann::json skills = nlohmann::json::array();
+		for (const WeaponSkill& skill : weapon->skills)
+			skills.push_back({ { "display_name", skill.displayName }, { "form", skill.form }, { "animations", skill.animations },
+				{ "wrath_cost", skill.wrathCost }, { "stamina_cost", skill.staminaCost },
+				{ "trail_color", { skill.trailColor.x, skill.trailColor.y, skill.trailColor.z } },
+				{ "trail_intensity", skill.trailIntensity }, { "trail_lifetime", skill.trailLifetime }, { "unlock_item", skill.unlockItem } });
+		entityJson[SceneKeys::WeaponFormsComponent] =
+		{
+			{ "forms", forms }, { "skills", skills },
+			{ "transform_animation", weapon->transformAnimation }, { "transform_switch_at", weapon->transformSwitchAt },
+			{ "not_enough_text", weapon->notEnoughText }, { "unlocked_form_text", weapon->unlockedFormText },
+			{ "unlocked_skill_text", weapon->unlockedSkillText }, { "transform_effect", weapon->transformEffect }
+		};
+	}
+
 	if (auto* mount = entityManager.GetComponent<MountComponent>(i))
 	{
 		entityJson[SceneKeys::MountComponent] =
@@ -2964,6 +2990,53 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		tether.handBone        = data.value(SceneKeys::TetherHandBone,       tether.handBone);
 		tether.chainEntity     = data.value(SceneKeys::TetherChainEntity,    tether.chainEntity);
 		tether.hookEffect      = data.value(SceneKeys::TetherHookEffect,     tether.hookEffect);
+	}
+
+	if (entityJson.contains(SceneKeys::WeaponFormsComponent))
+	{
+		const auto& data = entityJson[SceneKeys::WeaponFormsComponent];
+		auto& weapon = entityManager.AddComponent<WeaponFormsComponent>(entity);
+		weapon.transformAnimation = data.value("transform_animation", weapon.transformAnimation);
+		weapon.transformSwitchAt  = data.value("transform_switch_at", weapon.transformSwitchAt);
+		weapon.notEnoughText      = data.value("not_enough_text", weapon.notEnoughText);
+		weapon.unlockedFormText   = data.value("unlocked_form_text", weapon.unlockedFormText);
+		weapon.unlockedSkillText  = data.value("unlocked_skill_text", weapon.unlockedSkillText);
+		weapon.transformEffect    = data.value("transform_effect", weapon.transformEffect);
+		if (data.contains("forms") && data["forms"].is_array())
+			for (const auto& item : data["forms"])
+			{
+				WeaponForm form;
+				form.displayName            = item.value("display_name", form.displayName);
+				form.weaponEntity           = item.value("weapon_entity", form.weaponEntity);
+				form.lightAttack1Animation  = item.value("light_attack_1_animation", form.lightAttack1Animation);
+				form.lightAttack2Animation  = item.value("light_attack_2_animation", form.lightAttack2Animation);
+				form.lightAttack3Animation  = item.value("light_attack_3_animation", form.lightAttack3Animation);
+				form.heavyAttackAnimation   = item.value("heavy_attack_animation", form.heavyAttackAnimation);
+				form.heavyAttack2Animation  = item.value("heavy_attack_2_animation", form.heavyAttack2Animation);
+				form.runningAttackAnimation = item.value("running_attack_animation", form.runningAttackAnimation);
+				form.dodgeAttackAnimation   = item.value("dodge_attack_animation", form.dodgeAttackAnimation);
+				form.transformAnimation     = item.value("transform_animation", form.transformAnimation);
+				form.unlockItem             = item.value("unlock_item", form.unlockItem);
+				weapon.forms.push_back(form);
+			}
+		if (data.contains("skills") && data["skills"].is_array())
+			for (const auto& item : data["skills"])
+			{
+				WeaponSkill skill;
+				skill.displayName    = item.value("display_name", skill.displayName);
+				skill.form           = item.value("form", skill.form);
+				if (item.contains("animations") && item["animations"].is_array())
+					skill.animations = item["animations"].get<std::vector<std::string>>();
+				skill.wrathCost      = item.value("wrath_cost", skill.wrathCost);
+				skill.staminaCost    = item.value("stamina_cost", skill.staminaCost);
+				if (item.contains("trail_color") && item["trail_color"].is_array() && item["trail_color"].size() == 3)
+					skill.trailColor = glm::vec3(item["trail_color"][0].get<float>(), item["trail_color"][1].get<float>(),
+					                             item["trail_color"][2].get<float>());
+				skill.trailIntensity = item.value("trail_intensity", skill.trailIntensity);
+				skill.trailLifetime  = item.value("trail_lifetime", skill.trailLifetime);
+				skill.unlockItem     = item.value("unlock_item", skill.unlockItem);
+				weapon.skills.push_back(skill);
+			}
 	}
 
 	if (entityJson.contains(SceneKeys::MountComponent))

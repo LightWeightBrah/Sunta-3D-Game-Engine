@@ -43,6 +43,7 @@
 #include "Gameplay/SummonComponent.h"
 #include "Gameplay/MountComponent.h"
 #include "Gameplay/TetherComponent.h"
+#include "Gameplay/WeaponFormsComponent.h"
 #include "Gameplay/PickupComponent.h"
 #include "Gameplay/TerrainComponent.h"
 #include "Gameplay/ShieldComponent.h"
