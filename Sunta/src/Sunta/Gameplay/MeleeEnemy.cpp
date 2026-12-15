@@ -119,6 +119,9 @@ constexpr float ChargeEarlyGiveUpSeconds = 1.5f; // a charge given up this soon,
 constexpr float ChargeEarlyGiveUpPause   = 0.6f; // ...waits only this long for the next
 constexpr float JoustCloseOutSeconds  = 2.5f;
 constexpr float JoustWheelDegrees     = 45.0f; // a closing player this far off its nose: it wheels round at a walk
+constexpr float JoustWheelAfterSeconds = 2.0f; // a turn-in still going round him after this long wheels too...
+constexpr float JoustWheelWithin      = 20.0f; // ...within this of him
+constexpr float JoustWheelMostSeconds = 2.5f;  // a wheel lasts at most this long in one turn-in
 constexpr float JoustWheelMargin      = 1.0f;  // ...while this much farther than a closing player's least charge distance  // a player closing on it: it rides out farther by his closing for this long
 constexpr float JoustCloseOutSpeed    = 3.0f;  // ...counted up to this fast
 constexpr float JoustCloseChargeLeast = 7.0f;  // a player closing on it can be charged from this near
@@ -553,14 +556,18 @@ private:
 			// (round 12: not given up under a closing king, it galloped past him at 1.7 m and pivoted 1.9 m from him)
 			// (wheeling round at a walk, it holds on until a closing king is this near: given up at 12 m, 21 of 72 wheels
 			// ended with its tail turned and a gallop off - round 14)
+			// (round 15: only a wheel that can charge - ready, a free line - holds on: one that could not swept its nose
+			// across him and galloped on through him at 0.85-1.0 m; it gives up at the abort distance, turning away)
+			const bool wheelCanCharge = isWheeling && context.IsAttackReady() && FindFreeChargeSide(context, settings, distance, carry) != 0.0f;
 			const float wheelLeast = JoustCloseChargeLeast + JoustWheelMargin;
-			if (distance < (isWheeling ? wheelLeast : leastNow) || (!canCharge && distance < (isWheeling ? wheelLeast : abortMeters)))
+			if (distance < (wheelCanCharge ? wheelLeast : leastNow)
+			    || (!canCharge && distance < (wheelCanCharge ? wheelLeast : abortMeters)))
 			{
 				// (its way round a stone was chosen turning in, to bring it nearer him: kept, the ride-out walked on into
 				// him, 1-1.6 m off his nose by the bonfire and the SW stones - round 12's lead check)
 				StartPhase(false);
 				avoidSecondsLeft = 0.0f;
-				if (isNoseOnHim)
+				if (isNoseOnHim || isWheeling)
 				{
 					turnSide    = glm::cross(nose, toTargetDirection).y >= 0.0f ? -1.0f : 1.0f;
 					hasTurnSide = true;
@@ -629,8 +636,13 @@ private:
 		// 45 deg a second, never under 20 deg, and a fighting king got 0-1 charges in 39 s - round 13's lead check)
 		// (once wheeling it goes on until its nose is on him: stopped at 45 deg it galloped on round its circle and he
 		// drifted off its nose again)
-		isWheeling = isTurningIn && closing > JoustClosingSpeed && offNoseNow > ChargeAlignDegrees
-			&& (isWheeling || offNoseNow > JoustWheelDegrees) && distance > JoustCloseChargeLeast + JoustWheelMargin;
+		// (round 15: a turn-in going round him for JoustWheelAfterSeconds wheels too, closing or not - galloping round
+		// a standing king it orbited him 1.5 laps, 15 s, after the first blow - for at most JoustWheelMostSeconds)
+		const bool isGoingRound = isTurningIn && phaseSeconds > JoustWheelAfterSeconds && distance < JoustWheelWithin;
+		const bool mayWheel = isTurningIn && offNoseNow > ChargeAlignDegrees && distance > JoustCloseChargeLeast + JoustWheelMargin
+			&& wheelSeconds < JoustWheelMostSeconds;
+		isWheeling = mayWheel && ((closing > JoustClosingSpeed && (isWheeling || offNoseNow > JoustWheelDegrees)) || isGoingRound);
+		wheelSeconds = isWheeling ? wheelSeconds + deltaTime : (isTurningIn ? wheelSeconds : 0.0f);
 		context.MoveTowards(context.GetPosition() + wanted * JoustAimMeters, !isClose && !isWheeling);
 		return "";
 	}
@@ -845,6 +857,7 @@ private:
 	bool      wayPrefersTarget   = false;
 	bool      isWheeling         = false;
 	bool      hasCharged         = false;
+	float     wheelSeconds       = 0.0f;
 	float     wayTargetLimit     = 1e9f;
 };
 

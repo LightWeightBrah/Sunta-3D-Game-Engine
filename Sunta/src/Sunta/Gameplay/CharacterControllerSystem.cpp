@@ -387,7 +387,7 @@ float ReachAlong(const BoxColliderComponent& box, const TransformComponent& tran
 }
 
 void KeepOffFighters(EntityManager& entityManager, unsigned int entityID, const TransformComponent& transform, PhysicsBodyComponent& body,
-	bool goesRound)
+	bool goesRound, const CharacterControllerComponent* mount = nullptr)
 {
 	const BoxColliderComponent* ownBox = entityManager.GetComponent<BoxColliderComponent>(entityID);
 	if (!ownBox || ownBox->isTrigger)
@@ -417,7 +417,11 @@ void KeepOffFighters(EntityManager& entityManager, unsigned int entityID, const 
 		// Only a fighter in its path: one that the lane its body sweeps along its heading misses is passed by untouched
 		// (the third review of the saddle cuts: a galloping horse braked and swerved 0.5-1.2 m off a wolf 1.1-2.1 m beside
 		// its path, so the rider's cut never reached it)
-		const glm::vec3 flatVelocity(body.velocity.x, 0.0f, body.velocity.z);
+		// (a mount's lane runs along its nose: pushed aside once, its velocity pointed at the king it passed on the
+		// 1.15 m line, so it was pushed on, crabbed beside him and the rider's cut fell short - the horseman's round 15)
+		const glm::vec3 flatVelocity = mount
+			? GetDirectionFromYawAndPitch(transform.rotation.y - mount->facingOffsetDegrees, 0.0f) * glm::length(glm::vec2(body.velocity.x, body.velocity.z))
+			: glm::vec3(body.velocity.x, 0.0f, body.velocity.z);
 		if (glm::length(flatVelocity) > 1e-3f)
 		{
 			const glm::vec3 heading = flatVelocity / glm::length(flatVelocity);
@@ -517,7 +521,7 @@ void CharacterControllerSystem::Update(EntityManager& entityManager, float delta
 		// the king's flank for a second - the horseman's review, round 12)
 		KeepOffFighters(entityManager, entityID, *transform, *body,
 			(controller.isPlayerControlled && !TryGetPointToFace(entityManager, entityID, controller, lockedPoint))
-			|| controller.turnRadius > 0.0f);
+			|| controller.turnRadius > 0.0f, controller.turnRadius > 0.0f ? &controller : nullptr);
 
 		const float turnSeconds = deltaTime * GetTurnShare(entityID) * GetBeastTurnShare(controller, glm::length(KeepOnlyHorizontalPart(body->velocity)));
 		glm::vec3 pointToFace;
