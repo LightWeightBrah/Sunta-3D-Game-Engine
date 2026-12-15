@@ -217,6 +217,7 @@ void Renderer::SetBaseLighting(Shader& shader, const SceneData& sceneData) const
 
 	shader.TrySetUniform4f("cloudShadow", sceneData.cloudShadow.x, sceneData.cloudShadow.y, sceneData.cloudShadow.z, sceneData.cloudShadow.w);
 	shader.TrySetUniform1f("cloudTime", sceneData.cloudTime);
+	shader.TrySetUniform3f("textureDetail", sceneData.textureDetail.x, sceneData.textureDetail.y, 0.0f);
 	shader.TrySetUniformBool("hasShadows", sceneData.hasShadows);
 	if (sceneData.hasShadows)
 	{

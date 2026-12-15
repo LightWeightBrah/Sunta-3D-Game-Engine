@@ -72,6 +72,8 @@
     "cloud_size": 45.0,
     "cloud_speed": 2.5,
     "cloud_angle": 35.0,
+    "texture_blur": 1.0,
+    "texture_detail": 0.5,
     "outline_strength": 0.85,
     "outline_color": [
      0.06,

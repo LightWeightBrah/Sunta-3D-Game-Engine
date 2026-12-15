@@ -271,6 +271,8 @@ namespace SceneKeys
 	constexpr const char* CloudSize                 = "cloud_size";
 	constexpr const char* CloudSpeed                = "cloud_speed";
 	constexpr const char* CloudAngle                = "cloud_angle";
+	constexpr const char* TextureBlur               = "texture_blur";
+	constexpr const char* TextureDetail             = "texture_detail";
 	constexpr const char* AmbientOcclusion          = "ambient_occlusion";
 	constexpr const char* OcclusionRadius           = "occlusion_radius";
 	constexpr const char* LightShafts               = "light_shafts";
@@ -1457,6 +1459,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::CloudSize,               environment->cloudSize               },
 			{ SceneKeys::CloudSpeed,              environment->cloudSpeed              },
 			{ SceneKeys::CloudAngle,              environment->cloudAngle              },
+			{ SceneKeys::TextureBlur,             environment->textureBlur             },
+			{ SceneKeys::TextureDetail,           environment->textureDetail           },
 			{ SceneKeys::AmbientOcclusion,        environment->ambientOcclusion        },
 			{ SceneKeys::OcclusionRadius,         environment->occlusionRadius         },
 			{ SceneKeys::LightShafts,             environment->lightShafts             },
@@ -2711,6 +2715,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		environment.cloudSize               = environmentData.value(SceneKeys::CloudSize,               environment.cloudSize);
 		environment.cloudSpeed              = environmentData.value(SceneKeys::CloudSpeed,              environment.cloudSpeed);
 		environment.cloudAngle              = environmentData.value(SceneKeys::CloudAngle,              environment.cloudAngle);
+		environment.textureBlur             = environmentData.value(SceneKeys::TextureBlur,             environment.textureBlur);
+		environment.textureDetail           = environmentData.value(SceneKeys::TextureDetail,           environment.textureDetail);
 		environment.ambientOcclusion        = environmentData.value(SceneKeys::AmbientOcclusion,        environment.ambientOcclusion);
 		environment.occlusionRadius         = environmentData.value(SceneKeys::OcclusionRadius,         environment.occlusionRadius);
 		environment.lightShafts             = environmentData.value(SceneKeys::LightShafts,             environment.lightShafts);

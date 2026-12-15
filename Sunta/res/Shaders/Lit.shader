@@ -180,6 +180,20 @@ uniform mat4      view;
 
 vec3 CalculateCrystal(vec3 lit, vec3 normal, vec3 viewerDirection);
 
+// Texture detail for a pixel art look (EnvironmentComponent::textureBlur, textureDetail): the texture read 'x' mip levels
+// softer, and its small shapes brought 'y' of the way from its local average color (two mip levels coarser). Fine
+// blotches that would cross a palette step and crawl as the camera turns are gone, the big shapes stay
+uniform vec3 textureDetail;
+
+vec3 DiffuseColor()
+{
+	vec3 detail = texture(materialDiffuseMap1, TexCoord, textureDetail.x).rgb;
+	if (textureDetail.y >= 0.999f)
+		return detail;
+	vec3 local = texture(materialDiffuseMap1, TexCoord, textureDetail.x + 2.0f).rgb;
+	return local + (detail - local) * textureDetail.y;
+}
+
 void main()
 {
 	// vec4 tex1 = texture(texture_diffuse1, TexCoord);
@@ -323,8 +337,8 @@ vec3 CalculateDirectionalLights(DirectionalLight light, vec3 normal, vec3 viewer
 	vec3 reflectDirection = normalize(reflect(-lightDirection, normal));
 	float spec            = pow(max(dot(viewerDirection, reflectDirection), 0.0f), material.shininess);
 
-	vec3 ambient  = light.color.ambientIntensity                     * material.ambientColor  * vec3(texture(materialDiffuseMap1, TexCoord)).rgb;
-	vec3 diffuse  = light.color.diffuseIntensity  * (dotProductAngle * material.diffuseColor  * vec3(texture(materialDiffuseMap1, TexCoord)).rgb);
+	vec3 ambient  = light.color.ambientIntensity                     * material.ambientColor  * DiffuseColor();
+	vec3 diffuse  = light.color.diffuseIntensity  * (dotProductAngle * material.diffuseColor  * DiffuseColor());
 	vec3 specular = light.color.specularIntensity * (spec 		     * material.specularColor * vec3(texture(materialSpecularMap1, TexCoord)).rgb);
 
 	return ambient + (diffuse + specular) * lightVisibility;
@@ -342,8 +356,8 @@ vec3 CalculatePointLights(PointLight light, vec3 normal, vec3 fragPos, vec3 view
 	float distance    = length(light.position - fragPos);
 	float attenuation = 1.0f / (light.attenuation.constant + light.attenuation.linear * distance + light.attenuation.quadratic * (distance * distance));
 
-	vec3 ambient  = light.color.ambientIntensity                     * material.ambientColor  * vec3(texture(materialDiffuseMap1, TexCoord)).rgb;
-	vec3 diffuse  = light.color.diffuseIntensity  * (dotProductAngle * material.diffuseColor  * vec3(texture(materialDiffuseMap1, TexCoord)).rgb);
+	vec3 ambient  = light.color.ambientIntensity                     * material.ambientColor  * DiffuseColor();
+	vec3 diffuse  = light.color.diffuseIntensity  * (dotProductAngle * material.diffuseColor  * DiffuseColor());
 	vec3 specular = light.color.specularIntensity * (spec 		     * material.specularColor * vec3(texture(materialSpecularMap1, TexCoord)).rgb);
 
 	return (ambient + diffuse + specular) * attenuation;
@@ -366,8 +380,8 @@ vec3 CalculateSpotLights(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewer
 	float epsilon   = light.innerCutOffAngle - light.outerCutOffAngle;
 	float intensity = clamp((theta - light.outerCutOffAngle) / epsilon, 0.0f, 1.0f);
 
-	vec3 ambient  = light.color.ambientIntensity                     * material.ambientColor  * vec3(texture(materialDiffuseMap1, TexCoord)).rgb;
-	vec3 diffuse  = light.color.diffuseIntensity  * (dotProductAngle * material.diffuseColor  * vec3(texture(materialDiffuseMap1, TexCoord)).rgb);
+	vec3 ambient  = light.color.ambientIntensity                     * material.ambientColor  * DiffuseColor();
+	vec3 diffuse  = light.color.diffuseIntensity  * (dotProductAngle * material.diffuseColor  * DiffuseColor());
 	vec3 specular = light.color.specularIntensity * (spec 		     * material.specularColor * vec3(texture(materialSpecularMap1, TexCoord)).rgb);
 
 	return (ambient + diffuse + specular) * attenuation * intensity;
@@ -379,7 +393,7 @@ vec3 CalculateSpotLights(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewer
 // lights glint on it sharply
 vec3 CalculateCrystal(vec3 lit, vec3 normal, vec3 viewerDirection)
 {
-	vec3  baseColor = texture(materialDiffuseMap1, TexCoord).rgb;
+	vec3  baseColor = DiffuseColor();
 	float facing    = clamp(dot(normal, viewerDirection), 0.0f, 1.0f);
 	float fresnel   = 0.08f + 0.92f * pow(1.0f - facing, 2.5f);
 

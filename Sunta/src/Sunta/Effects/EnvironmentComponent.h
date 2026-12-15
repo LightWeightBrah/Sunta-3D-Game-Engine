@@ -40,6 +40,11 @@ struct EnvironmentComponent
 	float     cloudSize    = 40.0f;
 	float     cloudSpeed   = 2.5f;
 	float     cloudAngle   = 35.0f;
+	// Texture detail (for a pixel art look, where fine texture detail crawls as the camera turns): 'textureBlur'
+	// mip levels softer than the screen needs (0 = sharp), 'textureDetail' how much of the texture's small shapes
+	// stay against its local average color (1 = all, 0.5 = half the contrast: calm surfaces, big shapes)
+	float     textureBlur   = 0.0f;
+	float     textureDetail = 1.0f;
 
 	// HDR (see PostProcessing): the scene keeps lights brighter than white and is tone mapped onto the screen
 	// 'exposure' brightens or darkens the whole picture. Bloom: what is brighter than 'bloomThreshold' glows around
@@ -117,6 +122,8 @@ struct EnvironmentComponent
 				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudSize, PropertyDataType::Float, 1.0f, 1000.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudSpeed, PropertyDataType::Float, 0.0f, 100.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudAngle, PropertyDataType::Float, -360.0f, 360.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, textureBlur, PropertyDataType::Float, 0.0f, 4.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, textureDetail, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY(EnvironmentComponent, isPostProcessingEnabled, PropertyDataType::Bool),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, exposure, PropertyDataType::Float, 0.0f, MaxExposure),
 				ADD_PROPERTY(EnvironmentComponent, isBloomEnabled, PropertyDataType::Bool),
