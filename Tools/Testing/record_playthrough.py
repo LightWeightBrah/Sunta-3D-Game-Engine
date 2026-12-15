@@ -28,6 +28,7 @@ def main():
     parser.add_argument("script")
     parser.add_argument("out")
     parser.add_argument("--timeout", type=float, default=3600.0)
+    parser.add_argument("--keep", action="store_true", help="keep the separate picture and sound files")
     parser.add_argument("--step", default="0.0333")
     args = parser.parse_args()
 
@@ -51,9 +52,10 @@ def main():
     if not os.path.exists(video) or os.path.getsize(video) == 0:
         sys.exit("no video was recorded: see %s.log and the game's log" % video)
     joined = [ffmpeg, "-y", "-loglevel", "error", "-i", video]
-    joined += ["-i", sound, "-c:a", "aac", "-b:a", "192k", "-shortest"] if os.path.exists(sound) else []
+    # (the picture decides the length: a sound cut short is padded with silence, never the picture cut to it)
+    joined += ["-i", sound, "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest"] if os.path.exists(sound) else []
     subprocess.run(joined + ["-c:v", "copy", "-movflags", "+faststart", out], check=True)
-    for leftover in (video, video + ".log", sound):
+    for leftover in ((video, video + ".log", sound) if not args.keep else ()):
         if os.path.exists(leftover):
             os.remove(leftover)
     print(out)
