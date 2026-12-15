@@ -126,5 +126,6 @@
   "title_font": "@game/UI/Fonts/Jacquard12-Regular.ttf",
   "title_font_pixels_per_em": 21.0,
   "font_min_pixel_size": 1,
-  "title_font_min_pixel_size": 2
+  "title_font_min_pixel_size": 2,
+  "hint_height": 20
 }

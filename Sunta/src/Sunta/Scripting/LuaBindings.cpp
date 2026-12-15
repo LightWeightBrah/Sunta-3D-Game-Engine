@@ -63,6 +63,7 @@ using LockOnHandle        = ComponentHandle<LockOnComponent>;
 using LockOnTargetHandle  = ComponentHandle<LockOnTargetComponent>;
 using HealthHandle        = ComponentHandle<HealthComponent>;
 using PostureHandle       = ComponentHandle<PostureComponent>;
+using WrathHandle         = ComponentHandle<WrathComponent>;
 using MountHandle         = ComponentHandle<MountComponent>;
 using InventoryHandle     = ComponentHandle<InventoryComponent>;
 using CharacterActionsHandle = ComponentHandle<CharacterActionsComponent>;
@@ -610,6 +611,16 @@ void LuaBindings::RegisterCharacterActionsComponent(sol::state& lua)
 			}
 	);
 
+	// Usage in Lua: player.wrath.isFull (its bar full: it can be set loose), player.wrath.isActive (burning now),
+	// player.wrath.fraction (0..1, the bar), player.wrath.current, player.wrath.max
+	lua.new_usertype<WrathHandle>("Wrath", sol::no_constructor,
+		"max",      MemberProperty(&WrathComponent::maxWrath,     0.0f),
+		"current",  MemberProperty(&WrathComponent::currentWrath, 0.0f),
+		"isFull",   sol::readonly_property([](const WrathHandle& handle) { const WrathComponent* w = handle.TryGetComponent(); return w && w->IsFull(); }),
+		"isActive", sol::readonly_property([](const WrathHandle& handle) { const WrathComponent* w = handle.TryGetComponent(); return w && w->IsActive(); }),
+		"fraction", sol::readonly_property([](const WrathHandle& handle) { const WrathComponent* w = handle.TryGetComponent(); return w ? w->GetFraction() : 0.0f; })
+	);
+
 	// Usage in Lua: this.posture.fraction (0..1, the bar), this.posture.isBroken (open to a finisher),
 	// this.posture.finishers (how many it took: a boss with three lives counts them), this.posture:fill(20)
 	// (a script's own blow to the guard), this.posture.max = 300 (a tougher second phase)
@@ -948,6 +959,7 @@ void LuaBindings::RegisterEntity(sol::state& lua)
 		"lockOnTarget",        ComponentHandleProperty<LockOnTargetComponent>(),
 		"health",              ComponentHandleProperty<HealthComponent>(),
 		"posture",             ComponentHandleProperty<PostureComponent>(),
+		"wrath",               ComponentHandleProperty<WrathComponent>(),
 		"mount",               ComponentHandleProperty<MountComponent>(),
 		"inventory",           ComponentHandleProperty<InventoryComponent>(),
 		"characterActions",    ComponentHandleProperty<CharacterActionsComponent>(),

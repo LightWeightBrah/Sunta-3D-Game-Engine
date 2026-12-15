@@ -108,6 +108,7 @@ constexpr float NotificationUnderReadingY = 0.72f;
 constexpr float HintAreaY      = 0.8f;
 constexpr float HintHeightPart = 0.8f;
 constexpr float NotificationWidestPart   = 0.8f; // of the HUD area: a longer message is broken into lines
+constexpr float HintWidestPart           = 0.45f; // (a lesson of the style's own height)
 const glm::vec4 NotificationColor   = glm::vec4(0.95f, 0.78f, 0.38f, 1.0f);
 
 // The flask in the bottom left corner, the currency in the bottom right one (margins from those corners)
@@ -525,12 +526,18 @@ void DrawNotification(const HUDArea& area, const PlayerHUDComponent& hud, bool i
 	const glm::vec2 center = glm::vec2(area.topLeft.x + area.size.x * 0.5f, area.topLeft.y + area.size.y * areaY);
 
 	// A long message is broken into lines (and a smaller text) so it never runs off the screen
-	const float widest = area.size.x * NotificationWidestPart;
+	// (a lesson of the style's own height: always that size, at most half the screen wide - one size for all of them,
+	// the visual review of 2026-12-15 saw two)
+	const bool  isFixedHint = hud.isNotificationHint && activeStyle && activeStyle->hintHeight > 0.0f;
+	const float widest = area.size.x * (isFixedHint ? HintWidestPart : NotificationWidestPart);
 	float height = hud.isNotificationHint ? NotificationHeight * HintHeightPart : NotificationHeight;
+	if (isFixedHint)
+		height = activeStyle->hintHeight;
 	std::vector<std::string> lines = { hud.notificationText };
 	if (UIRenderer::MeasureText(hud.notificationText, height) > widest)
 	{
-		height *= 0.75f;
+		if (!isFixedHint)
+			height *= 0.75f;
 		lines  = WrapText(hud.notificationText, widest, height);
 	}
 	float lineWidth = 0.0f;

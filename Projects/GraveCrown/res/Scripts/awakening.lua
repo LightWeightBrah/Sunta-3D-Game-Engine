@@ -4,16 +4,22 @@
 -- bonfire don't show it again (play() plays a cutscene only once)
 -- This script acts in it: the king's eyes and runes are dark until he rises, then kindle; the violet fires by the
 -- throne flare as the reveal shows them; the court, kneeling to him in the reveal, rises once the game is his
--- After it, short lessons of the fight, a few seconds apart (the deflect, the rally, the wrath, the court), once the
--- king has left the court - walked south down the nave, away from the throne - (not over his first steps by the throne)
+-- After it, short lessons of the fight, each when it matters (visual review R2: on a timer while walking, the wrath's
+-- with an empty bar): the deflect once the king has left the court - walked south down the nave, away from the
+-- throne - (not over his first steps by the throne), the rally at his first wound, the wrath when its bar is full,
+-- the court a while after the deflect
 
 local hints = {
-    "Raise your guard just before a blow lands to deflect it",
-    "Strike back at once to win back the health you lost",
-    "V sets your wrath loose when its violet bar is full",
-    "G calls the knights of your court to your side",
+    { text = "Raise your guard just before a blow lands to deflect it", when = function(t, p) return true end },
+    { text = "Strike back at once to win back the health you lost",
+      when = function(t, p) return p and p.health and p.health.fraction < 0.999 end },
+    { text = "V sets your wrath loose when its violet bar is full",
+      when = function(t, p) return p and p.wrath and p.wrath.isFull end },
+    { text = "G calls the knights of your court to your side", when = function(t, p) return t > 45.0 end },
 }
-local hintEvery = 6.0
+local hintGap = 6.0
+local lastHintAt = -100.0
+local done = {}
 -- The lessons start once the king is this far south of where he woke, towards the gate (or after this long anyway)
 local hintsFromMeters = 5.0
 local hintsAfterSeconds = 60.0
@@ -140,8 +146,14 @@ function OnUpdate(deltaTime)
         since = 0.0
     end
     since = since + deltaTime
-    if since >= hintEvery * shown + 1.5 then
-        shown = shown + 1
-        this.world:hint(hints[shown])
+    if since - lastHintAt < hintGap then return end
+    for i, hint in ipairs(hints) do
+        if not done[i] and hint.when(since, player) then
+            done[i] = true
+            shown = shown + 1
+            lastHintAt = since
+            this.world:hint(hint.text)
+            return
+        end
     end
 end

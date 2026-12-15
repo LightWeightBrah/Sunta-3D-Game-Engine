@@ -326,6 +326,8 @@ def main():
         "font": "@game/UI/Fonts/Jersey10-Regular.ttf", "font_pixels_per_em": 18.6667,
         "title_font": "@game/UI/Fonts/Jacquard12-Regular.ttf", "title_font_pixels_per_em": 21.0, "title_spacing": 0.04,
         "font_min_pixel_size": 1, "title_font_min_pixel_size": 2,
+        # lessons in one size, one pixel of the font per screen pixel (visual review R2: two sizes, too big)
+        "hint_height": 20,
     })
     json.dump(style, open(os.path.join(OUT, "hud_style.json"), "w", encoding="utf-8"), indent=2)
     print("written", OUT)

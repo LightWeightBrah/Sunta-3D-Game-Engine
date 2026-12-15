@@ -70,6 +70,8 @@ struct HUDStyle
 	// The smallest a pixel of a pixel font is drawn (screen pixels): titles in blackletter want 2 or more
 	float       fontMinPixelSize      = 1.0f;
 	float       titleFontMinPixelSize = 1.0f;
+	// The letter height of lessons (hints, shown low over the item slots), pixels; 0: the engine's (a part of a message's)
+	float       hintHeight = 0.0f;
 
 	// A third bar under the stamina, for the Wrath (see WrathComponent); its fill color
 	HUDBarStyle wrath;

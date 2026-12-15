@@ -47,6 +47,7 @@ namespace StyleKeys
 	constexpr const char* TitleFont            = "title_font";
 	constexpr const char* TitleFontPixelsPerEm = "title_font_pixels_per_em";
 	constexpr const char* FontMinPixelSize      = "font_min_pixel_size";
+	constexpr const char* HintHeight            = "hint_height";
 	constexpr const char* TitleFontMinPixelSize = "title_font_min_pixel_size";
 	constexpr const char* Wrath        = "wrath";
 	constexpr const char* WrathColor   = "wrath_color";
@@ -158,6 +159,7 @@ std::unique_ptr<HUDStyle> Load(const std::string& path)
 	style->titleFontPath        = data.value(StyleKeys::TitleFont, std::string());
 	style->titleFontPixelsPerEm = data.value(StyleKeys::TitleFontPixelsPerEm, style->titleFontPixelsPerEm);
 	style->fontMinPixelSize      = data.value(StyleKeys::FontMinPixelSize, style->fontMinPixelSize);
+	style->hintHeight            = data.value(StyleKeys::HintHeight, style->hintHeight);
 	style->titleFontMinPixelSize = data.value(StyleKeys::TitleFontMinPixelSize, style->titleFontMinPixelSize);
 	ReadBar(data, StyleKeys::Wrath, style->wrath, path);
 	style->wrathColor   = ReadVec4(data, StyleKeys::WrathColor, style->wrathColor);
