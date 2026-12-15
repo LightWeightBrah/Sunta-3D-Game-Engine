@@ -1605,7 +1605,9 @@ def dress_road(builder):
             # stood inside the ring the rider wheels round the king in, ~17 m round (-6, -40))
             ("rd_cairn", -9.8, -15.5, -80.0),
             # (the rider's lane ends at z -62: a gate of two stones past it; a shrine at -70 stood 1 m from a lantern)
-            ("rd_cairn", 7.8, -64.0, 100.0), ("rd_wayside_shrine", -7.6, -66.0, -90.0),
+            ("rd_cairn", 7.8, -64.0, 100.0),
+            # (round 19 of the rider's review: at (-7.6, -66) it was where he galloped into it riding out south)
+            ("rd_wayside_shrine", -9.2, -68.0, -90.0),
             ("rd_cairn", -7.6, -96.0, -100.0), ("rd_wayside_shrine", 7.2, -106.0, 90.0), ("rd_cairn", 6.6, -117.0, 80.0)):
         name = "Wayside Shrine" if model == "rd_wayside_shrine" else "Road Cairn"
         assert not in_rider_lane(x, z, 0.8) and math.hypot(x - RIDER_RING[0], z - RIDER_RING[1]) > RIDER_RING[2], name

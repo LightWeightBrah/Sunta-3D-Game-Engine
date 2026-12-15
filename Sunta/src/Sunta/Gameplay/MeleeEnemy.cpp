@@ -87,6 +87,8 @@ constexpr float ChargeLineLeastShare = 0.8f;
 constexpr float ChargeLeadMostSeconds = 1.5f; // a walking player is led by at most this long of his walk
 constexpr float ChargeHeldUpGrace    = 1.0f;
 constexpr float ChargeHeldUpSeconds  = 0.5f;
+constexpr float ChargeJamSeconds     = 0.3f;  // moved on net less than ChargeJamMeters in this long, a charge is jammed
+constexpr float ChargeJamMeters      = 0.3f;
 constexpr float WheelProbeLow        = 0.35f; // (a bonfire is 0.7 m high: probed only at the knee, it was missed)
 constexpr float WheelProbeHigh       = 1.2f;
 constexpr float WheelProbeHalfWidth  = 0.75f; // (half a horse and a margin: at 0.5 the bonfire was hit 1 m off the line)
@@ -1128,6 +1130,8 @@ public:
 		hasStruck = false;
 		heldUpSeconds = 0.0f;
 		hasTriedOtherSide = false;
+		jamFrom = context.GetPosition();
+		jamSeconds = 0.0f;
 		glm::vec3 toTarget = context.GetTargetPosition() - context.GetPosition();
 		toTarget.y = 0.0f;
 		heading = glm::length(toTarget) > 1e-3f ? glm::normalize(toTarget) : glm::vec3(0.0f, 0.0f, 1.0f);
@@ -1200,6 +1204,25 @@ public:
 			return Chase;
 		}
 		heldUpSeconds = isHeldUp && context.GetSecondsInState() > ChargeHeldUpGrace ? heldUpSeconds + context.GetDeltaTime() : 0.0f;
+		// (the horseman's review, round 19: squeezed between the king and two wolves after a missed cut it shook 0.3 m
+		// every frame for 1.3 s, galloping on the spot - its speed read ~9 m/s, so it was never held up: a charge that
+		// goes nowhere over ChargeJamSeconds is ended)
+		jamSeconds += context.GetDeltaTime();
+		if (jamSeconds >= ChargeJamSeconds)
+		{
+			glm::vec3 moved = context.GetPosition() - jamFrom;
+			moved.y = 0.0f;
+			const bool isJammed = glm::length(moved) < ChargeJamMeters && context.GetSecondsInState() > ChargeHeldUpGrace;
+			jamFrom    = context.GetPosition();
+			jamSeconds = 0.0f;
+			if (isJammed)
+			{
+				if (CombatLog::IsOn())
+					CombatLog::Event("charge jammed d " + std::to_string(context.GetDistanceToTarget()).substr(0, 5));
+				context.StartAttackCooldown(ChooseAttackCooldown(settings));
+				return Chase;
+			}
+		}
 		if (AlongLine(context) < settings.chargeOverrun - ChargeArrivedDistance && context.GetSecondsInState() < ChargeMostSeconds
 		    && heldUpSeconds < ChargeHeldUpSeconds)
 			return "";
@@ -1213,6 +1236,8 @@ private:
 	float     side    = 1.0f;
 	bool      hasStruck = false;
 	bool      hasTriedOtherSide = false;
+	glm::vec3 jamFrom = glm::vec3(0.0f);
+	float     jamSeconds = 0.0f;
 	float     heldUpSeconds = 0.0f;
 	glm::vec3 targetLead = glm::vec3(0.0f);
 
