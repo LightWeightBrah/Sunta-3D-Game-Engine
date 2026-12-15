@@ -16,6 +16,8 @@ namespace Sunta
 struct WeaponForm
 {
 	std::string displayName;
+	// A line or two about it, shown on the weapon page of the inventory once it is unlocked
+	std::string description;
 	// The child entity (a weapon with a Model, a Hitbox and maybe a Weapon Trail) shown in this form; the weapons of
 	// the other forms are hidden and can't hurt
 	std::string weaponEntity;
@@ -39,6 +41,8 @@ struct WeaponForm
 struct WeaponSkill
 {
 	std::string displayName;
+	// A line or two about it, shown on the weapon page of the inventory once it is unlocked
+	std::string description;
 	// The form it belongs to (an index into 'forms')
 	int form = 0;
 	// The blows, in order: each starts as the one before may be cut short (its Attack Move's 'cancelFrom')
@@ -71,6 +75,13 @@ struct WeaponFormsComponent
 	std::string notEnoughText = "Not enough wrath";
 	std::string unlockedFormText  = "New weapon form";
 	std::string unlockedSkillText = "New skill";
+	// The weapon page of the inventory: its title (empty: no page), what it calls a form and a skill, and what stands
+	// for the name and the words of something not unlocked yet
+	std::string pageTitle   = "WEAPON";
+	std::string formLabel   = "Form";
+	std::string skillLabel  = "Skill";
+	std::string lockedName  = "???";
+	std::string lockedText  = "Not yet unlocked.";
 	// A Particle Emitter of the scene burst at the weapon as the form changes (empty: none)
 	std::string transformEffect;
 
@@ -117,7 +128,12 @@ struct WeaponFormsComponent
 				ADD_PROPERTY(WeaponFormsComponent, notEnoughText, PropertyDataType::String),
 				ADD_PROPERTY(WeaponFormsComponent, unlockedFormText, PropertyDataType::String),
 				ADD_PROPERTY(WeaponFormsComponent, unlockedSkillText, PropertyDataType::String),
-				ADD_PROPERTY(WeaponFormsComponent, transformEffect, PropertyDataType::String)
+				ADD_PROPERTY(WeaponFormsComponent, transformEffect, PropertyDataType::String),
+				ADD_PROPERTY(WeaponFormsComponent, pageTitle, PropertyDataType::String),
+				ADD_PROPERTY(WeaponFormsComponent, formLabel, PropertyDataType::String),
+				ADD_PROPERTY(WeaponFormsComponent, skillLabel, PropertyDataType::String),
+				ADD_PROPERTY(WeaponFormsComponent, lockedName, PropertyDataType::String),
+				ADD_PROPERTY(WeaponFormsComponent, lockedText, PropertyDataType::String)
 			});
 	}
 };

@@ -7,6 +7,8 @@
 #include "HUDSystem.h"
 #include "Narration.h"
 #include "PickupComponent.h"
+#include "WeaponFormsComponent.h"
+#include "WeaponFormsSystem.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
 #include "Core/InputManager.h"
@@ -91,6 +93,34 @@ bool CanOpen(EntityManager& entityManager)
 	return !(health && health->isDead) && !CutsceneSystem::IsPlaying(entityManager) && !BonfireSystem::IsPlayerResting(entityManager);
 }
 
+// A row of the weapon page: a form, or a skill (under its form)
+struct WeaponRow
+{
+	bool isSkill = false;
+	int  index   = 0;
+};
+
+WeaponFormsComponent* FindPlayerWeapon(EntityManager& entityManager, unsigned int& playerID)
+{
+	if (!CharacterControllerSystem::TryFindPlayer(entityManager, playerID))
+		return nullptr;
+	WeaponFormsComponent* weapon = entityManager.GetComponent<WeaponFormsComponent>(playerID);
+	return weapon && !weapon->pageTitle.empty() && !weapon->forms.empty() ? weapon : nullptr;
+}
+
+std::vector<WeaponRow> WeaponRows(const WeaponFormsComponent& weapon)
+{
+	std::vector<WeaponRow> rows;
+	for (int form = 0; form < (int)weapon.forms.size(); ++form)
+	{
+		rows.push_back({ false, form });
+		for (int skill = 0; skill < (int)weapon.skills.size(); ++skill)
+			if (weapon.skills[skill].form == form)
+				rows.push_back({ true, skill });
+	}
+	return rows;
+}
+
 void ReadAloud(const InventoryEntry& entry)
 {
 	if (Narration::IsReading(entry.name))
@@ -111,6 +141,25 @@ void InventoryScreen::Update(EntityManager& entityManager)
 	}
 	if (!isOpen)
 		return;
+
+	unsigned int playerID = 0;
+	const WeaponFormsComponent* weapon = FindPlayerWeapon(entityManager, playerID);
+	if (!weapon)
+		page = 0;
+	else if (InputManager::IsKeyDown(SUNTA_KEY_A) || InputManager::IsKeyDown(SUNTA_KEY_LEFT)
+	      || InputManager::IsKeyDown(SUNTA_KEY_D) || InputManager::IsKeyDown(SUNTA_KEY_RIGHT))
+		page = 1 - page;
+
+	if (page == 1 && weapon)
+	{
+		const int rows = (int)WeaponRows(*weapon).size();
+		if (InputManager::IsKeyDown(SUNTA_KEY_W) || InputManager::IsKeyDown(SUNTA_KEY_UP))
+			selectedWeapon = (selectedWeapon + rows - 1) % rows;
+		if (InputManager::IsKeyDown(SUNTA_KEY_S) || InputManager::IsKeyDown(SUNTA_KEY_DOWN))
+			selectedWeapon = (selectedWeapon + 1) % rows;
+		selectedWeapon = glm::clamp(selectedWeapon, 0, rows - 1);
+		return;
+	}
 
 	InventoryComponent* inventory = FindPlayerInventory(entityManager);
 	const int count = inventory ? (int)inventory->entries.size() : 0;
@@ -152,17 +201,28 @@ void InventoryScreen::Draw(EntityManager& entityManager, const glm::vec2& areaTo
 		}
 	}
 
-	UIRenderer::DrawTextCentered("INVENTORY", glm::vec2(listTopLeft.x + listSize.x * 0.5f, listTopLeft.y + margin + unit * HeaderHeight * 0.4f),
-		unit * HeaderHeight * 0.8f, TitleColor);
+	unsigned int playerID = 0;
+	const WeaponFormsComponent* weapon = FindPlayerWeapon(entityManager, playerID);
+	const bool weaponPage = weapon && page == 1;
+	UIRenderer::DrawTextCentered(weaponPage ? weapon->pageTitle : std::string("INVENTORY"),
+		glm::vec2(listTopLeft.x + listSize.x * 0.5f, listTopLeft.y + margin + unit * HeaderHeight * 0.4f), unit * HeaderHeight * 0.8f, TitleColor);
 	UIRenderer::DrawFadeLine(glm::vec2(listTopLeft.x + listSize.x * 0.5f, listTopLeft.y + margin + unit * HeaderHeight), listSize.x * 0.8f, 1.0f, LineColor);
+	const float hintY = listTopLeft.y + listSize.y + unit * 0.035f;
+	const std::string pageHint = weapon ? "[A/D] " + (weaponPage ? std::string("INVENTORY") : weapon->pageTitle) + "      " : std::string();
+	if (weaponPage)
+	{
+		DrawWeaponPage(entityManager, playerID, *weapon, listTopLeft, listSize, pageTopLeft, pageSize, unit);
+		UIRenderer::DrawTextCentered("[W/S] choose      " + pageHint + "[I] / [Esc] close", glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY),
+			unit * HintHeight, DimColor);
+		return;
+	}
 
 	const InventoryComponent* inventory = FindPlayerInventory(entityManager);
 	const int count = inventory ? (int)inventory->entries.size() : 0;
-	const float hintY = listTopLeft.y + listSize.y + unit * 0.035f;
 	if (count == 0)
 	{
 		UIRenderer::DrawTextCentered("You carry nothing yet", pageTopLeft + pageSize * 0.5f, unit * BodyTextHeight, DimColor);
-		UIRenderer::DrawTextCentered("[I] / [Esc] close", glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY), unit * HintHeight, DimColor);
+		UIRenderer::DrawTextCentered(pageHint + "[I] / [Esc] close", glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY), unit * HintHeight, DimColor);
 		return;
 	}
 
@@ -197,17 +257,109 @@ void InventoryScreen::Draw(EntityManager& entityManager, const glm::vec2& areaTo
 		y += unit * BodyTextHeight * LineSpacing;
 	}
 
-	std::string hint = "[W/S] choose      [I] / [Esc] close";
+	std::string hint = "[W/S] choose      " + pageHint + "[I] / [Esc] close";
 	if (!chosen.text.empty())
-		hint = Narration::IsReading(chosen.name) ? "[W/S] choose      [Enter] stop reading      [I] / [Esc] close"
-		                                          : "[W/S] choose      [Enter] read aloud      [I] / [Esc] close";
+		hint = Narration::IsReading(chosen.name) ? "[W/S] choose      [Enter] stop reading      " + pageHint + "[I] / [Esc] close"
+		                                          : "[W/S] choose      [Enter] read aloud      " + pageHint + "[I] / [Esc] close";
 	UIRenderer::DrawTextCentered(hint, glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY), unit * HintHeight, DimColor);
+}
+
+void InventoryScreen::DrawWeaponPage(EntityManager& entityManager, unsigned int playerID, const WeaponFormsComponent& weapon,
+	const glm::vec2& listTopLeft, const glm::vec2& listSize, const glm::vec2& pageTopLeft, const glm::vec2& pageSize, float unit)
+{
+	const float margin = unit * Margin;
+	const std::vector<WeaponRow> rows = WeaponRows(weapon);
+	const int count = (int)rows.size();
+	const int chosenRow = glm::clamp(selectedWeapon, 0, count - 1);
+	auto isUnlocked = [&](const WeaponRow& row)
+	{
+		return row.isSkill ? WeaponFormsSystem::IsSkillUnlocked(entityManager, playerID, row.index)
+		                   : WeaponFormsSystem::IsFormUnlocked(entityManager, playerID, row.index);
+	};
+	auto nameOf = [&](const WeaponRow& row)
+	{
+		return row.isSkill ? weapon.skills[row.index].displayName : weapon.forms[row.index].displayName;
+	};
+
+	// The list: forms, each with its skills under it (indented); the form held now marked
+	const float rowsTop = listTopLeft.y + margin + unit * HeaderHeight * 1.5f;
+	const int visibleRows = glm::max(1, (int)((listTopLeft.y + listSize.y - margin - rowsTop) / (unit * RowHeight)));
+	const int firstRow = glm::clamp(chosenRow - visibleRows + 1, 0, glm::max(0, count - visibleRows));
+	for (int i = firstRow; i < glm::min(count, firstRow + visibleRows); ++i)
+	{
+		const WeaponRow& row = rows[i];
+		const bool unlocked = isUnlocked(row);
+		const glm::vec2 rowCenter(listTopLeft.x + listSize.x * 0.5f, rowsTop + unit * RowHeight * ((float)(i - firstRow) + 0.5f));
+		if (i == chosenRow)
+			UIRenderer::DrawFadeBand(rowCenter, glm::vec2(listSize.x * 0.95f, unit * RowHeight), SelectedBandColor);
+		const float indent = row.isSkill ? margin * 1.4f : 0.0f;
+		const float textLeft = listTopLeft.x + margin + indent;
+		if (!row.isSkill && row.index == weapon.currentForm)
+		{
+			const float mark = unit * RowTextHeight * 0.3f;
+			UIRenderer::DrawRectangle(glm::vec2(textLeft - mark * 2.2f, rowCenter.y - mark * 0.5f), glm::vec2(mark), TitleColor);
+		}
+		const glm::vec4 color = !unlocked ? DimColor : (i == chosenRow ? TitleColor : TextColor);
+		UIRenderer::DrawTextAt(unlocked ? nameOf(row) : weapon.lockedName, glm::vec2(textLeft, rowCenter.y - unit * RowTextHeight * 0.5f),
+			unit * RowTextHeight, color);
+	}
+
+	// The chosen one: its name, what it is, its words (or the locked words), and its key
+	const WeaponRow& chosen = rows[chosenRow];
+	const bool unlocked = isUnlocked(chosen);
+	const float pageCenterX = pageTopLeft.x + pageSize.x * 0.5f;
+	UIRenderer::DrawTextCentered(unlocked ? nameOf(chosen) : weapon.lockedName,
+		glm::vec2(pageCenterX, pageTopLeft.y + margin + unit * HeaderHeight * 0.4f), unit * HeaderHeight * 0.8f, TitleColor);
+	UIRenderer::DrawFadeLine(glm::vec2(pageCenterX, pageTopLeft.y + margin + unit * HeaderHeight), pageSize.x * 0.7f, 1.0f, LineColor);
+	float y = pageTopLeft.y + margin + unit * HeaderHeight * 1.6f;
+	std::string kind = weapon.formLabel;
+	if (chosen.isSkill)
+	{
+		const int form = weapon.skills[chosen.index].form;
+		const bool formKnown = WeaponFormsSystem::IsFormUnlocked(entityManager, playerID, form);
+		kind = weapon.skillLabel + " - " + (form >= 0 && form < (int)weapon.forms.size() && formKnown ? weapon.forms[form].displayName : weapon.lockedName);
+	}
+	else if (chosen.index == weapon.currentForm)
+		kind += " - held";
+	UIRenderer::DrawTextAt(kind, glm::vec2(pageTopLeft.x + margin, y), unit * BodyTextHeight, DimColor);
+	y += unit * BodyTextHeight * LineSpacing * 1.4f;
+
+	const float textWidth = pageSize.x - margin * 2.0f;
+	const std::string& description = chosen.isSkill ? weapon.skills[chosen.index].description : weapon.forms[chosen.index].description;
+	const std::string words = unlocked ? description : weapon.lockedText;
+	for (const std::string& line : WrapWords(words, textWidth, unit * BodyTextHeight))
+	{
+		if (y > pageTopLeft.y + pageSize.y - margin - unit * BodyTextHeight * 3.0f)
+			break;
+		UIRenderer::DrawTextAt(line, glm::vec2(pageTopLeft.x + margin, y), unit * BodyTextHeight, unlocked ? TextColor : DimColor);
+		y += unit * BodyTextHeight * LineSpacing;
+	}
+
+	if (!unlocked)
+		return;
+	std::string use;
+	if (chosen.isSkill)
+	{
+		const WeaponSkill& skill = weapon.skills[chosen.index];
+		use = "[Z] use";
+		if (skill.wrathCost > 0.0f)
+			use += "      cost " + std::to_string((int)std::round(skill.wrathCost)) + " wrath";
+		if (skill.staminaCost > 0.0f)
+			use += "      " + std::to_string((int)std::round(skill.staminaCost)) + " stamina";
+	}
+	else if (chosen.index != weapon.currentForm)
+		use = "[T] change to this form";
+	if (!use.empty())
+		UIRenderer::DrawTextAt(use, glm::vec2(pageTopLeft.x + margin, pageTopLeft.y + pageSize.y - margin - unit * BodyTextHeight * 1.2f),
+			unit * BodyTextHeight, DimColor);
 }
 
 void InventoryScreen::Reset()
 {
-	isOpen   = false;
-	selected = 0;
+	isOpen         = false;
+	selected       = 0;
+	page           = 0;
+	selectedWeapon = 0;
 }
 
 }

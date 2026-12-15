@@ -1885,7 +1885,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 	{
 		nlohmann::json forms = nlohmann::json::array();
 		for (const WeaponForm& form : weapon->forms)
-			forms.push_back({ { "display_name", form.displayName }, { "weapon_entity", form.weaponEntity },
+			forms.push_back({ { "display_name", form.displayName }, { "description", form.description }, { "weapon_entity", form.weaponEntity },
 				{ "light_attack_1_animation", form.lightAttack1Animation }, { "light_attack_2_animation", form.lightAttack2Animation },
 				{ "light_attack_3_animation", form.lightAttack3Animation }, { "heavy_attack_animation", form.heavyAttackAnimation },
 				{ "heavy_attack_2_animation", form.heavyAttack2Animation }, { "running_attack_animation", form.runningAttackAnimation },
@@ -1893,7 +1893,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 				{ "unlock_item", form.unlockItem } });
 		nlohmann::json skills = nlohmann::json::array();
 		for (const WeaponSkill& skill : weapon->skills)
-			skills.push_back({ { "display_name", skill.displayName }, { "form", skill.form }, { "animations", skill.animations },
+			skills.push_back({ { "display_name", skill.displayName }, { "description", skill.description }, { "form", skill.form }, { "animations", skill.animations },
 				{ "wrath_cost", skill.wrathCost }, { "stamina_cost", skill.staminaCost },
 				{ "trail_color", { skill.trailColor.x, skill.trailColor.y, skill.trailColor.z } },
 				{ "trail_intensity", skill.trailIntensity }, { "trail_lifetime", skill.trailLifetime }, { "unlock_item", skill.unlockItem } });
@@ -1902,7 +1902,9 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ "forms", forms }, { "skills", skills },
 			{ "transform_animation", weapon->transformAnimation }, { "transform_switch_at", weapon->transformSwitchAt },
 			{ "not_enough_text", weapon->notEnoughText }, { "unlocked_form_text", weapon->unlockedFormText },
-			{ "unlocked_skill_text", weapon->unlockedSkillText }, { "transform_effect", weapon->transformEffect }
+			{ "unlocked_skill_text", weapon->unlockedSkillText }, { "transform_effect", weapon->transformEffect },
+			{ "page_title", weapon->pageTitle }, { "form_label", weapon->formLabel }, { "skill_label", weapon->skillLabel },
+			{ "locked_name", weapon->lockedName }, { "locked_text", weapon->lockedText }
 		};
 	}
 
@@ -3196,11 +3198,17 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		weapon.unlockedFormText   = data.value("unlocked_form_text", weapon.unlockedFormText);
 		weapon.unlockedSkillText  = data.value("unlocked_skill_text", weapon.unlockedSkillText);
 		weapon.transformEffect    = data.value("transform_effect", weapon.transformEffect);
+		weapon.pageTitle          = data.value("page_title", weapon.pageTitle);
+		weapon.formLabel          = data.value("form_label", weapon.formLabel);
+		weapon.skillLabel         = data.value("skill_label", weapon.skillLabel);
+		weapon.lockedName         = data.value("locked_name", weapon.lockedName);
+		weapon.lockedText         = data.value("locked_text", weapon.lockedText);
 		if (data.contains("forms") && data["forms"].is_array())
 			for (const auto& item : data["forms"])
 			{
 				WeaponForm form;
 				form.displayName            = item.value("display_name", form.displayName);
+				form.description            = item.value("description", form.description);
 				form.weaponEntity           = item.value("weapon_entity", form.weaponEntity);
 				form.lightAttack1Animation  = item.value("light_attack_1_animation", form.lightAttack1Animation);
 				form.lightAttack2Animation  = item.value("light_attack_2_animation", form.lightAttack2Animation);
@@ -3218,6 +3226,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 			{
 				WeaponSkill skill;
 				skill.displayName    = item.value("display_name", skill.displayName);
+				skill.description    = item.value("description", skill.description);
 				skill.form           = item.value("form", skill.form);
 				if (item.contains("animations") && item["animations"].is_array())
 					skill.animations = item["animations"].get<std::vector<std::string>>();

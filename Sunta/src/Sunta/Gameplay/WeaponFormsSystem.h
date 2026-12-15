@@ -18,6 +18,10 @@ public:
 	// A script: change to the next unlocked form / use a skill (-1: the current form's chosen one). False when it can't now
 	static bool Transform(EntityManager& entityManager, unsigned int entityID);
 	static bool UseSkill(EntityManager& entityManager, unsigned int entityID, int skill = -1);
+
+	// Whether a form / a skill of the entity's Weapon Forms is unlocked (its item carried; a skill also needs its form)
+	static bool IsFormUnlocked(EntityManager& entityManager, unsigned int entityID, int form);
+	static bool IsSkillUnlocked(EntityManager& entityManager, unsigned int entityID, int skill);
 };
 
 }

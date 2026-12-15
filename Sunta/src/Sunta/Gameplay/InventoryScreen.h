@@ -6,11 +6,14 @@ namespace Sunta
 {
 
 class EntityManager;
+struct WeaponFormsComponent;
 
 // The player's inventory: I opens it (the game's time stops, its sounds go on), I or Escape closes it.
 // On the left everything picked up, in the order it was found (W/S choose); on the right the chosen thing - a book's
 // title and all its words, and Enter reads it aloud again or stops the reading (Narration)
 // Needs an Inventory component on the player (picking anything up adds one)
+// A player with Weapon Forms also has a weapon page (A/D turn the pages): every form and its skills, the ones not
+// unlocked yet shown as the component's 'lockedName'; the chosen one's words on the right
 class InventoryScreen
 {
 public:
@@ -27,8 +30,14 @@ public:
 	static void Reset();
 
 private:
-	static inline bool isOpen   = false;
-	static inline int  selected = 0;
+	static void DrawWeaponPage(EntityManager& entityManager, unsigned int playerID, const WeaponFormsComponent& weapon,
+		const glm::vec2& listTopLeft, const glm::vec2& listSize, const glm::vec2& pageTopLeft, const glm::vec2& pageSize, float unit);
+
+	static inline bool isOpen         = false;
+	static inline int  selected       = 0;
+	// 0: the things carried, 1: the weapon page
+	static inline int  page           = 0;
+	static inline int  selectedWeapon = 0;
 };
 
 }
