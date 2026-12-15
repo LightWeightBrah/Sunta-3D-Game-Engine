@@ -14,7 +14,8 @@ namespace Sunta
 // weighs 'heavyMass' or more can't be moved: the thrower is pulled to it instead. Once in 'cooldownSeconds'
 //
 // How to use it: Add Component > Tether on the player (with Character Actions). 'throwAnimation' plays on the
-// upper body as it is thrown (nothing when empty or missing). 'chainEntity': the name of an entity with a Model whose
+// upper body as it is thrown (nothing when empty or missing); 'pullAnimation' plays on the whole body while the thrower
+// is pulled to a foe too heavy to move (a leap along the chain; empty: he slides on his feet). 'chainEntity': the name of an entity with a Model whose
 // mesh is 1 m long along its +Y from its origin - it is stretched from the 'handBone' to the target while the tether
 // flies and pulls, hidden otherwise. 'hookEffect': an entity with a Particle Emitter, burst where it hooks
 struct TetherComponent
@@ -35,6 +36,7 @@ struct TetherComponent
 	float cooldownSeconds = 2.5f;
 
 	std::string throwAnimation;
+	std::string pullAnimation;
 	std::string handBone = "Hand_L";
 	std::string chainEntity;
 	std::string hookEffect;
@@ -66,6 +68,7 @@ struct TetherComponent
 				ADD_PROPERTY_RANGED(TetherComponent, staminaCost,     PropertyDataType::Float, 0.0f, 200.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, cooldownSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
 				ADD_PROPERTY(TetherComponent, throwAnimation, PropertyDataType::String),
+				ADD_PROPERTY(TetherComponent, pullAnimation,  PropertyDataType::String),
 				ADD_PROPERTY(TetherComponent, handBone,       PropertyDataType::String),
 				ADD_PROPERTY(TetherComponent, chainEntity,    PropertyDataType::String),
 				ADD_PROPERTY(TetherComponent, hookEffect,     PropertyDataType::String)

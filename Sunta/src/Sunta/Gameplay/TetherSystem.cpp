@@ -143,13 +143,14 @@ void Hook(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 
 	if (!tether.pullsThrower)
 		CharacterActionsSystem::PlayHitReaction(entityManager, tether.targetID, true);
+	else if (!tether.pullAnimation.empty())
+		CharacterActionsSystem::PlaySpecial(entityManager, throwerID, tether.pullAnimation);
 	if (tether.postureDamage > 0.0f)
 		CombatSystem::FillPosture(entityManager, tether.targetID, tether.postureDamage);
 
 	glm::vec3 point;
 	if (!tether.hookEffect.empty() && LockOnSystem::TryGetAimPointOf(entityManager, tether.targetID, point))
 		ParticleSystem::BurstAt(entityManager, tether.hookEffect, point, HookBurst);
-	(void)throwerID;
 }
 
 void Stop(EntityManager& entityManager, TetherComponent& tether, unsigned int draggedID)

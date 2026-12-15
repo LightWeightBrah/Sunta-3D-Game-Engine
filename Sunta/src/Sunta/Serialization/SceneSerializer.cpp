@@ -101,6 +101,7 @@ namespace SceneKeys
 	constexpr const char* TetherStaminaCost         = "stamina_cost";
 	constexpr const char* TetherCooldown            = "cooldown_seconds";
 	constexpr const char* TetherThrowAnimation      = "throw_animation";
+	constexpr const char* TetherPullAnimation       = "pull_animation";
 	constexpr const char* TetherHandBone            = "hand_bone";
 	constexpr const char* TetherChainEntity         = "chain_entity";
 	constexpr const char* TetherHookEffect          = "hook_effect";
@@ -1744,6 +1745,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::TetherStaminaCost,    tether->staminaCost     },
 			{ SceneKeys::TetherCooldown,       tether->cooldownSeconds },
 			{ SceneKeys::TetherThrowAnimation, tether->throwAnimation  },
+			{ SceneKeys::TetherPullAnimation,  tether->pullAnimation   },
 			{ SceneKeys::TetherHandBone,       tether->handBone        },
 			{ SceneKeys::TetherChainEntity,    tether->chainEntity     },
 			{ SceneKeys::TetherHookEffect,     tether->hookEffect      }
@@ -2934,6 +2936,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		tether.staminaCost     = data.value(SceneKeys::TetherStaminaCost,    tether.staminaCost);
 		tether.cooldownSeconds = data.value(SceneKeys::TetherCooldown,       tether.cooldownSeconds);
 		tether.throwAnimation  = data.value(SceneKeys::TetherThrowAnimation, tether.throwAnimation);
+		tether.pullAnimation   = data.value(SceneKeys::TetherPullAnimation,  tether.pullAnimation);
 		tether.handBone        = data.value(SceneKeys::TetherHandBone,       tether.handBone);
 		tether.chainEntity     = data.value(SceneKeys::TetherChainEntity,    tether.chainEntity);
 		tether.hookEffect      = data.value(SceneKeys::TetherHookEffect,     tether.hookEffect);
