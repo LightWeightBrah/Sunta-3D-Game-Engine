@@ -901,7 +901,7 @@ def undead_horseman(builder, position, yaw, name="Skeleton Steed", rider_name="U
     horse["melee_enemy"].update({"charge_pass_side": 1.15, "charge_from_distance": 9.0, "charge_overrun": 9.0,
                                  "charge_strike_reach": 3.0, "charge_strike_lead_seconds": 0.56,
                                  "attack_cooldown_seconds": 0.8, "attack_cooldown_max_seconds": 2.0,
-                                 "give_up_distance": 35.0, "dodge_chance": 0.0, "guard_chance": 0.0})
+                                 "give_up_distance": 45.0, "dodge_chance": 0.0, "guard_chance": 0.0})
     horse["poise"] = dict(horse.get("poise", {}), max_poise=1000.0)
     horse.pop("posture", None)
     horse.pop("loot_drop", None)

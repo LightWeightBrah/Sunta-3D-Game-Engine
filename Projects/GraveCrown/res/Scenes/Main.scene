@@ -42831,7 +42831,7 @@
    "melee_enemy": {
     "attack_cooldown_seconds": 0.8,
     "attack_distance": 2.0,
-    "give_up_distance": 35.0,
+    "give_up_distance": 45.0,
     "heavy_attack_chance": 0.15,
     "max_light_combo": 3,
     "recover_seconds": 1.0,
