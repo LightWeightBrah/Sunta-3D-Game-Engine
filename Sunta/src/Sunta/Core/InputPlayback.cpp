@@ -25,7 +25,7 @@
 //                                    drop the lock
 //   approach DIST SECONDS            walk to the locked enemy until DIST meters from it, for SECONDS
 //   fight SECONDS [DIST] [free]      stay DIST (1.1) meters from the enemy and attack whenever it is in reach
-//                                    ("free": no lock, no walking - only the attacks)
+//                                    ("free": no lock, no walking - only the attacks; "stay": locked on, no walking)
 //   deflect SECONDS                  raise the block just before every enemy blow that is coming
 //   teleport X Y Z                   put the player there (on a terrain, on its ground)
 //   where                            write the player's place, target and camera to the combat log

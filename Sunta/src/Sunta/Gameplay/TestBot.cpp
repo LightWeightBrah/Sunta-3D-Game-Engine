@@ -118,6 +118,7 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 	{
 		keepsLock = true;
 		lockName  = a; // ("lockon NAME": that one while it lives, then the nearest again)
+		hasWalkTarget = false; // (locked on, W goes to the enemy: a walk still on went after it for good)
 	}
 	else if (command == "unlock")
 	{
@@ -185,7 +186,7 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 		keepsLock		 = c != "free"; // "free": attack without locking on (the camera can look from aside)
 		fightUntil		 = now + ToFloat(a, 10.0f);
 		approachDistance = ToFloat(b, 1.1f);
-		approachUntil	 = fightUntil;
+		approachUntil	 = c == "stay" ? -1.0f : fightUntil; // "stay": locked on, but it waits where it stands
 	}
 	else
 		return false;
