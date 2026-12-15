@@ -57,6 +57,9 @@ uniform vec3      outlineColor;
 uniform float     outlineFog;
 uniform bool      cleanLines;
 uniform bool      removeOrphans;
+// pass 1: the glowing streaks (PostProcessing::BeginGlow) - rgb: their color times strength, a: strength, both summed
+uniform bool      hasGlow;
+uniform sampler2D glow;
 // pass 2: how far the picture slides (screen pixels), the rest of the camera's step off the pixel grid
 uniform vec4      pixelShift;
 
@@ -291,6 +294,33 @@ int EdgeAt(ivec2 p)
 
 bool IsLine(ivec2 p) { return EdgeAt(p) == 2; }
 
+// The glowing streaks over the finished pixel, in a ramp of their own: the strongest of 4 x 4 reads over the block,
+// white-hot where the streak is strong (the newest part at the tip), its own color, then every other pixel of it
+// (a dither: the tail and the base thin out instead of ending in a hard edge), nothing below that
+vec3 WithGlow(ivec2 p, vec3 color)
+{
+	vec2 texel = 1.0 / vec2(textureSize(glow, 0));
+	vec4 best  = vec4(0.0);
+	for (int i = 0; i < 16; i++)
+	{
+		vec2 at = (vec2(p) * pixelSize + (vec2(i % 4, i / 4) + 0.5) * pixelSize * 0.25) * texel;
+		vec4 g  = texture(glow, at);
+		if (g.a > best.a)
+			best = g;
+	}
+	const float HotStep = 0.5, ColorStep = 0.18, DitherStep = 0.05;
+	if (best.a < DitherStep)
+		return color;
+	// its color (rgb / strength), brought into 0..1 keeping its hue
+	vec3 hue = best.rgb / best.a;
+	hue /= max(max(hue.r, max(hue.g, hue.b)), 1.0);
+	if (best.a >= HotStep)
+		return mix(hue, vec3(1.0), 0.7);
+	if (best.a >= ColorStep)
+		return hue;
+	return ((p.x + p.y) & 1) == 0 ? mix(color, hue, 0.7) : color;
+}
+
 vec4 Ink()
 {
 	ivec2 p    = ivec2(gl_FragCoord.xy);
@@ -340,6 +370,8 @@ vec4 Ink()
 			color = mix(color, InkOf(color, edge == 2 ? 0.45 : 0.72), ink);
 		}
 	}
+	if (hasGlow)
+		color = WithGlow(p, color);
 	return vec4(color, here.a);
 }
 

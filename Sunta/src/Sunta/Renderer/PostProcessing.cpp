@@ -36,6 +36,7 @@ constexpr unsigned int SceneSlot = 0;
 constexpr unsigned int BloomSlot = 1;
 constexpr unsigned int DepthSlot = 2; // the scene's depth, for the outlines of pixel art
 constexpr unsigned int HistorySlot = 3; // the pixel art's last frame (its palette's memory)
+constexpr unsigned int GlowSlot = 4; // the glowing streaks (BeginGlow)
 
 // The corners of the screen in clip space (-1..1); the shaders make the texture coordinates from them
 const glm::vec3 QuadCorners[] =
@@ -155,6 +156,7 @@ bool PostProcessing::Begin(int width, int height, float clearR, float clearG, fl
 	// Ended in End: the scene is drawn into it until then
 	sceneTarget->Bind();
 	isDrawingScene = true;
+	hasGlow        = false;
 	sceneTarget->Clear(clearR, clearG, clearB, 1.0f);
 	return true;
 }
@@ -172,6 +174,31 @@ bool PostProcessing::CopySceneForSeeThrough()
 	sceneTarget->BlitColorTo(*sceneCopy);
 	hasSceneCopy = true;
 	return true;
+}
+
+bool PostProcessing::BeginGlow(unsigned int depthSlot)
+{
+	if (!isDrawingScene || !sceneTarget || !isPixelArtFrame)
+		return false;
+
+	const FramebufferSpecification& scene = sceneTarget->GetSpecification();
+	ResizeOrCreate(glowTarget, scene.width, scene.height, false);
+	if (!glowTarget->IsComplete())
+		return false;
+
+	// (Unbind brings the scene's framebuffer back)
+	glowTarget->Bind();
+	if (!hasGlow)
+		glowTarget->Clear(0.0f, 0.0f, 0.0f, 0.0f);
+	hasGlow = true;
+	sceneTarget->BindDepthTexture(depthSlot);
+	return true;
+}
+
+void PostProcessing::EndGlow()
+{
+	if (glowTarget)
+		glowTarget->Unbind();
 }
 
 void PostProcessing::BindSceneCopy(unsigned int slot)
@@ -240,7 +267,8 @@ void PostProcessing::End(const PostProcessSettings& settings)
 	const int bloom = settings.isBloomEnabled ? MakeBloom(settings) : -1;
 
 	// Pixel art: its own three passes through a low resolution picture (the painted look keeps the composite)
-	if (settings.pixelSize > 1 && settings.paintRadius <= 0 && !isClassicPixelLook)
+	isPixelArtFrame = settings.pixelSize > 1 && settings.paintRadius <= 0 && !isClassicPixelLook;
+	if (isPixelArtFrame)
 	{
 		DrawPixelArt(settings, bloom);
 		rendererDevice.SetDepthTest(true);
@@ -367,6 +395,13 @@ void PostProcessing::DrawPixelArt(const PostProcessSettings& settings, int bloom
 		shader.TrySetUniform1i("pass", 1);
 		pixelTargets[downIndex]->BindColorTexture(0, SceneSlot);
 		shader.TrySetUniform1i("pixels", SceneSlot);
+		// (the glowing streaks go on after the ink, so they are never outlined, and never into the palette's memory)
+		shader.TrySetUniformBool("hasGlow", hasGlow);
+		if (hasGlow)
+		{
+			glowTarget->BindColorTexture(0, GlowSlot);
+			shader.TrySetUniform1i("glow", GlowSlot);
+		}
 		DrawScreenQuad();
 	}
 

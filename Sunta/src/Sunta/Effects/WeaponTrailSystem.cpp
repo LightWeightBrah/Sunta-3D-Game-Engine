@@ -7,6 +7,7 @@
 #include "ECS/EntityManager.h"
 #include "Core/VirtualFileSystem.h"
 #include "Renderer/ElementBuffer.h"
+#include "Renderer/PostProcessing.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/RendererDevice.h"
 #include "Renderer/ScopedVertexArrayBind.h"
@@ -23,6 +24,7 @@ namespace
 {
 
 constexpr const char* ShaderPath = "@engine/Shaders/Trail.shader";
+constexpr unsigned int SceneDepthSlot = 7; // the scene's depth, when drawn into the glow picture of pixel art
 
 // The trail starts a little before the striking part of an attack (the blade is already swinging) and ends a little after
 constexpr float StartBeforeHit = 0.08f;
@@ -149,11 +151,15 @@ void WeaponTrailSystem::Draw(EntityManager& entityManager, const glm::mat4& view
 	EnsureInitialized();
 
 	RendererDevice& rendererDevice = Renderer::GetDevice();
+	// Pixel art: into a picture of their own, laid over the pixels in a ramp of their own (see PostProcessing::BeginGlow)
+	const bool isGlowLayer = PostProcessing::BeginGlow(SceneDepthSlot);
 	rendererDevice.SetAdditiveBlending(true);
 	rendererDevice.SetDepthWrite(false);
 
 	shader->Bind();
 	shader->SetUniformMatrix4fv("viewProjection", projection * view);
+	shader->TrySetUniformBool("isGlowLayer", isGlowLayer);
+	shader->TrySetUniform1i("sceneDepth", (int)SceneDepthSlot);
 
 	for (const WeaponTrailComponent& trail : trails)
 	{
@@ -178,6 +184,8 @@ void WeaponTrailSystem::Draw(EntityManager& entityManager, const glm::mat4& view
 
 	rendererDevice.SetDepthWrite(true);
 	rendererDevice.SetAdditiveBlending(false);
+	if (isGlowLayer)
+		PostProcessing::EndGlow();
 }
 
 }

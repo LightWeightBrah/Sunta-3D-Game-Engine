@@ -32,6 +32,9 @@ void main()
 #shader fragment
 
 uniform vec3 color;
+// Drawn into the glow picture of pixel art (PostProcessing::BeginGlow): it has no depth, so the scene's is read here
+uniform bool      isGlowLayer;
+uniform sampler2D sceneDepth;
 
 in float alongBlade;
 in float life;
@@ -49,6 +52,15 @@ void main()
 
 	if (strength <= 0.0)
 		discard;
+
+	if (isGlowLayer)
+	{
+		if (gl_FragCoord.z > texelFetch(sceneDepth, ivec2(gl_FragCoord.xy), 0).r)
+			discard;
+		// (added with its alpha: rgb sums color * strength^2, alpha strength^2 - the color is rgb / alpha)
+		FragColor = vec4(color * strength, strength);
+		return;
+	}
 
 	FragColor = vec4(color, strength);
 }

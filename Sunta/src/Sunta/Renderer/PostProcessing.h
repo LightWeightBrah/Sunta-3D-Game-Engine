@@ -91,6 +91,14 @@ public:
 	static bool CopySceneForSeeThrough();
 	// Binds that copy to a texture slot; its size in pixels
 	static void BindSceneCopy(unsigned int slot);
+
+	// Glowing streaks (Weapon Trail) in pixel art: between BeginGlow and EndGlow they are drawn into a picture of their
+	// own instead of the scene, kept out of the palette and the ink, and laid over the finished pixels in a ramp of their
+	// own - white-hot where the streak is strong, its own color, then a dither of it (a gleam that tapers, not a flat
+	// board of one palette color). The glow picture has no depth: 'depthSlot' gets the scene's depth, to hide the streaks
+	// behind walls in their shader. False without pixel art (or no scene being drawn): draw them into the scene as before
+	static bool BeginGlow(unsigned int depthSlot);
+	static void EndGlow();
 	// True between a successful copy and the end of the scene
 	static bool HasSceneCopy() { return hasSceneCopy; }
 	static glm::vec2 GetSceneCopySize();
@@ -113,6 +121,10 @@ private:
 	static inline bool isDrawingScene = false;
 	static inline bool hasSceneCopy   = false;
 	static inline std::shared_ptr<Framebuffer> bloomTargets[2];
+	// The glowing streaks of this frame (BeginGlow); 'isPixelArtFrame': the last frame was drawn as pixel art
+	static inline std::shared_ptr<Framebuffer> glowTarget;
+	static inline bool hasGlow         = false;
+	static inline bool isPixelArtFrame = false;
 
 	static inline std::shared_ptr<Shader> brightPassShader;
 	static inline std::shared_ptr<Shader> blurShader;
