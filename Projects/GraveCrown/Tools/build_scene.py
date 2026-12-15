@@ -64,10 +64,6 @@ ENVIRONMENT = {
     "pixel_lines": 360,
     # (the edges of shapes glide as the camera turns round the king, instead of stepping to and fro - review #1)
     "palette_temporal": 0.5,
-    # (a big pixel keeps its palette step from the last frame while within 1.4 steps of it: 0.35 -> 0.9 cut the pixels
-    # flipping a frame as the camera turns 4.98% -> ~4.5% in the crypt, ~10% fewer on the plains, no trails seen behind
-    # the fighters - visual review R2 #1)
-    "palette_hysteresis": 0.9,
     # (a wall or a pole the camera comes up against is seen through - review 2026-12-15 #8)
     "near_camera_fade": 1.3,
     "skybox_folder": "@game/Skyboxes/VioletStorm", "sky_brightness": 1.0, "is_fog_enabled": True,
@@ -2441,20 +2437,15 @@ def main():
             entity["character_actions"]["blend_seconds"] = entity.pop("own_blend_seconds", ACTION_BLEND_SECONDS)
     # Every fighter (and horse) outlined by the cold storm sky (VISUAL_ALIVE_STUDY #7: rim light - figures read against
     # the dark ground in the low resolution picture, as Hollow Knight keeps its figures a value apart)
-    # The king's outline in his own violet, the enemies' in a cold steel grey-blue, so in a dark fight the two are told
-    # apart by their edges as well (visual review R2, recommendation 5)
     for entity in builder.entities:
         if "character_actions" in entity and "model" in entity and not entity["model"].get("rim_glow"):
-            is_king = entity["tag"]["name"] == "Player"
-            entity["model"]["rim_glow"] = [0.13, 0.05, 0.2] if is_king else [0.09, 0.1, 0.14]
+            entity["model"]["rim_glow"] = [0.1, 0.085, 0.16]
     # ...and lit softly from the camera's side, so a fighter with the sun behind him keeps two or three tones instead of
     # a black blob (visual review 2026-12-15 #3); the king a little more, to stay the clearest figure in a fight
     for entity in builder.entities:
         if "character_actions" in entity and "model" in entity and not entity["model"].get("fill_light"):
             is_king = entity["tag"]["name"] == "Player"
-            # (the king more again after R2: in the Drowned Abbot's dark hall he was a black shape beside the boss; at 0.62
-            # with the violet rim he turned pink-lilac on the sunny plains)
-            entity["model"]["fill_light"] = [0.52, 0.5, 0.58] if is_king else [0.26, 0.25, 0.3]
+            entity["model"]["fill_light"] = [0.42, 0.4, 0.5] if is_king else [0.26, 0.25, 0.3]
     # Thin standing things (poles, banners, braziers, columns, lanterns): the camera goes past them and they are seen
     # through while they stand between the lens and the king (visual review 2026-12-15 #8: a banner pole hid him 3 s)
     for entity in builder.entities:

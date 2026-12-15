@@ -76,7 +76,6 @@
     "texture_detail": 0.2,
     "pixel_lines": 360,
     "palette_temporal": 0.5,
-    "palette_hysteresis": 0.9,
     "near_camera_fade": 1.3,
     "outline_strength": 0.85,
     "outline_color": [
@@ -413,14 +412,14 @@
     "model_name": "grave_king",
     "emissive_strength": 1.6,
     "rim_glow": [
-     0.13,
-     0.05,
-     0.2
+     0.1,
+     0.085,
+     0.16
     ],
     "fill_light": [
-     0.52,
-     0.5,
-     0.58
+     0.42,
+     0.4,
+     0.5
     ]
    },
    "physics_body": {
@@ -9989,9 +9988,9 @@
     "model_name": "court_knight",
     "emissive_strength": 1.0,
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -21617,9 +21616,9 @@
     "is_visible": true,
     "model_name": "hollow_knight",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -21961,9 +21960,9 @@
     "is_visible": true,
     "model_name": "hollow_knight",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -22301,9 +22300,9 @@
     "is_visible": true,
     "model_name": "gods_cultist",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -22890,9 +22889,9 @@
     "is_visible": true,
     "model_name": "hollow_knight",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -23230,9 +23229,9 @@
     "is_visible": true,
     "model_name": "gods_cultist",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -23814,9 +23813,9 @@
     "is_visible": true,
     "model_name": "hollow_knight",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -24163,9 +24162,9 @@
     "is_visible": true,
     "model_name": "hollow_knight",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -24503,9 +24502,9 @@
     "is_visible": true,
     "model_name": "gods_cultist",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -25060,9 +25059,9 @@
     "is_visible": true,
     "model_name": "ash_wolf",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -25333,9 +25332,9 @@
     "is_visible": true,
     "model_name": "ash_wolf",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -25606,9 +25605,9 @@
     "is_visible": true,
     "model_name": "ash_wolf",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -25902,9 +25901,9 @@
     "model_name": "obsidian_golem",
     "emissive_strength": 2.2,
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -29476,9 +29475,9 @@
     "model_name": "chain_warden",
     "emissive_strength": 2.6,
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -40865,9 +40864,9 @@
     "is_visible": true,
     "model_name": "hollow_knight",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -41210,9 +41209,9 @@
     "is_visible": true,
     "model_name": "hollow_knight",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -41550,9 +41549,9 @@
     "is_visible": true,
     "model_name": "gods_cultist",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -42130,9 +42129,9 @@
     "is_visible": true,
     "model_name": "gods_cultist",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -42886,9 +42885,9 @@
     "model_name": "drowned_abbot",
     "emissive_strength": 1.8,
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -43549,9 +43548,9 @@
     "model_name": "skeleton_horse",
     "emissive_strength": 1.6,
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
@@ -43740,9 +43739,9 @@
     "is_visible": true,
     "model_name": "undead_rider",
     "rim_glow": [
-     0.09,
      0.1,
-     0.14
+     0.085,
+     0.16
     ],
     "fill_light": [
      0.26,
