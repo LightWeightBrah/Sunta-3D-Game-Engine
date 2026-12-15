@@ -22,7 +22,8 @@ namespace Sunta
 // 'pullLandAt': the part of the pull animation (0-1) where the feet touch down: it is played faster or slower so that
 // comes as the pull ends (0: it just plays). 'pullDelaySeconds': the pull waits that long after the hook (the leap's
 // push-off), then gathers speed. 'heavyStopDistance': a pull to a heavy foe ends this far from it (0: 'stopDistance').
-// 'pulledAnimation': played by a foe dragged in, if it has it (else it reels as from a heavy blow). 'hookEffect': an entity with a Particle Emitter, burst where it hooks
+// 'pulledAnimation': played by a foe dragged in, if it has it (else it reels as from a heavy blow); paced so its
+// part 'pulledLandAt' (its feet catching it) comes as the pull arrives. 'hookEffect': an entity with a Particle Emitter, burst where it hooks
 struct TetherComponent
 {
 	// Limits of the sliders in the Inspector
@@ -34,6 +35,7 @@ struct TetherComponent
 	float flightSeconds   = 0.18f;
 	float releaseSeconds  = 0.0f;
 	float pullLandAt      = 0.0f;
+	float pulledLandAt    = 0.0f;
 	float pullDelaySeconds = 0.0f;
 	float heavyStopDistance = 0.0f;
 	float turnDegreesPerSecond = 0.0f;
@@ -76,6 +78,7 @@ struct TetherComponent
 				ADD_PROPERTY_RANGED(TetherComponent, flightSeconds,   PropertyDataType::Float, 0.0f, 2.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, releaseSeconds,  PropertyDataType::Float, 0.0f, 2.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, pullLandAt,      PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(TetherComponent, pulledLandAt,    PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, pullDelaySeconds, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, heavyStopDistance, PropertyDataType::Float, 0.0f, 10.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, turnDegreesPerSecond, PropertyDataType::Float, 0.0f, 3600.0f),

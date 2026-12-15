@@ -95,6 +95,7 @@ namespace SceneKeys
 	constexpr const char* TetherFlightSeconds       = "flight_seconds";
 	constexpr const char* TetherReleaseSeconds      = "release_seconds";
 	constexpr const char* TetherPullLandAt          = "pull_land_at";
+	constexpr const char* TetherPulledLandAt        = "pulled_land_at";
 	constexpr const char* TetherPullDelay           = "pull_delay_seconds";
 	constexpr const char* TetherHeavyStopDistance   = "heavy_stop_distance";
 	constexpr const char* TetherTurnSpeed           = "turn_degrees_per_second";
@@ -1745,6 +1746,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::TetherFlightSeconds,  tether->flightSeconds   },
 			{ SceneKeys::TetherReleaseSeconds, tether->releaseSeconds  },
 			{ SceneKeys::TetherPullLandAt,     tether->pullLandAt      },
+			{ SceneKeys::TetherPulledLandAt,   tether->pulledLandAt    },
 			{ SceneKeys::TetherPullDelay,      tether->pullDelaySeconds },
 			{ SceneKeys::TetherHeavyStopDistance, tether->heavyStopDistance },
 			{ SceneKeys::TetherTurnSpeed,      tether->turnDegreesPerSecond },
@@ -2942,6 +2944,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		tether.flightSeconds   = data.value(SceneKeys::TetherFlightSeconds,  tether.flightSeconds);
 		tether.releaseSeconds  = data.value(SceneKeys::TetherReleaseSeconds, tether.releaseSeconds);
 		tether.pullLandAt      = data.value(SceneKeys::TetherPullLandAt,     tether.pullLandAt);
+		tether.pulledLandAt    = data.value(SceneKeys::TetherPulledLandAt,   tether.pulledLandAt);
 		tether.pullDelaySeconds = data.value(SceneKeys::TetherPullDelay,     tether.pullDelaySeconds);
 		tether.heavyStopDistance = data.value(SceneKeys::TetherHeavyStopDistance, tether.heavyStopDistance);
 		tether.turnDegreesPerSecond = data.value(SceneKeys::TetherTurnSpeed, tether.turnDegreesPerSecond);

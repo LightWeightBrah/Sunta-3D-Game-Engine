@@ -387,7 +387,7 @@ def add_player(builder):
     # lands in a crouched guard (Tether_Zip, the whole body)
     entity["tether"] = {"reach": 12.0, "flight_seconds": 0.16, "release_seconds": 0.2, "turn_degrees_per_second": 660.0,
                         "pull_land_at": 0.58, "pull_delay_seconds": 0.07, "heavy_stop_distance": 2.7,
-                        "pulled_animation": "Tether_Pulled", "pull_speed": 15.0, "stop_distance": 2.2,
+                        "pulled_animation": "Tether_Pulled", "pulled_land_at": 0.6, "pull_speed": 15.0, "stop_distance": 2.2,
                         "max_pull_seconds": 1.2, "heavy_mass": 250.0, "posture_damage": 18.0, "stamina_cost": 18.0,
                         "cooldown_seconds": 2.5, "throw_animation": "Tether_Throw", "pull_animation": "Tether_Zip",
                         "hand_bone": "Hand_L", "chain_entity": "Wrist Chain", "hook_effect": "Wrath Burst"}

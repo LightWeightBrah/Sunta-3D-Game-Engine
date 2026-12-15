@@ -383,6 +383,60 @@ def flinch(armature, idle, seconds=0.55):
     return bake(armature, "Hit", seconds, pose_at)
 
 
+def yanked(armature, idle, seconds=0.87):
+    """Tether_Pulled - hooked by the neck by the king's chain and dragged to him (the engine moves the body ~0.5 s;
+    no root travel here), over the Idle: the neck jerked forward and stretched, the front pitched down onto splayed,
+    braced forelegs sliding on the ground, the hind legs dug in behind; as the pull ends it scrabbles up (a small hop
+    of the front) and shakes its head, back in its stance by the end (its flinch skated it in upright before)"""
+    rest = posed(armature, sample(armature, idle, 0.0))
+    hips0, _ = body_points(rest)
+    floor = feet_of(rest)
+    idle_seconds = (idle.frame_range[1] - idle.frame_range[0]) / fps()
+
+    def pose_at(t):
+        basis = sample(armature, idle, min(t, idle_seconds))
+        matrices = posed(armature, basis)
+        # the jerk at the neck, the drag (braced and sliding), the scrabble back up and the shake
+        jerk = keyed(((0.0, 0.0), (0.06, 1.0), (0.16, 0.5), (0.45, 0.5), (0.58, 0.0)), t)
+        drag = keyed(((0.0, 0.0), (0.08, 0.4), (0.18, 1.0), (0.48, 1.0), (0.60, 0.0)), t)
+        hop = keyed(((0.0, 0.0), (0.52, 0.0), (0.60, 1.0), (0.68, 0.0)), t)
+        shake = keyed(((0.0, 0.0), (0.60, 0.0), (0.66, 1.0), (0.78, 1.0), (seconds, 0.0)), t) * math.sin(
+            2.0 * math.pi * (t - 0.60) / 0.13)
+        # the front pulled down and forward (nose-down about the hips), the chest low; up in a hop as it scrabbles
+        root = Matrix.Translation((0.0, 0.07 * jerk, -0.10 * drag + 0.06 * hop)) @ turned_about(
+            matrices["root"], hips0, Quaternion((1.0, 0.0, 0.0), math.radians(-8.0 * drag - 4.0 * jerk + 6.0 * hop)))
+        set_posed(armature, basis, matrices, "root", root)
+        # the neck stretched forward along the chain (raised back from the body's pitch: level, the nose ahead) and
+        # the head shaken side to side after
+        matrices = posed(armature, basis)
+        for name, pitch, yaw in (("spine_4", 14.0 * drag + 10.0 * jerk, 9.0 * shake), ("head", 6.0 * drag, 14.0 * shake)):
+            if name not in matrices:
+                continue
+            pivot = matrices[name].translation.copy()
+            turn = Quaternion((0.0, 0.0, 1.0), math.radians(yaw)) @ Quaternion((1.0, 0.0, 0.0), math.radians(pitch))
+            set_posed(armature, basis, matrices, name, turned_about(matrices[name], pivot, turn))
+            matrices = posed(armature, basis)
+        # the forelegs braced ahead and splayed out to the sides, the hind legs dug in behind (scrabbling as it
+        # comes up: a step of the forelegs back under it)
+        for name, swing, splay in (("front_leg_upper_l", 16.0 * drag - 18.0 * hop, 22.0 * drag),
+                                   ("front_leg_upper_r", 16.0 * drag - 10.0 * hop, 22.0 * drag),
+                                   ("back_leg_upper_l", -14.0 * drag, 8.0 * drag),
+                                   ("back_leg_upper_r", -14.0 * drag, 8.0 * drag)):
+            if name not in matrices:
+                continue
+            pivot = matrices[name].translation.copy()
+            # (out from the body: away from the middle of the hips)
+            out = -1.0 if pivot.x > hips0.x else 1.0
+            turn = Quaternion((0.0, 1.0, 0.0), math.radians(out * splay)) @ Quaternion((1.0, 0.0, 0.0), math.radians(swing))
+            set_posed(armature, basis, matrices, name, turned_about(matrices[name], pivot, turn))
+            matrices = posed(armature, basis)
+        # no paw under the ground (the legs bend instead)
+        if any(matrices[foot].translation.z < floor[foot].translation.z - 0.01 for foot in floor):
+            plant_feet(armature, basis, feet_of(matrices, floor))
+        return basis
+    return bake(armature, "Tether_Pulled", seconds, pose_at)
+
+
 def write_root_file(path):
     """The moves' travel along the ground for the engine (RootMotion: '<model>_root.json' beside the model)"""
     import json
@@ -410,5 +464,8 @@ def make(armature):
     for action in list(actions):
         if action.name.endswith("_Source"):
             actions.remove(action)
+    # (a new move: dragged in by the king's chain)
+    if actions.get("Idle") is not None:
+        made.append(yanked(armature, actions["Idle"]))
     armature.animation_data.action = None
     print("WOLF_MOVES", [(a.name, round((a.frame_range[1] - a.frame_range[0]) / fps(), 2)) for a in made])

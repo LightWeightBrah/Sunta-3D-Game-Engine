@@ -135,6 +135,22 @@ bool HasModelAnimation(EntityManager& entityManager, unsigned int entityID, cons
 	return model && model->modelData && model->modelData->animations.find(name) != model->modelData->animations.end();
 }
 
+// The foe hooked turns to the thrower at once (the chain jerks it round)
+void FaceThrower(EntityManager& entityManager, unsigned int throwerID, unsigned int targetID)
+{
+	const TransformComponent* thrower = entityManager.GetComponent<TransformComponent>(throwerID);
+	TransformComponent*       target  = entityManager.GetComponent<TransformComponent>(targetID);
+	if (!thrower || !target)
+		return;
+	const glm::vec3 to = KeepOnlyHorizontalPart(thrower->position - target->position);
+	if (glm::length(to) < 0.01f)
+		return;
+	const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(targetID);
+	target->rotation.y = glm::degrees(std::atan2(-to.x, -to.z)) + (controller ? controller->facingOffsetDegrees : 0.0f);
+	target->rotationQuaternion = glm::quat(glm::radians(target->rotation));
+	target->isDirty = true;
+}
+
 // Winding up the throw, the thrower turns to the target at its turning speed
 void TurnToTarget(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether, float deltaTime)
 {
@@ -203,7 +219,9 @@ void Hook(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 
 	if (!tether.pullsThrower)
 	{
-		// (dragged in a backwards flinch, a knight skated upright on planted feet - round 1)
+		// (dragged in a backwards flinch, a knight skated upright on planted feet - round 1; it faces the thrower, as its
+		// yanked clip pitches it along its own forward)
+		FaceThrower(entityManager, throwerID, tether.targetID);
 		if (tether.pulledAnimation.empty() || !HasModelAnimation(entityManager, tether.targetID, tether.pulledAnimation)
 		    || !CharacterActionsSystem::PlaySpecial(entityManager, tether.targetID, tether.pulledAnimation))
 			CharacterActionsSystem::PlayHitReaction(entityManager, tether.targetID, true);
@@ -228,24 +246,27 @@ void ReleasePace(EntityManager& entityManager, TetherComponent& tether, unsigned
 		animator->animator.SetPlaybackSpeed(1.0f);
 }
 
-// Pulled along the chain, the thrower's pull animation is paced so its feet touch down as the pull arrives (stopped
-// dead while the clip's flight ran on, he hung still in the air 0.3-0.45 s - the chain's review, round 1)
-void PacePullClip(EntityManager& entityManager, TetherComponent& tether, unsigned int throwerID, float secondsLeft)
+// Pulled along the chain, the dragged one's animation (the thrower's leap, a foe's being yanked) is paced so its feet
+// touch down as the pull arrives (stopped dead while the clip's flight ran on, he hung still in the air 0.3-0.45 s -
+// the chain's review, round 1)
+void PacePullClip(EntityManager& entityManager, TetherComponent& tether, unsigned int draggedID, float secondsLeft)
 {
-	if (!tether.pullsThrower || tether.pullAnimation.empty() || tether.pullLandAt <= 0.0f)
+	const std::string& animationName = tether.pullsThrower ? tether.pullAnimation : tether.pulledAnimation;
+	const float landAt = tether.pullsThrower ? tether.pullLandAt : tether.pulledLandAt;
+	if (animationName.empty() || landAt <= 0.0f)
 		return;
-	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(throwerID);
-	AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(throwerID);
-	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(throwerID);
+	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(draggedID);
+	AnimatorComponent* animator = entityManager.GetComponent<AnimatorComponent>(draggedID);
+	const ModelComponent* model = entityManager.GetComponent<ModelComponent>(draggedID);
 	if (!actions || !animator || !model || !model->modelData || actions->currentAction != CharacterAction::Special
-	    || actions->specialAnimation != tether.pullAnimation)
+	    || actions->specialAnimation != animationName)
 		return;
-	auto found = model->modelData->animations.find(tether.pullAnimation);
+	auto found = model->modelData->animations.find(animationName);
 	if (found == model->modelData->animations.end())
 		return;
 	const float ticksPerSecond = found->second.GetTicksPerSecond() != 0.0f ? found->second.GetTicksPerSecond() : 25.0f;
 	const float clipSeconds = found->second.GetDuration() / ticksPerSecond;
-	const float left = (tether.pullLandAt - animator->animator.GetProgress()) * clipSeconds;
+	const float left = (landAt - animator->animator.GetProgress()) * clipSeconds;
 	const float pace = left <= 0.0f ? 0.0f : glm::clamp(left / glm::max(secondsLeft, 0.01f), SlowestPace, FastestPace);
 	animator->animator.SetPlaybackSpeed(pace);
 	tether.isPacingPull = true;
@@ -258,8 +279,7 @@ void Stop(EntityManager& entityManager, TetherComponent& tether, unsigned int dr
 		body->velocity.x = 0.0f;
 		body->velocity.z = 0.0f;
 	}
-	if (tether.pullsThrower)
-		ReleasePace(entityManager, tether, draggedID);
+	ReleasePace(entityManager, tether, draggedID);
 	tether.isTurning = false;
 	tether.phase = TetherComponent::Phase::Idle;
 }
@@ -274,7 +294,7 @@ void Pull(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 	PhysicsBodyComponent*     body    = entityManager.GetComponent<PhysicsBodyComponent>(draggedID);
 	if (!dragged || !anchor || !body)
 	{
-		ReleasePace(entityManager, tether, throwerID);
+		ReleasePace(entityManager, tether, draggedID);
 		tether.phase = TetherComponent::Phase::Idle;
 		return;
 	}
@@ -300,7 +320,7 @@ void Pull(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 	body->isSleeping = false;
 
 	const float waitLeft = glm::max(tether.pullDelaySeconds + PullRampSeconds * 0.5f - tether.phaseSeconds, 0.0f);
-	PacePullClip(entityManager, tether, throwerID, waitLeft + left / tether.pullSpeed + PullEaseSeconds);
+	PacePullClip(entityManager, tether, draggedID, waitLeft + left / tether.pullSpeed + PullEaseSeconds);
 }
 
 // The chain from the hand to where it reached (its model stretched along its +Y), hidden while no tether is out

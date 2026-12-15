@@ -720,6 +720,118 @@ def weighted_backstep(armature, action, travel=0.51, dip=0.1, back_step=(0.08, 0
     return {"deepest": round(max(sunk), 3), "frames": span + 1}
 
 
+# The king's wrist chain hooks a light foe at the chest and drags it to him (~0.5 s from 9 m, the engine moving the
+# body - the chain's review, round 1: the knight skated 4.4 m upright on planted feet in his backwards flinch). Keys
+# over the clip's progress (eased): hips - degrees the whole body pitches forward from the hips; lean - degrees the
+# trunk bends on top of it; ahead / drop - meters the hips go forward / down; front, back - meters each foot is
+# behind its stance (trailing), lift_* its height, toes_* degrees it points down (the toes scraping); look - degrees
+# the neck and the head turn back up (the head lags at the jerk, then the eyes stay on the king); fling - how far the
+# arms are thrown back and out (1: 'arms' below)
+YANK_KEYS = {
+    "hips":  ((0.0, 0.0), (0.09, 14.0), (0.22, 24.0), (0.55, 24.0), (0.68, 10.0), (0.80, 6.0), (1.0, 0.0)),
+    "lean":  ((0.0, 0.0), (0.09, 14.0), (0.22, 16.0), (0.55, 16.0), (0.68, 18.0), (0.80, 10.0), (1.0, 0.0)),
+    "ahead": ((0.0, 0.0), (0.09, 0.10), (0.22, 0.16), (0.55, 0.16), (0.68, 0.06), (1.0, 0.0)),
+    "drop":  ((0.0, 0.0), (0.09, 0.03), (0.22, 0.10), (0.55, 0.10), (0.68, 0.17), (0.80, 0.12), (1.0, 0.0)),
+    "back":  ((0.0, 0.0), (0.09, 0.08), (0.22, 0.30), (0.55, 0.30), (0.68, 0.26), (0.92, 0.0), (1.0, 0.0)),
+    "front": ((0.0, 0.0), (0.09, 0.04), (0.22, 0.14), (0.55, 0.14), (0.66, -0.08), (0.80, -0.06), (1.0, 0.0)),
+    "lift_back":  ((0.0, 0.0), (0.09, 0.03), (0.22, 0.06), (0.55, 0.06), (0.68, 0.04), (0.80, 0.07), (0.92, 0.0), (1.0, 0.0)),
+    "lift_front": ((0.0, 0.0), (0.09, 0.03), (0.22, 0.06), (0.55, 0.06), (0.60, 0.08), (0.66, 0.0), (1.0, 0.0)),
+    "toes_back":  ((0.0, 0.0), (0.22, 35.0), (0.55, 35.0), (0.70, 25.0), (0.92, 0.0), (1.0, 0.0)),
+    "toes_front": ((0.0, 0.0), (0.22, 25.0), (0.55, 25.0), (0.64, 0.0), (1.0, 0.0)),
+    "look":  ((0.0, 0.0), (0.06, 20.0), (0.16, 26.0), (0.55, 24.0), (0.70, 14.0), (1.0, 0.0)),
+    "fling": ((0.0, 0.0), (0.18, 1.0), (0.55, 1.0), (0.72, 0.35), (1.0, 0.0)),
+}
+
+
+def yanked_by_chain(armature, action, trunk=("Spine02", "Spine", "Chest"), arms=None, reference="Idle"):
+    """Tether_Pulled: hooked at the chest and dragged in, keyed over the stance (the clip is the Idle retargeted over
+    ~0.85 s; no root travel - the engine moves the body): the chest yanked forward, the head lagging back, the whole
+    body pitched toward the chain (~40 degrees) with the feet trailing behind on their pointed toes and the arms
+    thrown back; as the pull ends the front foot comes down ahead and the knees take the stop, then the back foot is
+    dragged in and he rises into his stance (the king's window to punish). 'arms': {upper arm bone: (degrees back,
+    degrees out)} - the free arm flung far, the weapon arm less (its fist keeps the weapon)"""
+    import bpy
+    import math
+    import keyed_moves
+    import hand_pinning
+    from mathutils import Matrix, Quaternion, Vector
+    arms = arms or {"UpperArm_L": (55.0, 30.0), "UpperArm_R": (25.0, 25.0)}
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    to_armature = world.inverted()
+    right, forward, up = keyed_moves.body_axes(armature)
+    curves = {name: hand_pinning.curve(list(keys)) for name, keys in YANK_KEYS.items()}
+    source = bpy.data.actions[reference]
+    armature.animation_data.action = source
+    scene.frame_set(int(source.frame_range[0]))
+    stance = {foot: (world @ bones[foot].matrix).copy() for _, foot in keyed_moves.LEGS}
+    hips_stance = (world @ bones["Hips"].matrix).translation.copy()
+    # the front foot: the one further ahead in the stance
+    front_foot = max(stance, key=lambda foot: (stance[foot].translation - hips_stance).dot(forward))
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+
+    def turned(name, quaternion, frame, offset=None):
+        matrix = world @ bones[name].matrix
+        head = matrix.translation.copy()
+        rotated = Matrix.Translation(head + (offset or Vector())) @ quaternion.to_matrix().to_4x4() @ Matrix.Translation(-head) @ matrix
+        keyed_moves.key_pose_bones(armature, {name: to_armature @ rotated}, frame)
+
+    # 1. the whole body pitched from the hips, moved ahead and down; the trunk bent on top of it
+    for frame in range(first, last + 1):
+        progress = (frame - first) / span
+        scene.frame_set(frame)
+        offset = forward * curves["ahead"](progress) - up * curves["drop"](progress)
+        turned("Hips", Quaternion(right, -math.radians(curves["hips"](progress))), frame, offset)
+        lean = math.radians(curves["lean"](progress)) / len(trunk)
+        for name in trunk:
+            turned(name, Quaternion(right, -lean), frame)
+
+    # 2. the feet trailing behind on their toes, the front one coming down ahead at the stop, the back one dragged in
+    def foot_at(foot, progress):
+        side = "front" if foot == front_foot else "back"
+        ankle = stance[foot].translation
+        toes = math.radians(curves["toes_" + side](progress))
+        place = ankle - forward * curves[side](progress) + up * curves["lift_" + side](progress)
+        return (Matrix.Translation(place) @ Quaternion(right, -toes).to_matrix().to_4x4() @ Matrix.Translation(-ankle)
+                @ stance[foot])
+    keyed_moves.keep_feet(armature, action, foot_at)
+
+    # 3. the head lagging at the jerk, then turned back up to keep the eyes on the king
+    for frame in range(first, last + 1):
+        progress = (frame - first) / span
+        scene.frame_set(frame)
+        look = math.radians(curves["look"](progress)) * 0.5
+        for name in ("Neck", "Head"):
+            if name in bones:
+                turned(name, Quaternion(right, look), frame)
+
+    # 4. the arms thrown back (about the body's right) and out (about its forward: away from the body's side)
+    for name, (back, out) in arms.items():
+        if name not in bones:
+            continue
+        side = 1.0 if (world @ bones[name].head).dot(right) > (world @ bones["Hips"].head).dot(right) else -1.0
+        in_armature_right = tuple((world.to_3x3().inverted() @ right).normalized())
+        in_armature_forward = tuple((world.to_3x3().inverted() @ forward).normalized())
+        hand_pinning.add_turn(armature, action, name, in_armature_right,
+                              lambda progress, back=back: -back * curves["fling"](progress))
+        hand_pinning.add_turn(armature, action, name, in_armature_forward,
+                              lambda progress, out=out, side=side: -side * out * curves["fling"](progress))
+
+    # the measures: the hips' height and the chest's lead over the feet
+    path = []
+    for frame in range(first, last + 1, 3):
+        scene.frame_set(frame)
+        hips = (world @ bones["Hips"].matrix).translation
+        chest = (world @ bones[trunk[-1]].matrix).translation
+        feet = [(world @ bones[foot].matrix).translation for _, foot in keyed_moves.LEGS]
+        path.append((round((frame - first) / span, 2), round(hips.z, 3), round((chest - hips_stance).dot(forward), 2),
+                     [round(f.z, 3) for f in feet]))
+    return {"front_foot": front_foot, "frames": span + 1, "progress_hips_chest_ahead_feet_z": path}
+
+
 def golem_upper_body_from(armature, action, reference="Idle", root="Spine02"):
     """The golem's steps aside and back are a man's (the gods' cultist's: no mutant clips step aside), his staff arm
     raised: the upper body - 'root' and every bone it carries - keyed as the golem's own Idle has it (looped), the legs
@@ -822,6 +934,9 @@ HOLLOW.update({
     "Death":          grave_enemy("HK_Death"),
     "Taunt":          grave_enemy("HK_Scream"),
 })
+# (the king's wrist chain drags a hooked foe in: its stance over ~0.85 s, keyed by yanked_by_chain - the engine plays
+# the scene's pulled_animation; before, it skated in upright in its flinch)
+HOLLOW_PULLED = {"Tether_Pulled": sword_motion("Idle_Sword", 0, 25)}
 
 # The gods' cultist: a sweep of the hand and an upward sweep for its blows, the slam into the ground, a spell thrown
 # forward
@@ -851,6 +966,7 @@ COURT_CASTER.update(CASTER_MOVES)
 # set's guard stance is a wide hunched crouch, for a fight): standing calmly upright, the sword lowered in the hand
 COURT_KNIGHT = dict(HOLLOW)
 COURT_KNIGHT["Stand_Guard"] = base_motion("Idle_A")
+HOLLOW.update(HOLLOW_PULLED)
 
 GODS_CULTIST = dict(enemies_generator.CULTIST)
 GODS_CULTIST.update({
@@ -874,6 +990,7 @@ GODS_CULTIST.update({
     "Parried":        grave_enemy("GC_Hit_Large", speed=0.8),
 })
 GODS_CULTIST.update(CASTER_MOVES)
+GODS_CULTIST["Tether_Pulled"] = grave_enemy("GC_Idle", 0, 25)
 
 # Where the fist holds the great sword's model (a part of its length from the pommel's end; measured on
 # weapon_greatsword_upright.glb: the pommel's knob 0-0.057, the grip 0.057-0.24, the guard 0.245-0.3). Before 0.1: the
@@ -1085,6 +1202,20 @@ for _character in CHARACTERS:
         # (the review of round 2: the swipe still stepped in 0.36 m and its forearm passed through the king's chest - it
         # steps ~0.15 m, its follow-through ~0.25 m further out)
         _character.root_scale = {"Attack_Heavy": 0.1, "Attack_Light_2": 0.126}
+import keyed_moves  # noqa: E402
+keyed_moves.PASSES["yanked_by_chain"] = yanked_by_chain
+for _character in CHARACTERS:
+    if _character.name in ("hollow_knight", "gods_cultist"):
+        # (dragged in by the king's chain: turned to face ahead as its Idle is, keyed by yanked_by_chain, its end eased
+        # into the Idle the game blends to)
+        _character.turn_ahead = tuple(_character.turn_ahead) + ("Tether_Pulled",)
+        _character.settle["Tether_Pulled"] = (0.0, 0.15)
+        _character.passes = dict(_character.passes or {})
+        # (the cultist's free arm is the right one, its left fist keeps the staff upright; the knight's sword arm is
+        # thrown less)
+        _arms = ({"UpperArm_R": (55.0, 30.0)} if _character.name == "gods_cultist"
+                 else {"UpperArm_L": (55.0, 30.0), "UpperArm_R": (25.0, 25.0)})
+        _character.passes["Tether_Pulled"] = ("yanked_by_chain", {"arms": _arms})
 for _character in CHARACTERS:
     _character.straight_spine = True
     # (brighter textures went pink and pale under the game's violet light and painted grade)
