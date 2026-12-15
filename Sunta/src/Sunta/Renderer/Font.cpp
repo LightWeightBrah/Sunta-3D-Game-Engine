@@ -66,13 +66,27 @@ float GetAscent(const std::vector<unsigned char>& fontData, float pixelHeight)
 
 }
 
-bool Font::TryLoad(RendererDevice& rendererDevice, const std::string& filepath, float bakedPixelHeight)
+bool Font::TryLoad(RendererDevice& rendererDevice, const std::string& filepath, float bakedPixelHeight, float pixelsPerEm)
 {
 	std::vector<unsigned char> fontData;
 	if (!TryReadFile(filepath, fontData))
 	{
 		SUNTA_ENGINE_LOG_ERROR("Font: couldn't read '{0}'", filepath);
 		return false;
+	}
+
+	// A pixel font: baked with one texel per pixel of its grid (the baking takes the height of a line, ascent to descent)
+	isPixelFont = false;
+	if (pixelsPerEm > 0.0f)
+	{
+		stbtt_fontinfo info;
+		if (stbtt_InitFont(&info, fontData.data(), stbtt_GetFontOffsetForIndex(fontData.data(), 0)))
+		{
+			int fontAscent = 0, fontDescent = 0, lineGap = 0;
+			stbtt_GetFontVMetrics(&info, &fontAscent, &fontDescent, &lineGap);
+			bakedPixelHeight = stbtt_ScaleForMappingEmToPixels(&info, pixelsPerEm) * (float)(fontAscent - fontDescent);
+			isPixelFont = true;
+		}
 	}
 
 	std::vector<unsigned char> coverage(AtlasWidth * AtlasHeight);
@@ -100,9 +114,30 @@ bool Font::TryLoad(RendererDevice& rendererDevice, const std::string& filepath, 
 	this->bakedPixelHeight = bakedPixelHeight;
 	atlasSize = glm::vec2(AtlasWidth, AtlasHeight);
 	ascent    = GetAscent(fontData, bakedPixelHeight);
-	texture   = rendererDevice.CreateTexture(AtlasWidth, AtlasHeight, CoverageToWhiteRgba(coverage).data());
+	// (a pixel font: each texel all letter or none - no grey of a rounding at a letter's edge)
+	if (isPixelFont)
+		for (unsigned char& texel : coverage)
+			texel = texel >= 128 ? FullyOpaque : 0;
+	texture   = rendererDevice.CreateTexture(AtlasWidth, AtlasHeight, CoverageToWhiteRgba(coverage).data(), isPixelFont);
 
 	return true;
+}
+
+float Font::GetPixelSize(float pixelHeight) const
+{
+	if (!isPixelFont || bakedPixelHeight <= 0.0f)
+		return 1.0f;
+	return glm::max(glm::max(1.0f, minPixelSize), std::round(pixelHeight / bakedPixelHeight));
+}
+
+float Font::GetDrawnHeight(float pixelHeight) const
+{
+	return isPixelFont ? GetPixelSize(pixelHeight) * bakedPixelHeight : pixelHeight;
+}
+
+float Font::GetScale(float pixelHeight) const
+{
+	return isPixelFont ? GetPixelSize(pixelHeight) : pixelHeight / bakedPixelHeight;
 }
 
 const Font::Letter* Font::FindLetter(char character) const
@@ -117,9 +152,11 @@ std::vector<Font::LetterQuad> Font::LayOut(const std::string& text, const glm::v
 	if (!IsLoaded())
 		return quads;
 
-	const float scale    = pixelHeight / bakedPixelHeight;
-	const float baseline = topLeft.y + ascent * scale;
-	float penX = topLeft.x;
+	const float scale    = GetScale(pixelHeight);
+	// (a pixel font: on whole screen pixels, its letters' edges on the pixels' edges)
+	const glm::vec2 start = isPixelFont ? glm::round(topLeft) : topLeft;
+	const float baseline = isPixelFont ? start.y + std::round(ascent) * scale : start.y + ascent * scale;
+	float penX = start.x;
 
 	for (char character : text)
 	{
@@ -151,7 +188,7 @@ float Font::MeasureWidth(const std::string& text, float pixelHeight) const
 			width += letter->advance;
 	}
 
-	return width * pixelHeight / bakedPixelHeight;
+	return width * GetScale(pixelHeight);
 }
 
 }

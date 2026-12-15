@@ -308,6 +308,12 @@ def main():
         "menu_panel": "@game/UI/GraveCrownPixel/menu_panel.png", "menu_panel_border": panel_border,
         # (brighter colors: the fill picture's ramp darkens them)
         "health_color": [0.78, 0.12, 0.14], "stamina_color": [0.78, 0.7, 0.46], "wrath_color": [0.7, 0.38, 1.0],
+        # Pixel fonts (SIL OFL 1.1, Sarah Cadigan-Fried, Google Fonts): Jersey 10 for the text, the blackletter
+        # Jacquard 12 for titles (a boss's name, death and victory) - crisp at whole multiples of their pixels instead
+        # of a smooth serif on a pixel-art HUD (visual review 2026-12-15 P1)
+        "font": "@game/UI/Fonts/Jersey10-Regular.ttf", "font_pixels_per_em": 18.6667,
+        "title_font": "@game/UI/Fonts/Jacquard12-Regular.ttf", "title_font_pixels_per_em": 21.0, "title_spacing": 0.04,
+        "font_min_pixel_size": 1, "title_font_min_pixel_size": 2,
     })
     json.dump(style, open(os.path.join(OUT, "hud_style.json"), "w", encoding="utf-8"), indent=2)
     print("written", OUT)

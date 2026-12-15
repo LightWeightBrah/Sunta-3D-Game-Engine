@@ -49,7 +49,7 @@ OpenGLTexture::OpenGLTexture(const std::string& filepath, bool flip, bool isPixe
 	stbi_image_free(data);
 }
 
-OpenGLTexture::OpenGLTexture(int width, int height, const unsigned char* rgbaPixels)
+OpenGLTexture::OpenGLTexture(int width, int height, const unsigned char* rgbaPixels, bool isPixelArt)
 	: Texture("")
 	, id(0)
 	, data(nullptr)
@@ -62,8 +62,9 @@ OpenGLTexture::OpenGLTexture(int width, int height, const unsigned char* rgbaPix
 
 	GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE));
 	GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE));
-	GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR));
-	GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
+	const GLint filter = isPixelArt ? GL_NEAREST : GL_LINEAR;
+	GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter));
+	GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter));
 
 	GLCall(glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgbaPixels));
 }

@@ -62,6 +62,14 @@ struct HUDStyle
 	// of the letter height
 	std::string fontPath;
 	float       titleSpacing = 0.0f;
+	// A pixel font: how many of its pixels make its em (see Font::TryLoad; 0: a smooth font). A font of its own for
+	// titles (a boss's name, a death or victory message), else the UI's
+	float       fontPixelsPerEm      = 0.0f;
+	std::string titleFontPath;
+	float       titleFontPixelsPerEm = 0.0f;
+	// The smallest a pixel of a pixel font is drawn (screen pixels): titles in blackletter want 2 or more
+	float       fontMinPixelSize      = 1.0f;
+	float       titleFontMinPixelSize = 1.0f;
 
 	// A third bar under the stamina, for the Wrath (see WrathComponent); its fill color
 	HUDBarStyle wrath;

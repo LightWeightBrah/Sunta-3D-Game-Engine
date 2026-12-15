@@ -68,7 +68,8 @@ public:
 	virtual std::shared_ptr<Texture>       CreateTexture(const std::string& filepath, bool flip = true, bool isPixelArt = false) = 0;
 
 	// A texture made in memory (e.g. the letters of a font): 4 bytes per pixel (RGBA), the first row is the top of the picture
-	virtual std::shared_ptr<Texture>       CreateTexture(int width, int height, const unsigned char* rgbaPixels) = 0;
+	// 'isPixelArt': read pixel by pixel (no blending of neighbours: crisp when scaled up)
+	virtual std::shared_ptr<Texture>       CreateTexture(int width, int height, const unsigned char* rgbaPixels, bool isPixelArt = false) = 0;
 	virtual std::shared_ptr<Shader>        CreateShader(const std::string& filepath) = 0;
 
 	// Six pictures of a folder (right, left, top, bottom, front, back) as one cubemap (the sky)

@@ -1,6 +1,6 @@
 {
-  "font": "@engine/Fonts/Crimson_Text/CrimsonText-Bold.ttf",
-  "title_spacing": 0.14,
+  "font": "@game/UI/Fonts/Jersey10-Regular.ttf",
+  "title_spacing": 0.04,
   "health": {
     "frame": "@game/UI/GraveCrownPixel/health_frame.png",
     "cap_left": 20,
@@ -121,5 +121,10 @@
   "menu_panel": "@game/UI/GraveCrownPixel/menu_panel.png",
   "menu_panel_border": 8,
   "pixel_art": true,
-  "pixel_scale": 3
+  "pixel_scale": 3,
+  "font_pixels_per_em": 18.6667,
+  "title_font": "@game/UI/Fonts/Jacquard12-Regular.ttf",
+  "title_font_pixels_per_em": 21.0,
+  "font_min_pixel_size": 1,
+  "title_font_min_pixel_size": 2
 }

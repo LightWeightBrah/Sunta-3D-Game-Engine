@@ -26,7 +26,7 @@ public:
 	virtual std::shared_ptr<ElementBuffer> CreateElementBuffer(const BufferDescriptor& descriptor) override;
 	virtual std::shared_ptr<VertexArray>   CreateVertexArray() override;
 	virtual std::shared_ptr<Texture>       CreateTexture(const std::string& filepath, bool flip = true, bool isPixelArt = false) override;
-	virtual std::shared_ptr<Texture>       CreateTexture(int width, int height, const unsigned char* rgbaPixels) override;
+	virtual std::shared_ptr<Texture>       CreateTexture(int width, int height, const unsigned char* rgbaPixels, bool isPixelArt = false) override;
 	virtual std::shared_ptr<Shader>        CreateShader(const std::string& filepath) override;
 	virtual std::shared_ptr<Cubemap>       CreateCubemap(const std::string& folder) override;
 	virtual std::shared_ptr<Framebuffer>   CreateFramebuffer(const FramebufferSpecification& specification) override;

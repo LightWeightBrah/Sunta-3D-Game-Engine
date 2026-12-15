@@ -468,9 +468,9 @@ void DrawDeathMessage(const HUDArea& area, const PlayerHUDComponent& hud)
 	const glm::vec2 bandTopLeft = glm::vec2(area.topLeft.x, center.y - DeathBandHeight * 0.5f);
 
 	UIRenderer::DrawRectangle(bandTopLeft, glm::vec2(area.size.x, DeathBandHeight), WithAlpha(DeathBandColor, fadeIn));
-	UIRenderer::SetLetterSpacing(activeStyle ? activeStyle->titleSpacing * 0.6f : 0.0f);
+	UIRenderer::BeginTitle(activeStyle ? activeStyle->titleSpacing * 0.6f : 0.0f);
 	UIRenderer::DrawTextCentered(hud.deathMessage, center, DeathMessageHeight, WithAlpha(DeathMessageColor, fadeIn));
-	UIRenderer::SetLetterSpacing(0.0f);
+	UIRenderer::EndTitle();
 }
 
 void DrawVictoryMessage(const HUDArea& area, const PlayerHUDComponent& hud)
@@ -485,9 +485,9 @@ void DrawVictoryMessage(const HUDArea& area, const PlayerHUDComponent& hud)
 	const glm::vec2 bandTopLeft = glm::vec2(area.topLeft.x, center.y - DeathBandHeight * 0.5f);
 
 	UIRenderer::DrawRectangle(bandTopLeft, glm::vec2(area.size.x, DeathBandHeight), WithAlpha(DeathBandColor, alpha));
-	UIRenderer::SetLetterSpacing(activeStyle ? activeStyle->titleSpacing * 0.6f : 0.0f);
+	UIRenderer::BeginTitle(activeStyle ? activeStyle->titleSpacing * 0.6f : 0.0f);
 	UIRenderer::DrawTextCentered(hud.victoryText, center, DeathMessageHeight * 0.85f, WithAlpha(VictoryMessageColor, alpha));
-	UIRenderer::SetLetterSpacing(0.0f);
+	UIRenderer::EndTitle();
 }
 
 void DrawPrompt(const HUDArea& area, const PlayerHUDComponent& hud)
@@ -1071,11 +1071,11 @@ bool DrawBossBar(EntityManager& entityManager, const HUDArea& area, const EnemyH
 			GetFraction(bar.trailingHealth, health.maxHealth), style->healthColor);
 
 		glm::vec2 nameTopLeft = glm::vec2(topLeft.x + boss.inner.x * scale, topLeft.y + boss.inner.y * scale - BossNameHeight - BossNameGap);
-		UIRenderer::SetLetterSpacing(style->titleSpacing);
+		UIRenderer::BeginTitle(style->titleSpacing);
 		if (style->isBossNameCentered)
 			nameTopLeft.x = topLeft.x + (frameWidth - UIRenderer::MeasureText(name, BossNameHeight)) * 0.5f;
 		UIRenderer::DrawTextAt(name, nameTopLeft, BossNameHeight, BossNameColor);
-		UIRenderer::SetLetterSpacing(0.0f);
+		UIRenderer::EndTitle();
 		DrawPostureBar(entityManager, enemyID, glm::vec2(topLeft.x + frameWidth * 0.5f, nameTopLeft.y - PostureBarGap - PostureBarHeight),
 			channelLength * BossPostureWidth);
 		return true;
@@ -1336,7 +1336,10 @@ void HUDSystem::Draw(EntityManager& entityManager, const glm::mat4& viewProjecti
 	activeStyle = nullptr;
 	if (PlayerHUDComponent* styled = TryGetPlayerHUD(entityManager))
 		activeStyle = HUDStyle::Get(styled->style);
-	UIRenderer::UseFont(activeStyle ? activeStyle->fontPath : std::string());
+	UIRenderer::UseFont(activeStyle ? activeStyle->fontPath : std::string(), activeStyle ? activeStyle->fontPixelsPerEm : 0.0f,
+		activeStyle ? activeStyle->fontMinPixelSize : 1.0f);
+	UIRenderer::SetTitleFont(activeStyle ? activeStyle->titleFontPath : std::string(),
+		activeStyle ? activeStyle->titleFontPixelsPerEm : 0.0f, activeStyle ? activeStyle->titleFontMinPixelSize : 1.0f);
 
 	// The enemies first: the player's own bars and the death message stay on top
 	DrawEnemies(entityManager, viewProjection, area);

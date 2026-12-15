@@ -145,9 +145,9 @@ std::shared_ptr<Texture> OpenGLDevice::CreateTexture(const std::string& filepath
 	return std::make_shared<OpenGLTexture>(filepath, flip, isPixelArt);
 }
 
-std::shared_ptr<Texture> OpenGLDevice::CreateTexture(int width, int height, const unsigned char* rgbaPixels)
+std::shared_ptr<Texture> OpenGLDevice::CreateTexture(int width, int height, const unsigned char* rgbaPixels, bool isPixelArt)
 {
-	return std::make_shared<OpenGLTexture>(width, height, rgbaPixels);
+	return std::make_shared<OpenGLTexture>(width, height, rgbaPixels, isPixelArt);
 }
 
 std::shared_ptr<Shader> OpenGLDevice::CreateShader(const std::string& filepath)

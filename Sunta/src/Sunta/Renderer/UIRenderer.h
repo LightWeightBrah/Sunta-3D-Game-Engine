@@ -63,8 +63,14 @@ public:
 	static float MeasureText(const std::string& text, float pixelHeight);
 
 	// The font of the UI from now on (a game's own, e.g. @game/UI/Fonts/...ttf); an empty path or a file that can't be
-	// read keeps the engine's. Loaded once per path
-	static void UseFont(const std::string& path);
+	// read keeps the engine's. Loaded once per path. 'pixelsPerEm' > 0: a pixel font (see Font::TryLoad) - crisp, at
+	// whole multiples of its pixels, outlined by a hard line of one of its pixels instead of a soft edge
+	static void UseFont(const std::string& path, float pixelsPerEm = 0.0f, float minPixelSize = 1.0f);
+	// The font of titles (a boss's name, a death or victory message), used between BeginTitle and EndTitle with the
+	// letter spacing of titles; an empty path: titles in the UI's font
+	static void SetTitleFont(const std::string& path, float pixelsPerEm = 0.0f, float minPixelSize = 1.0f);
+	static void BeginTitle(float letterSpacingOfTitle);
+	static void EndTitle();
 
 	// Space added between letters, a part of the letter height (0 = as the font sets them): spaced capitals read as
 	// carved titles. Stays until changed back: set it around the text that wants it
@@ -80,10 +86,15 @@ private:
 	static inline glm::vec2                    screenSize = glm::vec2(0.0f);
 	static inline float                        letterSpacing = 0.0f;
 	static inline std::string                  fontPath;
+	static inline std::shared_ptr<Font>        bodyFont;
+	static inline std::shared_ptr<Font>        titleFont;
 	static inline std::unordered_map<std::string, std::shared_ptr<Font>> fonts;
 	static inline std::unordered_map<std::string, std::shared_ptr<Texture>> images;
 
 	static void EnsureInitialized();
+	static std::shared_ptr<Font> LoadFont(const std::string& path, float pixelsPerEm);
+	// The space between letters at this height (a pixel font: whole pixels of it)
+	static float SpacingOf(float pixelHeight);
 	static void CreateQuad();
 	static void DrawQuad(const glm::vec2& topLeft, const glm::vec2& size, const glm::vec4& color, const Texture* texture, const glm::vec4& textureArea);
 	static void DrawLetters(const std::string& text, const glm::vec2& topLeft, float pixelHeight, const glm::vec4& color);

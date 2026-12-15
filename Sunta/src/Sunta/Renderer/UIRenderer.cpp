@@ -82,8 +82,9 @@ void UIRenderer::EnsureInitialized()
 
 	font = std::make_shared<Font>();
 	font->TryLoad(rendererDevice, VirtualFileSystem::Resolve(FontPath), FontBakedPixelHeight);
-	fontPath = FontPath;
-	fonts[fontPath] = font;
+	fontPath = std::string(FontPath) + "#" + std::to_string(0.0f);
+	fonts[FontPath] = font;
+	bodyFont = font;
 }
 
 void UIRenderer::CreateQuad()
@@ -239,32 +240,95 @@ void UIRenderer::DrawLetters(const std::string& text, const glm::vec2& topLeft, 
 		const std::string letter(1, c);
 		for (const Font::LetterQuad& quad : font->LayOut(letter, pen, pixelHeight))
 			DrawQuad(quad.position, quad.size, color, &font->GetTexture(), quad.textureArea);
-		pen.x += font->MeasureWidth(letter, pixelHeight) + letterSpacing * pixelHeight;
+		pen.x += font->MeasureWidth(letter, pixelHeight) + SpacingOf(pixelHeight);
 	}
 }
 
-void UIRenderer::UseFont(const std::string& path)
+float UIRenderer::SpacingOf(float pixelHeight)
 {
-	EnsureInitialized();
+	const float spacing = letterSpacing * pixelHeight;
+	if (!font || !font->IsPixelFont())
+		return spacing;
+	// (a pixel font: whole pixels of it)
+	const float size = font->GetPixelSize(pixelHeight);
+	return std::round(spacing / size) * size;
+}
+
+std::shared_ptr<Font> UIRenderer::LoadFont(const std::string& path, float pixelsPerEm)
+{
 	const std::string wanted = path.empty() ? std::string(FontPath) : path;
-	if (wanted == fontPath)
-		return;
-	auto found = fonts.find(wanted);
+	const std::string key    = wanted + (pixelsPerEm > 0.0f ? "#" + std::to_string(pixelsPerEm) : std::string());
+	auto found = fonts.find(key);
 	if (found == fonts.end())
 	{
 		auto loaded = std::make_shared<Font>();
-		if (!loaded->TryLoad(Renderer::GetDevice(), VirtualFileSystem::Resolve(wanted), FontBakedPixelHeight))
-			return;
-		found = fonts.emplace(wanted, loaded).first;
+		if (!loaded->TryLoad(Renderer::GetDevice(), VirtualFileSystem::Resolve(wanted), FontBakedPixelHeight, pixelsPerEm))
+			return nullptr;
+		found = fonts.emplace(key, loaded).first;
 	}
-	font     = found->second;
-	fontPath = wanted;
+	return found->second;
+}
+
+void UIRenderer::UseFont(const std::string& path, float pixelsPerEm, float minPixelSize)
+{
+	EnsureInitialized();
+	const std::string key = (path.empty() ? std::string(FontPath) : path) + "#" + std::to_string(pixelsPerEm);
+	if (key == fontPath)
+	{
+		font->SetMinPixelSize(minPixelSize);
+		return;
+	}
+	if (std::shared_ptr<Font> loaded = LoadFont(path, pixelsPerEm))
+	{
+		loaded->SetMinPixelSize(minPixelSize);
+		font     = loaded;
+		bodyFont = loaded;
+		fontPath = key;
+	}
+}
+
+void UIRenderer::SetTitleFont(const std::string& path, float pixelsPerEm, float minPixelSize)
+{
+	EnsureInitialized();
+	titleFont = path.empty() ? nullptr : LoadFont(path, pixelsPerEm);
+	if (titleFont)
+		titleFont->SetMinPixelSize(minPixelSize);
+}
+
+void UIRenderer::BeginTitle(float letterSpacingOfTitle)
+{
+	if (titleFont)
+		font = titleFont;
+	letterSpacing = letterSpacingOfTitle;
+}
+
+void UIRenderer::EndTitle()
+{
+	if (bodyFont)
+		font = bodyFont;
+	letterSpacing = 0.0f;
 }
 
 void UIRenderer::DrawTextAt(const std::string& text, const glm::vec2& topLeft, float pixelHeight, const glm::vec4& color)
 {
 	if (!font->IsLoaded())
 		return;
+
+	// A pixel font: a hard outline one of its pixels wide all around (eight copies), then the letters - on whole pixels
+	if (font->IsPixelFont())
+	{
+		const float size = font->GetPixelSize(pixelHeight);
+		// (a line taller or shorter than asked keeps its bottom where the layout put it)
+		const glm::vec2 at = glm::round(topLeft + glm::vec2(0.0f, pixelHeight - font->GetDrawnHeight(pixelHeight)));
+		const glm::vec4 outline = glm::vec4(glm::vec3(TextShadowColor) + glm::vec3(0.06f, 0.03f, 0.08f), 0.92f * color.a);
+		for (int y = -1; y <= 1; y++)
+			for (int x = -1; x <= 1; x++)
+				if (x != 0 || y != 0)
+					DrawLetters(text, at + glm::vec2((float)x, (float)y) * size, pixelHeight, outline);
+		DrawLetters(text, at + glm::vec2(0.0f, size), pixelHeight, outline);
+		DrawLetters(text, at, pixelHeight, color);
+		return;
+	}
 
 	const glm::vec2 shadowOffset = glm::vec2(pixelHeight * TextShadowOffset);
 	const glm::vec4 shadowColor  = glm::vec4(glm::vec3(TextShadowColor), TextShadowColor.a * color.a);
@@ -280,7 +344,10 @@ void UIRenderer::DrawTextAt(const std::string& text, const glm::vec2& topLeft, f
 
 void UIRenderer::DrawTextCentered(const std::string& text, const glm::vec2& center, float pixelHeight, const glm::vec4& color)
 {
-	const glm::vec2 topLeft = center - glm::vec2(MeasureText(text, pixelHeight), pixelHeight) * 0.5f;
+	const float drawnHeight = font ? font->GetDrawnHeight(pixelHeight) : pixelHeight;
+	// (centered on the line as drawn: DrawTextAt moves a pixel font's line by the difference back)
+	const glm::vec2 topLeft = center - glm::vec2(MeasureText(text, pixelHeight), drawnHeight) * 0.5f
+		- glm::vec2(0.0f, pixelHeight - drawnHeight);
 	DrawTextAt(text, topLeft, pixelHeight, color);
 }
 
@@ -308,7 +375,7 @@ float UIRenderer::MeasureText(const std::string& text, float pixelHeight)
 {
 	if (!font || !font->IsLoaded())
 		return 0.0f;
-	const float spaced = text.empty() ? 0.0f : letterSpacing * pixelHeight * (float)(text.size() - 1);
+	const float spaced = text.empty() ? 0.0f : SpacingOf(pixelHeight) * (float)(text.size() - 1);
 	return font->MeasureWidth(text, pixelHeight) + glm::max(spaced, 0.0f);
 }
 
