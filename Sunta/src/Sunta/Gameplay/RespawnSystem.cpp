@@ -161,6 +161,10 @@ void RespawnSystem::RestoreCharacter(EntityManager& entityManager, unsigned int 
 		stamina->currentStamina = stamina->maxStamina;
 
 	HealingFlaskSystem::Refill(entityManager, entityID);
+
+	// Rested or risen again: the blood is washed off
+	if (ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID))
+		model->stain.w = 0.0f;
 }
 
 void RespawnSystem::RespawnEnemies(EntityManager& entityManager)

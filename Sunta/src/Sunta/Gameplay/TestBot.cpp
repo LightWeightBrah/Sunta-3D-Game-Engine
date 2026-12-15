@@ -108,6 +108,8 @@ std::vector<PlaceRequest> placeRequests;
 // 'give ITEM' (into the player's inventory) and 'wrath N' (the player's wrath set), done on the next update
 std::vector<std::string> giveRequests;
 float wrathRequest = -1.0f;
+// "stain 0.6": the player covered that much in blood (its Health's stain color), 0 washes it
+float stainRequest = -1.0f;
 
 // "enemyattack": the action is asked for every frame until the enemy starts it (its own state may ask for another
 // thing in the same frame), or for the 'hold' seconds of a block
@@ -188,6 +190,8 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 		giveRequests.push_back(a);
 	else if (command == "wrath")
 		wrathRequest = ToFloat(a, 100.0f);
+	else if (command == "stain")
+		stainRequest = ToFloat(a, 0.6f);
 	else if (command == "immortal")
 		DeveloperCheats::isPlayerImmortal = a != "off"; // (no notification: F1 shows one, over a recorded playthrough)
 	else if (command == "deflect")
@@ -721,6 +725,13 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 		if (WrathComponent* wrath = entityManager.GetComponent<WrathComponent>(playerID))
 			wrath->currentWrath = glm::min(wrathRequest, wrath->maxWrath);
 		wrathRequest = -1.0f;
+	}
+	if (stainRequest >= 0.0f)
+	{
+		const HealthComponent* health = entityManager.GetComponent<HealthComponent>(playerID);
+		if (ModelComponent* model = entityManager.GetComponent<ModelComponent>(playerID))
+			model->stain = glm::vec4(health ? health->stainColor : glm::vec3(0.2f, 0.025f, 0.03f), stainRequest);
+		stainRequest = -1.0f;
 	}
 	KeepCalm(entityManager);
 	KeepAskingForAttacks(entityManager);

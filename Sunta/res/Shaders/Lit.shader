@@ -11,6 +11,8 @@ layout (location = 5) in  vec3  aExpressionOffset;
 out			vec3	FragPos;
 out			vec3	Normal;
 out			vec2	TexCoord;
+// Where on the body (as modelled, before the bones move it): the patches of a stain stay where they landed
+out			vec3	BodyPos;
 
 uniform		mat4	model;
 uniform		mat4	view;
@@ -47,6 +49,7 @@ void main()
 	FragPos		= vec3(model * localPosition);
 	Normal		= mat3(transpose(inverse(model))) * localNormal;
 	TexCoord	= aTexCoord;
+	BodyPos		= aPos;
 }
 
 #shader fragment
@@ -147,7 +150,9 @@ uniform		float				modelScreenDoor;    // 0 = solid, 1 = gone: pixels left out in
 uniform		float				modelScreenDoorCell; // one cell of it in screen pixels (a pixel-art block)
 uniform		vec3				modelGlow;
 uniform		vec3				modelRimGlow;		// light along the outline only
-uniform		vec3				modelFillLight;		// light from the camera's side on its colors (a figure against the sun)
+uniform		vec3				modelFillLight;
+uniform		vec4				modelStain;			// blood on the body: color, how much of it (see Stained)
+in			vec3				BodyPos;		// light from the camera's side on its colors (a figure against the sun)
 uniform		vec3				modelAura;			// the color of the aura while it is drawn (see auraInflate)
 uniform		float				auraInflate;
 
@@ -187,13 +192,43 @@ vec3 CalculateCrystal(vec3 lit, vec3 normal, vec3 viewerDirection);
 uniform vec3 textureDetail;
 uniform bool hasAnimations;
 
+float StainHash(vec3 p)
+{
+	p = fract(p * 0.3183099f + 0.1f);
+	p *= 17.0f;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float StainNoise(vec3 p)
+{
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0f - 2.0f * f);
+	return mix(mix(mix(StainHash(i), StainHash(i + vec3(1, 0, 0)), f.x), mix(StainHash(i + vec3(0, 1, 0)), StainHash(i + vec3(1, 1, 0)), f.x), f.y),
+	           mix(mix(StainHash(i + vec3(0, 0, 1)), StainHash(i + vec3(1, 0, 1)), f.x), mix(StainHash(i + vec3(0, 1, 1)), StainHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+// The model's colors with its stain (modelStain: color, how much of the body): patches that grow from a few spots
+// over more of the body as the amount rises, darker where they are thick
+vec3 Stained(vec3 color)
+{
+	if (modelStain.w <= 0.0f)
+		return color;
+	float n = StainNoise(BodyPos * 7.0f) * 0.65f + StainNoise(BodyPos * 19.0f) * 0.35f;
+	float cover = modelStain.w * 0.62f;
+	if (n > cover)
+		return color;
+	float thick = clamp((cover - n) * 6.0f, 0.0f, 1.0f);
+	return mix(color * 0.55f + modelStain.rgb * 0.45f, modelStain.rgb * 0.6f, thick);
+}
+
 vec3 DiffuseColor()
 {
 	vec3 detail = texture(materialDiffuseMap1, TexCoord, textureDetail.x).rgb;
 	if (textureDetail.y >= 0.999f)
-		return detail;
+		return Stained(detail);
 	vec3 local = texture(materialDiffuseMap1, TexCoord, textureDetail.x + 2.0f).rgb;
-	return local + (detail - local) * textureDetail.y;
+	return Stained(local + (detail - local) * textureDetail.y);
 }
 
 void main()

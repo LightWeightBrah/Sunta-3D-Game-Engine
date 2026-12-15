@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <glm/glm.hpp>
 
 #include "ECS/ComponentLayout.h"
 #include "Core/EngineAssets.h"
@@ -38,6 +39,15 @@ struct HealthComponent
 	// What the body leaves on the ground (see GroundMarksComponent): the name of an entity with Ground Marks - a splash
 	// thrown along each blow that hurts, a pool where it falls dead. Empty = nothing
 	std::string hitMark;
+
+	// Blood that stays on this body (its Model's 'stain', Bloodborne): each blow that hurts it covers 'stainPerHurt' more
+	// of it, each blow it lands on a bleeding body near it (one with a 'hitMark', within 3 m) 'stainPerBlow', each such
+	// body it kills 'stainPerKill'; at most 'stainMax'. Washed off when the player rests at a bonfire. 0 = never stained
+	glm::vec3 stainColor   = glm::vec3(0.2f, 0.025f, 0.03f);
+	float     stainPerHurt = 0.0f;
+	float     stainPerBlow = 0.0f;
+	float     stainPerKill = 0.0f;
+	float     stainMax     = 1.0f;
 
 	// What flies out where a weapon touches the body while a script keeps it from being hurt ('isInvulnerable': a boss
 	// changing its phase, protected by its summon): sparks of a blow that glances off, so the player sees the blow
@@ -99,6 +109,11 @@ struct HealthComponent
 				ADD_PROPERTY_RANGED(HealthComponent, currentHealth, PropertyDataType::Float, 0.0f, MaxHealthLimit),
 				ADD_PROPERTY(HealthComponent, hitEffect, PropertyDataType::String),
 				ADD_PROPERTY(HealthComponent, hitMark, PropertyDataType::String),
+				ADD_PROPERTY(HealthComponent, stainColor, PropertyDataType::Color),
+				ADD_PROPERTY_RANGED(HealthComponent, stainPerHurt, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(HealthComponent, stainPerBlow, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(HealthComponent, stainPerKill, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(HealthComponent, stainMax, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY(HealthComponent, deflectEffect, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(HealthComponent, deathSlowMotionSeconds, PropertyDataType::Float, 0.0f, 5.0f),
 				ADD_PROPERTY_RANGED(HealthComponent, deathSlowMotionScale,   PropertyDataType::Float, 0.05f, 1.0f),

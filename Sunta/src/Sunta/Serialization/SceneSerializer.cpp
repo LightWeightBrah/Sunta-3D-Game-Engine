@@ -1310,6 +1310,9 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::MaxHealth,              health->maxHealth              },
 			{ SceneKeys::HitEffect,              health->hitEffect              },
 			{ SceneKeys::HitMark,                health->hitMark                },
+			{ "stain_color", { health->stainColor.x, health->stainColor.y, health->stainColor.z } },
+			{ "stain_per_hurt", health->stainPerHurt }, { "stain_per_blow", health->stainPerBlow },
+			{ "stain_per_kill", health->stainPerKill }, { "stain_max", health->stainMax },
 			{ SceneKeys::DeflectEffect,          health->deflectEffect          },
 			{ SceneKeys::DeathSlowMotionSeconds, health->deathSlowMotionSeconds },
 			{ SceneKeys::DeathSlowMotionScale,   health->deathSlowMotionScale   },
@@ -2583,6 +2586,12 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		health.maxHealth     = healthData.value(SceneKeys::MaxHealth, health.maxHealth);
 		health.hitEffect     = healthData.value(SceneKeys::HitEffect, health.hitEffect);
 		health.hitMark       = healthData.value(SceneKeys::HitMark, health.hitMark);
+		if (healthData.contains("stain_color") && healthData["stain_color"].size() == 3)
+			health.stainColor = glm::vec3(healthData["stain_color"][0], healthData["stain_color"][1], healthData["stain_color"][2]);
+		health.stainPerHurt  = healthData.value("stain_per_hurt", health.stainPerHurt);
+		health.stainPerBlow  = healthData.value("stain_per_blow", health.stainPerBlow);
+		health.stainPerKill  = healthData.value("stain_per_kill", health.stainPerKill);
+		health.stainMax      = healthData.value("stain_max", health.stainMax);
 		health.deflectEffect = healthData.value(SceneKeys::DeflectEffect, health.deflectEffect);
 		health.deathSlowMotionSeconds = healthData.value(SceneKeys::DeathSlowMotionSeconds, health.deathSlowMotionSeconds);
 		health.deathSlowMotionScale   = healthData.value(SceneKeys::DeathSlowMotionScale,   health.deathSlowMotionScale);

@@ -294,13 +294,24 @@ bool CanBeHurt(EntityManager& entityManager, unsigned int entityID)
 	return health && !health->isDead && !health->isInvulnerable && !IsInvulnerable(entityManager, entityID);
 }
 
+void Stain(EntityManager& entityManager, unsigned int entityID, float amount);
+
 void Die(EntityManager& entityManager, unsigned int entityID, HealthComponent& health, unsigned int attackerEntityID)
 {
 	CombatLog::Event("death," + GetEntityName(entityManager, entityID));
 
 	health.isDead = true;
 
-	// A pool where the body falls (a little ahead of its feet: it falls along the blow)
+	// The one who killed a bleeding body close by is splashed with it
+	if (attackerEntityID != entityID && !health.hitMark.empty())
+		if (const HealthComponent* killer = entityManager.GetComponent<HealthComponent>(attackerEntityID); killer && killer->stainPerKill > 0.0f)
+		{
+			const TransformComponent* a = entityManager.GetComponent<TransformComponent>(attackerEntityID);
+			const TransformComponent* t = entityManager.GetComponent<TransformComponent>(entityID);
+			if (a && t && glm::distance(a->position, t->position) <= 3.0f)
+				Stain(entityManager, attackerEntityID, killer->stainPerKill);
+		}
+	// A pool where the body falls
 	if (const TransformComponent* fallen = entityManager.GetComponent<TransformComponent>(entityID); fallen && !health.hitMark.empty())
 		GroundMarksSystem::Pool(entityManager, health.hitMark, fallen->position, fallen->position.y);
 
@@ -774,6 +785,30 @@ void BurstShieldEffect(EntityManager& entityManager, unsigned int defenderID, co
 		ParticleSystem::BurstAt(entityManager, shield->blockEffect, point, count, direction);
 }
 
+// More blood on a body (its Model's stain), up to its Health's 'stainMax'
+void Stain(EntityManager& entityManager, unsigned int entityID, float amount)
+{
+	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(entityID);
+	ModelComponent* model = entityManager.GetComponent<ModelComponent>(entityID);
+	if (!health || !model || amount <= 0.0f)
+		return;
+	model->stain = glm::vec4(health->stainColor, glm::min(model->stain.w + amount, health->stainMax));
+}
+
+// The blood of a blow: on the one hurt, and on the one who struck a bleeding body close by
+void StainFromBlow(EntityManager& entityManager, unsigned int attackerID, unsigned int targetID, bool killed)
+{
+	const HealthComponent* target   = entityManager.GetComponent<HealthComponent>(targetID);
+	const HealthComponent* attacker = entityManager.GetComponent<HealthComponent>(attackerID);
+	if (target)
+		Stain(entityManager, targetID, target->stainPerHurt);
+	const TransformComponent* a = entityManager.GetComponent<TransformComponent>(attackerID);
+	const TransformComponent* t = entityManager.GetComponent<TransformComponent>(targetID);
+	if (!attacker || !target || target->hitMark.empty() || !a || !t || glm::distance(a->position, t->position) > 3.0f)
+		return;
+	Stain(entityManager, attackerID, killed ? attacker->stainPerKill : attacker->stainPerBlow);
+}
+
 void BurstBodyEffect(EntityManager& entityManager, unsigned int targetID, const glm::vec3& point, int count, const glm::vec3& direction)
 {
 	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(targetID);
@@ -838,9 +873,12 @@ void FeelTheHit(EntityManager& entityManager, HitResult result, const HitboxComp
 		break;
 	case HitResult::Hurt:
 		BurstBodyEffect(entityManager, targetID, contactPoint, (int)(HitEffectBurst * heaviness), direction);
+		StainFromBlow(entityManager, ownerID, targetID, false);
 		break;
 	case HitResult::Riposte:
 		BurstBodyEffect(entityManager, targetID, contactPoint, HitEffectBurst * 3, direction);
+		StainFromBlow(entityManager, ownerID, targetID, false);
+		StainFromBlow(entityManager, ownerID, targetID, false);
 		hitStopSeconds = RiposteHitStopSeconds;
 		cameraShake    = RiposteCameraShake;
 		break;

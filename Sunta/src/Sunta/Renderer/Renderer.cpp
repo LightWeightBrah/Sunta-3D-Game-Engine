@@ -87,7 +87,7 @@ bool Renderer::HasSeeThroughParts(const Model& model)
 
 void Renderer::DrawModel(const Model& model, const glm::mat4& modelMatrix, const SceneData& sceneData, const Animator* animator,
 	float emissiveStrength, float darkness, const glm::vec3& glowColor, const glm::vec3& rimGlow, float expression, ModelParts parts,
-	float fogAmount, float screenDoor, const glm::vec3& fillLight) const
+	float fogAmount, float screenDoor, const glm::vec3& fillLight, const glm::vec4& stain) const
 {
 	for (const auto& subMesh : model.GetSubMeshes())
 	{
@@ -111,6 +111,7 @@ void Renderer::DrawModel(const Model& model, const glm::mat4& modelMatrix, const
 		shader->TrySetUniform3f("modelGlow", glowColor);
 		shader->TrySetUniform3f("modelRimGlow", rimGlow);
 		shader->TrySetUniform3f("modelFillLight", fillLight);
+		shader->TrySetUniform4f("modelStain", stain.x, stain.y, stain.z, stain.w);
 		shader->TrySetUniform1f("expressionWeight", expression);
 
 		// What is behind a see-through part: the copy of the scene drawn so far (none: it is milky, as without it)

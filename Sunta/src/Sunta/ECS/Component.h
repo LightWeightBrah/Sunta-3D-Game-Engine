@@ -491,6 +491,10 @@ struct ModelComponent
 	// 'fillLight' is light from the camera's side on the model's own colors (strongest on what faces the camera): a
 	// figure with the sun behind it keeps its tones instead of turning into a black blob. this.model.fillLight = vec3(0.2)
 	glm::vec3 fillLight = glm::vec3(0.0f);
+	// Blood (or mud, ash) on the body: its color and how much of the body it covers (0..1), in patches that stay where
+	// they are on the body as it moves. Filled by the combat (Health's 'stainPerHurt' and the rest), not saved.
+	// this.model.stain = vec4(0.2, 0.02, 0.03, 0.5)
+	glm::vec4 stain     = glm::vec4(0.0f);
 	// 'aura' is a soft light around the figure, out beyond its outline (a second, slightly bigger copy of it drawn as
 	// light, brightest at its edges): a figure wrapped in a golden glow. this.model.aura = vec3(1.4, 0.8, 0.2),
 	// this.model.auraSize = 0.12 (meters out from the body)

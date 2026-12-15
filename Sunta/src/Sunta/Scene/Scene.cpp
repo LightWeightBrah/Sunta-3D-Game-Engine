@@ -527,6 +527,7 @@ void Scene::Render(Renderer& renderer)
 		float fogAmount;
 		float screenDoor;
 		glm::vec3 fillLight;
+		glm::vec4 stain;
 	};
 
 	struct GizmosDrawItem
@@ -644,7 +645,7 @@ void Scene::Render(Renderer& renderer)
 				modelQueue.push_back({ modelComponent->modelData->model.get(), animator, matrixComponent->matrix, modelComponent->emissiveStrength,
 					modelComponent->darkness, modelComponent->glowColor, modelComponent->rimGlow, modelComponent->expression,
 					modelComponent->aura, modelComponent->auraSize, modelComponent->fogAmount, modelComponent->screenDoor,
-					modelComponent->fillLight });
+					modelComponent->fillLight, modelComponent->stain });
 			}
 		}
 
@@ -831,7 +832,7 @@ void Scene::Render(Renderer& renderer)
 		hasSeeThrough = hasSeeThrough || seeThrough;
 		renderer.DrawModel(*item.model, item.matrix, sceneData, item.animator, item.emissiveStrength, item.darkness, item.glowColor,
 			item.rimGlow, item.expression, seeThrough ? Renderer::ModelParts::Solid : Renderer::ModelParts::All, item.fogAmount,
-			item.screenDoor, item.fillLight);
+			item.screenDoor, item.fillLight, item.stain);
 	}
 	if (hasSeeThrough)
 	{
@@ -841,7 +842,7 @@ void Scene::Render(Renderer& renderer)
 			if (Renderer::HasSeeThroughParts(*item.model))
 				renderer.DrawModel(*item.model, item.matrix, sceneData, item.animator, item.emissiveStrength, item.darkness,
 					item.glowColor, item.rimGlow, item.expression, Renderer::ModelParts::SeeThrough, item.fogAmount, item.screenDoor,
-					item.fillLight);
+					item.fillLight, item.stain);
 	}
 
 	// The auras around the figures that have one: light, after everything solid
