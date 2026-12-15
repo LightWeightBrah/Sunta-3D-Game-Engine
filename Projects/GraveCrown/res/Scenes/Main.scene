@@ -68,14 +68,15 @@
      0.19
     ],
     "fog_density": 0.022,
-    "cloud_shadow": 0.45,
+    "cloud_shadow": 0.0,
     "cloud_size": 45.0,
     "cloud_speed": 2.5,
     "cloud_angle": 35.0,
-    "texture_blur": 1.0,
-    "texture_detail": 0.2,
+    "texture_blur": 0.0,
+    "texture_detail": 1.0,
     "pixel_lines": 360,
-    "palette_temporal": 0.5,
+    "palette_temporal": 0.0,
+    "palette_hysteresis": 0.0,
     "near_camera_fade": 1.3,
     "outline_strength": 0.85,
     "outline_color": [
@@ -410,17 +411,7 @@
    "model": {
     "is_visible": true,
     "model_name": "grave_king",
-    "emissive_strength": 1.6,
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.42,
-     0.4,
-     0.5
-    ]
+    "emissive_strength": 1.6
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -9986,17 +9977,7 @@
    "model": {
     "is_visible": true,
     "model_name": "court_knight",
-    "emissive_strength": 1.0,
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "emissive_strength": 1.0
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -14131,7 +14112,7 @@
     ],
     "tint_variation": 0.25,
     "seed": 1,
-    "field_look": true,
+    "field_look": false,
     "root_color": [
      0.24,
      0.23,
@@ -14209,7 +14190,7 @@
     ],
     "tint_variation": 0.25,
     "seed": 2,
-    "field_look": true,
+    "field_look": false,
     "root_color": [
      0.24,
      0.23,
@@ -21614,17 +21595,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "hollow_knight"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -21958,17 +21929,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "hollow_knight"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -22298,17 +22259,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "gods_cultist"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -22887,17 +22838,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "hollow_knight"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -23227,17 +23168,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "gods_cultist"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -23811,17 +23742,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "hollow_knight"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -24160,17 +24081,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "hollow_knight"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -24500,17 +24411,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "gods_cultist"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -25057,17 +24958,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "ash_wolf",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "ash_wolf"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -25330,17 +25221,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "ash_wolf",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "ash_wolf"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -25603,17 +25484,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "ash_wolf",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "ash_wolf"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -25899,17 +25770,7 @@
    "model": {
     "is_visible": true,
     "model_name": "obsidian_golem",
-    "emissive_strength": 2.2,
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "emissive_strength": 2.2
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -29473,17 +29334,7 @@
    "model": {
     "is_visible": true,
     "model_name": "chain_warden",
-    "emissive_strength": 2.6,
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "emissive_strength": 2.6
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -40862,17 +40713,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "hollow_knight"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -41207,17 +41048,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "hollow_knight"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -41547,17 +41378,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "gods_cultist"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -42127,17 +41948,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "gods_cultist"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -42883,17 +42694,7 @@
    "model": {
     "is_visible": true,
     "model_name": "drowned_abbot",
-    "emissive_strength": 1.8,
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "emissive_strength": 1.8
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -43546,17 +43347,7 @@
    "model": {
     "is_visible": true,
     "model_name": "skeleton_horse",
-    "emissive_strength": 1.6,
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "emissive_strength": 1.6
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -43737,17 +43528,7 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "undead_rider",
-    "rim_glow": [
-     0.1,
-     0.085,
-     0.16
-    ],
-    "fill_light": [
-     0.26,
-     0.25,
-     0.3
-    ]
+    "model_name": "undead_rider"
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,

@@ -56,14 +56,15 @@ ARENA_HALF = 22.0
 # ========== The look: a dark violet dusk over ash, painted ==========
 
 ENVIRONMENT = {
-    # cloud shadows drifting with the grass's wind (AIContext/autonomy/VISUAL_ALIVE_STUDY.md #9)
-    "cloud_shadow": 0.45, "cloud_size": 45.0, "cloud_speed": 2.5, "cloud_angle": 35.0,
+    # (the user, 2026-12-16: the look of 2026-12-15 evening is clearly better - look E of
+    # AIContext/pickers/look_compare_2026-12-16 - so no cloud shadows, full texture detail and no palette memory)
+    "cloud_shadow": 0.0, "cloud_size": 45.0, "cloud_speed": 2.5, "cloud_angle": 35.0,
     # (calm surfaces for the pixel look: the review of 2026-12-15 measured 7-8% of pixels crawling as the camera turns)
-    "texture_blur": 1.0, "texture_detail": 0.2,
+    "texture_blur": 0.0, "texture_detail": 1.0,
     # (the art grid follows the window: 360 lines - 3 screen pixels at 1080p, 2 at 720p - review 2026-12-15 #9)
     "pixel_lines": 360,
     # (the edges of shapes glide as the camera turns round the king, instead of stepping to and fro - review #1)
-    "palette_temporal": 0.5,
+    "palette_temporal": 0.0, "palette_hysteresis": 0.0,
     # (a wall or a pole the camera comes up against is seen through - review 2026-12-15 #8)
     "near_camera_fade": 1.3,
     "skybox_folder": "@game/Skyboxes/VioletStorm", "sky_brightness": 1.0, "is_fog_enabled": True,
@@ -78,6 +79,7 @@ ENVIRONMENT = {
     # (no paint filter: its strokes turned the black armor into grey patches and blurred every figure)
     "paint_radius": 0, "saturation": 0.85, "contrast": 1.18, "color_tint": [1.04, 0.96, 0.93], "vignette": 0.22, "exposure": 1.35,
 }
+FIGURE_LIGHTS = False  # every fighter's rim glow and fill light (see the end of the build)
 MOONLIGHT = {"ambient": [0.28, 0.25, 0.29], "diffuse": [0.9, 0.82, 0.8], "specular": [0.14, 0.12, 0.18],
              "casts_shadows": True, "shadow_distance": 45.0, "shadow_strength": 1.0, "shadow_softness": 1,
              "shadow_resolution": 2048}
@@ -2143,7 +2145,7 @@ def dress_with_scans(builder):
 # The grass as one field (the user, 2026-12-15: grass 10x better; AIContext/autonomy/GRASS_STUDY.md): lit as the
 # ground, its root the ground's own color (ash_plains_diffuse.png averages 0.24, 0.23, 0.20), dry ash-olive tips, dark
 # damp patches (rusty in the tall grass), pale accents, wind waves rolling from the south-west, the sway stepped at 8 pictures a second (pixel art)
-GRASS_WIND = {"field_look": True, "root_color": [0.24, 0.23, 0.2], "picture_influence": 0.35, "patch_size": 7.0,
+GRASS_WIND = {"field_look": False, "root_color": [0.24, 0.23, 0.2], "picture_influence": 0.35, "patch_size": 7.0,
               "patch_strength": 0.75, "accent_chance": 0.05, "wind_angle": 35.0, "wind_wave_size": 9.0,
               "wind_wave_speed": 3.2, "sway_frame_rate": 8.0, "push_radius": 0.95}
 GRASS_FIELD_LOOK = {
@@ -2440,12 +2442,13 @@ def main():
             entity["character_actions"]["blend_seconds"] = entity.pop("own_blend_seconds", ACTION_BLEND_SECONDS)
     # Every fighter (and horse) outlined by the cold storm sky (VISUAL_ALIVE_STUDY #7: rim light - figures read against
     # the dark ground in the low resolution picture, as Hollow Knight keeps its figures a value apart)
-    for entity in builder.entities:
+    # (off since 2026-12-16: look E, chosen by the user, has neither rim nor fill light)
+    for entity in (builder.entities if FIGURE_LIGHTS else []):
         if "character_actions" in entity and "model" in entity and not entity["model"].get("rim_glow"):
             entity["model"]["rim_glow"] = [0.1, 0.085, 0.16]
     # ...and lit softly from the camera's side, so a fighter with the sun behind him keeps two or three tones instead of
     # a black blob (visual review 2026-12-15 #3); the king a little more, to stay the clearest figure in a fight
-    for entity in builder.entities:
+    for entity in (builder.entities if FIGURE_LIGHTS else []):
         if "character_actions" in entity and "model" in entity and not entity["model"].get("fill_light"):
             is_king = entity["tag"]["name"] == "Player"
             entity["model"]["fill_light"] = [0.42, 0.4, 0.5] if is_king else [0.26, 0.25, 0.3]
