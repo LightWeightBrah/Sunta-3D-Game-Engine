@@ -435,21 +435,24 @@ def add_beacons(builder):
     Visual review R2 #7: at 105-140 m the haze hid the arena's glow (the fog left a ten-thousandth of it) and the
     monastery's round glow read as a moon. Now each is a column of light rising from it, faded by the haze only a little
     (glow_sprite height, fog_amount) - the arena's a tall ember pillar over the plains, the monastery's a short teal
-    flame on its bell tower, burning (a fire of specks) rather than a disc"""
-    for name, position, color, size, glow, light, column, column_width, column_height in (
-            ("Beacon Monastery Bell", (-28.0, 12.5, -8.0), [0.55, 1.0, 0.9], 0.9, 1.6, [0.25, 0.6, 0.55],
-             [0.4, 0.95, 0.85], 0.9, 16.0),
-            ("Beacon Arena", (0.0, 14.0, -146.0), [1.0, 0.5, 0.18], 4.0, 3.5, [0.9, 0.4, 0.12],
-             [1.0, 0.42, 0.12], 2.6, 80.0)):
+    flame on its bell tower, burning (a fire of specks) rather than a disc
+    The independent beacon review (before / after, 3 -> 6 each): the arena's fire floated in the sky as a comet at 14 m
+    - now it burns in the court, low behind its walls, the column rising out of it 58 m (it ended flat at 80), dimmer,
+    its core warm; the monastery's column a third shorter and paler (it read as an antenna), its flame bigger"""
+    for name, position, color, size, glow, light, column, column_width, column_height, column_glow, flame in (
+            ("Beacon Monastery Bell", (-28.0, 13.0, -8.0), [0.7, 1.0, 0.9], 0.9, 1.6, [0.25, 0.6, 0.55],
+             [0.72, 0.95, 0.88], 0.8, 11.0, 2.0, 1.1),
+            ("Beacon Arena", (0.0, 3.0, -146.0), [1.0, 0.55, 0.2], 4.0, 2.0, [0.9, 0.4, 0.12],
+             [1.0, 0.5, 0.16], 2.6, 58.0, 1.4, 1.4)):
         builder.add(named(name, position, glow_sprite={"is_visible": True, "color": color, "size": size,
                                                        "intensity": glow, "fog_amount": 0.35}))
         builder.add(named(name + " Column", (position[0], position[1] - 1.0, position[2]), glow_sprite={
-            "is_visible": True, "color": column, "size": column_width, "intensity": 2.2, "height": column_height,
+            "is_visible": True, "color": column, "size": column_width, "intensity": column_glow, "height": column_height,
             "fog_amount": 0.08}))
         builder.add(named(name + " Fire", position, particle_emitter={
             "is_emitting": True, "particles_per_second": 40.0, "lifetime_seconds": 1.1,
             "spawn_half_extents": [max(size * 0.15, 0.3), 0.1, max(size * 0.15, 0.3)], "velocity": [0.0, 2.2, 0.0],
-            "velocity_randomness": 0.35, "gravity": [0.0, 1.2, 0.0], "start_size": max(size * 0.3, 0.7), "end_size": max(size * 0.05, 0.1),
+            "velocity_randomness": 0.35, "gravity": [0.0, 1.2, 0.0], "start_size": flame, "end_size": flame * 0.15,
             "start_color": [min(1.0, c * 1.1) for c in color], "end_color": [c * 0.25 for c in color],
             "intensity": 2.0, "style": 1, "max_particles": 90}))
         builder.add(named(name + " Light", position, point_light={

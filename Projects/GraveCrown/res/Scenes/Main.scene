@@ -44858,7 +44858,7 @@
    "transform": {
     "position": [
      -28.0,
-     12.5,
+     13.0,
      -8.0
     ],
     "rotation": [
@@ -44881,7 +44881,7 @@
    "glow_sprite": {
     "is_visible": true,
     "color": [
-     0.55,
+     0.7,
      1.0,
      0.9
     ],
@@ -44897,7 +44897,7 @@
    "transform": {
     "position": [
      -28.0,
-     11.5,
+     12.0,
      -8.0
     ],
     "rotation": [
@@ -44920,13 +44920,13 @@
    "glow_sprite": {
     "is_visible": true,
     "color": [
-     0.4,
+     0.72,
      0.95,
-     0.85
+     0.88
     ],
-    "size": 0.9,
-    "intensity": 2.2,
-    "height": 16.0,
+    "size": 0.8,
+    "intensity": 2.0,
+    "height": 11.0,
     "fog_amount": 0.08
    }
   },
@@ -44937,7 +44937,7 @@
    "transform": {
     "position": [
      -28.0,
-     12.5,
+     13.0,
      -8.0
     ],
     "rotation": [
@@ -44977,15 +44977,15 @@
      1.2,
      0.0
     ],
-    "start_size": 0.7,
-    "end_size": 0.1,
+    "start_size": 1.1,
+    "end_size": 0.165,
     "start_color": [
-     0.6050000000000001,
+     0.77,
      1.0,
      0.9900000000000001
     ],
     "end_color": [
-     0.1375,
+     0.175,
      0.25,
      0.225
     ],
@@ -45001,7 +45001,7 @@
    "transform": {
     "position": [
      -28.0,
-     12.5,
+     13.0,
      -8.0
     ],
     "rotation": [
@@ -45054,7 +45054,46 @@
    "transform": {
     "position": [
      0.0,
-     14.0,
+     3.0,
+     -146.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.55,
+     0.2
+    ],
+    "size": 4.0,
+    "intensity": 2.0,
+    "fog_amount": 0.35
+   }
+  },
+  {
+   "tag": {
+    "name": "Beacon Arena Column"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     2.0,
      -146.0
     ],
     "rotation": [
@@ -45079,50 +45118,11 @@
     "color": [
      1.0,
      0.5,
-     0.18
-    ],
-    "size": 4.0,
-    "intensity": 3.5,
-    "fog_amount": 0.35
-   }
-  },
-  {
-   "tag": {
-    "name": "Beacon Arena Column"
-   },
-   "transform": {
-    "position": [
-     0.0,
-     13.0,
-     -146.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "glow_sprite": {
-    "is_visible": true,
-    "color": [
-     1.0,
-     0.42,
-     0.12
+     0.16
     ],
     "size": 2.6,
-    "intensity": 2.2,
-    "height": 80.0,
+    "intensity": 1.4,
+    "height": 58.0,
     "fog_amount": 0.08
    }
   },
@@ -45133,7 +45133,7 @@
    "transform": {
     "position": [
      0.0,
-     14.0,
+     3.0,
      -146.0
     ],
     "rotation": [
@@ -45173,17 +45173,17 @@
      1.2,
      0.0
     ],
-    "start_size": 1.2,
-    "end_size": 0.2,
+    "start_size": 1.4,
+    "end_size": 0.21,
     "start_color": [
      1.0,
-     0.55,
-     0.198
+     0.6050000000000001,
+     0.22000000000000003
     ],
     "end_color": [
      0.25,
-     0.125,
-     0.045
+     0.1375,
+     0.05
     ],
     "intensity": 2.0,
     "style": 1,
@@ -45197,7 +45197,7 @@
    "transform": {
     "position": [
      0.0,
-     14.0,
+     3.0,
      -146.0
     ],
     "rotation": [
