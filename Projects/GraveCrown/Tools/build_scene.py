@@ -2421,6 +2421,12 @@ def main():
     for entity in builder.entities:
         if "character_actions" in entity and "model" in entity and not entity["model"].get("rim_glow"):
             entity["model"]["rim_glow"] = [0.1, 0.085, 0.16]
+    # ...and lit softly from the camera's side, so a fighter with the sun behind him keeps two or three tones instead of
+    # a black blob (visual review 2026-12-15 #3); the king a little more, to stay the clearest figure in a fight
+    for entity in builder.entities:
+        if "character_actions" in entity and "model" in entity and not entity["model"].get("fill_light"):
+            is_king = entity["tag"]["name"] == "Player"
+            entity["model"]["fill_light"] = [0.42, 0.4, 0.5] if is_king else [0.26, 0.25, 0.3]
     # Thin standing things (poles, banners, braziers, columns, lanterns): the camera goes past them and they are seen
     # through while they stand between the lens and the king (visual review 2026-12-15 #8: a banner pole hid him 3 s)
     for entity in builder.entities:

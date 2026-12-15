@@ -147,6 +147,7 @@ uniform		float				modelScreenDoor;    // 0 = solid, 1 = gone: pixels left out in
 uniform		float				modelScreenDoorCell; // one cell of it in screen pixels (a pixel-art block)
 uniform		vec3				modelGlow;
 uniform		vec3				modelRimGlow;		// light along the outline only
+uniform		vec3				modelFillLight;		// light from the camera's side on its colors (a figure against the sun)
 uniform		vec3				modelAura;			// the color of the aura while it is drawn (see auraInflate)
 uniform		float				auraInflate;
 
@@ -249,6 +250,15 @@ void main()
 
 	for(int i = 0; i < spotLightsCount; i++)
 		result += CalculateSpotLights(spotLights[i], normalVector, FragPos, viewerDirection);
+
+	// A fill from the camera's side: soft, never black on what turns away (a backlit figure keeps two or three tones);
+	// mostly where the lights left it dark, so a figure in full sun is not washed out
+	if(dot(modelFillLight, modelFillLight) > 0.0f)
+	{
+		vec3  albedo = material.diffuseColor * DiffuseColor();
+		float lit    = clamp(dot(result, vec3(0.3333f)) / max(dot(albedo, vec3(0.3333f)), 0.02f), 0.0f, 1.0f);
+		result += modelFillLight * albedo * (0.35f + 0.65f * clamp(dot(normalVector, viewerDirection), 0.0f, 1.0f)) * (1.0f - 0.75f * lit);
+	}
 
 	if(material.crystal > 0.0f)
 		result = mix(result, CalculateCrystal(result, normalVector, viewerDirection), material.crystal);

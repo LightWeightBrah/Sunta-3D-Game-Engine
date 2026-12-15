@@ -1206,6 +1206,8 @@ void LuaBindings::RegisterLookComponents(sol::state& lua)
 		"glow",             MemberProperty(&ModelComponent::glowColor,        glm::vec3(0.0f)),
 		// this.model.rimGlow = vec3(1.0, 0.7, 0.2): light along its outline; this.model.expression = 1: its smile on
 		"rimGlow",          MemberProperty(&ModelComponent::rimGlow,          glm::vec3(0.0f)),
+		// this.model.fillLight = vec3(0.2): light from the camera's side on its colors (a figure against the sun)
+		"fillLight",        MemberProperty(&ModelComponent::fillLight,        glm::vec3(0.0f)),
 		// this.model.aura = vec3(1.4, 0.8, 0.2): a soft glow around the figure, beyond its outline; .auraSize = 0.12 (m)
 		"aura",             MemberProperty(&ModelComponent::aura,             glm::vec3(0.0f)),
 		"auraSize",         MemberProperty(&ModelComponent::auraSize,         0.0f),

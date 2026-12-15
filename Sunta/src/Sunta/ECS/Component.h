@@ -487,6 +487,9 @@ struct ModelComponent
 	// 'rimGlow' is light along its outline only (the edges that turn away from the camera): a figure outlined in light
 	// without turning flat. this.model.rimGlow = vec3(1.0, 0.7, 0.2)
 	glm::vec3 rimGlow   = glm::vec3(0.0f);
+	// 'fillLight' is light from the camera's side on the model's own colors (strongest on what faces the camera): a
+	// figure with the sun behind it keeps its tones instead of turning into a black blob. this.model.fillLight = vec3(0.2)
+	glm::vec3 fillLight = glm::vec3(0.0f);
 	// 'aura' is a soft light around the figure, out beyond its outline (a second, slightly bigger copy of it drawn as
 	// light, brightest at its edges): a figure wrapped in a golden glow. this.model.aura = vec3(1.4, 0.8, 0.2),
 	// this.model.auraSize = 0.12 (meters out from the body)
