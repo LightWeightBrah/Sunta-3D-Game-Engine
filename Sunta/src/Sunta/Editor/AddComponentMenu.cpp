@@ -125,6 +125,7 @@ const std::vector<MenuEntry>& GetEntries()
 		Plain<FoliageComponent>         ("Foliage",           Rendering, "Grass, flowers, stones: thousands of copies over the ground"),
 		Plain<SwarmComponent>           ("Swarm",             Rendering, "Thousands of copies of a model: a sphere, a sky, a rain of missiles"),
 		Plain<FlockComponent>           ("Flock",             Rendering, "Birds that peck around a place and fly off when someone comes near"),
+		Plain<GroundMarksComponent>     ("Ground Marks",      Rendering, "Blood or ash a fight leaves on the ground: splashes where bodies are hit, pools where they fall"),
 		Plain<BreakableComponent>       ("Breakable",         Rendering, "A barrel, crate or urn a blow shatters into pieces that stay"),
 		Plain<EffectShapeComponent>     ("Effect Shape",      Rendering, "A shape of light played as an effect: a slash, a shockwave ring, a pillar of fire, a blast"),
 

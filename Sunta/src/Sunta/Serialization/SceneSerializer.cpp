@@ -164,6 +164,8 @@ namespace SceneKeys
 	constexpr const char* LiquidOrbComponent        = "liquid_orb";
 	constexpr const char* SwarmComponent            = "swarm";
 	constexpr const char* FlockComponent            = "flock";
+	constexpr const char* GroundMarksComponent      = "ground_marks";
+	constexpr const char* HitMark                   = "hit_mark";
 	constexpr const char* BreakableComponent        = "breakable";
 	constexpr const char* FoliageComponent          = "foliage";
 	constexpr const char* FoliageModel              = "model_name";
@@ -1307,6 +1309,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		{
 			{ SceneKeys::MaxHealth,              health->maxHealth              },
 			{ SceneKeys::HitEffect,              health->hitEffect              },
+			{ SceneKeys::HitMark,                health->hitMark                },
 			{ SceneKeys::DeflectEffect,          health->deflectEffect          },
 			{ SceneKeys::DeathSlowMotionSeconds, health->deathSlowMotionSeconds },
 			{ SceneKeys::DeathSlowMotionScale,   health->deathSlowMotionScale   },
@@ -1638,6 +1641,19 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ "circle_radius", flock->circleRadius },
 			{ "return_seconds", flock->returnSeconds },
 			{ "seed", flock->seed }
+		};
+	}
+
+	if (auto* marks = entityManager.GetComponent<GroundMarksComponent>(i))
+	{
+		entityJson[SceneKeys::GroundMarksComponent] =
+		{
+			{ "color", { marks->color.x, marks->color.y, marks->color.z } },
+			{ "inner_color", { marks->innerColor.x, marks->innerColor.y, marks->innerColor.z } },
+			{ "size", marks->size }, { "size_randomness", marks->sizeRandomness }, { "stretch", marks->stretch },
+			{ "throw_distance", marks->throwDistance }, { "pool_size", marks->poolSize }, { "grow_seconds", marks->growSeconds },
+			{ "pool_grow_seconds", marks->poolGrowSeconds }, { "lifetime_seconds", marks->lifetimeSeconds },
+			{ "fade_seconds", marks->fadeSeconds }, { "max_marks", marks->maxMarks }
 		};
 	}
 
@@ -2566,6 +2582,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		auto& health = entityManager.AddComponent<HealthComponent>(entity);
 		health.maxHealth     = healthData.value(SceneKeys::MaxHealth, health.maxHealth);
 		health.hitEffect     = healthData.value(SceneKeys::HitEffect, health.hitEffect);
+		health.hitMark       = healthData.value(SceneKeys::HitMark, health.hitMark);
 		health.deflectEffect = healthData.value(SceneKeys::DeflectEffect, health.deflectEffect);
 		health.deathSlowMotionSeconds = healthData.value(SceneKeys::DeathSlowMotionSeconds, health.deathSlowMotionSeconds);
 		health.deathSlowMotionScale   = healthData.value(SceneKeys::DeathSlowMotionScale,   health.deathSlowMotionScale);
@@ -2953,6 +2970,26 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		flock.circleRadius = data.value("circle_radius", flock.circleRadius);
 		flock.returnSeconds = data.value("return_seconds", flock.returnSeconds);
 		flock.seed = data.value("seed", flock.seed);
+	}
+
+	if (entityJson.contains(SceneKeys::GroundMarksComponent))
+	{
+		const auto& data = entityJson[SceneKeys::GroundMarksComponent];
+		auto& marks = entityManager.AddComponent<GroundMarksComponent>(entity);
+		if (data.contains("color") && data["color"].size() == 3)
+			marks.color = glm::vec3(data["color"][0], data["color"][1], data["color"][2]);
+		if (data.contains("inner_color") && data["inner_color"].size() == 3)
+			marks.innerColor = glm::vec3(data["inner_color"][0], data["inner_color"][1], data["inner_color"][2]);
+		marks.size            = data.value("size", marks.size);
+		marks.sizeRandomness  = data.value("size_randomness", marks.sizeRandomness);
+		marks.stretch         = data.value("stretch", marks.stretch);
+		marks.throwDistance   = data.value("throw_distance", marks.throwDistance);
+		marks.poolSize        = data.value("pool_size", marks.poolSize);
+		marks.growSeconds     = data.value("grow_seconds", marks.growSeconds);
+		marks.poolGrowSeconds = data.value("pool_grow_seconds", marks.poolGrowSeconds);
+		marks.lifetimeSeconds = data.value("lifetime_seconds", marks.lifetimeSeconds);
+		marks.fadeSeconds     = data.value("fade_seconds", marks.fadeSeconds);
+		marks.maxMarks        = data.value("max_marks", marks.maxMarks);
 	}
 
 	if (entityJson.contains(SceneKeys::SwarmComponent))

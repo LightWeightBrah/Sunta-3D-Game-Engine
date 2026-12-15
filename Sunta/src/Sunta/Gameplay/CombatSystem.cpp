@@ -27,6 +27,7 @@
 #include "Core/Log.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
+#include "Effects/GroundMarksSystem.h"
 #include "Effects/ParticleSystem.h"
 #include "Physics/CollisionSettings.h"
 #include "Physics/CollisionShapes.h"
@@ -298,6 +299,10 @@ void Die(EntityManager& entityManager, unsigned int entityID, HealthComponent& h
 	CombatLog::Event("death," + GetEntityName(entityManager, entityID));
 
 	health.isDead = true;
+
+	// A pool where the body falls (a little ahead of its feet: it falls along the blow)
+	if (const TransformComponent* fallen = entityManager.GetComponent<TransformComponent>(entityID); fallen && !health.hitMark.empty())
+		GroundMarksSystem::Pool(entityManager, health.hitMark, fallen->position, fallen->position.y);
 
 	if (health.deathSlowMotionSeconds > 0.0f)
 		TimeScaleSystem::SlowMotion(health.deathSlowMotionSeconds, health.deathSlowMotionScale);
@@ -774,6 +779,9 @@ void BurstBodyEffect(EntityManager& entityManager, unsigned int targetID, const 
 	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(targetID);
 	if (health && !health->hitEffect.empty())
 		ParticleSystem::BurstAt(entityManager, health->hitEffect, point, count, direction);
+	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(targetID);
+	if (health && !health->hitMark.empty() && transform)
+		GroundMarksSystem::Splash(entityManager, health->hitMark, point, transform->position.y, direction);
 }
 
 // The way the blow went: from the attacker to the one hit, along the ground (the effects face it: a slash, a spray)

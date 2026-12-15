@@ -54,6 +54,7 @@
 #include "Effects/SwarmSystem.h"
 #include "Effects/FoliageSystem.h"
 #include "Effects/FlockSystem.h"
+#include "Effects/GroundMarksSystem.h"
 #include "Gameplay/BreakableSystem.h"
 #include "Effects/EffectSystem.h"
 #include "Gameplay/DeveloperCheats.h"
@@ -420,6 +421,7 @@ void Scene::Update()
 		// Before the particles: the copies that land ask for their bursts
 		SwarmSystem::Update(entityManager, gameDeltaTime);
 		FlockSystem::Update(entityManager, gameDeltaTime);
+		GroundMarksSystem::Update(entityManager, gameDeltaTime);
 		BreakableSystem::Update(entityManager, gameDeltaTime);
 		ParticleSystem::Update(entityManager, gameDeltaTime);
 		EffectSystem::Update(entityManager, gameDeltaTime);
@@ -850,6 +852,8 @@ void Scene::Render(Renderer& renderer)
 	// The swarms: thousands of solid copies, then the streaks of light behind the falling ones
 	SwarmSystem::Draw(entityManager, sceneData);
 
+	// What the fights left on the ground (before the grass: the blades stand over it)
+	GroundMarksSystem::Draw(entityManager, sceneData);
 	// Grass and flowers near the camera, swaying
 	FoliageSystem::Draw(entityManager, sceneData, sceneSeconds);
 	// The birds that live around the world
@@ -1050,6 +1054,7 @@ void Scene::BeginPlay()
 	TerrainSystem::PrepareForPlay(entityManager);
 	FoliageSystem::PrepareForPlay(entityManager);
 	FlockSystem::PrepareForPlay(entityManager);
+	GroundMarksSystem::PrepareForPlay(entityManager);
 	BreakableSystem::PrepareForPlay(entityManager);
 	RespawnSystem::PrepareForPlay(entityManager);
 	BossSystem::PrepareForPlay(entityManager);
