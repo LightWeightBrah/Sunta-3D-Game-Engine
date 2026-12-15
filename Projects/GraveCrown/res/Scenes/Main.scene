@@ -405,7 +405,12 @@
    "model": {
     "is_visible": true,
     "model_name": "grave_king",
-    "emissive_strength": 1.6
+    "emissive_strength": 1.6,
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -9941,7 +9946,12 @@
    "model": {
     "is_visible": true,
     "model_name": "court_knight",
-    "emissive_strength": 1.0
+    "emissive_strength": 1.0,
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -21103,7 +21113,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight"
+    "model_name": "hollow_knight",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -21437,7 +21452,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight"
+    "model_name": "hollow_knight",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -21767,7 +21787,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist"
+    "model_name": "gods_cultist",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -22346,7 +22371,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight"
+    "model_name": "hollow_knight",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -22676,7 +22706,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist"
+    "model_name": "gods_cultist",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -23250,7 +23285,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight"
+    "model_name": "hollow_knight",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -23589,7 +23629,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight"
+    "model_name": "hollow_knight",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -23919,7 +23964,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist"
+    "model_name": "gods_cultist",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -24466,7 +24516,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "ash_wolf"
+    "model_name": "ash_wolf",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -24729,7 +24784,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "ash_wolf"
+    "model_name": "ash_wolf",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -24992,7 +25052,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "ash_wolf"
+    "model_name": "ash_wolf",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -25278,7 +25343,12 @@
    "model": {
     "is_visible": true,
     "model_name": "obsidian_golem",
-    "emissive_strength": 2.2
+    "emissive_strength": 2.2,
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -28830,7 +28900,12 @@
    "model": {
     "is_visible": true,
     "model_name": "chain_warden",
-    "emissive_strength": 2.6
+    "emissive_strength": 2.6,
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -40207,7 +40282,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight"
+    "model_name": "hollow_knight",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -40542,7 +40622,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "hollow_knight"
+    "model_name": "hollow_knight",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -40872,7 +40957,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist"
+    "model_name": "gods_cultist",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -41442,7 +41532,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "gods_cultist"
+    "model_name": "gods_cultist",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -42188,7 +42283,12 @@
    "model": {
     "is_visible": true,
     "model_name": "drowned_abbot",
-    "emissive_strength": 1.8
+    "emissive_strength": 1.8,
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -42841,7 +42941,12 @@
    "model": {
     "is_visible": true,
     "model_name": "skeleton_horse",
-    "emissive_strength": 1.6
+    "emissive_strength": 1.6,
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,
@@ -43022,7 +43127,12 @@
    },
    "model": {
     "is_visible": true,
-    "model_name": "undead_rider"
+    "model_name": "undead_rider",
+    "rim_glow": [
+     0.1,
+     0.085,
+     0.16
+    ]
    },
    "physics_body": {
     "angular_damping": 0.05000000074505806,

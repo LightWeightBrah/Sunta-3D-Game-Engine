@@ -2364,6 +2364,11 @@ def main():
     for entity in builder.entities:
         if "character_actions" in entity:
             entity["character_actions"]["blend_seconds"] = entity.pop("own_blend_seconds", ACTION_BLEND_SECONDS)
+    # Every fighter (and horse) outlined by the cold storm sky (VISUAL_ALIVE_STUDY #7: rim light - figures read against
+    # the dark ground in the low resolution picture, as Hollow Knight keeps its figures a value apart)
+    for entity in builder.entities:
+        if "character_actions" in entity and "model" in entity and not entity["model"].get("rim_glow"):
+            entity["model"]["rim_glow"] = [0.1, 0.085, 0.16]
     # Flames never stand still (VISUAL_ALIVE_STUDY #6): every light of a fire, brazier, candle or lantern flickers;
     # windows, spells and the moon stay steady
     for entity in builder.entities:

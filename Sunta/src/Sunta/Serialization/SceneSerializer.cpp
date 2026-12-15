@@ -356,6 +356,7 @@ namespace SceneKeys
 	constexpr const char* ScriptPath                = "script_path";
 	constexpr const char* IsVisible                 = "is_visible";
 	constexpr const char* EmissiveStrength          = "emissive_strength";
+	constexpr const char* ModelRimGlow              = "rim_glow";
 	constexpr const char* FogAmount                 = "fog_amount";
 	constexpr const char* FadeBeforeCameraRadius    = "fade_before_camera_radius";
 	constexpr const char* MeshName                  = "mesh_name";
@@ -963,6 +964,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::IsVisible,        model->isVisible        },
 			{ SceneKeys::ModelName,        model->modelName        },
 			{ SceneKeys::EmissiveStrength, model->emissiveStrength },
+			{ SceneKeys::ModelRimGlow, { model->rimGlow.x, model->rimGlow.y, model->rimGlow.z } },
 			{ SceneKeys::FogAmount, model->fogAmount },
 			{ SceneKeys::FadeBeforeCameraRadius, model->fadeBeforeCameraRadius }
 		};
@@ -2148,6 +2150,9 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		modelComponent.isVisible = modelData.value(SceneKeys::IsVisible, true);
 		modelComponent.modelName = modelData.value(SceneKeys::ModelName, ModelComponent::NULL_ASSET_NAME);
 		modelComponent.emissiveStrength = modelData.value(SceneKeys::EmissiveStrength, modelComponent.emissiveStrength);
+		if (modelData.contains(SceneKeys::ModelRimGlow) && modelData[SceneKeys::ModelRimGlow].size() == 3)
+			modelComponent.rimGlow = glm::vec3(modelData[SceneKeys::ModelRimGlow][0], modelData[SceneKeys::ModelRimGlow][1],
+				modelData[SceneKeys::ModelRimGlow][2]);
 		modelComponent.fogAmount        = modelData.value(SceneKeys::FogAmount, modelComponent.fogAmount);
 		modelComponent.fadeBeforeCameraRadius = modelData.value(SceneKeys::FadeBeforeCameraRadius, modelComponent.fadeBeforeCameraRadius);
 		modelComponent.isDirty = true;
