@@ -1276,8 +1276,10 @@ HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.75, "strike_scale": 0.7, "hold"
 # on it (measured from the exported Ride_Idle)
 RIDE_CARRY = (0.051, -0.748, 0.662)
 # the crouch's low guard (keyed_moves.low_guard): the grip by the right hip, the point forward and down ~0.4 m off the
-# ground, turned 30 degrees out to the right (clear of the right knee as it steps)
-CROUCH_GUARD = {"grip": (0.40, 0.12, 0.02), "pitch": -110.0, "yaw": 30.0}
+# ground, turned 40 degrees out to the right (clear of the right knee as it steps)
+# (the user saw the sword jitter in the crouched walk: turned 30 degrees out, the blade still met the stepping right
+# shin in 7 frames, and keep_blade_out turned the hand away frame by frame - 3-10 degrees a frame back and forth)
+CROUCH_GUARD = {"grip": (0.43, 0.12, 0.02), "pitch": -110.0, "yaw": 40.0}
 KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhead_chop", {}),
               "Riposte": ("thrust", {"step": 0.2}), "Attack_Running": ("running_thrust", {}), "Roll": ("keyed_roll", {}),
               "Backstep": ("grounded", {}), "Knockback": ("thrown_back", {"travel": 0.65}),
