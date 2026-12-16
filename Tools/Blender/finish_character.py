@@ -57,6 +57,13 @@ class FinishedCharacter:
     keyed: dict = field(default_factory=dict)        # name -> (blow or pass of keyed_moves, its settings): applied after retargeting
     root_scale: dict = field(default_factory=dict)   # name -> factor: how much farther (or less far) the clip carries the character
     free_wrist: tuple = ()          # clips whose weapon wrist is left as keyed (a keyed pose that holds the blade off the ground)
+    # clips where both hands hold something else (a wall, a rope) and the weapon is put away by the engine: no weapon
+    # wrist straightened, no blade kept out of the body, no left fist on the haft - the hands stay where the clip has them
+    empty_hands: tuple = ()
+    # clips made apart from the others (added later): the pose they leave behind is put back after each pass over them,
+    # so the clips made before them come out exactly as they did (a channel a clip does not key keeps whatever value the
+    # clip before it left - a climbing clip keying the shoulders' places moved every two-handed clip's left arm)
+    isolated: tuple = ()
 
 
 def remove_actions():
@@ -98,6 +105,7 @@ def make(character, out_root):
 
     actions = []
     for name, clip in character.clips.items():
+        kept = pose_snapshot(armature) if name in character.isolated else None
         action = bpy.data.actions.new(name)
         action.use_fake_user = True
         last = motion_retarget.retarget(armature, clip, action)
@@ -112,10 +120,59 @@ def make(character, out_root):
             polished.name = name
             action = polished
         actions.append(action)
+        if kept is not None:
+            pose_restore(armature, kept)
 
-    two_handed = [a for a in actions if a.name not in character.one_hand]
+    two_handed = [a for a in actions if a.name not in character.one_hand and a.name not in character.empty_hands]
     report = {}
     for action in actions:
+        kept = pose_snapshot(armature) if action.name in character.isolated else None
+        finish_clip(character, armature, action, capsules, geometry, report)
+        if kept is not None:
+            pose_restore(armature, kept)
+    # the reference clip first (every other clip's left hand copies how it holds the haft): pinned last
+    ordered = [a for a in two_handed if a.name != character.reference]
+    reference_action = bpy.data.actions[character.reference]
+    left = clip_finish.hold_left_on_haft(armature, ordered, character.spacing, geometry, character.reference)
+    clip_finish.hold_left_on_haft(armature, [reference_action], character.spacing, geometry, character.reference)
+    shared = [a for a in actions if a.name not in character.isolated]
+    hand_pinning.spread_twist(armature, shared)
+    for action in shared:
+        grip = left if action in two_handed else None
+        report.setdefault(action.name, {})["after"] = clip_finish.measure(armature, action, capsules, geometry, grip)
+        print(f"FINISHED {action.name}: {report[action.name]['after']}", flush=True)
+    apart = [a for a in actions if a.name in character.isolated]
+    if apart:
+        kept = pose_snapshot(armature)
+        hand_pinning.spread_twist(armature, apart)
+        for action in apart:
+            grip = left if action in two_handed else None
+            report.setdefault(action.name, {})["after"] = clip_finish.measure(armature, action, capsules, geometry, grip)
+            print(f"FINISHED {action.name}: {report[action.name]['after']}", flush=True)
+        pose_restore(armature, kept)
+    finished_clips(character, armature, body, actions, geometry, report, out_root)
+    return report
+
+
+def pose_snapshot(armature):
+    """The armature's action, frame and every pose bone's channels as they are now"""
+    return (armature.animation_data.action, bpy.context.scene.frame_current,
+            {b.name: (b.location.copy(), b.rotation_quaternion.copy(), b.rotation_euler.copy(), b.scale.copy())
+             for b in armature.pose.bones})
+
+
+def pose_restore(armature, kept):
+    action, frame, channels = kept
+    for name, (location, quaternion, euler, scale) in channels.items():
+        bone = armature.pose.bones[name]
+        bone.location, bone.rotation_quaternion, bone.rotation_euler, bone.scale = location, quaternion, euler, scale
+    armature.animation_data.action = action
+    bpy.context.scene.frame_set(frame)
+
+
+def finish_clip(character, armature, action, capsules, geometry, report):
+    """One clip's own finishing passes (before the left fist is put on the haft)"""
+    if True:  # (kept indented as it was in make's loop)
         report[action.name] = {"before": clip_finish.measure(armature, action, capsules, geometry)}
         if action.name in character.settle:
             clip_finish.settle_into(armature, action, character.reference, character.settle[action.name])
@@ -133,20 +190,15 @@ def make(character, out_root):
         if action.name in character.across:
             clip_finish.guard_across(armature, action, character.reference, keys=character.across_keys.get(action.name),
                                      **character.across_settings.get(action.name, {}))
+        if action.name in character.empty_hands:
+            return
         if action.name not in character.free_wrist:
             clip_finish.straighten_weapon_wrist(armature, action, most=character.wrist_most)
         report[action.name]["stuck"] = clip_finish.keep_blade_out(armature, action, capsules, geometry)
-    # the reference clip first (every other clip's left hand copies how it holds the haft): pinned last
-    ordered = [a for a in two_handed if a.name != character.reference]
-    reference_action = bpy.data.actions[character.reference]
-    left = clip_finish.hold_left_on_haft(armature, ordered, character.spacing, geometry, character.reference)
-    clip_finish.hold_left_on_haft(armature, [reference_action], character.spacing, geometry, character.reference)
-    hand_pinning.spread_twist(armature, actions)
-    for action in actions:
-        grip = left if action in two_handed else None
-        report.setdefault(action.name, {})["after"] = clip_finish.measure(armature, action, capsules, geometry, grip)
-        print(f"FINISHED {action.name}: {report[action.name]['after']}", flush=True)
 
+
+def finished_clips(character, armature, body, actions, geometry, report, out_root):
+    """The measures printed and written, the model and its clips exported"""
     folder = os.path.join(out_root, character.folder)
     os.makedirs(folder, exist_ok=True)
     reach = geometry.tip

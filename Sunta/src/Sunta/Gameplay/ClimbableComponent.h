@@ -28,16 +28,17 @@ struct ClimbableComponent
 
 	// From the point the hands hold (on the surface) to the climber's feet, in the surface's own axes (meters:
 	// x right, y up, z out of it): his feet hang under his hands and his body is off the surface
-	glm::vec3 hangOffset = glm::vec3(0.0f, -1.7f, 0.35f);
+	// (the defaults fit the hanging clips: the hands 1.74 m over the feet, the wall 0.42 m before them)
+	glm::vec3 hangOffset = glm::vec3(0.0f, -1.74f, 0.42f);
 
 	float grabReach    = 1.6f; // the feet within this of where they would hang: the climber may grab it
-	float climbSpeed   = 0.8f; // meters a second up and down
-	float shimmySpeed  = 0.7f; // and aside
+	float climbSpeed   = 0.4f;  // meters a second up and down (the hands of the climbing loop stay on the hold)
+	float shimmySpeed  = 0.32f; // and aside
 
 	// Pushing up past the top edge: climbs over it and stands this far from the edge (meters, surface axes: z < 0 is
 	// over the top, behind the face) - false: the top edge is only the end of the holds
 	bool      canClimbOver = true;
-	glm::vec3 overStandOffset = glm::vec3(0.0f, 0.05f, -0.7f);
+	glm::vec3 overStandOffset = glm::vec3(0.0f, 0.0f, -0.08f);
 
 	// The climbables reached by a hop over this one's edge (or with Space toward them): their entity names
 	std::string linkUp;

@@ -587,6 +587,37 @@ KING = {
     "Crouch_Walk":    MotionClip("Mixamo/ProMagic/Crouch Walk Forward.fbx"),
     "Attack_Stealth": king("GS_Idle", 0, 57),
 }
+# Climbing (plan item 28: the Earth Titan's walls, ledges and chains; the engine's ClimbSystem moves him along the surface
+# and stows the great sword on his back, so every clip is in place, the wall or rope ahead of him, both hands on it).
+# Mixamo's climbing mocap could not be fetched (the Mixamo session in the browser was signed out, 2026-12-16), and
+# Quaternius' climbing clips (Mesh2Motion, CC0) put the knees and feet 20-47 cm through the wall once retargeted onto the
+# king: every climb clip is keyed by hand (keyed_moves.climb, IK against the hold - hands pinned on it, feet on the face,
+# limbs on a hold sliding back at the loop's speed). The source below only gives each clip its length. The root: the hang's
+# soles; the wall's face CLIMB_WALL (0.42 m) ahead, the hold CLIMB_HOLD (1.74 m) up; a rope's line 0.30 m ahead and
+# 0.13 m to the right (keyed_moves.CLIMB_ROPE, CLIMB_ROPE_SIDE); Climb_Over ends standing on the top 0.50 m ahead
+CLIMB_SOURCE = "Mesh2Motion/human-addon-animations.glb"
+
+
+def climb(action, first_frame=None, last_frame=None, **settings):
+    return MotionClip(CLIMB_SOURCE, first_frame, last_frame, rig=motion_retarget.QUATERNIUS, action=action, hips_sway=False,
+                      **settings)
+
+
+KING.update({
+    "Climb_Hang":         climb("Ledge Hang"),
+    "Climb_Up":           climb("Climb Wall"),
+    "Climb_Down":         climb("Climb Wall"),
+    "Climb_Shimmy_Left":  climb("Ledge Hang", 1, 28),
+    "Climb_Shimmy_Right": climb("Ledge Hang", 1, 28),
+    "Climb_Over":         climb("Ledge Hang", 1, 46),
+    "Climb_Hop":          climb("Ledge Hang", 1, 24),
+    "Climb_Drop":         climb("Ledge Hang", 1, 22),
+    "Climb_Stab":         climb("Ledge Hang", 1, 34),
+    "Rope_Climb":         climb("Pipe Climb"),
+    "Rope_Hang":          climb("Pipe Climb", 1, 46),
+})
+CLIMBING = ("Climb_Hang", "Climb_Up", "Climb_Down", "Climb_Shimmy_Left", "Climb_Shimmy_Right", "Climb_Over", "Climb_Hop",
+            "Climb_Drop", "Rope_Climb", "Rope_Hang")
 RIDING = ("Ride_Idle", "Ride_Walk", "Ride_Gallop", "Ride_Attack_L", "Ride_Attack_R")
 
 # The Chain Warden, the gods' hand at the edge of the plains: the horned black knight (the rider's model, on foot), half a
@@ -1296,7 +1327,19 @@ KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhe
               # out past the right knee; the walk's creeping 1.1 m steps re-strided to ~0.7 m)
               "Crouch_Idle": ("crouch", {"hips_to": 0.75, "guard": CROUCH_GUARD}),
               "Crouch_Walk": ("crouch", {"hips_to": 0.80, "stride": 0.58, "guard": CROUCH_GUARD}),
-              "Attack_Stealth": ("stealth_thrust", {})}
+              "Attack_Stealth": ("stealth_thrust", {}),
+              # climbing, keyed whole on the wall and the rope (keyed_moves.climb)
+              "Climb_Hang": ("climb", {"move": "hang", "seconds": 2.0}),
+              "Climb_Up": ("climb", {"move": "up", "seconds": 1.3}),
+              "Climb_Down": ("climb", {"move": "up", "seconds": 1.3, "reverse": True}),
+              "Climb_Shimmy_Left": ("climb", {"move": "shimmy", "seconds": 1.1, "direction": -1.0}),
+              "Climb_Shimmy_Right": ("climb", {"move": "shimmy", "seconds": 1.1, "direction": 1.0}),
+              "Climb_Over": ("climb", {"move": "over", "seconds": 1.6}),
+              "Climb_Hop": ("climb", {"move": "hop", "seconds": 0.8}),
+              "Climb_Drop": ("climb", {"move": "drop", "seconds": 0.7}),
+              "Climb_Stab": ("climb", {"move": "stab", "seconds": 1.1}),
+              "Rope_Climb": ("climb", {"move": "rope_climb", "seconds": 1.4}),
+              "Rope_Hang": ("climb", {"move": "rope_hang", "seconds": 2.4})}
 # (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
 # the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
 # every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)
@@ -1318,7 +1361,11 @@ KING_FINISHED = finish_character.FinishedCharacter(
     # heads clashing - the second cut steps half as far, the third ~0.1 m)
     root_scale={"Attack_Light_2": 0.5, "Attack_Light_3": 0.15},
     # (the chain's clips key the left fist themselves: off the haft and back onto it)
-    one_hand=RIDING + ("Drink", "Death", "Tether_Throw", "Tether_Zip"), in_guard=("Backstep",),
+    one_hand=RIDING + ("Drink", "Death", "Tether_Throw", "Tether_Zip", "Climb_Stab"), in_guard=("Backstep",),
+    # (climbing: the great sword is on his back, both hands on the wall or the rope)
+    empty_hands=CLIMBING,
+    # (made apart: they leave no pose behind for the clips finished after them - see FinishedCharacter.isolated)
+    isolated=CLIMBING + ("Climb_Stab",),
     brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
@@ -1339,7 +1386,8 @@ KING_FINISHED = finish_character.FinishedCharacter(
     # their recoveries eased into it over the last 30%)
     # (the audit, 2026-12-05: clips ended off his stance and the game blended into it in a few frames - the roll and
     # the dodge back end on it too)
-    settle={"Stand_Up": 0.5, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3, "Backstep": 0.3,
+    # (climbing over the top ends in his stance: eased into the Idle's own pose, its hands back on the grip)
+    settle={"Stand_Up": 0.5, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3, "Backstep": 0.3, "Climb_Over": 0.25,
             },
     lean=("Attack_Heavy",),
     across=("Block", "Block_Impact", "Parry", "Rest", "Stand_Up"),

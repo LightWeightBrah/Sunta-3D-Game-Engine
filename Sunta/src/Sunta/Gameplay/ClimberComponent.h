@@ -31,8 +31,8 @@ struct ClimberComponent
 	std::string ropeUpAnimation      = "Rope_Climb";
 	std::string attackAnimation      = "Climb_Stab";
 
-	float overSeconds = 1.4f;
-	float hopSeconds  = 0.7f;
+	float overSeconds = 1.6f;
+	float hopSeconds  = 0.8f;
 	float hopReach    = 4.0f; // meters to the next hold
 	float hopHeight   = 0.35f;
 
