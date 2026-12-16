@@ -10,7 +10,7 @@ namespace Sunta
 {
 
 // The player can grab Climbables (E) and climb them (see ClimbSystem): W/S up and down, A/D aside, over the top edge,
-// Space hops to the next hold in the held direction (or lets go with none held), E lets go, the attack button strikes
+// Space hops to the next hold in the held direction (or lets go with none held), Ctrl lets go, the attack button strikes
 // from the hold. Moving on a hold costs stamina; a shake of what he holds on to drains it, and with none left he falls
 //
 // How to use it: Add Component > Climber on the player, with the names of his climbing animations. What he holds (his

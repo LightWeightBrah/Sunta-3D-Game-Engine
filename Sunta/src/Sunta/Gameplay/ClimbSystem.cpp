@@ -35,6 +35,12 @@ namespace
 
 constexpr int GrabKey    = SUNTA_KEY_E;
 constexpr int HopKey     = SUNTA_KEY_SPACE;
+constexpr int LetGoKey   = SUNTA_KEY_LEFT_CONTROL;
+
+// After letting go he can't grab again for a while (a shaken-off climber caught at once by mashing the grab key
+// slid down the shaking hold and never fell)
+constexpr float RegrabAfterLetGo  = 0.4f;
+constexpr float RegrabAfterShaken = 1.2f;
 constexpr int AttackButton = SUNTA_MOUSE_BUTTON_LEFT;
 
 // A press on the keys shorter than this is no wish to go that way
@@ -84,6 +90,8 @@ struct ClimbState
 };
 
 std::unordered_map<unsigned int, ClimbState> climbers;
+// Seconds left before a climber who let go may grab again
+std::unordered_map<unsigned int, float> regrabBlocks;
 
 // The surface's own axes in the world (without its scale)
 struct SurfaceFrame
@@ -260,6 +268,7 @@ void Detach(EntityManager& entityManager, unsigned int climberID, float push)
 		return;
 	ClimbState state = found->second;
 	climbers.erase(found);
+	regrabBlocks[climberID] = state.shakeLeft > 0.0f ? RegrabAfterShaken : RegrabAfterLetGo;
 
 	glm::vec3 out = glm::vec3(0.0f);
 	glm::vec3 feet;
@@ -348,8 +357,14 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 		return;
 	}
 
-	if (InputManager::IsKeyDown(GrabKey))
+	if (InputManager::IsKeyDown(LetGoKey))
 	{
+		// (the same key crouches when tapped on the ground: this press is used up here)
+		if (CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(climberID))
+		{
+			controller->isCrouchKeyHeld      = true;
+			controller->wasCrouchKeyCombined = true;
+		}
 		Detach(entityManager, climberID, climber.letGoPush);
 		return;
 	}
@@ -379,9 +394,6 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 
 	float du = side * climbable->shimmySpeed * deltaTime;
 	float dv = up * climbable->climbSpeed * deltaTime;
-	const float step = std::sqrt(du * du + dv * dv);
-	if (step > 0.0f && !StaminaSystem::TrySpend(entityManager, climberID, climber.staminaPerMeter * step))
-		du = dv = 0.0f;
 
 	// Past an edge: the next hold that way, over the top, or the edge stops him
 	if (state.v + dv > climbable->halfHeight && up > SmallestIntent)
@@ -406,8 +418,19 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 	    && TryStartHop(entityManager, climberID, climber, state, side, 0.0f))
 		return;
 
-	state.u = glm::clamp(state.u + du, -climbable->halfWidth, climbable->halfWidth);
-	state.v = glm::clamp(state.v + dv, -climbable->halfHeight, climbable->halfHeight);
+	// Stamina only for the way really climbed (pushing against a closed edge costs nothing, so it refills)
+	const float newU = glm::clamp(state.u + du, -climbable->halfWidth, climbable->halfWidth);
+	const float newV = glm::clamp(state.v + dv, -climbable->halfHeight, climbable->halfHeight);
+	du = newU - state.u;
+	dv = newV - state.v;
+	const float step = std::sqrt(du * du + dv * dv);
+	if (step > 1e-6f && StaminaSystem::TrySpend(entityManager, climberID, climber.staminaPerMeter * step))
+	{
+		state.u = newU;
+		state.v = newV;
+	}
+	else
+		du = dv = 0.0f;
 
 	const std::string* clip = &climber.hangAnimation;
 	if (climbable->isRope)
@@ -449,6 +472,7 @@ void ClimbSystem::PrepareForPlay(EntityManager& entityManager)
 {
 	(void)entityManager;
 	climbers.clear();
+	regrabBlocks.clear();
 }
 
 void ClimbSystem::Update(EntityManager& entityManager, float deltaTime, bool canUseMouse)
@@ -456,6 +480,9 @@ void ClimbSystem::Update(EntityManager& entityManager, float deltaTime, bool can
 	for (ClimberComponent& climber : entityManager.GetAllComponents<ClimberComponent>())
 	{
 		const unsigned int climberID = entityManager.GetEntityIDForComponent(climber);
+		const auto blocked = regrabBlocks.find(climberID);
+		if (blocked != regrabBlocks.end() && (blocked->second -= deltaTime) <= 0.0f)
+			regrabBlocks.erase(blocked);
 		const auto found = climbers.find(climberID);
 		if (found != climbers.end())
 		{
@@ -496,7 +523,8 @@ void ClimbSystem::Update(EntityManager& entityManager, float deltaTime, bool can
 		const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(climberID);
 		const WorldMatrixComponent*         placed     = entityManager.GetComponent<WorldMatrixComponent>(climberID);
 		const TransformComponent*           transform  = entityManager.GetComponent<TransformComponent>(climberID);
-		if (!controller || !controller->isPlayerControlled || !placed || !transform || !CanGrab(entityManager, climberID))
+		if (!controller || !controller->isPlayerControlled || !placed || !transform || !CanGrab(entityManager, climberID)
+		    || regrabBlocks.count(climberID) != 0)
 			continue;
 
 		// The nearest hold before him within reach
