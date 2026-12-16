@@ -33,6 +33,8 @@ namespace Sunta
 		float       hang           = 0.0f;
 		// The pull back to the animation for each bone down the chain: stiffness * falloff^depth (1: the same for all)
 		float       stiffnessFalloff = 1.0f;
+		// How much the scene's wind (see Wind) pushes the ends: m/s^2 for each m/s of wind (0: not at all)
+		float       windResponse   = 0.0f;
 		// The fastest a bone's end moves in the world (m/s; 0: no limit): a quick turn of the body cannot fling it
 		float       maxSpeed       = 0.0f;
 		// A node whose position the ends never cross: each end stays on the side of it (seen from above) where the
@@ -128,6 +130,8 @@ namespace Sunta
 	    std::vector<std::pair<glm::vec3, glm::vec3>> springCapsules;
 	    glm::mat4                                   worldTransform = glm::mat4(1.0f);
 	    float                                       springStep     = 0.0f;
+	    glm::vec3                                   springWind     = glm::vec3(0.0f);
+	    float                                       windClock      = 0.0f;
 	
 	public:
 	    Animator() = default;
@@ -172,6 +176,8 @@ namespace Sunta
 	    // before UpdateAnimation (the ends of the bones swing when the character moves or turns)
 	    void SetSpringBones(const SpringBoneSettings& settings);
 	    void SetWorldTransform(const glm::mat4& transform) { worldTransform = transform; }
+	    // The wind where the model is (m/s), given every frame like its place
+	    void SetWind(const glm::vec3& wind) { springWind = wind; }
 
 	    // How far the current animation is: 0 at the start, 1 at the end
 	    float GetProgress() const;

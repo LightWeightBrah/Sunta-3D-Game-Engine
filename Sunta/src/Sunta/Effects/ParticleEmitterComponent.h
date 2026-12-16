@@ -108,6 +108,8 @@ struct ParticleEmitterComponent
 	// How quickly the air slows the specks (a part of their speed lost each second): a burst that shoots out fast
 	// and hangs in the air instead of flying on evenly (what makes an explosion look like one)
 	float drag = 0.0f;
+	// How much the scene's wind (see Wind) carries the specks: 1 = they drift with it, 0 = not at all
+	float windResponse = 0.0f;
 
 	// A spark is this many seconds of its flight long (its streak), at least its size
 	float stretch = 0.04f;
@@ -179,6 +181,7 @@ struct ParticleEmitterComponent
 				ADD_PROPERTY_RANGED(ParticleEmitterComponent, sizeRandomness,       PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(ParticleEmitterComponent, spinDegreesPerSecond, PropertyDataType::Float, 0.0f, MaxSpin),
 				ADD_PROPERTY_RANGED(ParticleEmitterComponent, drag,    PropertyDataType::Float, 0.0f, MaxDrag),
+				ADD_PROPERTY_RANGED(ParticleEmitterComponent, windResponse, PropertyDataType::Float, 0.0f, 5.0f),
 				ADD_PROPERTY_RANGED(ParticleEmitterComponent, stretch, PropertyDataType::Float, 0.0f, MaxStretch),
 				ADD_PROPERTY(ParticleEmitterComponent, hasMiddleColor, PropertyDataType::Bool),
 				ADD_PROPERTY(ParticleEmitterComponent, middleColor,    PropertyDataType::Color),

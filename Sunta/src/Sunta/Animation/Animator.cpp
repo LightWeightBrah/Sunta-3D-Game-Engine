@@ -220,6 +220,7 @@ void Animator::UpdateAnimation(float deltaTime)
 	    return;
 	
 	springStep = springs.prefix.empty() ? 0.0f : glm::min(deltaTime, 1.0f / 20.0f);
+	windClock += deltaTime;
 	currentTime = AdvanceTime(*currentAnimation, currentTime, deltaTime * playbackSpeed, isLooping);
 
 	AdvanceBlend(deltaTime);
@@ -487,7 +488,10 @@ void Animator::ApplySpring(const AssimpNodeData* node, glm::mat4& globalTransfor
 		                                 glm::clamp(springs.hang, 0.0f, 1.0f)) * direction);
 	};
 	const glm::vec3 target = head + hanging((animated - head) / length) * length;
-	glm::vec3 tail = state.tail + (state.tail - state.previous) * keep + glm::vec3(0.0f, -springs.gravity, 0.0f) * step * step;
+	// (the wind flutters each bone a little at its own beat: cloth, not a board)
+	const float flutter = 0.75f + 0.25f * std::sin(windClock * 9.0f + float(depth) * 1.3f);
+	const glm::vec3 pushed = springWind * springs.windResponse * flutter;
+	glm::vec3 tail = state.tail + (state.tail - state.previous) * keep + (glm::vec3(0.0f, -springs.gravity, 0.0f) + pushed) * step * step;
 	tail += (target - tail) * pullBack;
 	if (springs.maxSpeed > 0.0f)
 	{

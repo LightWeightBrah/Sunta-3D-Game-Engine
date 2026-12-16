@@ -1003,6 +1003,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			data[SceneKeys::SpringSwing]          = animator->springBones.swing;
 			data[SceneKeys::SpringSwingStep]      = animator->springBones.swingStep;
 			data[SceneKeys::SpringStiffnessFalloff] = animator->springBones.stiffnessFalloff;
+			data["spring_wind_response"]          = animator->springBones.windResponse;
 			data[SceneKeys::SpringMaxSpeed]       = animator->springBones.maxSpeed;
 			data[SceneKeys::SpringPlaneNode]      = animator->springBones.planeNode;
 			data[SceneKeys::SpringHang]           = animator->springBones.hang;
@@ -1475,6 +1476,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::CloudSize,               environment->cloudSize               },
 			{ SceneKeys::CloudSpeed,              environment->cloudSpeed              },
 			{ SceneKeys::CloudAngle,              environment->cloudAngle              },
+			{ "wind_angle", environment->windAngle }, { "wind_strength", environment->windStrength },
+			{ "wind_gusts", environment->windGusts },
 			{ SceneKeys::TextureBlur,             environment->textureBlur             },
 			{ SceneKeys::TextureDetail,           environment->textureDetail           },
 			{ SceneKeys::NearCameraFade,          environment->nearCameraFade          },
@@ -1511,6 +1514,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::SizeRandomness,     emitter->sizeRandomness                 },
 			{ SceneKeys::ParticleSpin,       emitter->spinDegreesPerSecond           },
 			{ SceneKeys::ParticleDrag,       emitter->drag                           },
+			{ "wind_response",               emitter->windResponse                   },
 			{ SceneKeys::ParticleStretch,    emitter->stretch                        },
 			{ SceneKeys::HasMiddleColor,     emitter->hasMiddleColor                 },
 			{ SceneKeys::MiddleColor,        SerializeVec3(emitter->middleColor)     },
@@ -2269,6 +2273,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		springs.swing          = animatorData.value(SceneKeys::SpringSwing,          springs.swing);
 		springs.swingStep      = animatorData.value(SceneKeys::SpringSwingStep,      springs.swingStep);
 		springs.stiffnessFalloff = animatorData.value(SceneKeys::SpringStiffnessFalloff, springs.stiffnessFalloff);
+		springs.windResponse     = animatorData.value("spring_wind_response", springs.windResponse);
 		springs.maxSpeed       = animatorData.value(SceneKeys::SpringMaxSpeed,       springs.maxSpeed);
 		springs.planeNode      = animatorData.value(SceneKeys::SpringPlaneNode,      springs.planeNode);
 		springs.hang           = animatorData.value(SceneKeys::SpringHang,           springs.hang);
@@ -2776,6 +2781,9 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		environment.cloudSize               = environmentData.value(SceneKeys::CloudSize,               environment.cloudSize);
 		environment.cloudSpeed              = environmentData.value(SceneKeys::CloudSpeed,              environment.cloudSpeed);
 		environment.cloudAngle              = environmentData.value(SceneKeys::CloudAngle,              environment.cloudAngle);
+		environment.windAngle               = environmentData.value("wind_angle",    environment.windAngle);
+		environment.windStrength            = environmentData.value("wind_strength", environment.windStrength);
+		environment.windGusts               = environmentData.value("wind_gusts",    environment.windGusts);
 		environment.textureBlur             = environmentData.value(SceneKeys::TextureBlur,             environment.textureBlur);
 		environment.textureDetail           = environmentData.value(SceneKeys::TextureDetail,           environment.textureDetail);
 		environment.nearCameraFade          = environmentData.value(SceneKeys::NearCameraFade,          environment.nearCameraFade);
@@ -2842,6 +2850,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 			emitter.endColor = DeserializeVec3(emitterData[SceneKeys::EndColor]);
 
 		emitter.drag           = emitterData.value(SceneKeys::ParticleDrag,    emitter.drag);
+		emitter.windResponse   = emitterData.value("wind_response",            emitter.windResponse);
 		emitter.stretch        = emitterData.value(SceneKeys::ParticleStretch, emitter.stretch);
 		emitter.hasMiddleColor = emitterData.value(SceneKeys::HasMiddleColor,  emitter.hasMiddleColor);
 		emitter.burstAmount    = emitterData.value(SceneKeys::BurstAmount,     emitter.burstAmount);

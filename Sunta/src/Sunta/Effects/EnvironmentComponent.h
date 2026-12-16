@@ -40,6 +40,11 @@ struct EnvironmentComponent
 	float     cloudSize    = 40.0f;
 	float     cloudSpeed   = 2.5f;
 	float     cloudAngle   = 35.0f;
+	// The one wind (see Wind): towards 'windAngle' degrees from +X at 'windStrength' m/s (0 = still air), 'windGusts'
+	// 0..1 of it coming and going. Capes and particles take it by their own 'windResponse'; under the terrain it is still
+	float     windAngle    = 30.0f;
+	float     windStrength = 0.0f;
+	float     windGusts    = 0.6f;
 	// Texture detail (for a pixel art look, where fine texture detail crawls as the camera turns): 'textureBlur'
 	// mip levels softer than the screen needs (0 = sharp), 'textureDetail' how much of the texture's small shapes
 	// stay against its local average color (1 = all, 0.5 = half the contrast: calm surfaces, big shapes)
@@ -140,6 +145,9 @@ struct EnvironmentComponent
 				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudSize, PropertyDataType::Float, 1.0f, 1000.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudSpeed, PropertyDataType::Float, 0.0f, 100.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, cloudAngle, PropertyDataType::Float, -360.0f, 360.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, windAngle, PropertyDataType::Float, -360.0f, 360.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, windStrength, PropertyDataType::Float, 0.0f, 50.0f),
+				ADD_PROPERTY_RANGED(EnvironmentComponent, windGusts, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, textureBlur, PropertyDataType::Float, 0.0f, 4.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, textureDetail, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, nearCameraFade, PropertyDataType::Float, 0.0f, 5.0f),

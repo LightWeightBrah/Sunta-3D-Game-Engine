@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "Systems.h"
+#include "Effects/Wind.h"
 #include "Gameplay/CharacterActionsSystem.h"
 
 #include <glm/glm.hpp>
@@ -124,7 +125,10 @@ void Systems::UpdateAnimators(EntityManager& entityManager, float deltaTime)
 			}
 			const auto entity = entityManager.GetEntityIDForComponent(component);
 			if (const auto* world = entityManager.GetComponent<WorldMatrixComponent>(entity))
+			{
 				component.animator.SetWorldTransform(world->matrix);
+				component.animator.SetWind(component.springBones.windResponse > 0.0f ? Wind::At(entityManager, glm::vec3(world->matrix[3])) : glm::vec3(0.0f));
+			}
 		}
 		component.animator.UpdateAnimation(deltaTime);
 	}

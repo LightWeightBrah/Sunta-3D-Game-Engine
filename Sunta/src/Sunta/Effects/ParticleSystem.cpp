@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "ParticleSystem.h"
+#include "Effects/Wind.h"
 
 #include <algorithm>
 #include <cmath>
@@ -132,8 +133,9 @@ void SpawnParticle(ParticleEmitterComponent& emitter, const glm::mat4& emitterMa
 	emitter.particles.push_back(particle);
 }
 
-void MoveParticles(ParticleEmitterComponent& emitter, float deltaTime)
+void MoveParticles(ParticleEmitterComponent& emitter, float deltaTime, const glm::vec3& wind)
 {
+	const glm::vec3 carried = wind * emitter.windResponse * deltaTime;
 	// The air takes the same part of the speed every second, however long the frame
 	const float keptSpeed = emitter.drag > 0.0f ? std::exp(-emitter.drag * deltaTime) : 1.0f;
 
@@ -141,7 +143,7 @@ void MoveParticles(ParticleEmitterComponent& emitter, float deltaTime)
 	{
 		particle.velocity *= keptSpeed;
 		particle.velocity += emitter.gravity * deltaTime;
-		particle.position += particle.velocity * deltaTime;
+		particle.position += particle.velocity * deltaTime + carried;
 		particle.rotation += particle.spin * deltaTime;
 		particle.age      += deltaTime;
 	}
@@ -218,7 +220,7 @@ void ParticleSystem::Update(EntityManager& entityManager, float deltaTime)
 		const WorldMatrixComponent* world = entityManager.GetComponent<WorldMatrixComponent>(entityID);
 		const glm::mat4 emitterMatrix = world ? world->matrix : glm::mat4(1.0f);
 
-		MoveParticles(emitter, deltaTime);
+		MoveParticles(emitter, deltaTime, emitter.windResponse > 0.0f && world ? Wind::At(entityManager, glm::vec3(world->matrix[3])) : glm::vec3(0.0f));
 
 		if (emitter.isEmitting)
 			emitter.unbornParticles += emitter.particlesPerSecond * deltaTime;

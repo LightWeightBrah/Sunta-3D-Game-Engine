@@ -53,6 +53,7 @@
 #include "Effects/LiquidOrbRenderer.h"
 #include "Effects/SwarmSystem.h"
 #include "Effects/FoliageSystem.h"
+#include "Effects/Wind.h"
 #include "Effects/FlockSystem.h"
 #include "Effects/GroundMarksSystem.h"
 #include "Gameplay/BreakableSystem.h"
@@ -414,6 +415,16 @@ void Scene::Update()
 	// After the transforms: the sword hurts where the hand holds it in this frame
 	if (isPlaying)
 	{
+		// The one wind of the scene, for the capes and the particles
+		{
+			static float windSeconds = 0.0f;
+			windSeconds += gameDeltaTime;
+			auto& airs = entityManager.GetAllComponents<EnvironmentComponent>();
+			if (airs.empty())
+				Wind::Set(0.0f, 0.0f, 0.0f, windSeconds);
+			else
+				Wind::Set(airs.front().windAngle, airs.front().windStrength, airs.front().windGusts, windSeconds);
+		}
 		CombatSystem::Update(entityManager, gameDeltaTime);
 		SpellSystem::Update(entityManager, gameDeltaTime);
 		CharacterSoundsSystem::Update(entityManager, gameDeltaTime);
