@@ -177,6 +177,14 @@ void PickupSystem::AddItem(EntityManager& entityManager, unsigned int ownerID, c
 	inventory->items.push_back(itemId);
 }
 
+void PickupSystem::AddEntry(EntityManager& entityManager, unsigned int ownerID, const std::string& itemId, const std::string& name,
+	const std::string& text)
+{
+	AddItem(entityManager, ownerID, itemId);
+	if (InventoryComponent* inventory = entityManager.GetComponent<InventoryComponent>(ownerID))
+		inventory->entries.push_back({ itemId, name.empty() ? itemId : name, text, std::string(), 0.0f });
+}
+
 bool PickupSystem::RemoveItem(EntityManager& entityManager, unsigned int ownerID, const std::string& itemId)
 {
 	InventoryComponent* inventory = entityManager.GetComponent<InventoryComponent>(ownerID);

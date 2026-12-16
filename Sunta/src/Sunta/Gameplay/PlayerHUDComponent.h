@@ -46,6 +46,8 @@ struct PlayerHUDComponent
 	std::string notificationText;
 	float notificationSecondsLeft = 0.0f;
 	std::deque<std::string> heldNotifications;
+	// Notes (one small line, see HUDSystem::ShowNote) that came while the screen was busy: shown after it, still as notes
+	std::deque<std::string> heldNotes;
 	// Lessons (a tutorial's hints) wait longer: also while a menu is open (resting at a bonfire), a text is read, or another
 	// message shows. They come one by one once the player is free again
 	std::deque<std::string> heldHints;

@@ -14,6 +14,8 @@ struct WeaponFormsComponent;
 // Needs an Inventory component on the player (picking anything up adds one)
 // A player with Weapon Forms also has a weapon page (A/D turn the pages): every form and its skills, the ones not
 // unlocked yet shown as the component's 'lockedName'; the chosen one's words on the right
+// With bosses that have a Preparation there is a readiness page too: every such boss, how ready the player is for
+// it, its steps ticked or not (with where to do the rest) and what the readiness gives when the fight starts
 class InventoryScreen
 {
 public:
@@ -33,11 +35,15 @@ private:
 	static void DrawWeaponPage(EntityManager& entityManager, unsigned int playerID, const WeaponFormsComponent& weapon,
 		const glm::vec2& listTopLeft, const glm::vec2& listSize, const glm::vec2& pageTopLeft, const glm::vec2& pageSize, float unit);
 
+	static void DrawPreparationPage(EntityManager& entityManager, const glm::vec2& listTopLeft, const glm::vec2& listSize,
+		const glm::vec2& pageTopLeft, const glm::vec2& pageSize, float unit);
+
 	static inline bool isOpen         = false;
 	static inline int  selected       = 0;
-	// 0: the things carried, 1: the weapon page
+	// 0: the things carried, 1: the weapon page, 2: the readiness page
 	static inline int  page           = 0;
 	static inline int  selectedWeapon = 0;
+	static inline int  selectedBoss   = 0;
 };
 
 }

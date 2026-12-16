@@ -7,6 +7,8 @@
 #include "HUDSystem.h"
 #include "Narration.h"
 #include "PickupComponent.h"
+#include "PreparationComponent.h"
+#include "PreparationSystem.h"
 #include "WeaponFormsComponent.h"
 #include "WeaponFormsSystem.h"
 #include "ECS/Component.h"
@@ -121,6 +123,39 @@ std::vector<WeaponRow> WeaponRows(const WeaponFormsComponent& weapon)
 	return rows;
 }
 
+// The bosses on the readiness page, in the scene's order
+std::vector<PreparationComponent*> Preparations(EntityManager& entityManager)
+{
+	std::vector<PreparationComponent*> found;
+	for (PreparationComponent& preparation : entityManager.GetAllComponents<PreparationComponent>())
+		found.push_back(&preparation);
+	return found;
+}
+
+// The pages there are: the things carried always, the weapon and the readiness when the game has them
+std::vector<int> Pages(EntityManager& entityManager, bool hasWeapon)
+{
+	std::vector<int> pages = { 0 };
+	if (hasWeapon)
+		pages.push_back(1);
+	if (!Preparations(entityManager).empty())
+		pages.push_back(2);
+	return pages;
+}
+
+std::string PageTitle(EntityManager& entityManager, int page, const WeaponFormsComponent* weapon)
+{
+	if (page == 1 && weapon)
+		return weapon->pageTitle;
+	if (page == 2)
+	{
+		const std::vector<PreparationComponent*> preparations = Preparations(entityManager);
+		if (!preparations.empty())
+			return preparations.front()->pageTitle;
+	}
+	return "INVENTORY";
+}
+
 void ReadAloud(const InventoryEntry& entry)
 {
 	if (Narration::IsReading(entry.name))
@@ -144,11 +179,26 @@ void InventoryScreen::Update(EntityManager& entityManager)
 
 	unsigned int playerID = 0;
 	const WeaponFormsComponent* weapon = FindPlayerWeapon(entityManager, playerID);
-	if (!weapon)
-		page = 0;
-	else if (InputManager::IsKeyDown(SUNTA_KEY_A) || InputManager::IsKeyDown(SUNTA_KEY_LEFT)
-	      || InputManager::IsKeyDown(SUNTA_KEY_D) || InputManager::IsKeyDown(SUNTA_KEY_RIGHT))
-		page = 1 - page;
+	const std::vector<int> pages = Pages(entityManager, weapon != nullptr);
+	int at = (int)(std::find(pages.begin(), pages.end(), page) - pages.begin());
+	if (at >= (int)pages.size())
+		at = 0;
+	if (InputManager::IsKeyDown(SUNTA_KEY_D) || InputManager::IsKeyDown(SUNTA_KEY_RIGHT))
+		at = (at + 1) % (int)pages.size();
+	if (InputManager::IsKeyDown(SUNTA_KEY_A) || InputManager::IsKeyDown(SUNTA_KEY_LEFT))
+		at = (at + (int)pages.size() - 1) % (int)pages.size();
+	page = pages[at];
+
+	if (page == 2)
+	{
+		const int bosses = (int)Preparations(entityManager).size();
+		if (InputManager::IsKeyDown(SUNTA_KEY_W) || InputManager::IsKeyDown(SUNTA_KEY_UP))
+			selectedBoss = (selectedBoss + bosses - 1) % bosses;
+		if (InputManager::IsKeyDown(SUNTA_KEY_S) || InputManager::IsKeyDown(SUNTA_KEY_DOWN))
+			selectedBoss = (selectedBoss + 1) % bosses;
+		selectedBoss = glm::clamp(selectedBoss, 0, bosses - 1);
+		return;
+	}
 
 	if (page == 1 && weapon)
 	{
@@ -207,11 +257,25 @@ void InventoryScreen::Draw(EntityManager& entityManager, const glm::vec2& areaTo
 	unsigned int playerID = 0;
 	const WeaponFormsComponent* weapon = FindPlayerWeapon(entityManager, playerID);
 	const bool weaponPage = weapon && page == 1;
-	UIRenderer::DrawTextCentered(weaponPage ? weapon->pageTitle : std::string("INVENTORY"),
+	const std::vector<int> pages = Pages(entityManager, weapon != nullptr);
+	UIRenderer::DrawTextCentered(PageTitle(entityManager, page, weapon),
 		glm::vec2(listTopLeft.x + listSize.x * 0.5f, listTopLeft.y + margin + unit * HeaderHeight * 0.4f), unit * HeaderHeight * 0.8f, TitleColor);
 	UIRenderer::DrawFadeLine(glm::vec2(listTopLeft.x + listSize.x * 0.5f, listTopLeft.y + margin + unit * HeaderHeight), listSize.x * 0.8f, 1.0f, LineColor);
 	const float hintY = listTopLeft.y + listSize.y + unit * 0.035f;
-	const std::string pageHint = weapon ? "[A/D] " + (weaponPage ? std::string("INVENTORY") : weapon->pageTitle) + "      " : std::string();
+	// [A/D] and the next page's name
+	std::string pageHint;
+	if (pages.size() > 1)
+	{
+		const int at = (int)(std::find(pages.begin(), pages.end(), page) - pages.begin());
+		pageHint = "[A/D] " + PageTitle(entityManager, pages[(at + 1) % (int)pages.size()], weapon) + "      ";
+	}
+	if (page == 2)
+	{
+		DrawPreparationPage(entityManager, listTopLeft, listSize, pageTopLeft, pageSize, unit);
+		UIRenderer::DrawTextCentered("[W/S] choose      " + pageHint + "[I] / [Esc] close", glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY),
+			unit * HintHeight, DimColor);
+		return;
+	}
 	if (weaponPage)
 	{
 		DrawWeaponPage(entityManager, playerID, *weapon, listTopLeft, listSize, pageTopLeft, pageSize, unit);
@@ -362,12 +426,121 @@ void InventoryScreen::DrawWeaponPage(EntityManager& entityManager, unsigned int 
 			unit * BodyTextHeight, DimColor);
 }
 
+void InventoryScreen::DrawPreparationPage(EntityManager& entityManager, const glm::vec2& listTopLeft, const glm::vec2& listSize,
+	const glm::vec2& pageTopLeft, const glm::vec2& pageSize, float unit)
+{
+	const float margin = unit * Margin;
+	const std::vector<PreparationComponent*> preparations = Preparations(entityManager);
+	const int count = (int)preparations.size();
+	const int chosenRow = glm::clamp(selectedBoss, 0, count - 1);
+	auto percentOf = [](float fraction) { return std::to_string((int)std::round(fraction * 100.0f)) + "%"; };
+
+	// The list: each boss and its readiness at the right (a fallen one: its 'doneText')
+	const float rowsTop = listTopLeft.y + margin + unit * HeaderHeight * 1.5f;
+	const int visibleRows = glm::max(1, (int)((listTopLeft.y + listSize.y - margin - rowsTop) / (unit * RowHeight)));
+	const int firstRow = glm::clamp(chosenRow - visibleRows + 1, 0, glm::max(0, count - visibleRows));
+	for (int i = firstRow; i < glm::min(count, firstRow + visibleRows); ++i)
+	{
+		const PreparationComponent& preparation = *preparations[i];
+		const bool isFallen = PreparationSystem::IsBossDefeated(entityManager, preparation);
+		const glm::vec2 rowCenter(listTopLeft.x + listSize.x * 0.5f, rowsTop + unit * RowHeight * ((float)(i - firstRow) + 0.5f));
+		if (i == chosenRow)
+			UIRenderer::DrawFadeBand(rowCenter, glm::vec2(listSize.x * 0.95f, unit * RowHeight), SelectedBandColor);
+		const glm::vec4 color = isFallen ? DimColor : (i == chosenRow ? TitleColor : TextColor);
+		const std::string value = isFallen ? preparation.doneText : percentOf(preparation.readiness);
+		const float valueWidth = UIRenderer::MeasureText(value, unit * RowTextHeight);
+		// (a long name is cut short of the value)
+		std::string name = PreparationSystem::NameOf(entityManager, preparation);
+		const float nameRoom = listSize.x - margin * 3.0f - valueWidth;
+		while (name.size() > 4 && UIRenderer::MeasureText(name, unit * RowTextHeight) > nameRoom)
+			name = name.substr(0, name.size() - 4) + "..";
+		UIRenderer::DrawTextAt(name, glm::vec2(listTopLeft.x + margin, rowCenter.y - unit * RowTextHeight * 0.5f), unit * RowTextHeight, color);
+		UIRenderer::DrawTextAt(value, glm::vec2(listTopLeft.x + listSize.x - margin - valueWidth, rowCenter.y - unit * RowTextHeight * 0.5f),
+			unit * RowTextHeight, isFallen ? DimColor : TitleColor);
+	}
+
+	// The chosen boss: its name, a line about it, the readiness bar, the steps, and what the readiness gives
+	const PreparationComponent& chosen = *preparations[chosenRow];
+	const bool isFallen = PreparationSystem::IsBossDefeated(entityManager, chosen);
+	const float pageCenterX = pageTopLeft.x + pageSize.x * 0.5f;
+	UIRenderer::DrawTextCentered(PreparationSystem::NameOf(entityManager, chosen),
+		glm::vec2(pageCenterX, pageTopLeft.y + margin + unit * HeaderHeight * 0.4f), unit * HeaderHeight * 0.8f, TitleColor);
+	UIRenderer::DrawFadeLine(glm::vec2(pageCenterX, pageTopLeft.y + margin + unit * HeaderHeight), pageSize.x * 0.7f, 1.0f, LineColor);
+	float y = pageTopLeft.y + margin + unit * HeaderHeight * 1.6f;
+	const float textWidth = pageSize.x - margin * 2.0f;
+	for (const std::string& line : WrapWords(chosen.description, textWidth, unit * BodyTextHeight))
+	{
+		UIRenderer::DrawTextAt(line, glm::vec2(pageTopLeft.x + margin, y), unit * BodyTextHeight, DimColor);
+		y += unit * BodyTextHeight * LineSpacing;
+	}
+	y += unit * BodyTextHeight * 0.5f;
+
+	// The bar: how ready, out of all there is to do
+	const std::string readiness = isFallen ? chosen.doneText : percentOf(chosen.readiness);
+	const float barHeight = unit * 0.014f;
+	const float barWidth  = textWidth - UIRenderer::MeasureText("100%", unit * BodyTextHeight) - margin;
+	const glm::vec2 barTopLeft(pageTopLeft.x + margin, y + unit * BodyTextHeight * 0.5f - barHeight * 0.5f);
+	UIRenderer::DrawRectangle(barTopLeft, glm::vec2(barWidth, barHeight), glm::vec4(0.0f, 0.0f, 0.0f, 0.6f));
+	UIRenderer::DrawRectangle(barTopLeft, glm::vec2(barWidth * (isFallen ? 1.0f : chosen.readiness), barHeight),
+		isFallen ? DimColor : glm::vec4(0.62f, 0.38f, 0.95f, 1.0f));
+	UIRenderer::DrawRectangleOutline(barTopLeft, glm::vec2(barWidth, barHeight), 1.0f, LineColor);
+	UIRenderer::DrawTextAt(readiness, glm::vec2(barTopLeft.x + barWidth + margin, y), unit * BodyTextHeight, isFallen ? DimColor : TitleColor);
+	y += unit * BodyTextHeight * LineSpacing * 1.5f;
+
+	// The steps: a box ticked when done (half full while partly done), the label, and where to do the rest
+	const float box = unit * BodyTextHeight * 0.6f;
+	const float bottom = pageTopLeft.y + pageSize.y - margin - unit * BodyTextHeight * 2.6f;
+	for (const PreparationStep& step : chosen.steps)
+	{
+		if (y > bottom)
+			break;
+		const bool isDone = step.progress >= 0.999f;
+		const glm::vec2 boxTopLeft(pageTopLeft.x + margin, y + (unit * BodyTextHeight - box) * 0.5f);
+		UIRenderer::DrawRectangleOutline(boxTopLeft, glm::vec2(box), 1.0f, LineColor);
+		if (step.progress > 0.0f)
+		{
+			const float inset = box * 0.22f;
+			const float fill = box - inset * 2.0f;
+			UIRenderer::DrawRectangle(boxTopLeft + glm::vec2(inset, inset + fill * (1.0f - step.progress)), glm::vec2(fill, fill * step.progress), TitleColor);
+		}
+		std::string label = step.label;
+		if (!isDone && step.progress > 0.0f)
+			label += "  (" + percentOf(step.progress) + ")";
+		const float textLeft = boxTopLeft.x + box + margin * 0.6f;
+		UIRenderer::DrawTextAt(label, glm::vec2(textLeft, y), unit * BodyTextHeight, isDone ? TitleColor : TextColor);
+		y += unit * BodyTextHeight * LineSpacing;
+		if (!isDone && !step.hint.empty() && !isFallen)
+			for (const std::string& line : WrapWords(step.hint, pageTopLeft.x + pageSize.x - margin - textLeft, unit * HintHeight * 1.15f))
+			{
+				if (y > bottom)
+					break;
+				UIRenderer::DrawTextAt(line, glm::vec2(textLeft, y), unit * HintHeight * 1.15f, DimColor);
+				y += unit * HintHeight * 1.15f * LineSpacing;
+			}
+		y += unit * BodyTextHeight * 0.3f;
+	}
+
+	if (isFallen)
+		return;
+	std::string bonus = PreparationSystem::Fill(chosen.bonusText, "health", (int)std::round(chosen.healthCutAtFull * chosen.readiness * 100.0f));
+	bonus = PreparationSystem::Fill(bonus, "wrath", (int)std::round(chosen.wrathAtFull * chosen.readiness * 100.0f));
+	float bonusY = pageTopLeft.y + pageSize.y - margin - unit * BodyTextHeight * 1.2f;
+	const std::vector<std::string> lines = WrapWords(bonus, textWidth, unit * BodyTextHeight);
+	bonusY -= unit * BodyTextHeight * LineSpacing * (float)glm::max(0, (int)lines.size() - 1);
+	for (const std::string& line : lines)
+	{
+		UIRenderer::DrawTextAt(line, glm::vec2(pageTopLeft.x + margin, bonusY), unit * BodyTextHeight, chosen.readiness > 0.0f ? TextColor : DimColor);
+		bonusY += unit * BodyTextHeight * LineSpacing;
+	}
+}
+
 void InventoryScreen::Reset()
 {
 	isOpen         = false;
 	selected       = 0;
 	page           = 0;
 	selectedWeapon = 0;
+	selectedBoss   = 0;
 }
 
 }

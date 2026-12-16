@@ -589,9 +589,15 @@ void LuaBindings::RegisterCharacterActionsComponent(sol::state& lua)
 				EntityManager* entityManager = handle.owner.GetEntityManager();
 				return entityManager ? PickupSystem::CountItem(*entityManager, handle.owner.GetID(), itemId) : 0;
 			},
-		"add", [](const InventoryHandle& handle, const std::string& itemId)
+		// :add("rune"), or :add("scout_report", "Raven's Report", "Its words...") - also listed on the inventory screen
+		"add", [](const InventoryHandle& handle, const std::string& itemId, sol::optional<std::string> name, sol::optional<std::string> text)
 			{
-				if (EntityManager* entityManager = handle.owner.GetEntityManager())
+				EntityManager* entityManager = handle.owner.GetEntityManager();
+				if (!entityManager)
+					return;
+				if (name)
+					PickupSystem::AddEntry(*entityManager, handle.owner.GetID(), itemId, *name, text.value_or(std::string()));
+				else
 					PickupSystem::AddItem(*entityManager, handle.owner.GetID(), itemId);
 			},
 		"remove", [](const InventoryHandle& handle, const std::string& itemId)

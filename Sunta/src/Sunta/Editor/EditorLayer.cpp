@@ -242,6 +242,7 @@ void EditorLayer::RegisterComponentsToInspector()
 	MountComponent::RegisterToInspector();
 	TetherComponent::RegisterToInspector();
 	WeaponFormsComponent::RegisterToInspector();
+	PreparationComponent::RegisterToInspector();
 	PickupComponent::RegisterToInspector();
 	InventoryComponent::RegisterToInspector();
 	LootDropComponent::RegisterToInspector();

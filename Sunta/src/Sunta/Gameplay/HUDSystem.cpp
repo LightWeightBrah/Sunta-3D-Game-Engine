@@ -339,9 +339,9 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 	hud->freeScreenSeconds = isBusy ? 0.0f : hud->freeScreenSeconds + deltaTime;
 	if (isBusy)
 	{
-		// (one showing when the screen got busy is shown again after)
+		// (one showing when the screen got busy is shown again after, a note as a note)
 		if (hud->notificationSecondsLeft > NotificationFadeOut)
-			hud->heldNotifications.push_front(hud->notificationText);
+			(hud->isNotificationNote ? hud->heldNotes : hud->heldNotifications).push_front(hud->notificationText);
 		hud->notificationSecondsLeft = 0.0f;
 		hud->isNotificationNote = false;
 	}
@@ -361,7 +361,16 @@ void UpdatePlayer(EntityManager& entityManager, float deltaTime)
 		hud->notificationSecondsLeft = NotificationSeconds;
 		hud->heldNotifications.pop_front();
 	}
-	else if (hud->notificationSecondsLeft <= 0.0f && hud->heldNotifications.empty() && !hud->heldHints.empty()
+	else if (hud->notificationSecondsLeft <= 0.0f && hud->heldNotifications.empty() && !hud->heldNotes.empty()
+	         && hud->freeScreenSeconds >= HeldNotificationGap)
+	{
+		hud->isNotificationHint      = true;
+		hud->isNotificationNote      = true;
+		hud->notificationText        = hud->heldNotes.front();
+		hud->notificationSecondsLeft = NotificationSeconds;
+		hud->heldNotes.pop_front();
+	}
+	else if (hud->notificationSecondsLeft <= 0.0f && hud->heldNotifications.empty() && hud->heldNotes.empty() && !hud->heldHints.empty()
 	         && hud->freeScreenSeconds >= HeldNotificationGap && !IsPlayerBusy(entityManager, playerID, *hud))
 	{
 		hud->isNotificationHint      = true;
@@ -1204,6 +1213,7 @@ void HUDSystem::PrepareForPlay(EntityManager& entityManager)
 		hud.victoryText.clear();
 		hud.victorySeconds = -1.0f;
 		hud.heldNotifications.clear();
+		hud.heldNotes.clear();
 		hud.freeScreenSeconds = HeldNotificationGap;
 	}
 
@@ -1366,10 +1376,11 @@ void HUDSystem::ShowNote(EntityManager& entityManager, const std::string& text)
 {
 	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
 	{
-		// (over a cutscene or a fall: it waits as a message does)
+		// (over a cutscene or a fall: it waits as a message does, and comes as a note after)
 		if (IsScreenBusy(entityManager, *hud))
 		{
-			ShowNotification(entityManager, text);
+			if (hud->heldNotes.size() < MostHeldNotifications)
+				hud->heldNotes.push_back(text);
 			return;
 		}
 		hud->notificationText        = text;

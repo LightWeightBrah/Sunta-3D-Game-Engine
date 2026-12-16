@@ -35,6 +35,7 @@
 #include "Gameplay/MountSystem.h"
 #include "Gameplay/TetherSystem.h"
 #include "Gameplay/WeaponFormsSystem.h"
+#include "Gameplay/PreparationSystem.h"
 #include "Gameplay/PickupSystem.h"
 #include "Gameplay/TerrainSystem.h"
 #include "Gameplay/CharacterActionsSystem.h"
@@ -429,6 +430,8 @@ void Scene::Update()
 		SpellSystem::Update(entityManager, gameDeltaTime);
 		CharacterSoundsSystem::Update(entityManager, gameDeltaTime);
 		BossSystem::Update(entityManager, gameDeltaTime);
+		// After the bosses woke: the bonus of a fight the player prepared for
+		PreparationSystem::Update(entityManager);
 		// Before the particles: the copies that land ask for their bursts
 		SwarmSystem::Update(entityManager, gameDeltaTime);
 		FlockSystem::Update(entityManager, gameDeltaTime);
@@ -1079,6 +1082,7 @@ void Scene::BeginPlay()
 	MountSystem::PrepareForPlay(entityManager);
 	TetherSystem::PrepareForPlay(entityManager);
 	WeaponFormsSystem::PrepareForPlay(entityManager);
+	PreparationSystem::PrepareForPlay(entityManager);
 	PickupSystem::PrepareForPlay(entityManager);
 	TerrainSystem::PrepareForPlay(entityManager);
 	FoliageSystem::PrepareForPlay(entityManager);

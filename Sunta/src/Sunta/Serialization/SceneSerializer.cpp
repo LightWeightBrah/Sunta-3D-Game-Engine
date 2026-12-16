@@ -93,6 +93,7 @@ namespace SceneKeys
 	constexpr const char* MountComponent            = "mount";
 	constexpr const char* TetherComponent           = "tether";
 	constexpr const char* WeaponFormsComponent      = "weapon_forms";
+	constexpr const char* PreparationComponent      = "preparation";
 	constexpr const char* TetherReach               = "reach";
 	constexpr const char* TetherFlightSeconds       = "flight_seconds";
 	constexpr const char* TetherReleaseSeconds      = "release_seconds";
@@ -1951,6 +1952,21 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		};
 	}
 
+	if (auto* preparation = entityManager.GetComponent<PreparationComponent>(i))
+	{
+		nlohmann::json steps = nlohmann::json::array();
+		for (const PreparationStep& step : preparation->steps)
+			steps.push_back({ { "label", step.label }, { "hint", step.hint }, { "weight", step.weight }, { "item_id", step.itemId },
+				{ "broken_entity", step.brokenEntity } });
+		entityJson[SceneKeys::PreparationComponent] =
+		{
+			{ "display_name", preparation->displayName }, { "description", preparation->description }, { "steps", steps },
+			{ "health_cut_at_full", preparation->healthCutAtFull }, { "wrath_at_full", preparation->wrathAtFull },
+			{ "page_title", preparation->pageTitle }, { "start_note", preparation->startNote },
+			{ "bonus_text", preparation->bonusText }, { "done_text", preparation->doneText }
+		};
+	}
+
 	if (auto* mount = entityManager.GetComponent<MountComponent>(i))
 	{
 		entityJson[SceneKeys::MountComponent] =
@@ -3290,6 +3306,31 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		tether.handBone        = data.value(SceneKeys::TetherHandBone,       tether.handBone);
 		tether.chainEntity     = data.value(SceneKeys::TetherChainEntity,    tether.chainEntity);
 		tether.hookEffect      = data.value(SceneKeys::TetherHookEffect,     tether.hookEffect);
+	}
+
+	if (entityJson.contains(SceneKeys::PreparationComponent))
+	{
+		const auto& data = entityJson[SceneKeys::PreparationComponent];
+		auto& preparation = entityManager.AddComponent<PreparationComponent>(entity);
+		preparation.displayName     = data.value("display_name", preparation.displayName);
+		preparation.description     = data.value("description", preparation.description);
+		preparation.healthCutAtFull = data.value("health_cut_at_full", preparation.healthCutAtFull);
+		preparation.wrathAtFull     = data.value("wrath_at_full", preparation.wrathAtFull);
+		preparation.pageTitle       = data.value("page_title", preparation.pageTitle);
+		preparation.startNote       = data.value("start_note", preparation.startNote);
+		preparation.bonusText       = data.value("bonus_text", preparation.bonusText);
+		preparation.doneText        = data.value("done_text", preparation.doneText);
+		if (data.contains("steps") && data["steps"].is_array())
+			for (const auto& item : data["steps"])
+			{
+				PreparationStep step;
+				step.label        = item.value("label", step.label);
+				step.hint         = item.value("hint", step.hint);
+				step.weight       = item.value("weight", step.weight);
+				step.itemId       = item.value("item_id", step.itemId);
+				step.brokenEntity = item.value("broken_entity", step.brokenEntity);
+				preparation.steps.push_back(step);
+			}
 	}
 
 	if (entityJson.contains(SceneKeys::WeaponFormsComponent))

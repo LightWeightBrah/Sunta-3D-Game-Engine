@@ -18,6 +18,9 @@ public:
 
 	// The player's inventory (scripts): adds or takes one, counts
 	static void AddItem(EntityManager& entityManager, unsigned int ownerID, const std::string& itemId);
+	// Also shown on the inventory screen, with its name and words (a report, a letter given by a script)
+	static void AddEntry(EntityManager& entityManager, unsigned int ownerID, const std::string& itemId, const std::string& name,
+		const std::string& text);
 	static bool RemoveItem(EntityManager& entityManager, unsigned int ownerID, const std::string& itemId);
 	static int  CountItem(EntityManager& entityManager, unsigned int ownerID, const std::string& itemId);
 };
