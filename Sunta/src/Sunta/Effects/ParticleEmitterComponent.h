@@ -110,6 +110,10 @@ struct ParticleEmitterComponent
 	float drag = 0.0f;
 	// How much the scene's wind (see Wind) carries the specks: 1 = they drift with it, 0 = not at all
 	float windResponse = 0.0f;
+	// Where it emits on its own: 0 anywhere, 1 only in the open (not under the terrain), 2 only under it (a crypt,
+	// a cave). With an emitter on the camera: specks in the air of the place the camera is in (pollen on the plains,
+	// dust in the crypt; VISUAL_ALIVE_STUDY #10)
+	int   shelter = 0;
 
 	// A spark is this many seconds of its flight long (its streak), at least its size
 	float stretch = 0.04f;
@@ -182,6 +186,7 @@ struct ParticleEmitterComponent
 				ADD_PROPERTY_RANGED(ParticleEmitterComponent, spinDegreesPerSecond, PropertyDataType::Float, 0.0f, MaxSpin),
 				ADD_PROPERTY_RANGED(ParticleEmitterComponent, drag,    PropertyDataType::Float, 0.0f, MaxDrag),
 				ADD_PROPERTY_RANGED(ParticleEmitterComponent, windResponse, PropertyDataType::Float, 0.0f, 5.0f),
+				ADD_PROPERTY_RANGED(ParticleEmitterComponent, shelter, PropertyDataType::Int, 0, 2),
 				ADD_PROPERTY_RANGED(ParticleEmitterComponent, stretch, PropertyDataType::Float, 0.0f, MaxStretch),
 				ADD_PROPERTY(ParticleEmitterComponent, hasMiddleColor, PropertyDataType::Bool),
 				ADD_PROPERTY(ParticleEmitterComponent, middleColor,    PropertyDataType::Color),

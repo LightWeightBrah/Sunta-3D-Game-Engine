@@ -1515,6 +1515,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::ParticleSpin,       emitter->spinDegreesPerSecond           },
 			{ SceneKeys::ParticleDrag,       emitter->drag                           },
 			{ "wind_response",               emitter->windResponse                   },
+			{ "shelter",                     emitter->shelter                        },
 			{ SceneKeys::ParticleStretch,    emitter->stretch                        },
 			{ SceneKeys::HasMiddleColor,     emitter->hasMiddleColor                 },
 			{ SceneKeys::MiddleColor,        SerializeVec3(emitter->middleColor)     },
@@ -2851,6 +2852,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 
 		emitter.drag           = emitterData.value(SceneKeys::ParticleDrag,    emitter.drag);
 		emitter.windResponse   = emitterData.value("wind_response",            emitter.windResponse);
+		emitter.shelter        = emitterData.value("shelter",                  emitter.shelter);
 		emitter.stretch        = emitterData.value(SceneKeys::ParticleStretch, emitter.stretch);
 		emitter.hasMiddleColor = emitterData.value(SceneKeys::HasMiddleColor,  emitter.hasMiddleColor);
 		emitter.burstAmount    = emitterData.value(SceneKeys::BurstAmount,     emitter.burstAmount);

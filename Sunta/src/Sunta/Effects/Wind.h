@@ -31,6 +31,13 @@ public:
 
 	static glm::vec3 Current() { return current; }
 
+	// Whether a place is under the terrain (more than 1.5 m of it overhead)
+	static bool IsSheltered(EntityManager& entityManager, const glm::vec3& place)
+	{
+		float ground = 0.0f;
+		return TerrainSystem::TryGetHeight(entityManager, place.x, place.z, ground) && ground > place.y + 1.5f;
+	}
+
 	// The wind at a place: none under the terrain (more than 1.5 m of it overhead: a crypt, a cave)
 	static glm::vec3 At(EntityManager& entityManager, const glm::vec3& place)
 	{

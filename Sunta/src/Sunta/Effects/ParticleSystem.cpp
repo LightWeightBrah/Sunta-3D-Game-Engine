@@ -222,7 +222,10 @@ void ParticleSystem::Update(EntityManager& entityManager, float deltaTime)
 
 		MoveParticles(emitter, deltaTime, emitter.windResponse > 0.0f && world ? Wind::At(entityManager, glm::vec3(world->matrix[3])) : glm::vec3(0.0f));
 
-		if (emitter.isEmitting)
+		bool isHere = true;
+		if (emitter.shelter != 0 && emitter.isEmitting)
+			isHere = Wind::IsSheltered(entityManager, glm::vec3(emitterMatrix[3])) == (emitter.shelter == 2);
+		if (emitter.isEmitting && isHere)
 			emitter.unbornParticles += emitter.particlesPerSecond * deltaTime;
 
 		int newParticles = (int)emitter.unbornParticles + emitter.burstCount;
