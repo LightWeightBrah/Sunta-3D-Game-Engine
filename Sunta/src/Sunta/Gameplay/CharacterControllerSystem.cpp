@@ -107,9 +107,16 @@ void ReadPlayerInput(CharacterControllerComponent& controller, const glm::vec3& 
 {
 	controller.moveDirection = ReadPlayerMoveDirection(cameraForward);
 	ReadRunAndDodgeKey(controller, deltaTime);
-	// Crouching: on and off with its key; running, a roll or an attack stands up
-	if (controller.crouchSpeed > 0.0f && InputManager::IsKeyDown(CrouchKey))
+	// Crouching: on and off with a tap of its key (let go without an attack: held with the attack button it is the
+	// heavy attack's key); running, a roll or an attack stands up
+	const bool isCrouchKeyHeld = InputManager::IsKeyPressed(CrouchKey);
+	if (isCrouchKeyHeld && !controller.isCrouchKeyHeld)
+		controller.wasCrouchKeyCombined = false;
+	if (isCrouchKeyHeld && InputManager::IsMouseButtonPressed(SUNTA_MOUSE_BUTTON_LEFT))
+		controller.wasCrouchKeyCombined = true;
+	if (!isCrouchKeyHeld && controller.isCrouchKeyHeld && !controller.wasCrouchKeyCombined && controller.crouchSpeed > 0.0f)
 		controller.isCrouching = !controller.isCrouching;
+	controller.isCrouchKeyHeld = isCrouchKeyHeld;
 	if (controller.wantsToRun || controller.isDrivenByAction || controller.crouchSpeed <= 0.0f)
 		controller.isCrouching = false;
 }

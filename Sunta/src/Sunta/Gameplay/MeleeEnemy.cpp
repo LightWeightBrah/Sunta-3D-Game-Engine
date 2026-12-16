@@ -310,6 +310,13 @@ public:
 	std::string Update(EnemyContext& context) override
 	{
 		EnemyComponent& enemy = context.GetEnemy();
+		// Struck unaware: it does not turn on the player in the middle of the deathblow
+		const CharacterActionsComponent* striker = context.GetEntityManager().GetComponent<CharacterActionsComponent>(context.GetTargetID());
+		if (striker && striker->isStealthAttack && striker->riposteTargetID == context.GetEntityID())
+		{
+			context.Stop();
+			return "";
+		}
 		Patrol(context, enemy);
 		// Busy at its home: down to its rest once it stands there (a moment in, when the animations are ready)
 		if (enemy.startsResting && !enemy.isAlly && !hasTriedRest && context.GetSecondsInState() > 0.1f

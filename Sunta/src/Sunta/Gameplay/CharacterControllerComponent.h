@@ -67,6 +67,10 @@ struct CharacterControllerComponent
 
 	// Crouched now (see 'crouchSpeed'). Not saved with the scene
 	bool isCrouching = false;
+	// The crouch key is held now, and an attack was pressed with it (then it was the heavy attack's key, not a crouch).
+	// Not saved with the scene
+	bool isCrouchKeyHeld      = false;
+	bool wasCrouchKeyCombined = false;
 
 	// How long Left Shift has been held now, and whether it was tapped (let go quickly) this frame. Not saved with the scene
 	float runKeyHeldSeconds = 0.0f;
