@@ -10,6 +10,8 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include "CharacterControllerSystem.h"
+#include "ClimbSystem.h"
+#include "TetherSystem.h"
 #include "EntityName.h"
 #include "GameplayMath.h"
 #include "LockOnSystem.h"
@@ -105,14 +107,17 @@ struct FrameInfo
 	std::optional<glm::vec3> lockedTargetAimPoint; // the enemy the player is locked on to, if any
 	glm::vec2                lookDelta;
 	float                    deltaTime;
+	bool                     isClimbing = false; // the player holds on to a wall, a ledge or a rope (ClimbSystem)
 };
 
 // ========== Where the camera looks ==========
 
 // The limits are kept the right way round, even when someone types a minimum above the maximum
+// (while the player climbs it may look up farther, eased in with the climb: see climbMinPitchDegrees)
 float GetClampedPitch(const FollowCameraComponent& follow, float pitch)
 {
-	const float lowest  = glm::min(follow.minPitchDegrees, follow.maxPitchDegrees);
+	const float lowestUsual = glm::min(follow.minPitchDegrees, follow.maxPitchDegrees);
+	const float lowest  = glm::mix(lowestUsual, glm::min(lowestUsual, follow.climbMinPitchDegrees), follow.climbBlend);
 	const float highest = glm::max(follow.minPitchDegrees, follow.maxPitchDegrees);
 
 	return glm::clamp(pitch, lowest, highest);
@@ -150,6 +155,21 @@ void TurnWithMouse(FollowCameraComponent& follow, const glm::vec2& lookDelta)
 
 	follow.yawDegrees   = WrapDegrees(yaw);
 	follow.pitchDegrees = GetClampedPitch(follow, pitch);
+}
+
+// Climbing: once the mouse rests, behind him and turned to the wall he holds (he faces into it), looking a little down,
+// so the holds around him are in view; turning the mouse takes over at once
+void TurnTowardsClimbedWall(const FrameInfo& frame, FollowCameraComponent& follow)
+{
+	if (follow.climbRecenterSeconds <= 0.0f || follow.mouseRestSeconds < follow.climbRecenterSeconds)
+		return;
+	const TransformComponent* player = frame.entityManager.GetComponent<TransformComponent>(frame.playerEntityID);
+	if (!player)
+		return;
+	const CharacterControllerComponent* controller = frame.entityManager.GetComponent<CharacterControllerComponent>(frame.playerEntityID);
+	const float facingYaw = player->rotation.y - (controller ? controller->facingOffsetDegrees : 0.0f);
+	follow.yawDegrees   = SmoothAngle(follow.yawDegrees, WrapDegrees(facingYaw - follow.viewYawOffsetDegrees), follow.climbSharpness, frame.deltaTime);
+	follow.pitchDegrees = SmoothValue(follow.pitchDegrees, GetClampedPitch(follow, follow.climbPitchDegrees), follow.climbSharpness, frame.deltaTime);
 }
 
 // Behind the player, looking at the locked enemy over the player's shoulder
@@ -557,6 +577,9 @@ void UpdateCamera(const FrameInfo& frame, FollowCameraComponent& follow, Transfo
 	else
 	{
 		TurnWithMouse(follow, frame.lookDelta);
+		follow.mouseRestSeconds = glm::length(frame.lookDelta) < 0.5f ? follow.mouseRestSeconds + frame.deltaTime : 0.0f;
+		if (frame.isClimbing)
+			TurnTowardsClimbedWall(frame, follow);
 		// (pinned against a column or a wall it swings round to where there is room, unless the mouse turns it)
 		if (glm::length(frame.lookDelta) < 0.5f)
 			SwingTowardsRoom(frame, follow);
@@ -627,6 +650,7 @@ constexpr float TallPullPerMeter   = 2.5f;   // ...drawn back this much per mete
 constexpr float MostTallPull       = 3.0f;
 constexpr float TallPullRise       = 0.3f;   // and up by this part of it
 constexpr float TallPullSharpness  = 2.5f;   // eased in and out over about a second
+constexpr float ClimbBlendSharpness = 3.0f;  // the climbing camera eased in and out over about a second
 constexpr float NeverFadeWithin    = 2.5f;   // meters from the player: a body this close is never faded
 constexpr float PlayerEndMargin    = 0.6f;   // a body right at the player (the one he fights) is not in front of the lens
 
@@ -776,7 +800,8 @@ void FollowCameraSystem::Update(EntityManager& entityManager, float deltaTime, c
 	if (!playerTransform)
 		return;
 
-	FrameInfo frame = { entityManager, playerEntityID, playerTransform->position, std::nullopt, lookDelta, deltaTime };
+	FrameInfo frame = { entityManager, playerEntityID, playerTransform->position, std::nullopt, lookDelta, deltaTime,
+	                    ClimbSystem::IsClimbing(playerEntityID) || TetherSystem::IsZipping(entityManager, playerEntityID) };
 
 	glm::vec3 lockedTargetAimPoint;
 	const LockOnComponent* lockOn = entityManager.GetComponent<LockOnComponent>(playerEntityID);
@@ -800,10 +825,13 @@ void FollowCameraSystem::Update(EntityManager& entityManager, float deltaTime, c
 		// QA of the monastery: at sword range the king's back hid most of the 2.4 m abbot)
 		follow.tallPull = glm::mix(follow.tallPull, frame.lockedTargetAimPoint ? GetTallPull(entityManager, lockOn->targetEntityID) : 0.0f,
 		                           1.0f - std::exp(-TallPullSharpness * deltaTime));
-		follow.distance    += follow.tallPull;
+		// Climbing: drawn back (eased in and out), so the wall around him is seen, not only his back
+		follow.climbBlend = glm::mix(follow.climbBlend, frame.isClimbing ? 1.0f : 0.0f, 1.0f - std::exp(-ClimbBlendSharpness * deltaTime));
+		const float climbPull = follow.climbBlend * follow.climbExtraDistance;
+		follow.distance    += follow.tallPull + climbPull;
 		follow.pivotHeight += follow.tallPull * TallPullRise;
 		UpdateCamera(frame, follow, *cameraTransform);
-		follow.distance    -= follow.tallPull;
+		follow.distance    -= follow.tallPull + climbPull;
 		follow.pivotHeight -= follow.tallPull * TallPullRise;
 		UpdateSeeThroughBodies(frame, follow, cameraTransform->position);
 	}

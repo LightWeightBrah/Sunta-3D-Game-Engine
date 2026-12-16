@@ -17,6 +17,9 @@ public:
 
 	// A script throws it at this enemy (false when it can't now)
 	static bool Throw(EntityManager& entityManager, unsigned int throwerID, unsigned int targetID);
+
+	// He is being pulled through the air to a climbable anchor (the camera frames it as climbing)
+	static bool IsZipping(EntityManager& entityManager, unsigned int throwerID);
 };
 
 }

@@ -83,6 +83,16 @@ struct FollowCameraComponent
 	float shakeFrequency        = 22.0f;
 	float shakeFadePerSecond    = 1.8f;
 
+	// While the player climbs (see ClimbSystem): the camera draws back by 'climbExtraDistance' meters, may look up as far
+	// as 'climbMinPitchDegrees' (to see the holds above him), and once the mouse has rested 'climbRecenterSeconds' it
+	// turns on its own behind him, to the wall he holds, looking down 'climbPitchDegrees' ('climbSharpness': how quickly).
+	// 0 seconds: it never turns on its own
+	float climbExtraDistance   = 1.5f;
+	float climbMinPitchDegrees = -40.0f;
+	float climbPitchDegrees    = 8.0f;
+	float climbRecenterSeconds = 1.2f;
+	float climbSharpness       = 2.5f;
+
 	// Working values of the camera. Not saved with the scene
 	bool      isInitialized   = false;
 	float     yawDegrees      = 0.0f;
@@ -101,6 +111,8 @@ struct FollowCameraComponent
 	// how long it takes in all, and the view it comes from
 	float     tallPull        = 0.0f; // meters drawn back (and a third of it up) to frame a tall locked-on foe whole
 	float     closeRise       = 0.0f; // meters it rose over the player's head because it was pushed in very close
+	float     climbBlend      = 0.0f; // 0..1, eased in while the player climbs (the climbing camera, see climbExtraDistance)
+	float     mouseRestSeconds = 0.0f; // how long the mouse hasn't turned the camera
 	std::vector<unsigned int> hiddenModels; // the player's models it hides while it is right at him
 	std::unordered_map<unsigned int, float> seeThroughBodies; // characters between it and the player: how faded each is
 	float     handOffLeft     = 0.0f;
@@ -127,7 +139,12 @@ struct FollowCameraComponent
 				ADD_PROPERTY_RANGED(FollowCameraComponent, lockOnSideDegrees,  PropertyDataType::Float, -MaxSideDegrees, MaxSideDegrees),
 				ADD_PROPERTY_RANGED(FollowCameraComponent, shakeDegrees,       PropertyDataType::Float, 0.0f,  MaxShakeDegrees),
 				ADD_PROPERTY_RANGED(FollowCameraComponent, shakeFrequency,     PropertyDataType::Float, 1.0f,  MaxShakeFrequency),
-				ADD_PROPERTY_RANGED(FollowCameraComponent, shakeFadePerSecond, PropertyDataType::Float, 0.1f,  10.0f)
+				ADD_PROPERTY_RANGED(FollowCameraComponent, shakeFadePerSecond, PropertyDataType::Float, 0.1f,  10.0f),
+				ADD_PROPERTY_RANGED(FollowCameraComponent, climbExtraDistance,   PropertyDataType::Float, 0.0f, MaxDistance),
+				ADD_PROPERTY_RANGED(FollowCameraComponent, climbMinPitchDegrees, PropertyDataType::Float, -MaxPitchLimit, MaxPitchLimit),
+				ADD_PROPERTY_RANGED(FollowCameraComponent, climbPitchDegrees,    PropertyDataType::Float, -MaxPitchLimit, MaxPitchLimit),
+				ADD_PROPERTY_RANGED(FollowCameraComponent, climbRecenterSeconds, PropertyDataType::Float, 0.0f, 10.0f),
+				ADD_PROPERTY_RANGED(FollowCameraComponent, climbSharpness,       PropertyDataType::Float, 0.1f, MaxSharpness)
 			});
 	}
 };

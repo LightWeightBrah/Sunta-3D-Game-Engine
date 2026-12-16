@@ -5,6 +5,8 @@
 #include <glm/gtx/quaternion.hpp>
 
 #include "CharacterActionsSystem.h"
+#include "ClimbableComponent.h"
+#include "ClimbSystem.h"
 #include "CombatSystem.h"
 #include "EntityName.h"
 #include "GameplayMath.h"
@@ -62,6 +64,15 @@ float HorizontalDistance(const glm::vec3& a, const glm::vec3& b)
 	return glm::length(KeepOnlyHorizontalPart(b - a));
 }
 
+// A foe more than this above or below the thrower is not hooked (the god on a giant's back, 20 m over the king, was
+// hooked from the ground below it: the reach is measured across the ground)
+constexpr float MostHeightApart = 3.0f;
+
+bool IsLevelWith(const TransformComponent& thrower, const TransformComponent& target)
+{
+	return std::abs(target.position.y - thrower.position.y) <= MostHeightApart;
+}
+
 // The locked-on enemy, otherwise the nearest one ahead within reach
 bool TryChooseTarget(EntityManager& entityManager, unsigned int throwerID, const TetherComponent& tether, unsigned int& outTargetID)
 {
@@ -72,7 +83,7 @@ bool TryChooseTarget(EntityManager& entityManager, unsigned int throwerID, const
 	if (const LockOnComponent* lockOn = entityManager.GetComponent<LockOnComponent>(throwerID); lockOn && lockOn->hasTarget)
 	{
 		const TransformComponent* target = entityManager.GetComponent<TransformComponent>(lockOn->targetEntityID);
-		if (target && IsLivingEnemy(entityManager, lockOn->targetEntityID)
+		if (target && IsLivingEnemy(entityManager, lockOn->targetEntityID) && IsLevelWith(*thrower, *target)
 		    && HorizontalDistance(thrower->position, target->position) <= tether.reach)
 		{
 			outTargetID = lockOn->targetEntityID;
@@ -87,7 +98,7 @@ bool TryChooseTarget(EntityManager& entityManager, unsigned int throwerID, const
 	{
 		const unsigned int enemyID = entityManager.GetEntityIDForComponent(enemy);
 		const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(enemyID);
-		if (!transform || !IsLivingEnemy(entityManager, enemyID))
+		if (!transform || !IsLivingEnemy(entityManager, enemyID) || !IsLevelWith(*thrower, *transform))
 			continue;
 		const glm::vec3 apart = KeepOnlyHorizontalPart(transform->position - thrower->position);
 		const float distance = glm::length(apart);
@@ -100,12 +111,59 @@ bool TryChooseTarget(EntityManager& entityManager, unsigned int throwerID, const
 	return found;
 }
 
+// A zip ends when the feet are this near where they hang from the anchor (meters), or after this long whatever happens
+constexpr float ZipArrivedMeters = 0.15f;
+constexpr float ZipMostSeconds   = 4.0f;
+// An anchor nearer than this is grabbed by hand, not zipped to
+constexpr float ZipLeastMeters   = 2.5f;
+
+// A climbable anchor ahead within the anchor reach (the nearest), and where the thrower's feet are now
+bool TryChooseAnchor(EntityManager& entityManager, unsigned int throwerID, const TetherComponent& tether, unsigned int& outAnchorID)
+{
+	const TransformComponent* thrower = entityManager.GetComponent<TransformComponent>(throwerID);
+	if (!thrower)
+		return false;
+	const glm::vec3 facing = GetFacing(*thrower);
+	float nearest = tether.anchorReach;
+	bool  found   = false;
+	for (ClimbableComponent& climbable : entityManager.GetAllComponents<ClimbableComponent>())
+	{
+		if (!climbable.isEnabled || !climbable.isTetherAnchor)
+			continue;
+		const unsigned int climbableID = entityManager.GetEntityIDForComponent(climbable);
+		float u = 0.0f, v = 0.0f;
+		glm::vec3 hands, feet;
+		if (!ClimbSystem::TryGetNearestHold(entityManager, climbableID, thrower->position, u, v, hands, feet))
+			continue;
+		const float distance = glm::length(feet - thrower->position);
+		const glm::vec3 apart = KeepOnlyHorizontalPart(hands - thrower->position);
+		const float across = glm::length(apart);
+		if (distance < ZipLeastMeters || distance > nearest || (across > 0.5f && glm::dot(apart / across, facing) < AheadCosine))
+			continue;
+		nearest     = distance;
+		outAnchorID = climbableID;
+		found       = true;
+	}
+	return found;
+}
+
+// Where the tether goes to: the hooked foe's aim point, or the anchor's hold where the hands will be
+bool TryGetTargetPoint(EntityManager& entityManager, unsigned int throwerID, const TetherComponent& tether, glm::vec3& outPoint)
+{
+	if (!tether.isZip)
+		return LockOnSystem::TryGetAimPointOf(entityManager, tether.targetID, outPoint);
+	const TransformComponent* thrower = entityManager.GetComponent<TransformComponent>(throwerID);
+	float u = 0.0f, v = 0.0f;
+	glm::vec3 feet;
+	return thrower && ClimbSystem::TryGetNearestHold(entityManager, tether.targetID, thrower->position, u, v, outPoint, feet);
+}
+
 bool CanThrow(EntityManager& entityManager, unsigned int throwerID, const TetherComponent& tether)
 {
 	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(throwerID);
 	const CharacterActionsComponent* actions = entityManager.GetComponent<CharacterActionsComponent>(throwerID);
 	return tether.phase == TetherComponent::Phase::Idle && tether.cooldownLeft <= 0.0f && !(health && health->isDead)
-	    && !(actions && actions->IsBusy()) && !MountSystem::IsRiding(entityManager, throwerID);
+	    && !(actions && actions->IsBusy()) && !MountSystem::IsRiding(entityManager, throwerID) && !ClimbSystem::IsClimbing(throwerID);
 }
 
 bool WantsToThrow(EntityManager& entityManager, unsigned int throwerID)
@@ -166,10 +224,11 @@ void TurnToTarget(EntityManager& entityManager, unsigned int throwerID, TetherCo
 	thrower->isDirty = true;
 }
 
-void Start(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether, unsigned int targetID)
+void Start(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether, unsigned int targetID, bool isZip = false)
 {
 	tether.phase        = tether.releaseSeconds > 0.0f ? TetherComponent::Phase::Winding : TetherComponent::Phase::Flying;
 	tether.targetID     = targetID;
+	tether.isZip        = isZip;
 	tether.isPacingPull = false;
 	tether.isTurning    = false;
 	tether.phaseSeconds = 0.0f;
@@ -179,11 +238,11 @@ void Start(EntityManager& entityManager, unsigned int throwerID, TetherComponent
 	tether.pullsThrower = !targetBody || targetBody->isKinematic || targetBody->mass >= tether.heavyMass;
 
 	// The thrower turns to it at once (the throw goes where it looks)
-	TransformComponent*       thrower = entityManager.GetComponent<TransformComponent>(throwerID);
-	const TransformComponent* target  = entityManager.GetComponent<TransformComponent>(targetID);
-	if (thrower && target)
+	TransformComponent* thrower = entityManager.GetComponent<TransformComponent>(throwerID);
+	glm::vec3 targetPoint;
+	if (thrower && TryGetTargetPoint(entityManager, throwerID, tether, targetPoint))
 	{
-		const glm::vec3 to = KeepOnlyHorizontalPart(target->position - thrower->position);
+		const glm::vec3 to = KeepOnlyHorizontalPart(targetPoint - thrower->position);
 		if (glm::length(to) > 0.01f)
 		{
 			const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(throwerID);
@@ -207,7 +266,7 @@ void Start(EntityManager& entityManager, unsigned int throwerID, TetherComponent
 	if (!tether.throwAnimation.empty())
 		CharacterActionsSystem::UseItem(entityManager, throwerID, tether.throwAnimation);
 	SUNTA_ENGINE_LOG_INFO("Tether: '{0}' throws at '{1}'{2}", GetEntityName(entityManager, throwerID), GetEntityName(entityManager, targetID),
-		tether.pullsThrower ? " (too heavy: pulled to it)" : "");
+		isZip ? " (an anchor: pulled up to hang on it)" : tether.pullsThrower ? " (too heavy: pulled to it)" : "");
 }
 
 void Hook(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether)
@@ -216,6 +275,23 @@ void Hook(EntityManager& entityManager, unsigned int throwerID, TetherComponent&
 	tether.phaseSeconds = 0.0f;
 
 	tether.isTurning    = false;
+
+	if (tether.isZip)
+	{
+		// (through the air: no gravity, no walking while pulled; the climb takes him over at the hold)
+		if (PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(throwerID))
+		{
+			tether.zipWasKinematic = body->isKinematic;
+			body->isKinematic      = true;
+			body->velocity         = glm::vec3(0.0f);
+		}
+		if (!tether.pullAnimation.empty())
+			CharacterActionsSystem::PlaySpecial(entityManager, throwerID, tether.pullAnimation);
+		glm::vec3 point;
+		if (!tether.hookEffect.empty() && TryGetTargetPoint(entityManager, throwerID, tether, point))
+			ParticleSystem::BurstAt(entityManager, tether.hookEffect, point, HookBurst);
+		return;
+	}
 
 	if (!tether.pullsThrower)
 	{
@@ -284,6 +360,62 @@ void Stop(EntityManager& entityManager, TetherComponent& tether, unsigned int dr
 	tether.phase = TetherComponent::Phase::Idle;
 }
 
+// The zip is over: the body is his own again (and he hangs on the anchor when he reached it)
+void EndZip(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether, bool hasArrived)
+{
+	if (PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(throwerID))
+	{
+		body->isKinematic = tether.zipWasKinematic;
+		body->velocity    = glm::vec3(0.0f);
+	}
+	ReleasePace(entityManager, tether, throwerID);
+	tether.isTurning = false;
+	tether.isZip     = false;
+	tether.phase     = TetherComponent::Phase::Idle;
+	if (hasArrived)
+	{
+		const TransformComponent* thrower = entityManager.GetComponent<TransformComponent>(throwerID);
+		float u = 0.0f, v = 0.0f;
+		glm::vec3 hands, feet;
+		if (thrower && ClimbSystem::TryGetNearestHold(entityManager, tether.targetID, thrower->position, u, v, hands, feet))
+			ClimbSystem::Grab(entityManager, throwerID, tether.targetID, u, v);
+	}
+}
+
+// Pulled through the air to where his feet will hang from the anchor's hold (read again every frame: the anchor
+// may move, on a giant's belt), then he grabs it
+void Zip(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether, float deltaTime)
+{
+	TransformComponent* thrower = entityManager.GetComponent<TransformComponent>(throwerID);
+	const ClimbableComponent* anchor = entityManager.GetComponent<ClimbableComponent>(tether.targetID);
+	float u = 0.0f, v = 0.0f;
+	glm::vec3 hands, feet;
+	if (!thrower || !anchor || !anchor->isEnabled
+	    || !ClimbSystem::TryGetNearestHold(entityManager, tether.targetID, thrower->position, u, v, hands, feet))
+	{
+		EndZip(entityManager, throwerID, tether, false);
+		return;
+	}
+
+	const glm::vec3 to = feet - thrower->position;
+	const float distance = glm::length(to);
+	if (distance <= ZipArrivedMeters || tether.phaseSeconds >= ZipMostSeconds)
+	{
+		EndZip(entityManager, throwerID, tether, true);
+		return;
+	}
+	// (it waits for the push-off and gathers speed, and eases in the last stretch, as the pull to a foe does)
+	const float gathered = glm::clamp((tether.phaseSeconds - tether.pullDelaySeconds) / PullRampSeconds, 0.0f, 1.0f);
+	const float speed = glm::min(tether.zipSpeed * gathered, distance / PullEaseSeconds);
+	thrower->position += to / distance * glm::min(speed * deltaTime, distance);
+	thrower->isDirty = true;
+	if (PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(throwerID))
+		body->velocity = glm::vec3(0.0f);
+
+	const float waitLeft = glm::max(tether.pullDelaySeconds + PullRampSeconds * 0.5f - tether.phaseSeconds, 0.0f);
+	PacePullClip(entityManager, tether, throwerID, waitLeft + distance / tether.zipSpeed + PullEaseSeconds);
+}
+
 // Pulls the dragged body along the ground at the pull speed (the physics still keeps it out of walls)
 void Pull(EntityManager& entityManager, unsigned int throwerID, TetherComponent& tether)
 {
@@ -335,7 +467,7 @@ void PlaceChain(EntityManager& entityManager, unsigned int throwerID, TetherComp
 
 	glm::vec3 targetPoint;
 	const bool isOut = tether.phase != TetherComponent::Phase::Idle && tether.phase != TetherComponent::Phase::Winding
-	                && LockOnSystem::TryGetAimPointOf(entityManager, tether.targetID, targetPoint);
+	                && TryGetTargetPoint(entityManager, throwerID, tether, targetPoint);
 	model->isVisible = isOut;
 	if (!isOut)
 		return;
@@ -375,10 +507,25 @@ void UpdateTether(EntityManager& entityManager, unsigned int throwerID, TetherCo
 	if (tether.phase == TetherComponent::Phase::Idle)
 	{
 		unsigned int targetID = 0;
-		if (WantsToThrow(entityManager, throwerID) && CanThrow(entityManager, throwerID, tether)
-		    && TryChooseTarget(entityManager, throwerID, tether, targetID)
-		    && StaminaSystem::TrySpend(entityManager, throwerID, tether.staminaCost))
-			Start(entityManager, throwerID, tether, targetID);
+		if (WantsToThrow(entityManager, throwerID) && CanThrow(entityManager, throwerID, tether))
+		{
+			const bool isFoe = TryChooseTarget(entityManager, throwerID, tether, targetID);
+			if ((isFoe || TryChooseAnchor(entityManager, throwerID, tether, targetID))
+			    && StaminaSystem::TrySpend(entityManager, throwerID, tether.staminaCost))
+				Start(entityManager, throwerID, tether, targetID, !isFoe);
+		}
+	}
+	else if (tether.isZip)
+	{
+		if (tether.phase == TetherComponent::Phase::Winding && tether.phaseSeconds >= tether.releaseSeconds)
+		{
+			tether.phase        = TetherComponent::Phase::Flying;
+			tether.phaseSeconds = 0.0f;
+		}
+		else if (tether.phase == TetherComponent::Phase::Flying && tether.phaseSeconds >= tether.flightSeconds)
+			Hook(entityManager, throwerID, tether);
+		else if (tether.phase == TetherComponent::Phase::Pulling)
+			Zip(entityManager, throwerID, tether, deltaTime);
 	}
 	else if (!IsLivingEnemy(entityManager, tether.targetID))
 		Stop(entityManager, tether, tether.pullsThrower ? throwerID : tether.targetID);
@@ -405,6 +552,7 @@ void TetherSystem::PrepareForPlay(EntityManager& entityManager)
 	{
 		tether.phase          = TetherComponent::Phase::Idle;
 		tether.cooldownLeft   = 0.0f;
+		tether.isZip          = false;
 		tether.hasChainEntity = !tether.chainEntity.empty() && TryFindEntityByName(entityManager, tether.chainEntity, tether.chainEntityID);
 		if (tether.hasChainEntity)
 			if (ModelComponent* model = entityManager.GetComponent<ModelComponent>(tether.chainEntityID))
@@ -416,6 +564,12 @@ void TetherSystem::Update(EntityManager& entityManager, float deltaTime)
 {
 	for (TetherComponent& tether : entityManager.GetAllComponents<TetherComponent>())
 		UpdateTether(entityManager, entityManager.GetEntityIDForComponent(tether), tether, deltaTime);
+}
+
+bool TetherSystem::IsZipping(EntityManager& entityManager, unsigned int throwerID)
+{
+	const TetherComponent* tether = entityManager.GetComponent<TetherComponent>(throwerID);
+	return tether && tether->isZip && tether->phase == TetherComponent::Phase::Pulling;
 }
 
 bool TetherSystem::Throw(EntityManager& entityManager, unsigned int throwerID, unsigned int targetID)

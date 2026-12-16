@@ -625,6 +625,19 @@ void ClimbSystem::Shake(EntityManager& entityManager, unsigned int entityID, flo
 			state.shakeLeft = std::max(state.shakeLeft, seconds);
 }
 
+bool ClimbSystem::TryGetNearestHold(EntityManager& entityManager, unsigned int climbableID, const glm::vec3& feet, float& outU, float& outV,
+	glm::vec3& outHands, glm::vec3& outFeet)
+{
+	const ClimbableComponent* climbable = entityManager.GetComponent<ClimbableComponent>(climbableID);
+	SurfaceFrame frame;
+	if (!climbable || !TryGetFrame(entityManager, climbableID, frame))
+		return false;
+	NearestHold(entityManager, climbableID, feet, outU, outV);
+	outHands = PointOn(frame, outU, outV, glm::vec3(0.0f));
+	outFeet  = PointOn(frame, outU, outV, climbable->hangOffset);
+	return true;
+}
+
 bool ClimbSystem::Grab(EntityManager& entityManager, unsigned int climberID, unsigned int climbableID, float u, float v)
 {
 	const ClimbableComponent* climbable = entityManager.GetComponent<ClimbableComponent>(climbableID);

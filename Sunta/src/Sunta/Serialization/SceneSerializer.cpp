@@ -110,6 +110,8 @@ namespace SceneKeys
 	constexpr const char* TetherPostureDamage       = "posture_damage";
 	constexpr const char* TetherStaminaCost         = "stamina_cost";
 	constexpr const char* TetherCooldown            = "cooldown_seconds";
+	constexpr const char* TetherAnchorReach         = "anchor_reach";
+	constexpr const char* TetherZipSpeed            = "zip_speed";
 	constexpr const char* TetherThrowAnimation      = "throw_animation";
 	constexpr const char* TetherPullAnimation       = "pull_animation";
 	constexpr const char* TetherHandBone            = "hand_bone";
@@ -442,6 +444,11 @@ namespace SceneKeys
 	constexpr const char* ShakeDegrees              = "shake_degrees";
 	constexpr const char* ShakeFrequency            = "shake_frequency";
 	constexpr const char* ShakeFadePerSecond        = "shake_fade_per_second";
+	constexpr const char* ClimbExtraDistance        = "climb_extra_distance";
+	constexpr const char* ClimbMinPitchDegrees      = "climb_min_pitch_degrees";
+	constexpr const char* ClimbPitchDegrees         = "climb_pitch_degrees";
+	constexpr const char* ClimbRecenterSeconds      = "climb_recenter_seconds";
+	constexpr const char* ClimbSharpness            = "climb_sharpness";
 
 	constexpr const char* MaxDistance               = "max_distance";
 	constexpr const char* SearchAngleDegrees        = "search_angle_degrees";
@@ -1165,7 +1172,12 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::LockOnSharpness,  followCamera->lockOnSharpness    },
 			{ SceneKeys::ShakeDegrees,       followCamera->shakeDegrees       },
 			{ SceneKeys::ShakeFrequency,     followCamera->shakeFrequency     },
-			{ SceneKeys::ShakeFadePerSecond, followCamera->shakeFadePerSecond }
+			{ SceneKeys::ShakeFadePerSecond, followCamera->shakeFadePerSecond },
+			{ SceneKeys::ClimbExtraDistance,   followCamera->climbExtraDistance   },
+			{ SceneKeys::ClimbMinPitchDegrees, followCamera->climbMinPitchDegrees },
+			{ SceneKeys::ClimbPitchDegrees,    followCamera->climbPitchDegrees    },
+			{ SceneKeys::ClimbRecenterSeconds, followCamera->climbRecenterSeconds },
+			{ SceneKeys::ClimbSharpness,       followCamera->climbSharpness       }
 		};
 	}
 
@@ -1713,7 +1725,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ "can_climb_over", climbable->canClimbOver },
 			{ "over_stand_offset", { climbable->overStandOffset.x, climbable->overStandOffset.y, climbable->overStandOffset.z } },
 			{ "link_up", climbable->linkUp }, { "link_down", climbable->linkDown }, { "link_left", climbable->linkLeft },
-			{ "link_right", climbable->linkRight }, { "grab_prompt", climbable->grabPrompt }
+			{ "link_right", climbable->linkRight }, { "grab_prompt", climbable->grabPrompt },
+			{ "is_tether_anchor", climbable->isTetherAnchor }
 		};
 	}
 
@@ -1983,6 +1996,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::TetherPostureDamage,  tether->postureDamage   },
 			{ SceneKeys::TetherStaminaCost,    tether->staminaCost     },
 			{ SceneKeys::TetherCooldown,       tether->cooldownSeconds },
+			{ SceneKeys::TetherAnchorReach,    tether->anchorReach     },
+			{ SceneKeys::TetherZipSpeed,       tether->zipSpeed        },
 			{ SceneKeys::TetherThrowAnimation, tether->throwAnimation  },
 			{ SceneKeys::TetherPullAnimation,  tether->pullAnimation   },
 			{ SceneKeys::TetherHandBone,       tether->handBone        },
@@ -2533,6 +2548,11 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		followCamera.shakeDegrees        = followData.value(SceneKeys::ShakeDegrees,       followCamera.shakeDegrees);
 		followCamera.shakeFrequency      = followData.value(SceneKeys::ShakeFrequency,     followCamera.shakeFrequency);
 		followCamera.shakeFadePerSecond  = followData.value(SceneKeys::ShakeFadePerSecond, followCamera.shakeFadePerSecond);
+		followCamera.climbExtraDistance   = followData.value(SceneKeys::ClimbExtraDistance,   followCamera.climbExtraDistance);
+		followCamera.climbMinPitchDegrees = followData.value(SceneKeys::ClimbMinPitchDegrees, followCamera.climbMinPitchDegrees);
+		followCamera.climbPitchDegrees    = followData.value(SceneKeys::ClimbPitchDegrees,    followCamera.climbPitchDegrees);
+		followCamera.climbRecenterSeconds = followData.value(SceneKeys::ClimbRecenterSeconds, followCamera.climbRecenterSeconds);
+		followCamera.climbSharpness       = followData.value(SceneKeys::ClimbSharpness,       followCamera.climbSharpness);
 	}
 
 	if (entityJson.contains(SceneKeys::LockOnComponent))
@@ -3162,6 +3182,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		climbable.linkLeft        = data.value("link_left", climbable.linkLeft);
 		climbable.linkRight       = data.value("link_right", climbable.linkRight);
 		climbable.grabPrompt      = data.value("grab_prompt", climbable.grabPrompt);
+		climbable.isTetherAnchor  = data.value("is_tether_anchor", climbable.isTetherAnchor);
 	}
 
 	if (entityJson.contains(SceneKeys::ClimberComponent))
@@ -3443,6 +3464,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		tether.postureDamage   = data.value(SceneKeys::TetherPostureDamage,  tether.postureDamage);
 		tether.staminaCost     = data.value(SceneKeys::TetherStaminaCost,    tether.staminaCost);
 		tether.cooldownSeconds = data.value(SceneKeys::TetherCooldown,       tether.cooldownSeconds);
+		tether.anchorReach     = data.value(SceneKeys::TetherAnchorReach,    tether.anchorReach);
+		tether.zipSpeed        = data.value(SceneKeys::TetherZipSpeed,       tether.zipSpeed);
 		tether.throwAnimation  = data.value(SceneKeys::TetherThrowAnimation, tether.throwAnimation);
 		tether.pullAnimation   = data.value(SceneKeys::TetherPullAnimation,  tether.pullAnimation);
 		tether.handBone        = data.value(SceneKeys::TetherHandBone,       tether.handBone);

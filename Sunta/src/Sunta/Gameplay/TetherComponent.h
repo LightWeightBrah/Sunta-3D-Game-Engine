@@ -47,6 +47,11 @@ struct TetherComponent
 	float staminaCost     = 15.0f;
 	float cooldownSeconds = 2.5f;
 
+	// Climbable anchors (ClimbableComponent::isTetherAnchor): thrown at one ahead within 'anchorReach' meters (when no
+	// enemy is to be hooked), he is pulled along the chain at 'zipSpeed' m/s, through the air, and hangs on its hold
+	float anchorReach = 25.0f;
+	float zipSpeed    = 12.0f;
+
 	std::string throwAnimation;
 	std::string pullAnimation;
 	std::string pulledAnimation;
@@ -67,6 +72,8 @@ struct TetherComponent
 	bool         isPacingPull   = false;
 	bool         isTurning      = false;
 	float        turnYaw        = 0.0f;
+	bool         isZip          = false; // hooked to a climbable anchor: he is pulled to hang on it
+	bool         zipWasKinematic = false;
 
 	bool IsBusy() const { return phase != Phase::Idle; }
 
@@ -89,6 +96,8 @@ struct TetherComponent
 				ADD_PROPERTY_RANGED(TetherComponent, postureDamage,   PropertyDataType::Float, 0.0f, 200.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, staminaCost,     PropertyDataType::Float, 0.0f, 200.0f),
 				ADD_PROPERTY_RANGED(TetherComponent, cooldownSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
+				ADD_PROPERTY_RANGED(TetherComponent, anchorReach,     PropertyDataType::Float, 1.0f, 100.0f),
+				ADD_PROPERTY_RANGED(TetherComponent, zipSpeed,        PropertyDataType::Float, 1.0f, MaxSpeed),
 				ADD_PROPERTY(TetherComponent, throwAnimation, PropertyDataType::String),
 				ADD_PROPERTY(TetherComponent, pullAnimation,  PropertyDataType::String),
 				ADD_PROPERTY(TetherComponent, pulledAnimation, PropertyDataType::String),

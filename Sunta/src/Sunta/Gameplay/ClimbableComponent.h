@@ -48,6 +48,10 @@ struct ClimbableComponent
 
 	std::string grabPrompt = "Grab [E]";
 
+	// A tether (TetherComponent) may hook it: thrown at it (from up to the tether's 'anchorReach'), the thrower is
+	// pulled along the chain to it and hangs on its hold nearest to him (a chain on a giant's belt reached from below)
+	bool isTetherAnchor = false;
+
 	static void RegisterToInspector()
 	{
 		InspectorComponentRegistry::RegisterComponent<ClimbableComponent>("Climbable", EngineAssets::Icons::BoxCollider,
@@ -66,7 +70,8 @@ struct ClimbableComponent
 				ADD_PROPERTY(ClimbableComponent, linkDown, PropertyDataType::String),
 				ADD_PROPERTY(ClimbableComponent, linkLeft, PropertyDataType::String),
 				ADD_PROPERTY(ClimbableComponent, linkRight, PropertyDataType::String),
-				ADD_PROPERTY(ClimbableComponent, grabPrompt, PropertyDataType::String)
+				ADD_PROPERTY(ClimbableComponent, grabPrompt, PropertyDataType::String),
+				ADD_PROPERTY(ClimbableComponent, isTetherAnchor, PropertyDataType::Bool)
 			});
 	}
 };

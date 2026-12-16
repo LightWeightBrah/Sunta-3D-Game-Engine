@@ -36,6 +36,11 @@ public:
 	// Grabs the hold at once (scripts and the test bot): 'u' and 'v' from its middle, in meters
 	static bool Grab(EntityManager& entityManager, unsigned int climberID, unsigned int climbableID, float u, float v);
 
+	// The hold of this climbable nearest to these feet (u, v), where the hands hold it and where the feet hang from it
+	// (false: it is not a climbable, or not placed yet)
+	static bool TryGetNearestHold(EntityManager& entityManager, unsigned int climbableID, const glm::vec3& feet, float& outU, float& outV,
+		glm::vec3& outHands, glm::vec3& outFeet);
+
 	// Lets go (a script, a death): he falls from where he is
 	static void LetGo(EntityManager& entityManager, unsigned int climberID);
 };
