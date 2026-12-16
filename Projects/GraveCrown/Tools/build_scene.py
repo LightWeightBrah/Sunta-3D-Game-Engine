@@ -2578,6 +2578,115 @@ def add_boss_scenes(builder):
     ))
 
 
+# ========== Readiness before the bosses (Cautious Hero; plan item 26; engine PreparationComponent) ==========
+
+# The props (readiness_props_meshy.py): the gods' idols that feed the Chain Warden, the Drowned Abbot's reliquaries, the
+# raven's perches before the fogs. Box: (offset y, half x, half y, half z) in the model's own size
+# (each 2.2 / 1.2 / 2.4 m tall, its front to -Z; the perch's crossbar runs along x, its top 2.1 m up)
+CHAIN_IDOL = {"model": "gc_chain_idol", "box": (1.1, 0.45, 1.1, 0.47), "debris": "debris_stone", "count": 14, "size": 1.5}
+RELIQUARY = {"model": "gc_drowned_reliquary", "box": (0.6, 0.35, 0.6, 0.25), "debris": "debris_bronze", "count": 10, "size": 1.3}
+RAVEN_PERCH = {"model": "gc_raven_perch", "crossbar": 2.1, "seat": 0.22}
+# Where: the idols at the far side of two camps of the faithful (r ~10 m, out of the lane the horse rides through),
+# the reliquaries in the monastery's side aisles (its own frame, u, v), the perches before each fog
+CHAIN_IDOLS = ((-28.5, -79.0, 70.0), (26.5, -95.0, -110.0))
+RELIQUARIES = ((-6.5, 10.5), (6.5, 13.0))
+WARDEN_PERCH = (4.6, -116.5)
+ABBOT_PERCH = (3.2, 16.4)
+
+
+def readiness_breakable(builder, name, kind, position, yaw):
+    offset_y, hx, hy, hz = kind["box"]
+    index = piece(builder, name, kind["model"], position, yaw, (hx, hy, hz), (0.0, offset_y, 0.0))
+    builder.get(index)["breakable"] = {"local_offset": [0.0, offset_y, 0.0], "half_extents": [hx, hy, hz],
+                                       "debris_model": kind["debris"], "debris_count": kind["count"],
+                                       "debris_size": kind["size"], "debris_speed": 4.0, "effect": "Hit Embers",
+                                       "sound": "@game/Sounds/Combat/BodyFall/bodyfall_417994.ogg", "sound_volume": 1.0}
+    return index
+
+
+def raven_perch(builder, name, position, yaw):
+    """A perch with the king's raven sitting on it (raven_scout.lua sends it over the arena)"""
+    index = piece(builder, name, RAVEN_PERCH["model"], position, yaw, (0.2, 1.2, 0.2), (0.0, 1.2, 0.0), blocks_camera=False)
+    builder.get(index)["script"] = [{"script_path": "@game/Scripts/raven_scout.lua"}]
+    builder.add(named(name + " Raven", (RAVEN_PERCH["seat"], RAVEN_PERCH["crossbar"], 0.0), 0.0, 1.0,
+                      model={"is_visible": True, "model_name": "crow"}), parent=index)
+    return index
+
+
+def add_readiness(builder):
+    """How ready the king is for each boss (the readiness page of the inventory, I then A/D): a book about him read, his
+    arena scouted by the raven, the things that feed his strength broken. Readiness takes up to a fifth of his health
+    and fills up to half the wrath bar when the fight starts; the king may go in unprepared"""
+    cx, _, cz = ARENA_CENTER
+    # ---- the Chain Warden: the cultist's letter, the raven over his court, two chain idols on the plains ----
+    for i, (x, z, yaw) in enumerate(CHAIN_IDOLS):
+        readiness_breakable(builder, "Warden's Chain Idol", CHAIN_IDOL, (x, 0.0, z), yaw)
+    px, pz = WARDEN_PERCH
+    raven_perch(builder, "Raven Perch Warden", (px, 0.0, pz), 200.0)
+    ground = terrain_map.height(px, pz)
+    add_cut_shots(builder, (
+        # the raven on its perch, the king beside it; it takes wing
+        ("Raven Scout Warden", 2.0, {"look_at_entity": "Raven Perch Warden Raven", "look_at_height": 0.2, "fade_seconds": 0.4},
+         ((px + 2.2, ground + 1.7, pz + 2.6), (px + 1.8, ground + 2.0, pz + 2.1))),
+        # the raven's flight over the fog wall into the court, the Warden far below
+        ("Raven Scout Warden Flight", 3.0, {"look_at_entity": "Chain Warden", "look_at_height": 1.0, "blend_in_seconds": 0.0},
+         ((px, ground + 3.0, pz), (px - 1.5, 9.0, cz + ARENA_HALF + 1.0), (1.0, 13.0, cz + 12.0))),
+        # circling high over him among the chained statues
+        ("Raven Scout Warden Circle", 4.2, {"look_at_entity": "Chain Warden", "look_at_height": 1.2,
+                                           "points_around_entity": "Chain Warden", "title": "The Warden's Court",
+                                           "title_seconds": 2.6, "fade_seconds": 0.5},
+         ((0.0, 12.0, 9.0), (6.4, 11.5, 6.4), (9.0, 11.0, 0.0), (6.4, 10.5, -6.4))),
+    ))
+    # ---- the Drowned Abbot: the psalm in his monastery, the raven into his hall, two reliquaries of his flock ----
+    for u, v in RELIQUARIES:
+        # (turned to the nave's middle)
+        readiness_breakable(builder, "Abbot's Reliquary", RELIQUARY, mon_at(u, v), mon_yaw(1.0 if u < 0 else -1.0, 0.0))
+    pu, pv = ABBOT_PERCH
+    perch = mon_at(pu, pv)
+    raven_perch(builder, "Raven Perch Abbot", perch, mon_yaw(-1.0, 0.0))
+    # (the monastery stands on the plains' ground there: everything in it is raised to it, the camera points are not)
+    floor = terrain_map.height(perch[0], perch[2])
+
+    def mon_up(u, v, y):
+        x, _, z = mon_at(u, v)
+        return (x, y + floor, z)
+    add_cut_shots(builder, (
+        ("Raven Scout Abbot", 2.0, {"look_at_entity": "Raven Perch Abbot Raven", "look_at_height": 0.2, "fade_seconds": 0.4},
+         (mon_up(pu - 2.4, pv - 2.0, 1.7), mon_up(pu - 2.0, pv - 1.6, 2.0))),
+        ("Raven Scout Abbot Flight", 3.0, {"look_at_entity": "Drowned Abbot", "look_at_height": 1.2},
+         (mon_up(pu, pv, 3.0), mon_up(1.5, 21.5, 5.0), mon_up(0.5, 24.0, 5.5))),
+        ("Raven Scout Abbot Circle", 4.2, {"look_at_entity": "Drowned Abbot", "look_at_height": 1.2,
+                                          "points_around_entity": "Drowned Abbot", "title": "The Abbot's Hall",
+                                          "title_seconds": 2.6, "fade_seconds": 0.5},
+         ((0.0, 5.5, 5.5), (3.9, 5.3, 3.9), (5.5, 5.0, 0.0), (3.9, 4.8, -3.9))),
+    ))
+    common = {"health_cut_at_full": 0.2, "wrath_at_full": 0.5, "page_title": "READINESS",
+              "start_note": "Prepared for this fight: {percent}%",
+              "bonus_text": "At the fight: {health}% of his health gone, your wrath {wrath}% full", "done_text": "Fallen"}
+    preparations = {
+        "Chain Warden": dict(common, description="The gods' jailer of the road east. He waits behind the fog at the far end of the ash plains.",
+                             steps=[
+            {"label": "Read what his own faithful write of him", "item_id": "letter_of_a_cultist", "weight": 1.0,
+             "hint": "The masked cultists of the plains carry letters."},
+            {"label": "Send the raven over his court", "item_id": "raven_report_warden", "weight": 1.5,
+             "hint": "A raven's perch stands by the road, before his fog."},
+            {"label": "Break the idols that bind his strength", "broken_entity": "Warden's Chain Idol", "weight": 1.5,
+             "hint": "Two chained idols of the gods stand behind the camps of their faithful."}]),
+        "Drowned Abbot": dict(common, description="The abbot of the sunken monastery, who keeps the king's stolen fire in his censer.",
+                              steps=[
+            {"label": "Read the psalm of his flock", "item_id": "psalm_of_the_flood", "weight": 1.0,
+             "hint": "A psalm lies by the fonts of the monastery's reliquary."},
+            {"label": "Send the raven into his hall", "item_id": "raven_report_abbot", "weight": 1.5,
+             "hint": "A raven's perch stands in the nave, before his fog."},
+            {"label": "Break the reliquaries that keep his flame", "broken_entity": "Abbot's Reliquary", "weight": 1.5,
+             "hint": "Two reliquaries of his flock stand in the side aisles of the nave."}]),
+    }
+    for entity in builder.entities:
+        found = preparations.get(entity["tag"]["name"])
+        if found and "boss" in entity:
+            entity["preparation"] = found
+
+
 def stand_on_terrain(builder):
     """Everything placed on the plains rises to the ground's height where it stands (the floors, the borders and the
     templates far below the world stay where they are)"""
@@ -2632,6 +2741,7 @@ def main():
     add_crows(builder)
     add_eye_flames(builder)
     add_beacons(builder)
+    add_readiness(builder)
     stand_on_terrain(builder)
     TARGET_SCENE.parent.mkdir(parents=True, exist_ok=True)
     # Every fighter eases into a move over 0.13 s (the engine's 0.08 s cut into a blow in about 2 frames: a pop at the

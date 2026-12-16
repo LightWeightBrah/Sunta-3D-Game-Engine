@@ -4254,5 +4254,125 @@
     },
     "output": "Generated/GraveCrown/props_camp_tent.glb",
     "date": "2026-12-14T23:49:29"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27cbc-6ff7-7406-96c6-8c97ece5c642",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "An idol of the cruel gods: a tall narrow square stone stele obelisk standing on a low stepped stone base, its shaft wrapped tightly in several heavy black rusted iron chains with big links, crossing over it, a large flat round dull gold gilded halo disc with sun rays at its very top, the gods' sigil: a sun bound by chains carved on the front of the shaft, many melted white candles and thick puddles of old wax and a few skulls at its foot on the base, pale cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, menacing, sacred, front view slightly from the side. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/readiness_gc_chain_idol.png",
+    "date": "2026-12-16T03:46:01"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27cbc-6ffb-72df-a2f1-e7d4f6ebfeb8",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A tall perch post for a king's raven: a thin straight black wrought iron pole standing upright in a low square rough stone block base, at the top a horizontal iron crossbar for the bird to stand on, with curled hooks hanging under both ends of the crossbar, a small iron crown on the very top of the pole above the crossbar, a small human skull fixed on the pole a little below the crossbar, a frayed dark rag tied on the pole, no bird, tall and very narrow, front view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/readiness_gc_raven_perch.png",
+    "date": "2026-12-16T03:46:11"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27cbc-6ff7-767a-8115-32beb6d3d8f8",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A drowned abbot's reliquary: a gothic bronze casket with a pointed peaked lid like a tiny chapel roof, covered in green verdigris and patches of dried silt and barnacles, small arched windows of pierced metal on its sides through which a bright violet spectral fire glows from inside, the lid slightly open with violet light spilling out, set on a short thick square weathered stone pedestal with a wet dark stain at its foot, about as tall as a man's chest, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/readiness_gc_drowned_reliquary.png",
+    "date": "2026-12-16T03:46:11"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27cbd-1675-77c5-9484-0847d35190a0",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A drowned abbot's reliquary: a gothic bronze casket with a pointed peaked lid like a tiny chapel roof, a small dull gold sun with rays bound by a little chain as the finial on the ridge of the lid (no cross, no christian symbols), covered in dull grey-green verdigris and patches of dried silt and barnacles, small arched windows of pierced metal on its sides through which a bright violet spectral fire glows from inside, the lid slightly open with violet light spilling out, set on a short thick square weathered stone pedestal with a wet dark stain at its foot, about as tall as a man's chest, three-quarter view. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "3:4"
+    },
+    "output": "Concepts/ThirdGame/Variants/readiness_gc_drowned_reliquary.png",
+    "date": "2026-12-16T03:46:44"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27cbd-1677-7716-9a40-5055faa4d9b3",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "An idol of the cruel gods: a tall narrow square stone stele obelisk standing on a low stepped stone base, its shaft wrapped tightly in several heavy black rusted iron chains with big links, crossing over it, a large flat round dull gold gilded halo disc with sun rays at its very top, the gods' sigil: a sun bound by chains carved on the front of the shaft, many melted white candles and thick puddles of old wax and a few skulls at its foot on the base, the chains' loose ends staked into the base with big iron spikes, no anchor, pale cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, menacing, sacred, front view slightly from the side. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "9:16"
+    },
+    "output": "Concepts/ThirdGame/Variants/readiness_gc_chain_idol.png",
+    "date": "2026-12-16T03:46:54"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27cbd-16fd-715d-9648-d8d8980ca377",
+    "input": "Concepts/ThirdGame/Variants/readiness_gc_raven_perch.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 8000
+    },
+    "output": "Generated/GraveCrown/readiness_gc_raven_perch.glb",
+    "date": "2026-12-16T03:47:07"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27cbd-e503-738e-9cda-2b12758961c8",
+    "input": "Concepts/ThirdGame/Variants/readiness_gc_chain_idol.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 14000
+    },
+    "output": "Generated/GraveCrown/readiness_gc_chain_idol.glb",
+    "date": "2026-12-16T03:48:31"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27cbd-e4de-72e4-ad20-516c62dd3ce5",
+    "input": "Concepts/ThirdGame/Variants/readiness_gc_drowned_reliquary.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 12000
+    },
+    "output": "Generated/GraveCrown/readiness_gc_drowned_reliquary.glb",
+    "date": "2026-12-16T03:48:41"
   }
 ]
