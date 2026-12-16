@@ -291,6 +291,8 @@ constexpr float ForgetDelaySeconds  = 1.0f;
 // A crouched player is noticed this much slower, and heard only this much as far
 constexpr float CrouchedNoticeFactor  = 0.4f;
 constexpr float CrouchedHearingFactor = 0.5f;
+// A patrolling enemy has reached its point this near
+constexpr float PatrolArrivedDistance = 0.7f;
 
 class WatchState : public EnemyState
 {
@@ -307,8 +309,8 @@ public:
 
 	std::string Update(EnemyContext& context) override
 	{
-		context.Stop();
 		EnemyComponent& enemy = context.GetEnemy();
+		Patrol(context, enemy);
 		// Busy at its home: down to its rest once it stands there (a moment in, when the animations are ready)
 		if (enemy.startsResting && !enemy.isAlly && !hasTriedRest && context.GetSecondsInState() > 0.1f
 			&& context.GetDistanceToHome() < RestAtHomeDistance)
@@ -344,6 +346,33 @@ public:
 	}
 
 private:
+	// Unaware it walks its patrol (a pause at each point); suspicious, resting or without a patrol it stands
+	void Patrol(EnemyContext& context, EnemyComponent& enemy)
+	{
+		if (enemy.patrolPoints.empty() || enemy.isAlly || enemy.isResting || isLooking)
+		{
+			context.Stop();
+			return;
+		}
+		const int pointCount = static_cast<int>(enemy.patrolPoints.size()) + 1;
+		enemy.patrolIndex = enemy.patrolIndex % pointCount;
+		const glm::vec3 point = enemy.patrolIndex == 0 ? enemy.homePosition : enemy.patrolPoints[enemy.patrolIndex - 1];
+		const glm::vec3 apart = point - context.GetPosition();
+		if (glm::length(glm::vec2(apart.x, apart.z)) > PatrolArrivedDistance)
+		{
+			pausedSeconds = 0.0f;
+			context.MoveTowards(point, false);
+			return;
+		}
+		context.Stop();
+		pausedSeconds += context.GetDeltaTime();
+		if (pausedSeconds >= enemy.patrolPauseSeconds)
+		{
+			pausedSeconds = 0.0f;
+			enemy.patrolIndex = (enemy.patrolIndex + 1) % pointCount;
+		}
+	}
+
 	// Seen this frame: true once the awareness is full (at once for an enemy without a 'noticeSeconds' or an ally)
 	bool IsAwareEnough(EnemyContext& context, EnemyComponent& enemy)
 	{
@@ -385,6 +414,7 @@ private:
 	bool  hasTriedRest = false;
 	bool  isLooking = false;
 	float unseenSeconds = 0.0f;
+	float pausedSeconds = 0.0f;
 };
 
 // One dodge: a roll to a side (it passes through what was coming) or a backstep, then straight back to the fight

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 #include <glm/glm.hpp>
 
 #include "ECS/ComponentLayout.h"
@@ -53,6 +54,11 @@ struct EnemyComponent
 	float noticeSeconds = 0.0f;
 	float forgetSeconds = 4.0f;
 
+	// A patrol: while unaware it walks these points of the world in turn and back to where it started, pausing
+	// 'patrolPauseSeconds' at each (it stops to look when suspicious; after a fight it goes home and walks on). Empty = it stands
+	std::vector<glm::vec3> patrolPoints;
+	float patrolPauseSeconds = 2.0f;
+
 	// On the player's side (a summoned ally, as Elden Ring's spirit ashes): it fights the nearest enemy it sees and,
 	// with none about, keeps near the player; the enemies fight it too, the nearest of it and the player. Its body
 	// should be on the player's collision layer and its weapon on the player's hitbox layer (see SummonComponent)
@@ -73,6 +79,8 @@ struct EnemyComponent
 	// How near it is to noticing the player (see 'noticeSeconds'), and how long its "!" still shows. Not saved
 	float awareness        = 0.0f;
 	float alertMarkSeconds = 0.0f;
+	// The patrol point it walks to now (0 = its home, then the 'patrolPoints'). Not saved
+	int patrolIndex = 0;
 
 	// Where it stood when the game started (it walks back there when it loses the player)
 	glm::vec3 homePosition = glm::vec3(0.0f);

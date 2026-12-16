@@ -884,6 +884,14 @@ static glm::vec3 DeserializeVec3(const json& j, const glm::vec3& defaultValue = 
 	return defaultValue;
 }
 
+static json SerializeVec3List(const std::vector<glm::vec3>& points)
+{
+	json list = json::array();
+	for (const glm::vec3& point : points)
+		list.push_back(SerializeVec3(point));
+	return list;
+}
+
 static json SerializeQuaternion(const glm::quat& quaternion)
 {
 	return { quaternion.w, quaternion.x, quaternion.y, quaternion.z };
@@ -2072,6 +2080,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::StartsDormant,     enemy->startsDormant     },
 			{ "starts_resting", enemy->startsResting }, { "rest_sight_factor", enemy->restSightFactor },
 			{ "notice_seconds", enemy->noticeSeconds }, { "forget_seconds", enemy->forgetSeconds },
+			{ "patrol_points", SerializeVec3List(enemy->patrolPoints) }, { "patrol_pause_seconds", enemy->patrolPauseSeconds },
 			{ SceneKeys::IsAlly,            enemy->isAlly            }
 		};
 	}
@@ -3505,6 +3514,10 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		enemy.restSightFactor   = enemyData.value("rest_sight_factor", enemy.restSightFactor);
 		enemy.noticeSeconds     = enemyData.value("notice_seconds", enemy.noticeSeconds);
 		enemy.forgetSeconds     = enemyData.value("forget_seconds", enemy.forgetSeconds);
+		enemy.patrolPauseSeconds = enemyData.value("patrol_pause_seconds", enemy.patrolPauseSeconds);
+		if (enemyData.contains("patrol_points"))
+			for (const auto& point : enemyData["patrol_points"])
+				enemy.patrolPoints.push_back(DeserializeVec3(point));
 		enemy.isAlly            = enemyData.value(SceneKeys::IsAlly,            enemy.isAlly);
 	}
 
