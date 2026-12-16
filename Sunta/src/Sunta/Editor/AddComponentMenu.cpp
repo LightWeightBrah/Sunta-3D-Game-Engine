@@ -133,6 +133,8 @@ const std::vector<MenuEntry>& GetEntries()
 		Plain<BoxColliderComponent>     ("Box Collider",      Physics, "A box others collide with (or a trigger)"),
 		Plain<PhysicsBodyComponent>     ("Physics Body",      Physics, "Gravity, speed and being pushed around"),
 		Plain<MovingSurfaceComponent>   ("Moving Surface",    Physics, "Ground that moves (a lift, a giant's back): carries who stands on its box"),
+		Plain<ClimbableComponent>       ("Climbable",         Physics, "A wall, ledge or hanging chain to grab and climb (also on a moving bone)"),
+		Plain<ClimberComponent>         ("Climber",           Physics, "The player grabs Climbables and climbs them"),
 
 		Plain<AnimatorComponent>        ("Animator",          Animation, "Plays the animations of the Model"),
 		WithRequired<CharacterAnimationComponent>("Character Animation", Animation, "Chooses idle, walk and run by how fast the character moves",

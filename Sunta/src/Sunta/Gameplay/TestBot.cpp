@@ -14,6 +14,7 @@
 #include "FollowCameraComponent.h"
 #include "CharacterControllerSystem.h"
 #include "CutsceneSystem.h"
+#include "ClimbSystem.h"
 #include "EnemyContext.h"
 #include "EnemySystem.h"
 #include "GameplayMath.h"
@@ -127,6 +128,16 @@ std::vector<std::pair<std::string, bool>> calmRequests; // name ("all": every en
 std::unordered_set<unsigned int>		  calmEnemies;
 bool									  isEveryEnemyCalm = false;
 
+// "grab NAME U V" (the player holds that Climbable at once) and "shake NAME SECONDS" (ClimbSystem::Shake)
+struct ClimbRequest
+{
+	bool        isShake = false;
+	std::string name;
+	float       first  = 0.0f;
+	float       second = 0.0f;
+};
+std::vector<ClimbRequest> climbRequests;
+
 float ToFloat(const std::string& text, float fallback)
 {
 	try { return text.empty() ? fallback : std::stof(text); }
@@ -152,6 +163,10 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 		hasTeleport = true;
 		teleportTo	= { ToFloat(a, 0.0f), ToFloat(b, 0.0f), ToFloat(c, 0.0f) };
 	}
+	else if (command == "grab")
+		climbRequests.push_back({ false, a, ToFloat(b, 0.0f), ToFloat(c, 0.0f) });
+	else if (command == "shake")
+		climbRequests.push_back({ true, a, ToFloat(b, 3.0f), 0.0f });
 	else if (command == "where")
 		wantsWhere = true; // the player's place and target, written to the combat log
 	else if (command == "freeze")
@@ -735,6 +750,21 @@ void TestBot::Update(EntityManager& entityManager, float deltaTime)
 	}
 	KeepCalm(entityManager);
 	KeepAskingForAttacks(entityManager);
+
+	for (const ClimbRequest& request : climbRequests)
+	{
+		unsigned int targetID = 0;
+		if (!TryFindEntityByName(entityManager, request.name, targetID))
+		{
+			CombatLog::Event("bot,climb no entity " + request.name);
+			continue;
+		}
+		if (request.isShake)
+			ClimbSystem::Shake(entityManager, targetID, request.first);
+		else
+			CombatLog::Event(std::string("bot,grab ") + request.name + (ClimbSystem::Grab(entityManager, playerID, targetID, request.first, request.second) ? " ok" : " failed"));
+	}
+	climbRequests.clear();
 
 	if (hasTeleport)
 	{

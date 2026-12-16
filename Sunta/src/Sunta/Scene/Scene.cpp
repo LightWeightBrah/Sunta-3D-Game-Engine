@@ -34,6 +34,7 @@
 #include "Gameplay/BonfireSystem.h"
 #include "Gameplay/MountSystem.h"
 #include "Gameplay/MovingSurfaceSystem.h"
+#include "Gameplay/ClimbSystem.h"
 #include "Gameplay/TetherSystem.h"
 #include "Gameplay/WeaponFormsSystem.h"
 #include "Gameplay/PreparationSystem.h"
@@ -385,6 +386,7 @@ void Scene::Update()
 		if (!isCutscene)
 			EnemySystem::Update(entityManager, gameDeltaTime);
 		MountSystem::Update(entityManager, gameDeltaTime, cameraForward, isMouseOwnedByGame);
+		ClimbSystem::Update(entityManager, gameDeltaTime, isMouseOwnedByGame);
 		CharacterControllerSystem::Update(entityManager, gameDeltaTime, cameraForward);
 		WeaponFormsSystem::Update(entityManager, gameDeltaTime);
 		CharacterActionsSystem::Update(entityManager, isMouseOwnedByGame, gameDeltaTime);
@@ -416,7 +418,11 @@ void Scene::Update()
 
 	// After the transforms: who stands on a moving surface (a box on a bone of a walking giant) goes where it went
 	if (isPlaying)
+	{
 		MovingSurfaceSystem::Carry(entityManager, gameDeltaTime);
+		// (then the climbers on their holds, which may be on those surfaces or on bones)
+		ClimbSystem::PlaceClimbers(entityManager);
+	}
 
 	// After the transforms: the sword hurts where the hand holds it in this frame
 	if (isPlaying)
@@ -1087,6 +1093,7 @@ void Scene::BeginPlay()
 	MountSystem::PrepareForPlay(entityManager);
 	TetherSystem::PrepareForPlay(entityManager);
 	MovingSurfaceSystem::PrepareForPlay(entityManager);
+	ClimbSystem::PrepareForPlay(entityManager);
 	WeaponFormsSystem::PrepareForPlay(entityManager);
 	PreparationSystem::PrepareForPlay(entityManager);
 	PickupSystem::PrepareForPlay(entityManager);

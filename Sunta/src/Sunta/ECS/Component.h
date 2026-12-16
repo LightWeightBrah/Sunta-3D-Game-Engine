@@ -28,6 +28,8 @@
 #include "Effects/GroundMarksComponent.h"
 #include "Effects/WaterAreaComponent.h"
 #include "Gameplay/MovingSurfaceComponent.h"
+#include "Gameplay/ClimbableComponent.h"
+#include "Gameplay/ClimberComponent.h"
 #include "Gameplay/BreakableComponent.h"
 #include "Effects/FoliageComponent.h"
 #include "Effects/EffectShapeComponent.h"

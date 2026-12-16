@@ -168,6 +168,8 @@ namespace SceneKeys
 	constexpr const char* GroundMarksComponent      = "ground_marks";
 	constexpr const char* WaterAreaComponent        = "water_area";
 	constexpr const char* MovingSurfaceComponent     = "moving_surface";
+	constexpr const char* ClimbableComponent         = "climbable";
+	constexpr const char* ClimberComponent           = "climber";
 	constexpr const char* HitMark                   = "hit_mark";
 	constexpr const char* BreakableComponent        = "breakable";
 	constexpr const char* FoliageComponent          = "foliage";
@@ -1700,6 +1702,39 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		};
 	}
 
+	if (auto* climbable = entityManager.GetComponent<ClimbableComponent>(i))
+	{
+		entityJson[SceneKeys::ClimbableComponent] =
+		{
+			{ "is_enabled", climbable->isEnabled }, { "is_rope", climbable->isRope },
+			{ "half_width", climbable->halfWidth }, { "half_height", climbable->halfHeight },
+			{ "hang_offset", { climbable->hangOffset.x, climbable->hangOffset.y, climbable->hangOffset.z } },
+			{ "grab_reach", climbable->grabReach }, { "climb_speed", climbable->climbSpeed }, { "shimmy_speed", climbable->shimmySpeed },
+			{ "can_climb_over", climbable->canClimbOver },
+			{ "over_stand_offset", { climbable->overStandOffset.x, climbable->overStandOffset.y, climbable->overStandOffset.z } },
+			{ "link_up", climbable->linkUp }, { "link_down", climbable->linkDown }, { "link_left", climbable->linkLeft },
+			{ "link_right", climbable->linkRight }, { "grab_prompt", climbable->grabPrompt }
+		};
+	}
+
+	if (auto* climber = entityManager.GetComponent<ClimberComponent>(i))
+	{
+		entityJson[SceneKeys::ClimberComponent] =
+		{
+			{ "hang_animation", climber->hangAnimation }, { "up_animation", climber->upAnimation },
+			{ "down_animation", climber->downAnimation }, { "shimmy_left_animation", climber->shimmyLeftAnimation },
+			{ "shimmy_right_animation", climber->shimmyRightAnimation }, { "over_animation", climber->overAnimation },
+			{ "hop_animation", climber->hopAnimation }, { "rope_hang_animation", climber->ropeHangAnimation },
+			{ "rope_up_animation", climber->ropeUpAnimation }, { "attack_animation", climber->attackAnimation },
+			{ "over_seconds", climber->overSeconds }, { "hop_seconds", climber->hopSeconds }, { "hop_reach", climber->hopReach },
+			{ "hop_height", climber->hopHeight }, { "stamina_per_meter", climber->staminaPerMeter },
+			{ "hop_stamina", climber->hopStamina }, { "shake_drain_per_second", climber->shakeDrainPerSecond },
+			{ "let_go_push", climber->letGoPush }, { "stow_from_bone", climber->stowFromBone }, { "stow_bone", climber->stowBone },
+			{ "stow_position", { climber->stowPosition.x, climber->stowPosition.y, climber->stowPosition.z } },
+			{ "stow_rotation", { climber->stowRotation.x, climber->stowRotation.y, climber->stowRotation.z } }
+		};
+	}
+
 	if (auto* marks = entityManager.GetComponent<GroundMarksComponent>(i))
 	{
 		entityJson[SceneKeys::GroundMarksComponent] =
@@ -3099,6 +3134,62 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		surface.carriesTurn   = data.value("carries_turn", surface.carriesTurn);
 		surface.walkableSlope = data.value("walkable_slope", surface.walkableSlope);
 		surface.stickMeters   = data.value("stick_meters", surface.stickMeters);
+	}
+
+	auto readVector = [](const nlohmann::json& data, const char* key, glm::vec3 fallback)
+	{
+		if (data.contains(key) && data[key].is_array() && data[key].size() == 3)
+			return glm::vec3(data[key][0].get<float>(), data[key][1].get<float>(), data[key][2].get<float>());
+		return fallback;
+	};
+
+	if (entityJson.contains(SceneKeys::ClimbableComponent))
+	{
+		const auto& data = entityJson[SceneKeys::ClimbableComponent];
+		auto& climbable = entityManager.AddComponent<ClimbableComponent>(entity);
+		climbable.isEnabled       = data.value("is_enabled", climbable.isEnabled);
+		climbable.isRope          = data.value("is_rope", climbable.isRope);
+		climbable.halfWidth       = data.value("half_width", climbable.halfWidth);
+		climbable.halfHeight      = data.value("half_height", climbable.halfHeight);
+		climbable.hangOffset      = readVector(data, "hang_offset", climbable.hangOffset);
+		climbable.grabReach       = data.value("grab_reach", climbable.grabReach);
+		climbable.climbSpeed      = data.value("climb_speed", climbable.climbSpeed);
+		climbable.shimmySpeed     = data.value("shimmy_speed", climbable.shimmySpeed);
+		climbable.canClimbOver    = data.value("can_climb_over", climbable.canClimbOver);
+		climbable.overStandOffset = readVector(data, "over_stand_offset", climbable.overStandOffset);
+		climbable.linkUp          = data.value("link_up", climbable.linkUp);
+		climbable.linkDown        = data.value("link_down", climbable.linkDown);
+		climbable.linkLeft        = data.value("link_left", climbable.linkLeft);
+		climbable.linkRight       = data.value("link_right", climbable.linkRight);
+		climbable.grabPrompt      = data.value("grab_prompt", climbable.grabPrompt);
+	}
+
+	if (entityJson.contains(SceneKeys::ClimberComponent))
+	{
+		const auto& data = entityJson[SceneKeys::ClimberComponent];
+		auto& climber = entityManager.AddComponent<ClimberComponent>(entity);
+		climber.hangAnimation        = data.value("hang_animation", climber.hangAnimation);
+		climber.upAnimation          = data.value("up_animation", climber.upAnimation);
+		climber.downAnimation        = data.value("down_animation", climber.downAnimation);
+		climber.shimmyLeftAnimation  = data.value("shimmy_left_animation", climber.shimmyLeftAnimation);
+		climber.shimmyRightAnimation = data.value("shimmy_right_animation", climber.shimmyRightAnimation);
+		climber.overAnimation        = data.value("over_animation", climber.overAnimation);
+		climber.hopAnimation         = data.value("hop_animation", climber.hopAnimation);
+		climber.ropeHangAnimation    = data.value("rope_hang_animation", climber.ropeHangAnimation);
+		climber.ropeUpAnimation      = data.value("rope_up_animation", climber.ropeUpAnimation);
+		climber.attackAnimation      = data.value("attack_animation", climber.attackAnimation);
+		climber.overSeconds          = data.value("over_seconds", climber.overSeconds);
+		climber.hopSeconds           = data.value("hop_seconds", climber.hopSeconds);
+		climber.hopReach             = data.value("hop_reach", climber.hopReach);
+		climber.hopHeight            = data.value("hop_height", climber.hopHeight);
+		climber.staminaPerMeter      = data.value("stamina_per_meter", climber.staminaPerMeter);
+		climber.hopStamina           = data.value("hop_stamina", climber.hopStamina);
+		climber.shakeDrainPerSecond  = data.value("shake_drain_per_second", climber.shakeDrainPerSecond);
+		climber.letGoPush            = data.value("let_go_push", climber.letGoPush);
+		climber.stowFromBone         = data.value("stow_from_bone", climber.stowFromBone);
+		climber.stowBone             = data.value("stow_bone", climber.stowBone);
+		climber.stowPosition         = readVector(data, "stow_position", climber.stowPosition);
+		climber.stowRotation         = readVector(data, "stow_rotation", climber.stowRotation);
 	}
 
 	if (entityJson.contains(SceneKeys::GroundMarksComponent))
