@@ -717,6 +717,16 @@
     "unlocked_form_text": "New weapon form [T]",
     "unlocked_skill_text": "New sword skill [Z]",
     "transform_effect": "Wrath Burst"
+   },
+   "climber": {
+    "stow_from_bone": "Weapon_R",
+    "stow_bone": "Chest",
+    "stamina_per_meter": 3.0,
+    "hop_stamina": 12.0,
+    "shake_drain_per_second": 24.0,
+    "hop_reach": 4.0,
+    "over_seconds": 1.6,
+    "hop_seconds": 0.8
    }
   },
   {
@@ -48018,6 +48028,5623 @@
    "parent": {
     "index": 971,
     "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Way Fire"
+   },
+   "transform": {
+    "position": [
+     19.0,
+     0.9381370423104225,
+     -117.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 33.0,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.36,
+     0.1,
+     0.36
+    ],
+    "velocity": [
+     0.0,
+     1.08,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.33,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 84,
+    "wind_response": 0.55
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Way Fire Light"
+   },
+   "transform": {
+    "position": [
+     19.0,
+     2.3381370423104224,
+     -117.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      0.6,
+      0.27,
+      0.084
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Way Fire 2"
+   },
+   "transform": {
+    "position": [
+     29.5,
+     1.8009558433350243,
+     -122.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 38.5,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.42,
+     0.1,
+     0.42
+    ],
+    "velocity": [
+     0.0,
+     1.26,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.385,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 98,
+    "wind_response": 0.55
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Way Fire 2 Light"
+   },
+   "transform": {
+    "position": [
+     29.5,
+     3.2009558433350245,
+     -122.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      0.7,
+      0.315,
+      0.098
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Road Cairn"
+   },
+   "transform": {
+    "position": [
+     22.5,
+     2.639464369230273,
+     -114.8
+    ],
+    "rotation": [
+     0.0,
+     60.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8660254037844387,
+     0.0,
+     0.49999999999999994,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "rd_cairn",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.1,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.1,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Gate Arch"
+   },
+   "transform": {
+    "position": [
+     40.0,
+     2.4347979782058253,
+     -133.6
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.25,
+     1.25,
+     1.25
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_arch_ruin"
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 1.0,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 15.0
+   },
+   "bonfire": {
+    "interact_distance": 2.2,
+    "respawn_offset": [
+     0.0,
+     0.0,
+     -1.5
+    ],
+    "rest_prompt": "Kneel at the grave",
+    "leave_prompt": "Rise",
+    "lit_message": "GRAVE KINDLED"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     0.35,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0,
+     0.35,
+     0
+    ],
+    "show_gizmos": false
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_grave_shrine",
+    "emissive_strength": 1.5
+   },
+   "tag": {
+    "name": "Titan Bonfire"
+   },
+   "transform": {
+    "position": [
+     34.5,
+     2.039631232353159,
+     -131.5
+    ],
+    "rotation": [
+     0.0,
+     -45.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9238795325112867,
+     0.0,
+     -0.3826834323650898,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 80.0,
+    "lifetime_seconds": 0.8,
+    "spawn_half_extents": [
+     0.18,
+     0.05,
+     0.18
+    ],
+    "velocity": [
+     0.0,
+     1.3,
+     0.0
+    ],
+    "velocity_randomness": 0.3,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.32,
+    "end_size": 0.04,
+    "start_color": [
+     0.78,
+     0.42,
+     1.0
+    ],
+    "end_color": [
+     0.18,
+     0.02,
+     0.32
+    ],
+    "intensity": 1.9,
+    "max_particles": 150
+   }
+  },
+  {
+   "parent": {
+    "bone_name": "",
+    "index": 981
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.14,
+     "attenuation_quadratic": 0.07
+    },
+    "color": {
+     "ambient": [
+      0.03,
+      0.015,
+      0.05
+     ],
+     "diffuse": [
+      0.68,
+      0.38,
+      1.0
+     ],
+     "specular": [
+      0.5,
+      0.3,
+      0.8
+     ]
+    },
+    "flicker": 0.45
+   },
+   "tag": {
+    "name": "Bonfire Light"
+   },
+   "transform": {
+    "position": [
+     0,
+     0.7,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "box_collider": {
+    "half_extents": [
+     1.75,
+     2.3,
+     0.25
+    ],
+    "is_trigger": true,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.3,
+     0.0
+    ],
+    "show_gizmos": false
+   },
+   "fog_gate": {
+    "arena_center": [
+     43.0,
+     20.0,
+     -164.5
+    ],
+    "arena_half_extents": [
+     21.0,
+     40.0,
+     27.5
+    ],
+    "is_crossed_with_key": true,
+    "cutscene": "",
+    "battle_music": "",
+    "battle_music_volume": 0.6,
+    "victory_sound": "",
+    "victory_message": "THE TITAN KNEELS"
+   },
+   "tag": {
+    "name": "Titan Fog"
+   },
+   "transform": {
+    "position": [
+     40.0,
+     2.370580085714346,
+     -137.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Fog Mist"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 983
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 45.0,
+    "lifetime_seconds": 3.0,
+    "spawn_half_extents": [
+     1.7,
+     2.1,
+     0.12
+    ],
+    "velocity": [
+     0.0,
+     0.12,
+     0.0
+    ],
+    "velocity_randomness": 0.18,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 1.0,
+    "end_size": 1.6,
+    "start_color": [
+     0.5,
+     0.3,
+     0.26
+    ],
+    "end_color": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "intensity": 0.22,
+    "max_particles": 220
+   }
+  },
+  {
+   "tag": {
+    "name": "Brazier"
+   },
+   "transform": {
+    "position": [
+     37.1,
+     1.7160985669242157,
+     -136.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.4,
+     0.85,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 12.0
+   },
+   "tag": {
+    "name": "Arena Fire"
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.22,
+     0.05,
+     0.22
+    ],
+    "velocity": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "start_size": 0.38,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.4,
+    "max_particles": 120
+   },
+   "transform": {
+    "position": [
+     37.1,
+     1.6,
+     -136.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Brazier"
+   },
+   "transform": {
+    "position": [
+     42.9,
+     2.6182551715790647,
+     -136.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "arena_brazier",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.4,
+     0.85,
+     0.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 12.0
+   },
+   "tag": {
+    "name": "Arena Fire"
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 70.0,
+    "lifetime_seconds": 0.7,
+    "spawn_half_extents": [
+     0.22,
+     0.05,
+     0.22
+    ],
+    "velocity": [
+     0.0,
+     1.5,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "start_size": 0.38,
+    "end_size": 0.05,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.4,
+    "max_particles": 120
+   },
+   "transform": {
+    "position": [
+     42.9,
+     1.6,
+     -136.2
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Gate Cliff"
+   },
+   "transform": {
+    "position": [
+     24.6,
+     -0.6,
+     -139.0
+    ],
+    "rotation": [
+     0.0,
+     175.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.04361938736533601,
+     0.0,
+     0.9990482215818578,
+     0.0
+    ],
+    "scale": [
+     1.6,
+     1.6,
+     1.6
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Gate Cliff"
+   },
+   "transform": {
+    "position": [
+     30.4,
+     -0.5459626196243241,
+     -138.6
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.7,
+     1.7,
+     1.7
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Gate Cliff"
+   },
+   "transform": {
+    "position": [
+     50.9,
+     2.2960561413318756,
+     -138.6
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.75,
+     1.75,
+     1.75
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Gate Cliff"
+   },
+   "transform": {
+    "position": [
+     60.0,
+     2.2519390136317106,
+     -139.2
+    ],
+    "rotation": [
+     0.0,
+     170.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.08715574274765814,
+     0.0,
+     0.9961946980917455,
+     0.0
+    ],
+    "scale": [
+     1.6,
+     1.6,
+     1.6
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Border"
+   },
+   "transform": {
+    "position": [
+     30.0,
+     5.0,
+     -137.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     8.25,
+     12.0,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Border"
+   },
+   "transform": {
+    "position": [
+     53.4,
+     5.0,
+     -137.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     11.6,
+     12.0,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Border"
+   },
+   "transform": {
+    "position": [
+     64.0,
+     5.0,
+     -164.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.5,
+     14.0,
+     34.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Border"
+   },
+   "transform": {
+    "position": [
+     43.0,
+     5.0,
+     -193.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     21.5,
+     14.0,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Border"
+   },
+   "transform": {
+    "position": [
+     22.5,
+     5.0,
+     -181.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.5,
+     14.0,
+     12.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Cliff"
+   },
+   "transform": {
+    "position": [
+     63.0,
+     3.8019953475161605,
+     -150.0
+    ],
+    "rotation": [
+     0.0,
+     270.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.7071067811865475,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     2.4,
+     2.4,
+     2.4
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Cliff"
+   },
+   "transform": {
+    "position": [
+     63.5,
+     2.608926566598883,
+     -168.0
+    ],
+    "rotation": [
+     0.0,
+     265.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.6755902076156602,
+     0.0,
+     0.7372773368101241,
+     0.0
+    ],
+    "scale": [
+     2.6,
+     2.6,
+     2.6
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Cliff"
+   },
+   "transform": {
+    "position": [
+     62.0,
+     0.5081073400917542,
+     -184.0
+    ],
+    "rotation": [
+     0.0,
+     290.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.8191520442889919,
+     0.0,
+     0.5735764363510459,
+     0.0
+    ],
+    "scale": [
+     2.2,
+     2.2,
+     2.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Cliff"
+   },
+   "transform": {
+    "position": [
+     50.0,
+     2.472582516873903,
+     -192.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     2.3,
+     2.3,
+     2.3
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Cliff"
+   },
+   "transform": {
+    "position": [
+     33.0,
+     2.0745479323588816,
+     -191.5
+    ],
+    "rotation": [
+     0.0,
+     10.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9961946980917455,
+     0.0,
+     0.08715574274765817,
+     0.0
+    ],
+    "scale": [
+     2.0,
+     2.0,
+     2.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Cliff"
+   },
+   "transform": {
+    "position": [
+     24.0,
+     2.438808898499418,
+     -184.0
+    ],
+    "rotation": [
+     0.0,
+     80.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.766044443118978,
+     0.0,
+     0.6427876096865393,
+     0.0
+    ],
+    "scale": [
+     1.8,
+     1.8,
+     1.8
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_cliff_01"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Broken Chain"
+   },
+   "transform": {
+    "position": [
+     31.0,
+     0.0,
+     -158.0
+    ],
+    "rotation": [
+     0.0,
+     229.39870535499554,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.41785680953170506,
+     0.0,
+     0.9085128984929077,
+     0.0
+    ],
+    "scale": [
+     2.2,
+     2.2,
+     2.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_chain_anchor"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.0,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Broken Chain"
+   },
+   "transform": {
+    "position": [
+     57.0,
+     1.9037681400488724,
+     -160.0
+    ],
+    "rotation": [
+     0.0,
+     -40.60129464500449,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9378850149046247,
+     0.0,
+     -0.3469462477349363,
+     0.0
+    ],
+    "scale": [
+     2.2,
+     2.2,
+     2.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_chain_anchor"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.0,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Broken Chain"
+   },
+   "transform": {
+    "position": [
+     32.0,
+     1.066268943508613,
+     -184.0
+    ],
+    "rotation": [
+     0.0,
+     132.51044707800085,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.40266324111014506,
+     0.0,
+     0.9153481929073074,
+     0.0
+    ],
+    "scale": [
+     2.2,
+     2.2,
+     2.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_chain_anchor"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.0,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Broken Chain"
+   },
+   "transform": {
+    "position": [
+     55.0,
+     0.19476199300142108,
+     -186.0
+    ],
+    "rotation": [
+     0.0,
+     49.39870535499553,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9085128984929076,
+     0.0,
+     0.4178568095317052,
+     0.0
+    ],
+    "scale": [
+     2.2,
+     2.2,
+     2.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_chain_anchor"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.0,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire"
+   },
+   "transform": {
+    "position": [
+     30.0,
+     0.2,
+     -147.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 60.50000000000001,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.66,
+     0.1,
+     0.66
+    ],
+    "velocity": [
+     0.0,
+     1.9800000000000002,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.6050000000000001,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 154,
+    "wind_response": 0.55
+   },
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 14.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire Light"
+   },
+   "transform": {
+    "position": [
+     30.0,
+     1.6,
+     -147.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      1.1,
+      0.49500000000000005,
+      0.15400000000000003
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire Glow"
+   },
+   "transform": {
+    "position": [
+     30.0,
+     1.0,
+     -147.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.45,
+     0.12
+    ],
+    "size": 2.4200000000000004,
+    "intensity": 0.3,
+    "fog_amount": 0.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 2"
+   },
+   "transform": {
+    "position": [
+     55.5,
+     4.050014729807564,
+     -149.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 66.0,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.72,
+     0.1,
+     0.72
+    ],
+    "velocity": [
+     0.0,
+     2.16,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.66,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 168,
+    "wind_response": 0.55
+   },
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 14.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 2 Light"
+   },
+   "transform": {
+    "position": [
+     55.5,
+     5.450014729807564,
+     -149.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      1.2,
+      0.54,
+      0.168
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 2 Glow"
+   },
+   "transform": {
+    "position": [
+     55.5,
+     4.8500147298075635,
+     -149.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.45,
+     0.12
+    ],
+    "size": 2.64,
+    "intensity": 0.3,
+    "fog_amount": 0.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 3"
+   },
+   "transform": {
+    "position": [
+     27.0,
+     0.7990834107228615,
+     -172.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 55.0,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.6,
+     0.1,
+     0.6
+    ],
+    "velocity": [
+     0.0,
+     1.8,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.55,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 140,
+    "wind_response": 0.55
+   },
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 14.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 3 Light"
+   },
+   "transform": {
+    "position": [
+     27.0,
+     2.199083410722862,
+     -172.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      1.0,
+      0.45,
+      0.14
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 3 Glow"
+   },
+   "transform": {
+    "position": [
+     27.0,
+     1.5990834107228615,
+     -172.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.45,
+     0.12
+    ],
+    "size": 2.2,
+    "intensity": 0.3,
+    "fog_amount": 0.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 4"
+   },
+   "transform": {
+    "position": [
+     59.0,
+     2.2085317369891175,
+     -176.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 71.5,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.78,
+     0.1,
+     0.78
+    ],
+    "velocity": [
+     0.0,
+     2.3400000000000003,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.7150000000000001,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 182,
+    "wind_response": 0.55
+   },
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 14.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 4 Light"
+   },
+   "transform": {
+    "position": [
+     59.0,
+     3.6085317369891174,
+     -176.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      1.3,
+      0.5850000000000001,
+      0.18200000000000002
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 4 Glow"
+   },
+   "transform": {
+    "position": [
+     59.0,
+     3.0085317369891174,
+     -176.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.45,
+     0.12
+    ],
+    "size": 2.8600000000000003,
+    "intensity": 0.3,
+    "fog_amount": 0.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 5"
+   },
+   "transform": {
+    "position": [
+     36.5,
+     1.2417709662001088,
+     -186.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 66.0,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.72,
+     0.1,
+     0.72
+    ],
+    "velocity": [
+     0.0,
+     2.16,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.66,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 168,
+    "wind_response": 0.55
+   },
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 14.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 5 Light"
+   },
+   "transform": {
+    "position": [
+     36.5,
+     2.641770966200109,
+     -186.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      1.2,
+      0.54,
+      0.168
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 5 Glow"
+   },
+   "transform": {
+    "position": [
+     36.5,
+     2.041770966200109,
+     -186.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.45,
+     0.12
+    ],
+    "size": 2.64,
+    "intensity": 0.3,
+    "fog_amount": 0.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 6"
+   },
+   "transform": {
+    "position": [
+     50.0,
+     0.4708900197164106,
+     -187.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 55.0,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.6,
+     0.1,
+     0.6
+    ],
+    "velocity": [
+     0.0,
+     1.8,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.55,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 140,
+    "wind_response": 0.55
+   },
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 14.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 6 Light"
+   },
+   "transform": {
+    "position": [
+     50.0,
+     1.8708900197164107,
+     -187.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      1.0,
+      0.45,
+      0.14
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire 6 Glow"
+   },
+   "transform": {
+    "position": [
+     50.0,
+     1.2708900197164106,
+     -187.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.45,
+     0.12
+    ],
+    "size": 2.2,
+    "intensity": 0.3,
+    "fog_amount": 0.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Heel Fire"
+   },
+   "transform": {
+    "position": [
+     31.0,
+     0.2,
+     -163.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 44.0,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.48,
+     0.1,
+     0.48
+    ],
+    "velocity": [
+     0.0,
+     1.4400000000000002,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.44000000000000006,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 112,
+    "wind_response": 0.55
+   },
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 14.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Heel Fire Light"
+   },
+   "transform": {
+    "position": [
+     31.0,
+     1.6,
+     -163.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      0.8,
+      0.36000000000000004,
+      0.11200000000000002
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Heel Fire Glow"
+   },
+   "transform": {
+    "position": [
+     31.0,
+     1.0,
+     -163.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.45,
+     0.12
+    ],
+    "size": 1.7600000000000002,
+    "intensity": 0.3,
+    "fog_amount": 0.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Heel Fire 2"
+   },
+   "transform": {
+    "position": [
+     53.5,
+     1.506699623533719,
+     -163.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 44.0,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.48,
+     0.1,
+     0.48
+    ],
+    "velocity": [
+     0.0,
+     1.4400000000000002,
+     0.0
+    ],
+    "velocity_randomness": 0.35,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.44000000000000006,
+    "end_size": 0.06,
+    "start_color": [
+     1.0,
+     0.55,
+     0.18
+    ],
+    "end_color": [
+     0.45,
+     0.05,
+     0.0
+    ],
+    "intensity": 1.5,
+    "max_particles": 112,
+    "wind_response": 0.55
+   },
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 0.7,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 14.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Heel Fire 2 Light"
+   },
+   "transform": {
+    "position": [
+     53.5,
+     2.906699623533719,
+     -163.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.018
+    },
+    "color": {
+     "ambient": [
+      0.02,
+      0.008,
+      0.0
+     ],
+     "diffuse": [
+      0.8,
+      0.36000000000000004,
+      0.11200000000000002
+     ],
+     "specular": [
+      0.4,
+      0.18,
+      0.05
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Heel Fire 2 Glow"
+   },
+   "transform": {
+    "position": [
+     53.5,
+     2.306699623533719,
+     -163.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.45,
+     0.12
+    ],
+    "size": 1.7600000000000002,
+    "intensity": 0.3,
+    "fog_amount": 0.5
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Smoke"
+   },
+   "transform": {
+    "position": [
+     34.0,
+     2.7944511150892866,
+     -188.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 10.0,
+    "lifetime_seconds": 12.0,
+    "spawn_half_extents": [
+     3.5,
+     0.5,
+     3.5
+    ],
+    "velocity": [
+     0.3,
+     1.8,
+     0.0
+    ],
+    "velocity_randomness": 0.25,
+    "gravity": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "start_size": 2.0,
+    "end_size": 7.0,
+    "start_color": [
+     0.32,
+     0.18,
+     0.14
+    ],
+    "end_color": [
+     0.08,
+     0.06,
+     0.08
+    ],
+    "intensity": 0.5,
+    "max_particles": 130,
+    "style": 2,
+    "wind_response": 0.8
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Smoke 2"
+   },
+   "transform": {
+    "position": [
+     54.0,
+     2.075276688283231,
+     -189.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 10.0,
+    "lifetime_seconds": 12.0,
+    "spawn_half_extents": [
+     4.0,
+     0.5,
+     4.0
+    ],
+    "velocity": [
+     0.3,
+     1.8,
+     0.0
+    ],
+    "velocity_randomness": 0.25,
+    "gravity": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "start_size": 2.0,
+    "end_size": 7.0,
+    "start_color": [
+     0.32,
+     0.18,
+     0.14
+    ],
+    "end_color": [
+     0.08,
+     0.06,
+     0.08
+    ],
+    "intensity": 0.5,
+    "max_particles": 130,
+    "style": 2,
+    "wind_response": 0.8
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Smoke 3"
+   },
+   "transform": {
+    "position": [
+     60.0,
+     3.4400754076622646,
+     -158.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 10.0,
+    "lifetime_seconds": 12.0,
+    "spawn_half_extents": [
+     3.0,
+     0.5,
+     3.0
+    ],
+    "velocity": [
+     0.3,
+     1.8,
+     0.0
+    ],
+    "velocity_randomness": 0.25,
+    "gravity": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "start_size": 2.0,
+    "end_size": 7.0,
+    "start_color": [
+     0.32,
+     0.18,
+     0.14
+    ],
+    "end_color": [
+     0.08,
+     0.06,
+     0.08
+    ],
+    "intensity": 0.5,
+    "max_particles": 130,
+    "style": 2,
+    "wind_response": 0.8
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Embers"
+   },
+   "transform": {
+    "position": [
+     43.0,
+     4.086246957165873,
+     -168.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 45.0,
+    "lifetime_seconds": 9.0,
+    "spawn_half_extents": [
+     19.0,
+     3.0,
+     24.0
+    ],
+    "velocity": [
+     0.3,
+     1.6,
+     0.0
+    ],
+    "velocity_randomness": 0.5,
+    "gravity": [
+     0.0,
+     0.15,
+     0.0
+    ],
+    "start_size": 0.08,
+    "end_size": 0.02,
+    "start_color": [
+     1.0,
+     0.6,
+     0.25
+    ],
+    "end_color": [
+     0.5,
+     0.08,
+     0.02
+    ],
+    "intensity": 1.8,
+    "max_particles": 500,
+    "style": 1,
+    "wind_response": 0.35
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Fire Under"
+   },
+   "transform": {
+    "position": [
+     43.0,
+     3.0,
+     -170.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.035,
+     "attenuation_quadratic": 0.004
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      0.9,
+      0.38,
+      0.1
+     ],
+     "specular": [
+      0.3,
+      0.12,
+      0.04
+     ]
+    },
+    "flicker": 0.45
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Namaqualand Boulder 04"
+   },
+   "transform": {
+    "position": [
+     28.0,
+     0.0,
+     -152.0
+    ],
+    "rotation": [
+     0.0,
+     40.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9396926207859084,
+     0.0,
+     0.3420201433256687,
+     0.0
+    ],
+    "scale": [
+     1.6,
+     1.6,
+     1.6
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_boulder_04"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.1,
+     0.9,
+     1.1
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Namaqualand Boulder 02"
+   },
+   "transform": {
+    "position": [
+     58.5,
+     3.7750701329454874,
+     -154.0
+    ],
+    "rotation": [
+     0.0,
+     120.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.5000000000000001,
+     0.0,
+     0.8660254037844386,
+     0.0
+    ],
+    "scale": [
+     2.0,
+     2.0,
+     2.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_boulder_02"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.1,
+     0.7,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.7,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Namaqualand Boulder 04"
+   },
+   "transform": {
+    "position": [
+     26.5,
+     2.1814586614612748,
+     -178.0
+    ],
+    "rotation": [
+     0.0,
+     200.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.1736481776669303,
+     0.0,
+     0.984807753012208,
+     0.0
+    ],
+    "scale": [
+     1.9,
+     1.9,
+     1.9
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_boulder_04"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.1,
+     0.9,
+     1.1
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.9,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Namaqualand Boulder 02"
+   },
+   "transform": {
+    "position": [
+     60.0,
+     2.5978873887661758,
+     -171.0
+    ],
+    "rotation": [
+     0.0,
+     300.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.8660254037844387,
+     0.0,
+     0.49999999999999994,
+     0.0
+    ],
+    "scale": [
+     2.2,
+     2.2,
+     2.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "namaqualand_boulder_02"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.1,
+     0.7,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.7,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Dead Tree Trunk 02"
+   },
+   "transform": {
+    "position": [
+     47.5,
+     3.092222991379704,
+     -145.0
+    ],
+    "rotation": [
+     0.0,
+     70.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8191520442889918,
+     0.0,
+     0.573576436351046,
+     0.0
+    ],
+    "scale": [
+     1.2,
+     1.2,
+     1.2
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "dead_tree_trunk_02"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Dead Tree Trunk 02"
+   },
+   "transform": {
+    "position": [
+     33.0,
+     0.0,
+     -146.5
+    ],
+    "rotation": [
+     0.0,
+     160.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.17364817766693041,
+     0.0,
+     0.984807753012208,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "dead_tree_trunk_02"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Bones"
+   },
+   "transform": {
+    "position": [
+     36.0,
+     0.13412248295484758,
+     -150.0
+    ],
+    "rotation": [
+     0.0,
+     30.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9659258262890683,
+     0.0,
+     0.25881904510252074,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_bones"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Bones"
+   },
+   "transform": {
+    "position": [
+     49.0,
+     2.4233784893698616,
+     -152.0
+    ],
+    "rotation": [
+     0.0,
+     200.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.1736481776669303,
+     0.0,
+     0.984807753012208,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_bones"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Valley Bones"
+   },
+   "transform": {
+    "position": [
+     44.0,
+     0.05,
+     -158.5
+    ],
+    "rotation": [
+     0.0,
+     95.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6755902076156602,
+     0.0,
+     0.7372773368101241,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_bones"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Fall Return"
+   },
+   "transform": {
+    "position": [
+     40.5,
+     1.3571737845801777,
+     -145.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Earth Titan"
+   },
+   "transform": {
+    "position": [
+     43.0,
+     0.0,
+     -172.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     15.0,
+     15.0,
+     15.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "earth_titan",
+    "emissive_strength": 1.6,
+    "fog_amount": 0.72
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/titan_fight.lua"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "name": "Titan Body Foot L"
+   },
+   "transform": {
+    "position": [
+     -0.07208,
+     0.12005,
+     0.11713
+    ],
+    "rotation": [
+     -48.9433,
+     18.2122,
+     -173.1307
+    ],
+    "rotation_quaternion": [
+     -0.1192824,
+     -0.1192831,
+     -0.4169174,
+     0.8931535
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     4.5,
+     1.9,
+     6.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Foot_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Foot R"
+   },
+   "transform": {
+    "position": [
+     0.01979,
+     0.122,
+     0.13322
+    ],
+    "rotation": [
+     -51.2182,
+     -5.3344,
+     178.1211
+    ],
+    "rotation_quaternion": [
+     0.0348796,
+     0.0348784,
+     -0.432391,
+     0.900336
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     4.5,
+     1.9,
+     6.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Foot_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Shin L"
+   },
+   "transform": {
+    "position": [
+     -0.07037,
+     0.38048,
+     0.12371
+    ],
+    "rotation": [
+     13.4532,
+     6.4474,
+     -171.8332
+    ],
+    "rotation_quaternion": [
+     -0.0640363,
+     -0.0640331,
+     0.1126724,
+     0.9894969
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     4.0,
+     5.6,
+     4.8
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Shin_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Shin R"
+   },
+   "transform": {
+    "position": [
+     0.0768,
+     0.34738,
+     0.12629
+    ],
+    "rotation": [
+     14.1176,
+     -6.2127,
+     172.0363
+    ],
+    "rotation_quaternion": [
+     0.0621699,
+     0.0621695,
+     0.1186765,
+     0.9890327
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     4.0,
+     5.6,
+     4.8
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Shin_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Thigh L"
+   },
+   "transform": {
+    "position": [
+     -0.03687,
+     0.30829,
+     0.12655
+    ],
+    "rotation": [
+     -9.2421,
+     19.6609,
+     -163.2342
+    ],
+    "rotation_quaternion": [
+     -0.1567888,
+     -0.1567874,
+     -0.1033439,
+     0.9696159
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.8,
+     4.4,
+     5.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Thigh_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Thigh R"
+   },
+   "transform": {
+    "position": [
+     0.02466,
+     0.30681,
+     0.12588
+    ],
+    "rotation": [
+     -8.4207,
+     -19.8266,
+     162.8488
+    ],
+    "rotation_quaternion": [
+     0.1589899,
+     0.1589889,
+     -0.0971157,
+     0.9695428
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.8,
+     4.4,
+     5.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Thigh_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Hips"
+   },
+   "transform": {
+    "position": [
+     0.00409,
+     -0.16678,
+     -0.01691
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386462
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     8.6,
+     3.0,
+     6.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Hips"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Belly"
+   },
+   "transform": {
+    "position": [
+     -0.00521,
+     -0.01158,
+     -0.01632
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386463
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     8.6,
+     2.6,
+     6.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Spine02"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Ribs"
+   },
+   "transform": {
+    "position": [
+     -0.02238,
+     0.03685,
+     -0.01741
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386462
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     9.6,
+     2.2,
+     7.4
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Spine"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Chest"
+   },
+   "transform": {
+    "position": [
+     -0.0164,
+     0.12122,
+     -0.04197
+    ],
+    "rotation": [
+     175.5271,
+     1.4092,
+     178.4762
+    ],
+    "rotation_quaternion": [
+     0.012806,
+     0.0128062,
+     0.9990808,
+     0.0388541
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     11.0,
+     2.4,
+     7.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Hump"
+   },
+   "transform": {
+    "position": [
+     -0.00924,
+     0.43809,
+     0.00956
+    ],
+    "rotation": [
+     175.5271,
+     1.4092,
+     178.4762
+    ],
+    "rotation_quaternion": [
+     0.012806,
+     0.0128062,
+     0.9990808,
+     0.0388541
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     9.0,
+     2.6,
+     7.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Arm L"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.28268,
+     0.0
+    ],
+    "rotation": [
+     180.0,
+     -10.0654,
+     180.0
+    ],
+    "rotation_quaternion": [
+     -0.0877246,
+     1e-07,
+     0.9961448,
+     1e-07
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.6,
+     5.680156149631443,
+     3.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "UpperArm_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Forearm L"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.40194,
+     -0.0
+    ],
+    "rotation": [
+     180.0,
+     -63.1577,
+     -180.0
+    ],
+    "rotation_quaternion": [
+     0.5236715,
+     -1e-07,
+     -0.8519203,
+     -2e-07
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.8,
+     7.549132203737797,
+     3.8
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "LowerArm_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Arm R"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.29966,
+     0.0
+    ],
+    "rotation": [
+     180.0,
+     6.4862,
+     180.0
+    ],
+    "rotation_quaternion": [
+     0.0565725,
+     0.0,
+     0.9983985,
+     0.0
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.6,
+     5.934939128764931,
+     3.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "UpperArm_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Body Forearm R"
+   },
+   "transform": {
+    "position": [
+     -0.0,
+     0.39392,
+     -0.0
+    ],
+    "rotation": [
+     -180.0,
+     58.2651,
+     -180.0
+    ],
+    "rotation_quaternion": [
+     0.4868316,
+     -1e-07,
+     0.8734959,
+     0.0
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.8,
+     7.4288550992925835,
+     3.8
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "LowerArm_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Belt Chain"
+   },
+   "transform": {
+    "position": [
+     -0.14137,
+     0.01776,
+     -0.566
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386462
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_chain"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Hips"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBeltChain"
+   },
+   "transform": {
+    "position": [
+     -0.15004,
+     -0.81226,
+     -0.64038
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386462
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": true,
+    "half_width": 0.0,
+    "half_height": 1.4,
+    "hang_offset": [
+     -0.13,
+     -1.45,
+     0.3
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.31,
+    "shimmy_speed": 0.32,
+    "can_climb_over": false,
+    "over_stand_offset": [
+     0.0,
+     0.0,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]",
+    "link_up": "TitanBeltChainMid"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Hips"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBeltChainMid"
+   },
+   "transform": {
+    "position": [
+     -0.14639,
+     -0.46665,
+     -0.61358
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386462
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": true,
+    "half_width": 0.0,
+    "half_height": 1.4,
+    "hang_offset": [
+     -0.13,
+     -1.45,
+     0.3
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.31,
+    "shimmy_speed": 0.32,
+    "can_climb_over": false,
+    "over_stand_offset": [
+     0.0,
+     0.0,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]",
+    "link_up": "TitanBeltChainHigh",
+    "link_down": "TitanBeltChain"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Hips"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBeltChainHigh"
+   },
+   "transform": {
+    "position": [
+     -0.14273,
+     -0.12104,
+     -0.58679
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386462
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": true,
+    "half_width": 0.0,
+    "half_height": 1.4,
+    "hang_offset": [
+     -0.13,
+     -1.45,
+     0.3
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.31,
+    "shimmy_speed": 0.32,
+    "can_climb_over": false,
+    "over_stand_offset": [
+     0.0,
+     0.0,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]",
+    "link_up": "TitanBackPlateLow",
+    "link_down": "TitanBeltChainMid"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Hips"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBackPlateLow Armour"
+   },
+   "transform": {
+    "position": [
+     -0.12574,
+     0.06833,
+     -0.51304
+    ],
+    "rotation": [
+     4.4332,
+     -0.6044,
+     -0.653
+    ],
+    "rotation_quaternion": [
+     0.9992228,
+     0.0386463,
+     -0.0054904,
+     -0.0054904
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_plate_a",
+    "emissive_strength": 1.2
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Spine02"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBackPlateLow"
+   },
+   "transform": {
+    "position": [
+     -0.12503,
+     0.07317,
+     -0.57552
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386463
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": false,
+    "half_width": 3.2,
+    "half_height": 1.6,
+    "hang_offset": [
+     0.0,
+     -1.74,
+     0.42
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.4,
+    "shimmy_speed": 0.32,
+    "can_climb_over": false,
+    "over_stand_offset": [
+     0.0,
+     0.0,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]",
+    "link_up": "TitanBackPlateHigh",
+    "link_down": "TitanBeltChainHigh"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Spine02"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBackPlateHigh Armour"
+   },
+   "transform": {
+    "position": [
+     -0.05587,
+     0.11221,
+     -0.55361
+    ],
+    "rotation": [
+     4.4332,
+     -0.6044,
+     -0.653
+    ],
+    "rotation_quaternion": [
+     0.9992228,
+     0.0386462,
+     -0.0054904,
+     -0.0054904
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_plate_a",
+    "emissive_strength": 1.2
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Spine"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBackPlateHigh"
+   },
+   "transform": {
+    "position": [
+     -0.05516,
+     0.11704,
+     -0.61608
+    ],
+    "rotation": [
+     175.5668,
+     0.6044,
+     179.347
+    ],
+    "rotation_quaternion": [
+     0.0054904,
+     0.0054904,
+     0.9992228,
+     0.0386462
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": false,
+    "half_width": 3.6,
+    "half_height": 1.6,
+    "hang_offset": [
+     0.0,
+     -1.74,
+     0.42
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.4,
+    "shimmy_speed": 0.32,
+    "can_climb_over": false,
+    "over_stand_offset": [
+     0.0,
+     0.0,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]",
+    "link_up": "TitanPlateauEdge",
+    "link_down": "TitanBackPlateLow"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Spine"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Rib Plateau"
+   },
+   "transform": {
+    "position": [
+     -0.00269,
+     0.17342,
+     -0.54258
+    ],
+    "rotation": [
+     4.4729,
+     -1.4092,
+     -1.5238
+    ],
+    "rotation_quaternion": [
+     0.9990808,
+     0.0388541,
+     -0.012806,
+     -0.0128062
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_ledge_b",
+    "emissive_strength": 1.2
+   },
+   "box_collider": {
+    "half_extents": [
+     3.0,
+     0.48,
+     1.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     -0.48,
+     -1.5
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "moving_surface": {
+    "carries_turn": true,
+    "walkable_slope": 50.0,
+    "stick_meters": 0.35
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanPlateauEdge"
+   },
+   "transform": {
+    "position": [
+     0.00189,
+     0.15899,
+     -0.74425
+    ],
+    "rotation": [
+     175.5271,
+     1.4092,
+     178.4762
+    ],
+    "rotation_quaternion": [
+     0.012806,
+     0.0128062,
+     0.9990808,
+     0.0388541
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": false,
+    "half_width": 2.8,
+    "half_height": 0.45,
+    "hang_offset": [
+     0.0,
+     -1.74,
+     0.42
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.4,
+    "shimmy_speed": 0.32,
+    "can_climb_over": true,
+    "over_stand_offset": [
+     0.0,
+     0.0,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]",
+    "link_down": "TitanBackPlateHigh"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Flank Ledge"
+   },
+   "transform": {
+    "position": [
+     0.42206,
+     -0.03031,
+     -0.50568
+    ],
+    "rotation": [
+     4.4332,
+     -0.6044,
+     -0.653
+    ],
+    "rotation_quaternion": [
+     0.9992228,
+     0.0386462,
+     -0.0054904,
+     -0.0054904
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_ledge_a"
+   },
+   "box_collider": {
+    "half_extents": [
+     2.2,
+     0.3,
+     1.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     -0.3,
+     -1.6
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "moving_surface": {
+    "carries_turn": true,
+    "walkable_slope": 50.0,
+    "stick_meters": 0.35
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Spine"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanShrineClimb"
+   },
+   "transform": {
+    "position": [
+     0.14916,
+     0.36219,
+     -0.54525
+    ],
+    "rotation": [
+     160.5271,
+     1.4092,
+     178.4762
+    ],
+    "rotation_quaternion": [
+     0.014368,
+     0.0110251,
+     0.985462,
+     0.1689279
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": false,
+    "half_width": 1.8,
+    "half_height": 1.4,
+    "hang_offset": [
+     0.0,
+     -1.74,
+     0.42
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.4,
+    "shimmy_speed": 0.32,
+    "can_climb_over": false,
+    "over_stand_offset": [
+     0.0,
+     0.0,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]",
+    "link_up": "TitanShrineClimbHigh"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanShrineClimbHigh"
+   },
+   "transform": {
+    "position": [
+     0.15411,
+     0.63871,
+     -0.44749
+    ],
+    "rotation": [
+     160.5271,
+     1.4092,
+     178.4762
+    ],
+    "rotation_quaternion": [
+     0.014368,
+     0.0110251,
+     0.985462,
+     0.1689279
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": false,
+    "half_width": 1.8,
+    "half_height": 1.4,
+    "hang_offset": [
+     0.0,
+     -1.74,
+     0.42
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.4,
+    "shimmy_speed": 0.32,
+    "can_climb_over": true,
+    "over_stand_offset": [
+     0.0,
+     0.8,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]",
+    "link_down": "TitanShrineClimb"
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine"
+   },
+   "transform": {
+    "position": [
+     -0.00374,
+     0.66068,
+     0.02697
+    ],
+    "rotation": [
+     4.4729,
+     -1.4092,
+     -1.5238
+    ],
+    "rotation_quaternion": [
+     0.9990808,
+     0.0388541,
+     -0.012806,
+     -0.0128062
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_shrine"
+   },
+   "box_collider": {
+    "half_extents": [
+     6.0,
+     0.45,
+     6.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "moving_surface": {
+    "carries_turn": true,
+    "walkable_slope": 50.0,
+    "stick_meters": 0.35
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Wall Door L"
+   },
+   "transform": {
+    "position": [
+     -3.1,
+     4.4,
+     -4.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     1.9,
+     3.5,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1076,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Wall Door R"
+   },
+   "transform": {
+    "position": [
+     3.1,
+     4.4,
+     -4.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     1.9,
+     3.5,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1076,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Wall Side W"
+   },
+   "transform": {
+    "position": [
+     -3.6,
+     2.4,
+     -0.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.5,
+     1.5,
+     3.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1076,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Wall Side E"
+   },
+   "transform": {
+    "position": [
+     3.5,
+     2.4,
+     -0.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.5,
+     1.5,
+     3.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1076,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Wall Back"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     3.0,
+     3.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     5.0,
+     2.1,
+     0.5
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1076,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanShrineDoor"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.9,
+     -4.5
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     1.1,
+     1.0,
+     0.7
+    ],
+    "is_trigger": true,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/titan_shrine_door.lua"
+    }
+   ],
+   "parent": {
+    "index": 1076,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Glow"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     3.0,
+     -1.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.07,
+     "attenuation_quadratic": 0.02
+    },
+    "color": {
+     "ambient": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "diffuse": [
+      0.95,
+      0.7,
+      0.4
+     ],
+     "specular": [
+      0.4,
+      0.3,
+      0.2
+     ]
+    }
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.75,
+     0.45
+    ],
+    "size": 3.0,
+    "intensity": 0.9,
+    "fog_amount": 0.3
+   },
+   "parent": {
+    "index": 1076,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanSealAnkle"
+   },
+   "transform": {
+    "position": [
+     -0.12521,
+     -0.22054,
+     0.39061
+    ],
+    "rotation": [
+     -131.0567,
+     -18.2122,
+     6.8693
+    ],
+    "rotation_quaternion": [
+     -0.4169174,
+     0.8931535,
+     0.1192824,
+     0.1192831
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_seal_a",
+    "emissive_strength": 2.2
+   },
+   "box_collider": {
+    "half_extents": [
+     1.25,
+     1.25,
+     0.65
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     0.0,
+     -0.45
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "health": {
+    "max_health": 100.0,
+    "hit_effect": "Hit Sparks"
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.8,
+     0.4
+    ],
+    "size": 2.2,
+    "intensity": 0.8,
+    "fog_amount": 0.35
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Foot_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanSealFlank"
+   },
+   "transform": {
+    "position": [
+     -0.2424,
+     0.11511,
+     -0.56555
+    ],
+    "rotation": [
+     4.4332,
+     -0.6044,
+     -0.653
+    ],
+    "rotation_quaternion": [
+     0.9992228,
+     0.0386462,
+     -0.0054904,
+     -0.0054904
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_seal_c",
+    "emissive_strength": 2.2
+   },
+   "box_collider": {
+    "half_extents": [
+     1.25,
+     1.25,
+     0.65
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     0.0,
+     -0.45
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "health": {
+    "max_health": 100.0,
+    "hit_effect": "Hit Sparks"
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.8,
+     0.4
+    ],
+    "size": 2.2,
+    "intensity": 0.8,
+    "fog_amount": 0.35
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Spine"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanSealNeck"
+   },
+   "transform": {
+    "position": [
+     -0.17223,
+     0.19213,
+     -0.53157
+    ],
+    "rotation": [
+     4.4729,
+     -1.4093,
+     -1.5238
+    ],
+    "rotation_quaternion": [
+     0.9990808,
+     0.0388539,
+     -0.0128062,
+     -0.0128061
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_seal_b",
+    "emissive_strength": 2.2
+   },
+   "box_collider": {
+    "half_extents": [
+     1.25,
+     1.25,
+     0.65
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     0.0,
+     -0.45
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "health": {
+    "max_health": 100.0,
+    "hit_effect": "Hit Sparks"
+   },
+   "glow_sprite": {
+    "is_visible": true,
+    "color": [
+     1.0,
+     0.8,
+     0.4
+    ],
+    "size": 2.2,
+    "intensity": 0.8,
+    "fog_amount": 0.35
+   },
+   "parent": {
+    "index": 1047,
+    "bone_name": "Neck"
    }
   }
  ],

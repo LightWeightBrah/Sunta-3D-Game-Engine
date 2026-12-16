@@ -24,6 +24,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import terrain_map  # noqa: E402
 import stealth_layout  # noqa: E402
+import titan_layout  # noqa: E402
 SOURCE_PROJECT = PROJECT.parent / "ScrapSouls"
 SOURCE_SCENE = SOURCE_PROJECT / "res" / "Scenes" / "Main.scene"
 TARGET_SCENE = PROJECT / "res" / "Scenes" / "Main.scene"
@@ -2818,6 +2819,8 @@ def main():
     add_beacons(builder)
     add_readiness(builder)
     stealth_layout.add_stealth(builder)
+    # The Earth Titan's burning valley (plan item 28): the gap, the bonfire, the fog, the titan and its climb
+    titan_layout.add_titan_valley(builder, sys.modules[__name__])
     stand_on_terrain(builder)
     # Foes notice the king over a moment, not at once (plan item 27, stealth): a "?" grows over an unaware one that
     # glimpses him, it turns to look, and fights only when sure; out of sight it forgets. Not the bosses (they wake
