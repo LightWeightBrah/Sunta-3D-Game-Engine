@@ -1004,6 +1004,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			data[SceneKeys::SpringSwingStep]      = animator->springBones.swingStep;
 			data[SceneKeys::SpringStiffnessFalloff] = animator->springBones.stiffnessFalloff;
 			data["spring_wind_response"]          = animator->springBones.windResponse;
+			data["spring_owner_colliders"]        = animator->springBones.ownerColliders;
 			data[SceneKeys::SpringMaxSpeed]       = animator->springBones.maxSpeed;
 			data[SceneKeys::SpringPlaneNode]      = animator->springBones.planeNode;
 			data[SceneKeys::SpringHang]           = animator->springBones.hang;
@@ -2040,6 +2041,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::HearingDistance,   enemy->hearingDistance   },
 			{ SceneKeys::EyeHeight,         enemy->eyeHeight         },
 			{ SceneKeys::StartsDormant,     enemy->startsDormant     },
+			{ "starts_resting", enemy->startsResting }, { "rest_sight_factor", enemy->restSightFactor },
 			{ SceneKeys::IsAlly,            enemy->isAlly            }
 		};
 	}
@@ -2275,6 +2277,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		springs.swingStep      = animatorData.value(SceneKeys::SpringSwingStep,      springs.swingStep);
 		springs.stiffnessFalloff = animatorData.value(SceneKeys::SpringStiffnessFalloff, springs.stiffnessFalloff);
 		springs.windResponse     = animatorData.value("spring_wind_response", springs.windResponse);
+		springs.ownerColliders   = animatorData.value("spring_owner_colliders", springs.ownerColliders);
 		springs.maxSpeed       = animatorData.value(SceneKeys::SpringMaxSpeed,       springs.maxSpeed);
 		springs.planeNode      = animatorData.value(SceneKeys::SpringPlaneNode,      springs.planeNode);
 		springs.hang           = animatorData.value(SceneKeys::SpringHang,           springs.hang);
@@ -3431,6 +3434,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		enemy.hearingDistance   = enemyData.value(SceneKeys::HearingDistance,   enemy.hearingDistance);
 		enemy.eyeHeight         = enemyData.value(SceneKeys::EyeHeight,         enemy.eyeHeight);
 		enemy.startsDormant     = enemyData.value(SceneKeys::StartsDormant,     enemy.startsDormant);
+		enemy.startsResting     = enemyData.value("starts_resting", enemy.startsResting);
+		enemy.restSightFactor   = enemyData.value("rest_sight_factor", enemy.restSightFactor);
 		enemy.isAlly            = enemyData.value(SceneKeys::IsAlly,            enemy.isAlly);
 	}
 

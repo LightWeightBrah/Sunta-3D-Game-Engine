@@ -110,6 +110,44 @@ void Systems::SyncModelComponents(EntityManager& entityManager)
 	}
 }
 
+namespace
+{
+
+// The capsules "A>B,C>D" of the bones of the nearest parent with an Animator, in the world
+std::vector<std::pair<glm::vec3, glm::vec3>> GetOwnerCapsules(EntityManager& entityManager, unsigned int entityID, const std::string& pairs)
+{
+	std::vector<std::pair<glm::vec3, glm::vec3>> capsules;
+	unsigned int ownerID = entityID;
+	bool found = false;
+	while (EntityHierarchy::TryGetParent(entityManager, ownerID, ownerID))
+		if (entityManager.GetComponent<AnimatorComponent>(ownerID))
+		{
+			found = true;
+			break;
+		}
+	if (!found)
+		return capsules;
+	size_t start = 0;
+	while (start < pairs.size())
+	{
+		size_t end = pairs.find(',', start);
+		if (end == std::string::npos)
+			end = pairs.size();
+		const std::string pair = pairs.substr(start, end - start);
+		start = end + 1;
+		const size_t arrow = pair.find('>');
+		if (arrow == std::string::npos)
+			continue;
+		glm::mat4 first, second;
+		if (EntityHierarchy::TryGetBoneWorldTransform(entityManager, ownerID, pair.substr(0, arrow), first)
+			&& EntityHierarchy::TryGetBoneWorldTransform(entityManager, ownerID, pair.substr(arrow + 1), second))
+			capsules.push_back({ glm::vec3(first[3]), glm::vec3(second[3]) });
+	}
+	return capsules;
+}
+
+}
+
 void Systems::UpdateAnimators(EntityManager& entityManager, float deltaTime)
 {
 	auto& animatorComponents = entityManager.GetAllComponents<AnimatorComponent>();
@@ -129,6 +167,8 @@ void Systems::UpdateAnimators(EntityManager& entityManager, float deltaTime)
 				component.animator.SetWorldTransform(world->matrix);
 				component.animator.SetWind(component.springBones.windResponse > 0.0f ? Wind::At(entityManager, glm::vec3(world->matrix[3])) : glm::vec3(0.0f));
 			}
+			if (!component.springBones.ownerColliders.empty())
+				component.animator.SetOwnerCapsules(GetOwnerCapsules(entityManager, entity, component.springBones.ownerColliders));
 		}
 		component.animator.UpdateAnimation(deltaTime);
 	}

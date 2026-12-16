@@ -14,6 +14,7 @@
 #include "EntityName.h"
 #include "Physics/Raycast.h"
 #include "CharacterActionsComponent.h"
+#include "CharacterActionsSystem.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
 #include "CombatLog.h"
@@ -277,6 +278,9 @@ bool WantsToGuard(EnemyContext& context)
 
 // ========== The states ==========
 
+// Near enough to its home to kneel there (see EnemyComponent::startsResting)
+constexpr float RestAtHomeDistance = 1.0f;
+
 class WatchState : public EnemyState
 {
 public:
@@ -284,21 +288,42 @@ public:
 	{
 		context.Stop();
 		context.LookAtTarget(false);
+		hasTriedRest = false;
 	}
 
 	std::string Update(EnemyContext& context) override
 	{
 		context.Stop();
+		EnemyComponent& enemy = context.GetEnemy();
+		// Busy at its home: down to its rest once it stands there (a moment in, when the animations are ready)
+		if (enemy.startsResting && !enemy.isAlly && !hasTriedRest && context.GetSecondsInState() > 0.1f
+			&& context.GetDistanceToHome() < RestAtHomeDistance)
+		{
+			hasTriedRest = true;
+			CharacterActionsSystem::PlayRest(context.GetEntityManager(), context.GetEntityID());
+			enemy.isResting = true;
+		}
 		// An ally with nobody to fight follows the player (its home moves with him, see EnemySystem)
-		if (context.GetEnemy().isAlly && (!context.HasTarget() || !context.CanSeeTarget()) && context.GetDistanceToHome() > AllyFollowDistance)
+		if (enemy.isAlly && (!context.HasTarget() || !context.CanSeeTarget()) && context.GetDistanceToHome() > AllyFollowDistance)
 			return ReturnHome;
 		if (!context.CanSeeTarget())
 			return "";
+		// Kneeling it notices less: the player must come nearer
+		if (enemy.isResting && context.GetDistanceToTarget() > glm::max(enemy.sightDistance * enemy.restSightFactor, enemy.hearingDistance))
+			return "";
 
-		// It has seen the player: a shout
+		// It has seen the player: up from its rest, a shout
+		if (enemy.isResting)
+		{
+			enemy.isResting = false;
+			CharacterActionsSystem::StandUp(context.GetEntityManager(), context.GetEntityID());
+		}
 		CharacterSoundsSystem::PlayVoice(context.GetEntityManager(), context.GetEntityID(), &CharacterSoundsComponent::alertVoice);
 		return Chase;
 	}
+
+private:
+	bool hasTriedRest = false;
 };
 
 // One dodge: a roll to a side (it passes through what was coming) or a backstep, then straight back to the fight

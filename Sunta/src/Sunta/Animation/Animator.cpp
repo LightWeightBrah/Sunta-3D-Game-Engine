@@ -381,7 +381,7 @@ void Animator::SetSpringBones(const SpringBoneSettings& settings)
 
 void Animator::UpdateSpringColliders()
 {
-	springCapsules.clear();
+	springCapsules = ownerCapsules;
 	if (!currentModel)
 		return;
 	for (const auto& [from, to] : springColliderNames)

@@ -40,6 +40,11 @@ struct EnemyComponent
 	float eyeHeight         = 1.5f;
 
 	bool startsDormant = false;
+	// Busy before the fight (VISUAL_ALIVE_STUDY #11): while it waits at its home unaware, it kneels in its Rest
+	// animation (praying at a grave, keeping vigil) and notices the player only within 'restSightFactor' of its senses;
+	// when it does, it gets up (its Stand Up animation) and comes. Back home after a fight it kneels again
+	bool  startsResting   = false;
+	float restSightFactor = 0.5f;
 
 	// On the player's side (a summoned ally, as Elden Ring's spirit ashes): it fights the nearest enemy it sees and,
 	// with none about, keeps near the player; the enemies fight it too, the nearest of it and the player. Its body
@@ -55,6 +60,8 @@ struct EnemyComponent
 
 	// Waiting to be called (see 'startsDormant')
 	bool isDormant = false;
+	// Kneeling in its rest now (see 'startsResting'). Not saved with the scene
+	bool isResting = false;
 
 	// Where it stood when the game started (it walks back there when it loses the player)
 	glm::vec3 homePosition = glm::vec3(0.0f);
@@ -75,6 +82,8 @@ struct EnemyComponent
 				ADD_PROPERTY_RANGED(EnemyComponent, hearingDistance,   PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(EnemyComponent, eyeHeight,         PropertyDataType::Float, 0.0f, 5.0f),
 				ADD_PROPERTY(EnemyComponent, startsDormant, PropertyDataType::Bool),
+				ADD_PROPERTY(EnemyComponent, startsResting, PropertyDataType::Bool),
+				ADD_PROPERTY_RANGED(EnemyComponent, restSightFactor, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY(EnemyComponent, isAlly, PropertyDataType::Bool)
 			});
 	}

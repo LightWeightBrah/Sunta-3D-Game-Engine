@@ -35,6 +35,9 @@ namespace Sunta
 		float       stiffnessFalloff = 1.0f;
 		// How much the scene's wind (see Wind) pushes the ends: m/s^2 for each m/s of wind (0: not at all)
 		float       windResponse   = 0.0f;
+		// Capsules of the one it hangs from (pairs "Head>Spine02" of the bones of the nearest parent entity with an
+		// Animator: the wielder of a chain weapon), of 'colliderRadius' too: a whip that never goes through its wielder
+		std::string ownerColliders;
 		// The fastest a bone's end moves in the world (m/s; 0: no limit): a quick turn of the body cannot fling it
 		float       maxSpeed       = 0.0f;
 		// A node whose position the ends never cross: each end stays on the side of it (seen from above) where the
@@ -131,6 +134,7 @@ namespace Sunta
 	    glm::mat4                                   worldTransform = glm::mat4(1.0f);
 	    float                                       springStep     = 0.0f;
 	    glm::vec3                                   springWind     = glm::vec3(0.0f);
+	    std::vector<std::pair<glm::vec3, glm::vec3>> ownerCapsules;
 	    float                                       windClock      = 0.0f;
 	
 	public:
@@ -178,6 +182,8 @@ namespace Sunta
 	    void SetWorldTransform(const glm::mat4& transform) { worldTransform = transform; }
 	    // The wind where the model is (m/s), given every frame like its place
 	    void SetWind(const glm::vec3& wind) { springWind = wind; }
+	    // Capsules from outside its own model (world space; see 'ownerColliders'), given every frame
+	    void SetOwnerCapsules(std::vector<std::pair<glm::vec3, glm::vec3>> capsules) { ownerCapsules = std::move(capsules); }
 
 	    // How far the current animation is: 0 at the start, 1 at the end
 	    float GetProgress() const;
