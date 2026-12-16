@@ -120,7 +120,7 @@ jobs:
                   if-no-files-found: error
                   retention-days: 5
 
-    # A tag like "v0.1.0" publishes a GitHub Release with the engine packages, a link that doesn't expire like the artifacts do
+    # A tag like "v0.1.0" publishes a GitHub Release with the engine packages and the sample game Scrap Souls, a link that doesn't expire like the artifacts do
     release:
         name: "Release: Publish"
         needs: build
@@ -136,6 +136,12 @@ jobs:
                   pattern: Sunta-Engine-*
                   path: packages
 
+            - name: "Release: Download the sample game (Scrap Souls)"
+              uses: actions/download-artifact@v4
+              with:
+                  pattern: ScrapSouls-*
+                  path: packages
+
             # The Windows package is a folder of files, the Linux and macOS ones are already .tar.gz (they keep the executable flag)
             - name: "Release: Prepare the files"
               run: |
@@ -144,6 +150,9 @@ jobs:
                   (cd stage && zip -r -q ../release/Sunta-Engine-Windows.zip SuntaEngine)
                   mv packages/Sunta-Engine-ubuntu-latest-Release/*.tar.gz release/Sunta-Engine-Linux.tar.gz
                   mv packages/Sunta-Engine-macos-latest-Release/*.tar.gz release/Sunta-Engine-macOS.tar.gz
+                  (cd packages/ScrapSouls-windows-latest && zip -r -q ../../release/ScrapSouls-Windows.zip .)
+                  mv packages/ScrapSouls-ubuntu-latest/*.tar.gz release/ScrapSouls-Linux.tar.gz
+                  mv packages/ScrapSouls-macos-latest/*.tar.gz release/ScrapSouls-macOS.tar.gz
 
             - name: "Release: Create the GitHub Release"
               env:
