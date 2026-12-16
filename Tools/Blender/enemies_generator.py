@@ -17,6 +17,7 @@ The hands are closed into fists around the grips (character_from_mesh.make_fist)
 """
 
 import argparse
+import math
 import os
 import sys
 from dataclasses import dataclass, field
@@ -116,6 +117,12 @@ class Weapon:
     grip: float               # where the fist holds it: this part of the length from the handle's end
     is_handle_on_top: bool = False
     is_shield: bool = False   # held on the back of the fist, its face outwards (instead of through the fist)
+    # (x, y) of the shaft in the model as Meshy made it, where the bounds' middle is not on it (a hooked blade to one
+    # side): the fist closes on the shaft. None: the middle of the bounds
+    shaft: tuple = None
+    # Degrees the model is turned about its length after that (a sickle's hook made pointing to +X: 180 puts its
+    # point on the edge side, -X, leading the swing)
+    turn_degrees: float = 0.0
 
 
 @dataclass
@@ -212,11 +219,17 @@ def load_weapon(weapon, folder, brightness):
 
     if weapon.is_handle_on_top:
         model.data.transform(Matrix.Rotation(3.14159265, 4, "X"))
+    if weapon.shaft is not None:
+        model.data.transform(Matrix.Translation((-weapon.shaft[0], -weapon.shaft[1], 0.0)))
+    if weapon.turn_degrees:
+        model.data.transform(Matrix.Rotation(math.radians(weapon.turn_degrees), 4, "Z"))
 
     points = [vertex.co for vertex in model.data.vertices]
     lowest, highest = min(p.z for p in points), max(p.z for p in points)
     middle_x = (min(p.x for p in points) + max(p.x for p in points)) * 0.5
     middle_y = (min(p.y for p in points) + max(p.y for p in points)) * 0.5
+    if weapon.shaft is not None:
+        middle_x = middle_y = 0.0
     scale = weapon.length / (highest - lowest)
     grip = weapon.length * weapon.grip
     model.data.transform(Matrix.Translation((0.0, 0.0, -grip)) @ Matrix.Scale(scale, 4)
