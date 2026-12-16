@@ -9,6 +9,8 @@
 --   the neck seal broken (from the plateau) - it braces, shakes no more, its upper back can be climbed to the shrine;
 --   thrown off - the king does not die of the fall: he is set down at the valley's floor, a quarter of his health gone.
 --   the God of Chains slain (in the shrine on its back) - it collapses; the king is set down on the valley floor.
+-- Its scenes (titan_layout.add_titan_scenes): the valley's reveal makes it stomp (it goes back to its idle after); in the
+-- god's defeat scene it collapses at the cut to the valley ("Titan Collapse"), where the king is set down unseen.
 -- Clips are played by name with fallbacks (Tools/titan_clips.py: Idle, Stomp, Sweep, Stagger, Kneel, Kneel_Hold, Shake,
 -- Shake_Kneel, Brace, Collapse); without a Kneel clip its kneel is a sink into the burning ground.
 
@@ -33,6 +35,19 @@ local STOMP_LANDS = 2.73         -- s into Stomp: the foot comes down
 local SWEEP_FROM, SWEEP_TO, SWEEP_SECONDS = 2.0, 2.64, 4.0   -- Sweep: its right hand passes low across its front
 local STAGGER_SECONDS = 2.2      -- Stagger, then Kneel
 local SHAKE_SECONDS = 2.6        -- Shake_Kneel
+
+-- The collapse: the shot of the god's defeat scene it falls in, where the king is set down then (facing its body), and
+-- how long after the god's death it falls anyway with no scene (skipped, or none)
+local COLLAPSE_SHOT = "Titan Collapse"
+local COLLAPSE_RETURN = "Titan Collapse Return"
+local COLLAPSE_GAZE = "Titan Collapse Gaze"
+local COLLAPSE_WITHOUT_SCENE = 4.0
+-- Its fire goes out as it falls: the glow of its cracks from the scene's value to this
+local COLLAPSED_GLOW = 0.3
+-- (s into Collapse its back hits the ground: dust thrown up along its body, in its own frame - it lies along +Z)
+local COLLAPSE_LANDS = 3.9
+local COLLAPSE_DUST = { vec3(-9.0, 0.5, 18.0), vec3(9.0, 0.5, 18.0), vec3(-9.0, 0.5, 27.0), vec3(9.0, 0.5, 27.0),
+                        vec3(0.0, 0.5, 36.0), vec3(-20.0, 0.5, 31.0), vec3(20.0, 0.5, 31.0) }
 
 -- How far it sinks when it has no Kneel clip (meters: the belt chain's lowest hold then hangs at the king's height)
 local SINK_WITHOUT_CLIP = 8.8
@@ -80,6 +95,10 @@ local thrown = false             -- this fall: thrown off by a shake
 local toldShake = false
 local toldFlank = false
 local shakeBack = 0.0            -- seconds left of a shake clip before the held kneel comes back
+local inScene = false            -- a cutscene played the frame before
+local sinceGodSlain = 0.0
+local sawDefeatScene = false
+local startGlow = nil
 
 local function Log(text)
     print("TITAN: " .. text)
@@ -318,6 +337,90 @@ local function UpdateShakes(deltaTime)
     end
 end
 
+-- ===== The collapse: the God of Chains slain =====
+
+-- The king, on its back, is set down on the valley floor, kneeling there towards its body (the cut of the scene hides it)
+local function SetKingDown()
+    this.world:letGo(player)
+    local back = this.world:find(COLLAPSE_RETURN)
+    if not back then return end
+    local p = back.transform.position
+    player.transform.position = p
+    local gaze = this.world:find(COLLAPSE_GAZE)
+    if gaze then
+        local g = gaze.transform.position
+        -- (a character faces -Z turned by its yaw: GameplayMath GetYawToFace)
+        player.transform.rotation = vec3(0.0, math.deg(math.atan(-(g.x - p.x), -(g.z - p.z))), 0.0)
+    end
+    if player.physicsBody then player.physicsBody.velocity = vec3(0.0, 0.0, 0.0) end
+    falling = false
+end
+
+local function StartCollapse()
+    stage = "collapsing"
+    stageTime = 0.0
+    Open(ALL_HOLDS, false)
+    SetKingDown()
+    -- the chains it was bound with snap: the belt chain falls away in sparks
+    local chain = this.world:find("Titan Belt Chain")
+    if chain and chain.model then chain.model.isVisible = false end
+    for _, offset in ipairs({ vec3(0.0, 14.0, 3.0), vec3(-3.0, 18.0, 4.0), vec3(3.0, 22.0, 3.0) }) do
+        this.world:burst("Hit Sparks", WorldPoint(offset), 80)
+    end
+    if this.model then startGlow = this.model.emissiveStrength end
+    Play("collapse", false)
+    if not this.world.isCutscenePlaying then this.world:shakeCamera(1.0) end
+    Log("the God of Chains is slain: the titan collapses")
+end
+
+-- Runs under the scenes too: the collapse is acted in the god's defeat scene
+local function UpdateCollapse(deltaTime)
+    if stage == "braced" then
+        if not (god and god.health and god.health.isDead) then return end
+        stage = "slain"
+        sinceGodSlain = 0.0
+        sawDefeatScene = false
+        Log("the God of Chains is slain")
+        return
+    end
+    if stage == "slain" then
+        sinceGodSlain = sinceGodSlain + deltaTime
+        local shot = this.world:find(COLLAPSE_SHOT)
+        local playing = this.world.isCutscenePlaying
+        sawDefeatScene = sawDefeatScene or playing
+        -- (at the cut to the valley; skipped before it - or no scene - at once)
+        if (shot and shot.cutscene and shot.cutscene.isPlaying) or (sawDefeatScene and not playing)
+            or (not sawDefeatScene and sinceGodSlain > COLLAPSE_WITHOUT_SCENE) then
+            StartCollapse()
+        end
+        return
+    end
+    if stage ~= "collapsing" then return end
+    stageTime = stageTime + deltaTime
+    if stageTime >= COLLAPSE_LANDS and stageTime - deltaTime < COLLAPSE_LANDS then
+        for _, offset in ipairs(COLLAPSE_DUST) do
+            this.world:burst("Kicked Dust", WorldPoint(offset), 120)
+        end
+    end
+    -- its fire goes out as it falls
+    if this.model and startGlow then
+        local t = math.min(stageTime / COLLAPSE_SECONDS, 1.0)
+        this.model.emissiveStrength = startGlow + (COLLAPSED_GLOW - startGlow) * t
+    end
+    if not this.world.isCutscenePlaying and stageTime < COLLAPSE_SECONDS
+        and math.floor(stageTime * 2.0) ~= math.floor((stageTime - deltaTime) * 2.0) then
+        this.world:shakeCamera(0.5)
+    end
+    if stageTime >= COLLAPSE_SECONDS + 0.5 then
+        stage = "fallen"
+        -- (set down at the start; still up there somehow - set down again)
+        local p = player.transform.position
+        if p.y > base.y + 2.5 or this.world:climbHold(player) ~= "" then SetKingDown() end
+        if not this.world.isCutscenePlaying then this.world:hint("The titan lies still") end
+        Log("fallen: the king is on the valley floor")
+    end
+end
+
 function OnStart()
     player = this.world:find("Player")
     base = this.transform.position
@@ -334,7 +437,17 @@ end
 
 function OnUpdate(deltaTime)
     if not player or not base then return end
-    if this.world.isCutscenePlaying then return end
+    UpdateCollapse(deltaTime)
+    if stage == "slain" or stage == "collapsing" or stage == "fallen" then return end
+    if this.world.isCutscenePlaying then
+        inScene = true
+        return
+    end
+    -- (a scene played a clip on it - the reveal's stomp - and left it on its last frame: back to its idle)
+    if inScene then
+        inScene = false
+        if stage == "standing" then Play("idle", true) end
+    end
     stageTime = stageTime + deltaTime
     sinceShake = sinceShake + deltaTime
 
@@ -411,35 +524,6 @@ function OnUpdate(deltaTime)
             Open({ "TitanShrineClimb" }, true)
             this.world:notify("THE TITAN BRACES")
             Log("braced: the shrine climb is open")
-        end
-    elseif stage == "braced" then
-        -- The God of Chains slain in the shrine: its chains snap, it collapses
-        if god and god.health and god.health.isDead then
-            stage = "collapsing"
-            stageTime = 0.0
-            Open(ALL_HOLDS, false)
-            Play("collapse", false)
-            this.world:shakeCamera(1.0)
-            Log("the God of Chains is slain: the titan collapses")
-        end
-    elseif stage == "collapsing" then
-        if math.floor(stageTime * 2.0) ~= math.floor((stageTime - deltaTime) * 2.0) and stageTime < COLLAPSE_SECONDS then
-            this.world:shakeCamera(0.5)
-        end
-        if stageTime >= COLLAPSE_SECONDS + 0.5 then
-            stage = "fallen"
-            -- (the king leaps down from the fallen body: set down on the valley floor, unhurt)
-            local p = player.transform.position
-            if p.y > base.y + 2.5 or this.world:climbHold(player) ~= "" then
-                this.world:letGo(player)
-                local back = this.world:find("Titan Fall Return")
-                if back then
-                    player.transform.position = back.transform.position
-                    if player.physicsBody then player.physicsBody.velocity = vec3(0.0, 0.0, 0.0) end
-                end
-            end
-            this.world:hint("The titan lies still")
-            Log("fallen: the king is on the valley floor")
         end
     end
 
