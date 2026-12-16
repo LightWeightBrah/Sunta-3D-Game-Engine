@@ -1,11 +1,29 @@
 -- The door of the shrine on the Earth Titan's shoulders (titan_layout.py, "TitanShrineDoor": a trigger in the doorway).
--- The God of Chains waits inside: his duel comes later (plan item 28). For now the door only says the king got there.
+-- The king reaches it: the God of Chains, waiting unseen far over the valley (dormant), is brought into the shrine,
+-- 7.5 m in from the door, and wakes - blind until the fog in the door closes behind the king (god_of_chains.lua).
+-- (Lua has no world position of a bone's child: the king's own, in the doorway, places him; the door faces north,
+-- the room lies south of it - titan_layout.SHRINE)
+
+local INTO_ROOM = 7.5
 
 local reached = false
 
 function OnTriggerEnter(other)
     if reached or not other or other.name ~= "Player" then return end
     reached = true
-    print("TITAN: the king reached the shrine door (the God of Chains' duel is not built yet)")
     this.world:notify("THE SHRINE OF CHAINS")
+    -- (the shrine's glow calls from the valley; inside, in the duel, it blinded the camera)
+    local glow = this.world:find("Titan Shrine Glow")
+    if glow and glow.glowSprite then glow.glowSprite.isVisible = false end
+    local god = this.world:find("God of Chains")
+    if not god or not god.enemy or (god.health and god.health.isDead) then
+        print("TITAN: the king reached the shrine door (no God of Chains)")
+        return
+    end
+    local p = other.transform.position
+    god.transform.position = vec3(p.x, p.y + 0.3, p.z - INTO_ROOM)
+    if god.physicsBody then god.physicsBody.velocity = vec3(0.0, 0.0, 0.0) end
+    god.enemy.sightDistance = 0.0
+    god.enemy:wake()
+    print("TITAN: the king reached the shrine door: the God of Chains waits inside")
 end

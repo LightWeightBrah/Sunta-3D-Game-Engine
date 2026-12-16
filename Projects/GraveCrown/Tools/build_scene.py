@@ -156,6 +156,9 @@ KING_MOVES = [
     {"animation": "Skill_Crownfall", "hit_from": 0.45, "hit_to": 0.52, "damage_multiplier": 2.2, "cancel_from": 0.90, "strike_height": 0.6,
      "step_stops_short_of": 0.8,
      "armor_from": 0.22, "armor_to": 0.46},
+    # (the stab from a hold, ClimbSystem: the 1.1 s clip's tip lands at 0.45 s, low before him, ~0.5-0.6 m over his feet
+    # - the seals struck from a hold sit there, titan_layout.SEALS)
+    {"animation": "Climb_Stab", "hit_from": 0.41, "hit_to": 0.59},
 ]
 # (from the fist to the tip, WEAPON_HITBOX lines of characters_generator: the fists hold the grip's middle now)
 KING_SWORD_HITBOX = {"local_offset": [0.0, 0.72, 0.0], "half_extents": [0.17, 0.72, 0.07]}

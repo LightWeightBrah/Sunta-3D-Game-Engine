@@ -8,38 +8,57 @@
 --   the flank seal broken (from the high plate) - the plateau's lip can be climbed;
 --   the neck seal broken (from the plateau) - it braces, shakes no more, its upper back can be climbed to the shrine;
 --   thrown off - the king does not die of the fall: he is set down at the valley's floor, a quarter of his health gone.
--- Clips are played by name with fallbacks (the titan has none yet: it stands in its bind pose; its kneel is then a sink
--- into the burning ground that brings the belt chain's foot down to the king).
+--   the God of Chains slain (in the shrine on its back) - it collapses; the king is set down on the valley floor.
+-- Clips are played by name with fallbacks (Tools/titan_clips.py: Idle, Stomp, Sweep, Stagger, Kneel, Kneel_Hold, Shake,
+-- Shake_Kneel, Brace, Collapse); without a Kneel clip its kneel is a sink into the burning ground.
 
 local CLIPS = {
-    idle    = { "Idle", "Stand_Idle" },
-    stomp   = { "Stomp", "Attack_Stomp" },
-    stagger = { "Stagger", "Hit_Heavy", "Hit" },
-    kneel   = { "Kneel", "Kneel_Down" },
-    kneeled = { "Kneel_Idle", "Kneeling" },
-    shake   = { "Shake", "Shake_Off" },
-    brace   = { "Brace", "Brace_Idle" },
+    idle     = { "Idle", "Stand_Idle" },
+    stomp    = { "Stomp", "Attack_Stomp" },
+    sweep    = { "Sweep" },
+    stagger  = { "Stagger", "Hit_Heavy", "Hit" },
+    kneel    = { "Kneel", "Kneel_Down" },
+    kneeled  = { "Kneel_Hold", "Kneel_Idle", "Kneeling" },
+    -- (it shakes only kneeling: the standing Shake would lift its hips 7.5 m and every hold with them)
+    shake    = { "Shake_Kneel" },
+    brace    = { "Brace", "Brace_Idle" },
+    collapse = { "Collapse", "Death" },
 }
+-- (its clips blend slowly: a 45 m body turning from one pose to the next in 0.4 s snapped)
+local BLEND_SECONDS = 1.2
+-- The clips' timing in one place (Tools/titan_clips.py: the animator re-times them - change these with them)
+local KNEEL_SECONDS = 3.33       -- the Kneel clip, then Kneel_Hold
+local COLLAPSE_SECONDS = 7.67
+local STOMP_LANDS = 1.5          -- s into Stomp: the foot comes down
+local SWEEP_FROM, SWEEP_TO, SWEEP_SECONDS = 2.0, 2.64, 4.0   -- Sweep: its right hand passes low across its front
+local STAGGER_SECONDS = 2.2      -- Stagger, then Kneel
+local SHAKE_SECONDS = 2.6        -- Shake_Kneel
 
 -- How far it sinks when it has no Kneel clip (meters: the belt chain's lowest hold then hangs at the king's height)
 local SINK_WITHOUT_CLIP = 8.8
 local SINK_SECONDS = 3.5
-local STAGGER_SECONDS = 2.2
 
 local STOMP_EVERY = 7.0
 local STOMP_NEAR = 30.0          -- the king this near its middle: it stomps
 local STOMP_HURT_WITHIN = 8.0    -- of a foot
 local STOMP_DAMAGE = 12.0
+-- The sweep of its right hand, low across its front (Sweep: 4 s, the hand passes 2.0-2.64 s)
+local SWEEP_REACH = 22.0         -- the king this near its middle, before it (its front: -Z of its own frame)
+local SWEEP_DAMAGE = 28.0
 
-local SHAKE_EVERY = 13.0
-local SHAKE_WARNING = 1.6        -- the rumble before it
-local SHAKE_SECONDS = 2.6
+-- (the QA: every 13 s with a 1.6 s rumble was unfair - 17 s apart, a 2.5 s tell: the rumble, dust off its back)
+local SHAKE_EVERY = 17.0
+local SHAKE_WARNING = 2.5        -- the rumble before it
 
-local FALL_SPEED = 9.0           -- falling faster than this (m/s) from the titan: thrown off
-local FALL_COST = 0.25           -- of his health
+local FALL_SPEED = 9.0           -- falling faster than this (m/s) from the titan: a fall
+local FALL_COST = 0.25           -- of his health, thrown off by a shake (set down on the valley floor, alive)
+-- A fall of his own (a let-go, a step off a ledge) hurts as a fall does: nothing up to SAFE_DROP, all his health from
+-- DEADLY_DROP (meters)
+local SAFE_DROP, DEADLY_DROP = 6.0, 14.0
+local THROWN_AFTER_SHAKE = 1.2   -- s after a shake ends a fall still counts as thrown
 
--- Its feet in its own frame (bind pose, meters: titan_layout.BODY)
-local FEET = { vec3(-8.3, 0.0, -1.6), vec3(8.0, 0.0, -1.6) }
+-- Its feet in its own frame (standing, Idle: titan_layout's skinned measure)
+local FEET = { vec3(-9.6, 0.0, -3.8), vec3(9.2, 0.0, -4.2) }
 
 local player = nil
 local seals = {}
@@ -51,6 +70,16 @@ local shakeTimer = SHAKE_EVERY
 local warned = false
 local falling = false
 local highest = 0.0
+local hasKneelClip = false
+local stompAt = -1.0             -- the stomp's foot lands this many seconds from now (below 0: none coming)
+local sweepTime = -1.0           -- seconds into a sweep (below 0: none)
+local sweepHit = false
+local god = nil
+local sinceShake = 100.0         -- seconds since the last shake began
+local thrown = false             -- this fall: thrown off by a shake
+local toldShake = false
+local toldFlank = false
+local shakeBack = 0.0            -- seconds left of a shake clip before the held kneel comes back
 
 local function Log(text)
     print("TITAN: " .. text)
@@ -59,12 +88,15 @@ end
 local function Play(which, loops)
     if not this.animator then return false end
     for _, name in ipairs(CLIPS[which]) do
-        if this.animator:play(name, loops, 0.4) then
+        if this.animator:play(name, loops, BLEND_SECONDS) then
             return true
         end
     end
     return false
 end
+
+local ALL_HOLDS = { "TitanBeltChain", "TitanBeltChainHigh", "TitanBackPlateLow", "TitanBackPlateHigh",
+                    "TitanPlateauEdge", "TitanShrineClimb" }
 
 local function Open(names, isOpen)
     for _, name in ipairs(names) do
@@ -104,6 +136,16 @@ end
 
 local function Stomp()
     Play("stomp", false)
+    stompAt = STOMP_LANDS
+    -- (the tell, ~1.5 s before the foot lands: the ground shudders, dust lifts off both feet)
+    this.world:shakeCamera(0.15)
+    for _, foot in ipairs(FEET) do
+        this.world:burst("Kicked Dust", WorldPoint(foot), 25)
+    end
+end
+
+-- The foot comes down: dust at both feet, the king close to one is thrown and hurt
+local function StompLands()
     this.world:shakeCamera(0.45)
     local p = player.transform.position
     for _, foot in ipairs(FEET) do
@@ -114,9 +156,49 @@ local function Stomp()
             local away = vec3(p.x - at.x, 0.0, p.z - at.z)
             if away:length() < 0.01 then away = vec3(0.0, 0.0, 1.0) end
             player.characterActions:knockBack(away:normalized(), 2.5)
-            Hurt(STOMP_DAMAGE)
+            player.health:damage(STOMP_DAMAGE)
         end
     end
+end
+
+-- Before it: its front, -Z of its own frame turned by its yaw
+local function IsInFront(p)
+    local yaw = math.rad(this.transform.rotation.y)
+    local c, s = math.cos(yaw), math.sin(yaw)
+    local o = this.transform.position
+    local dx, dz = p.x - o.x, p.z - o.z
+    return (dx * s + dz * c) < -2.0
+end
+
+local function Sweep()
+    Play("sweep", false)
+    sweepTime = 0.0
+    sweepHit = false
+    this.world:shakeCamera(0.2)
+end
+
+-- The hand passes low across its front: the king there (on the ground, not rolling through it) is thrown aside
+local function UpdateSweep(deltaTime)
+    if sweepTime < 0.0 then return end
+    sweepTime = sweepTime + deltaTime
+    if not sweepHit and sweepTime >= SWEEP_FROM and sweepTime <= SWEEP_TO then
+        local p = player.transform.position
+        local health = player.health
+        if IsInFront(p) and Flat(p, this.transform.position) < SWEEP_REACH and p.y < base.y + 4.0
+            and health and not health.isInvulnerable then
+            sweepHit = true
+            this.world:burst("Kicked Dust", vec3(p.x, p.y + 0.3, p.z), 70)
+            this.world:shakeCamera(0.6)
+            if player.characterActions then
+                local yaw = math.rad(this.transform.rotation.y)
+                -- (the right hand sweeps right to left across its front: the king goes with it, to its left)
+                player.characterActions:knockBack(vec3(-math.cos(yaw), 0.0, math.sin(yaw)), 4.0)
+            end
+            player.health:damage(SWEEP_DAMAGE)
+            Log("the sweep strikes the king")
+        end
+    end
+    if sweepTime > SWEEP_SECONDS then sweepTime = -1.0 end
 end
 
 -- ===== The seals =====
@@ -140,7 +222,8 @@ end
 local function Kneel()
     stage = "kneeling"
     stageTime = 0.0
-    if not Play("kneel", false) then
+    hasKneelClip = Play("kneel", false)
+    if not hasKneelClip then
         Log("no Kneel clip: sinking " .. SINK_WITHOUT_CLIP .. " m")
     end
 end
@@ -148,6 +231,7 @@ end
 -- ===== Thrown off =====
 
 local function CatchFall()
+    if stage == "collapsing" or stage == "fallen" then return end
     local body = player.physicsBody
     if not body then return end
     local p = player.transform.position
@@ -155,8 +239,10 @@ local function CatchFall()
     if not falling then
         if not climbing and p.y > base.y + 5.0 and body.velocity.y < -FALL_SPEED then
             falling = true
-            highest = p.y
-            Log("the king is thrown off at height " .. string.format("%.1f", p.y - base.y))
+            -- (the fall is seen at 9 m/s: ~4 m below where it began)
+            highest = p.y + FALL_SPEED * FALL_SPEED / 19.6
+            thrown = sinceShake < SHAKE_SECONDS + THROWN_AFTER_SHAKE
+            Log((thrown and "the king is thrown off" or "the king falls") .. " at height " .. string.format("%.1f", p.y - base.y))
         end
         return
     end
@@ -167,17 +253,26 @@ local function CatchFall()
     -- (landed: on the ground, or on anything, slowed to a stop)
     if body.velocity.y > -0.5 or p.y < base.y - 2.0 then
         falling = false
-        local back = this.world:find("Titan Fall Return")
-        if back then
-            player.transform.position = back.transform.position
-            body.velocity = vec3(0.0, 0.0, 0.0)
+        if thrown then
+            local back = this.world:find("Titan Fall Return")
+            if back then
+                player.transform.position = back.transform.position
+                body.velocity = vec3(0.0, 0.0, 0.0)
+            end
+            if player.health then Hurt(player.health.max * FALL_COST) end
+            this.world:shakeCamera(0.6)
+            this.world:notify("THROWN OFF THE TITAN")
+            Log("the king lands; set down at the valley floor")
+            return
         end
-        if player.health then
-            Hurt(player.health.max * FALL_COST)
+        local drop = highest - p.y
+        local health = player.health
+        if drop > SAFE_DROP and health and not health.isDead then
+            local part = math.min((drop - SAFE_DROP) / (DEADLY_DROP - SAFE_DROP), 1.0)
+            health:damage(health.max * part)
+            this.world:shakeCamera(0.3 + 0.5 * part)
+            Log("the king lands from " .. string.format("%.1f", drop) .. " m: " .. string.format("%.0f", part * 100) .. "% of his health")
         end
-        this.world:shakeCamera(0.6)
-        this.world:hint("Thrown off the titan")
-        Log("the king lands; set down at the valley floor")
     end
 end
 
@@ -185,6 +280,10 @@ end
 
 local function UpdateShakes(deltaTime)
     if stage ~= "kneeled" then return end
+    if shakeBack > 0.0 then
+        shakeBack = shakeBack - deltaTime
+        if shakeBack <= 0.0 then Play("kneeled", true) end
+    end
     if not IsOnTitan() then
         shakeTimer = math.max(shakeTimer, SHAKE_WARNING + 3.0)
         warned = false
@@ -193,11 +292,24 @@ local function UpdateShakes(deltaTime)
     shakeTimer = shakeTimer - deltaTime
     if not warned and shakeTimer <= SHAKE_WARNING then
         warned = true
-        this.world:shakeCamera(0.15)
+        this.world:shakeCamera(0.2)
+        -- (the tell: dust and grit falling off its back round the king, the ground growling)
+        local p = player.transform.position
+        this.world:burst("Kicked Dust", vec3(p.x, p.y + 2.5, p.z + 0.6), 50)
+        if not toldShake then
+            toldShake = true
+            this.world:hint("The titan rumbles before it shakes: hold still to keep your grip")
+        end
         Log("rumble")
     end
+    if warned and shakeTimer > 0.0 and math.floor(shakeTimer * 2.0) ~= math.floor((shakeTimer + deltaTime) * 2.0) then
+        this.world:shakeCamera(0.12)
+    end
     if shakeTimer <= 0.0 then
+        sinceShake = 0.0
+        -- (Shake_Kneel shakes its kneeling body, then back to the held kneel)
         Play("shake", false)
+        shakeBack = SHAKE_SECONDS
         this.world:shakeClimbers(this, SHAKE_SECONDS)
         this.world:shakeCamera(0.55)
         Log("shake")
@@ -213,8 +325,9 @@ function OnStart()
         local entity = this.world:find(name)
         if entity then seals[name] = { entity = entity, done = false } end
     end
+    god = this.world:find("God of Chains")
     -- (the climb is shut until the seals open it: the scene starts so too)
-    Open({ "TitanBeltChain", "TitanBeltChainMid", "TitanBeltChainHigh", "TitanBackPlateLow", "TitanBackPlateHigh", "TitanPlateauEdge", "TitanShrineClimb", "TitanShrineClimbHigh" }, false)
+    Open(ALL_HOLDS, false)
     Play("idle", true)
     Log("ready")
 end
@@ -223,12 +336,23 @@ function OnUpdate(deltaTime)
     if not player or not base then return end
     if this.world.isCutscenePlaying then return end
     stageTime = stageTime + deltaTime
+    sinceShake = sinceShake + deltaTime
+
+    if stompAt >= 0.0 then
+        stompAt = stompAt - deltaTime
+        if stompAt < 0.0 and stage == "standing" then StompLands() end
+    end
+    UpdateSweep(deltaTime)
 
     if stage == "standing" then
         stompTimer = stompTimer - deltaTime
         if stompTimer <= 0.0 then
             stompTimer = STOMP_EVERY
-            if Flat(player.transform.position, this.transform.position) < STOMP_NEAR then
+            local p = player.transform.position
+            local apart = Flat(p, this.transform.position)
+            if IsInFront(p) and apart < SWEEP_REACH then
+                Sweep()
+            elseif apart < STOMP_NEAR then
                 Stomp()
             end
         end
@@ -245,9 +369,9 @@ function OnUpdate(deltaTime)
             Kneel()
         end
     elseif stage == "kneeling" then
-        if this.animator and this.animator.animation ~= "" then
+        if hasKneelClip then
             -- (a Kneel clip plays: held once it is down)
-            if stageTime >= SINK_SECONDS then
+            if stageTime >= KNEEL_SECONDS then
                 Play("kneeled", true)
                 stage = "kneeled"
             end
@@ -263,22 +387,59 @@ function OnUpdate(deltaTime)
             end
         end
         if stage == "kneeled" then
-            Open({ "TitanBeltChain", "TitanBeltChainMid", "TitanBeltChainHigh", "TitanBackPlateLow", "TitanBackPlateHigh" }, true)
+            Open({ "TitanBeltChain", "TitanBeltChainHigh", "TitanBackPlateLow", "TitanBackPlateHigh" }, true)
             this.world:hint("The titan kneels: climb its belt chain [E]")
             Log("kneeled: the chain and the lower plates are open")
             shakeTimer = SHAKE_EVERY
         end
     elseif stage == "kneeled" then
+        -- (the QA: the flank seal's step was unreadable - shown the way once he hangs on the high plate)
+        if not toldFlank and this.world:climbHold(player) == "TitanBackPlateHigh" then
+            toldFlank = true
+            this.world:hint("Shimmy right [D] to the seal and strike it from the hold")
+        end
         if SealBroken("TitanSealFlank") then
             Open({ "TitanPlateauEdge" }, true)
+            local lip = this.world:find("TitanPlateauEdge")
+            if lip and lip.glowSprite then lip.glowSprite.isVisible = true end
+            this.world:hint("The ledge above opens: climb [W] and leap up to it [Space]")
             Log("the plateau's lip is open")
         end
         if SealBroken("TitanSealNeck") then
             stage = "braced"
             Play("brace", true)
-            Open({ "TitanShrineClimb", "TitanShrineClimbHigh" }, true)
+            Open({ "TitanShrineClimb" }, true)
             this.world:notify("THE TITAN BRACES")
             Log("braced: the shrine climb is open")
+        end
+    elseif stage == "braced" then
+        -- The God of Chains slain in the shrine: its chains snap, it collapses
+        if god and god.health and god.health.isDead then
+            stage = "collapsing"
+            stageTime = 0.0
+            Open(ALL_HOLDS, false)
+            Play("collapse", false)
+            this.world:shakeCamera(1.0)
+            Log("the God of Chains is slain: the titan collapses")
+        end
+    elseif stage == "collapsing" then
+        if math.floor(stageTime * 2.0) ~= math.floor((stageTime - deltaTime) * 2.0) and stageTime < COLLAPSE_SECONDS then
+            this.world:shakeCamera(0.5)
+        end
+        if stageTime >= COLLAPSE_SECONDS + 0.5 then
+            stage = "fallen"
+            -- (the king leaps down from the fallen body: set down on the valley floor, unhurt)
+            local p = player.transform.position
+            if p.y > base.y + 2.5 or this.world:climbHold(player) ~= "" then
+                this.world:letGo(player)
+                local back = this.world:find("Titan Fall Return")
+                if back then
+                    player.transform.position = back.transform.position
+                    if player.physicsBody then player.physicsBody.velocity = vec3(0.0, 0.0, 0.0) end
+                end
+            end
+            this.world:hint("The titan lies still")
+            Log("fallen: the king is on the valley floor")
         end
     end
 

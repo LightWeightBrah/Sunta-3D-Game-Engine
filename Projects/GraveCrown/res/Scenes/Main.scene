@@ -370,6 +370,11 @@
       "step_stops_short_of": 0.8,
       "armor_from": 0.22,
       "armor_to": 0.46
+     },
+     {
+      "animation": "Climb_Stab",
+      "hit_from": 0.41,
+      "hit_to": 0.59
      }
     ],
     "running_attack_animation": "Attack_Running",
@@ -48506,133 +48511,6 @@
    }
   },
   {
-   "box_collider": {
-    "half_extents": [
-     1.75,
-     2.3,
-     0.25
-    ],
-    "is_trigger": true,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     2.3,
-     0.0
-    ],
-    "show_gizmos": false
-   },
-   "fog_gate": {
-    "arena_center": [
-     43.0,
-     20.0,
-     -164.5
-    ],
-    "arena_half_extents": [
-     21.0,
-     40.0,
-     27.5
-    ],
-    "is_crossed_with_key": true,
-    "cutscene": "",
-    "battle_music": "",
-    "battle_music_volume": 0.6,
-    "victory_sound": "",
-    "victory_message": "THE TITAN KNEELS"
-   },
-   "tag": {
-    "name": "Titan Fog"
-   },
-   "transform": {
-    "position": [
-     40.0,
-     2.370580085714346,
-     -137.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   }
-  },
-  {
-   "tag": {
-    "name": "Fog Mist"
-   },
-   "transform": {
-    "position": [
-     0.0,
-     2.2,
-     0.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "parent": {
-    "index": 983
-   },
-   "particle_emitter": {
-    "is_emitting": true,
-    "particles_per_second": 45.0,
-    "lifetime_seconds": 3.0,
-    "spawn_half_extents": [
-     1.7,
-     2.1,
-     0.12
-    ],
-    "velocity": [
-     0.0,
-     0.12,
-     0.0
-    ],
-    "velocity_randomness": 0.18,
-    "gravity": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "start_size": 1.0,
-    "end_size": 1.6,
-    "start_color": [
-     0.5,
-     0.3,
-     0.26
-    ],
-    "end_color": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "intensity": 0.22,
-    "max_particles": 220
-   }
-  },
-  {
    "tag": {
     "name": "Brazier"
    },
@@ -50002,59 +49880,6 @@
   },
   {
    "tag": {
-    "name": "Titan Valley Fire 3 Light"
-   },
-   "transform": {
-    "position": [
-     27.0,
-     2.199083410722862,
-     -172.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "point_light": {
-    "attenuation": {
-     "attenuation_constant": 1.0,
-     "attenuation_linear": 0.07,
-     "attenuation_quadratic": 0.018
-    },
-    "color": {
-     "ambient": [
-      0.02,
-      0.008,
-      0.0
-     ],
-     "diffuse": [
-      1.0,
-      0.45,
-      0.14
-     ],
-     "specular": [
-      0.4,
-      0.18,
-      0.05
-     ]
-    },
-    "flicker": 0.45
-   }
-  },
-  {
-   "tag": {
     "name": "Titan Valley Fire 3 Glow"
    },
    "transform": {
@@ -50163,59 +49988,6 @@
     "is_spatial": true,
     "min_distance": 1.5,
     "max_distance": 14.0
-   }
-  },
-  {
-   "tag": {
-    "name": "Titan Valley Fire 4 Light"
-   },
-   "transform": {
-    "position": [
-     59.0,
-     3.6085317369891174,
-     -176.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "point_light": {
-    "attenuation": {
-     "attenuation_constant": 1.0,
-     "attenuation_linear": 0.07,
-     "attenuation_quadratic": 0.018
-    },
-    "color": {
-     "ambient": [
-      0.02,
-      0.008,
-      0.0
-     ],
-     "diffuse": [
-      1.3,
-      0.5850000000000001,
-      0.18200000000000002
-     ],
-     "specular": [
-      0.4,
-      0.18,
-      0.05
-     ]
-    },
-    "flicker": 0.45
    }
   },
   {
@@ -50332,59 +50104,6 @@
   },
   {
    "tag": {
-    "name": "Titan Valley Fire 5 Light"
-   },
-   "transform": {
-    "position": [
-     36.5,
-     2.641770966200109,
-     -186.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "point_light": {
-    "attenuation": {
-     "attenuation_constant": 1.0,
-     "attenuation_linear": 0.07,
-     "attenuation_quadratic": 0.018
-    },
-    "color": {
-     "ambient": [
-      0.02,
-      0.008,
-      0.0
-     ],
-     "diffuse": [
-      1.2,
-      0.54,
-      0.168
-     ],
-     "specular": [
-      0.4,
-      0.18,
-      0.05
-     ]
-    },
-    "flicker": 0.45
-   }
-  },
-  {
-   "tag": {
     "name": "Titan Valley Fire 5 Glow"
    },
    "transform": {
@@ -50493,59 +50212,6 @@
     "is_spatial": true,
     "min_distance": 1.5,
     "max_distance": 14.0
-   }
-  },
-  {
-   "tag": {
-    "name": "Titan Valley Fire 6 Light"
-   },
-   "transform": {
-    "position": [
-     50.0,
-     1.8708900197164107,
-     -187.0
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "point_light": {
-    "attenuation": {
-     "attenuation_constant": 1.0,
-     "attenuation_linear": 0.07,
-     "attenuation_quadratic": 0.018
-    },
-    "color": {
-     "ambient": [
-      0.02,
-      0.008,
-      0.0
-     ],
-     "diffuse": [
-      1.0,
-      0.45,
-      0.14
-     ],
-     "specular": [
-      0.4,
-      0.18,
-      0.05
-     ]
-    },
-    "flicker": 0.45
    }
   },
   {
@@ -51141,7 +50807,7 @@
    },
    "particle_emitter": {
     "is_emitting": true,
-    "particles_per_second": 45.0,
+    "particles_per_second": 22.0,
     "lifetime_seconds": 9.0,
     "spawn_half_extents": [
      19.0,
@@ -51172,7 +50838,7 @@
      0.02
     ],
     "intensity": 1.8,
-    "max_particles": 500,
+    "max_particles": 220,
     "style": 1,
     "wind_response": 0.35
    }
@@ -51643,7 +51309,10 @@
     {
      "script_path": "@game/Scripts/titan_fight.lua"
     }
-   ]
+   ],
+   "animator": {
+    "current_animation_name": "Idle"
+   }
   },
   {
    "tag": {
@@ -51689,7 +51358,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Foot_L"
    }
   },
@@ -51737,7 +51406,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Foot_R"
    }
   },
@@ -51785,7 +51454,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Shin_L"
    }
   },
@@ -51833,7 +51502,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Shin_R"
    }
   },
@@ -51881,7 +51550,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Thigh_L"
    }
   },
@@ -51929,7 +51598,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Thigh_R"
    }
   },
@@ -51977,7 +51646,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Hips"
    }
   },
@@ -52025,7 +51694,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Spine02"
    }
   },
@@ -52073,152 +51742,8 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Spine"
-   }
-  },
-  {
-   "tag": {
-    "name": "Titan Body Chest"
-   },
-   "transform": {
-    "position": [
-     -0.0164,
-     0.12122,
-     -0.04197
-    ],
-    "rotation": [
-     175.5271,
-     1.4092,
-     178.4762
-    ],
-    "rotation_quaternion": [
-     0.012806,
-     0.0128062,
-     0.9990808,
-     0.0388541
-    ],
-    "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
-    ]
-   },
-   "box_collider": {
-    "half_extents": [
-     11.0,
-     2.4,
-     7.5
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "show_gizmos": false,
-    "blocks_camera": false
-   },
-   "parent": {
-    "index": 1047,
-    "bone_name": "Chest"
-   }
-  },
-  {
-   "tag": {
-    "name": "Titan Body Hump"
-   },
-   "transform": {
-    "position": [
-     -0.00924,
-     0.43809,
-     0.00956
-    ],
-    "rotation": [
-     175.5271,
-     1.4092,
-     178.4762
-    ],
-    "rotation_quaternion": [
-     0.012806,
-     0.0128062,
-     0.9990808,
-     0.0388541
-    ],
-    "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
-    ]
-   },
-   "box_collider": {
-    "half_extents": [
-     9.0,
-     2.6,
-     7.0
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "show_gizmos": false,
-    "blocks_camera": false
-   },
-   "parent": {
-    "index": 1047,
-    "bone_name": "Chest"
-   }
-  },
-  {
-   "tag": {
-    "name": "Titan Body Arm L"
-   },
-   "transform": {
-    "position": [
-     0.0,
-     0.28268,
-     0.0
-    ],
-    "rotation": [
-     180.0,
-     -10.0654,
-     180.0
-    ],
-    "rotation_quaternion": [
-     -0.0877246,
-     1e-07,
-     0.9961448,
-     1e-07
-    ],
-    "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
-    ]
-   },
-   "box_collider": {
-    "half_extents": [
-     3.6,
-     5.680156149631443,
-     3.6
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "show_gizmos": false,
-    "blocks_camera": false
-   },
-   "parent": {
-    "index": 1047,
-    "bone_name": "UpperArm_L"
    }
   },
   {
@@ -52265,56 +51790,8 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "LowerArm_L"
-   }
-  },
-  {
-   "tag": {
-    "name": "Titan Body Arm R"
-   },
-   "transform": {
-    "position": [
-     0.0,
-     0.29966,
-     0.0
-    ],
-    "rotation": [
-     180.0,
-     6.4862,
-     180.0
-    ],
-    "rotation_quaternion": [
-     0.0565725,
-     0.0,
-     0.9983985,
-     0.0
-    ],
-    "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
-    ]
-   },
-   "box_collider": {
-    "half_extents": [
-     3.6,
-     5.934939128764931,
-     3.6
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "show_gizmos": false,
-    "blocks_camera": false
-   },
-   "parent": {
-    "index": 1047,
-    "bone_name": "UpperArm_R"
    }
   },
   {
@@ -52361,7 +51838,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "LowerArm_R"
    }
   },
@@ -52371,20 +51848,20 @@
    },
    "transform": {
     "position": [
-     -0.14137,
-     0.01776,
-     -0.566
+     -0.1681,
+     0.0448,
+     -0.58158
     ],
     "rotation": [
-     175.5668,
-     0.6044,
-     179.347
+     166.5608,
+     -8.6858,
+     172.427
     ],
     "rotation_quaternion": [
-     0.0054904,
-     0.0054904,
-     0.9992228,
-     0.0386462
+     -0.0673356,
+     0.0742385,
+     0.9875322,
+     0.1213866
     ],
     "scale": [
      0.06666666666666667,
@@ -52397,7 +51874,7 @@
     "model_name": "titan_chain"
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Hips"
    }
   },
@@ -52407,20 +51884,20 @@
    },
    "transform": {
     "position": [
-     -0.15004,
-     -0.81226,
-     -0.64038
+     -0.27247,
+     -0.56039,
+     -0.73671
     ],
     "rotation": [
-     175.5668,
-     0.6044,
-     179.347
+     166.5608,
+     -8.6858,
+     172.427
     ],
     "rotation_quaternion": [
-     0.0054904,
-     0.0054904,
-     0.9992228,
-     0.0386462
+     -0.0673356,
+     0.0742385,
+     0.9875322,
+     0.1213866
     ],
     "scale": [
      0.06666666666666667,
@@ -52432,7 +51909,7 @@
     "is_enabled": false,
     "is_rope": true,
     "half_width": 0.0,
-    "half_height": 1.4,
+    "half_height": 1.6,
     "hang_offset": [
      -0.13,
      -1.45,
@@ -52448,65 +51925,10 @@
      -0.5
     ],
     "grab_prompt": "Grab [E]",
-    "link_up": "TitanBeltChainMid"
+    "link_up": "TitanBeltChainHigh"
    },
    "parent": {
-    "index": 1047,
-    "bone_name": "Hips"
-   }
-  },
-  {
-   "tag": {
-    "name": "TitanBeltChainMid"
-   },
-   "transform": {
-    "position": [
-     -0.14639,
-     -0.46665,
-     -0.61358
-    ],
-    "rotation": [
-     175.5668,
-     0.6044,
-     179.347
-    ],
-    "rotation_quaternion": [
-     0.0054904,
-     0.0054904,
-     0.9992228,
-     0.0386462
-    ],
-    "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
-    ]
-   },
-   "climbable": {
-    "is_enabled": false,
-    "is_rope": true,
-    "half_width": 0.0,
-    "half_height": 1.4,
-    "hang_offset": [
-     -0.13,
-     -1.45,
-     0.3
-    ],
-    "grab_reach": 1.6,
-    "climb_speed": 0.31,
-    "shimmy_speed": 0.32,
-    "can_climb_over": false,
-    "over_stand_offset": [
-     0.0,
-     0.0,
-     -0.5
-    ],
-    "grab_prompt": "Grab [E]",
-    "link_up": "TitanBeltChainHigh",
-    "link_down": "TitanBeltChain"
-   },
-   "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Hips"
    }
   },
@@ -52516,20 +51938,20 @@
    },
    "transform": {
     "position": [
-     -0.14273,
-     -0.12104,
-     -0.58679
+     -0.20837,
+     -0.18299,
+     -0.64634
     ],
     "rotation": [
-     175.5668,
-     0.6044,
-     179.347
+     166.5608,
+     -8.6858,
+     172.427
     ],
     "rotation_quaternion": [
-     0.0054904,
-     0.0054904,
-     0.9992228,
-     0.0386462
+     -0.0673356,
+     0.0742385,
+     0.9875322,
+     0.1213866
     ],
     "scale": [
      0.06666666666666667,
@@ -52541,7 +51963,7 @@
     "is_enabled": false,
     "is_rope": true,
     "half_width": 0.0,
-    "half_height": 1.4,
+    "half_height": 2.3,
     "hang_offset": [
      -0.13,
      -1.45,
@@ -52558,10 +51980,10 @@
     ],
     "grab_prompt": "Grab [E]",
     "link_up": "TitanBackPlateLow",
-    "link_down": "TitanBeltChainMid"
+    "link_down": "TitanBeltChain"
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Hips"
    }
   },
@@ -52571,20 +51993,20 @@
    },
    "transform": {
     "position": [
-     -0.12574,
-     0.06833,
-     -0.51304
+     -0.119,
+     -0.02433,
+     -0.46351
     ],
     "rotation": [
-     4.4332,
-     -0.6044,
-     -0.653
+     13.4392,
+     8.6858,
+     -7.573
     ],
     "rotation_quaternion": [
-     0.9992228,
-     0.0386463,
-     -0.0054904,
-     -0.0054904
+     0.9875322,
+     0.1213867,
+     0.0673356,
+     -0.0742385
     ],
     "scale": [
      0.06666666666666667,
@@ -52598,7 +52020,7 @@
     "emissive_strength": 1.2
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Spine02"
    }
   },
@@ -52608,20 +52030,20 @@
    },
    "transform": {
     "position": [
-     -0.12503,
-     0.07317,
-     -0.57552
+     -0.1262,
+     -0.00868,
+     -0.52376
     ],
     "rotation": [
-     175.5668,
-     0.6044,
-     179.347
+     166.5608,
+     -8.6858,
+     172.427
     ],
     "rotation_quaternion": [
-     0.0054904,
-     0.0054904,
-     0.9992228,
-     0.0386463
+     -0.0673356,
+     0.0742385,
+     0.9875322,
+     0.1213867
     ],
     "scale": [
      0.06666666666666667,
@@ -52653,7 +52075,7 @@
     "link_down": "TitanBeltChainHigh"
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Spine02"
    }
   },
@@ -52663,20 +52085,20 @@
    },
    "transform": {
     "position": [
-     -0.05587,
-     0.11221,
-     -0.55361
+     -0.03738,
+     -0.12551,
+     -0.45855
     ],
     "rotation": [
-     4.4332,
-     -0.6044,
-     -0.653
+     -16.1896,
+     3.4941,
+     -2.3712
     ],
     "rotation_quaternion": [
-     0.9992228,
-     0.0386462,
-     -0.0054904,
-     -0.0054904
+     0.9894532,
+     -0.1400914,
+     0.0330891,
+     -0.0161835
     ],
     "scale": [
      0.06666666666666667,
@@ -52690,7 +52112,7 @@
     "emissive_strength": 1.2
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Spine"
    }
   },
@@ -52700,20 +52122,20 @@
    },
    "transform": {
     "position": [
-     -0.05516,
-     0.11704,
-     -0.61608
+     -0.04177,
+     -0.14281,
+     -0.51862
     ],
     "rotation": [
-     175.5668,
-     0.6044,
-     179.347
+     -163.8104,
+     -3.4941,
+     177.6288
     ],
     "rotation_quaternion": [
-     0.0054904,
-     0.0054904,
-     0.9992228,
-     0.0386462
+     -0.0330891,
+     0.0161835,
+     0.9894532,
+     -0.1400914
     ],
     "scale": [
      0.06666666666666667,
@@ -52724,7 +52146,7 @@
    "climbable": {
     "is_enabled": false,
     "is_rope": false,
-    "half_width": 3.6,
+    "half_width": 3.2,
     "half_height": 1.6,
     "hang_offset": [
      0.0,
@@ -52745,7 +52167,7 @@
     "link_down": "TitanBackPlateLow"
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Spine"
    }
   },
@@ -52755,20 +52177,20 @@
    },
    "transform": {
     "position": [
-     -0.00269,
-     0.17342,
-     -0.54258
+     0.09347,
+     -0.20229,
+     -0.49839
     ],
     "rotation": [
-     4.4729,
-     -1.4092,
-     -1.5238
+     -43.7385,
+     1.0164,
+     1.3044
     ],
     "rotation_quaternion": [
-     0.9990808,
-     0.0388541,
-     -0.012806,
-     -0.0128062
+     0.9279021,
+     -0.3725446,
+     0.0039906,
+     0.013867
     ],
     "scale": [
      0.06666666666666667,
@@ -52803,7 +52225,55 @@
     "stick_meters": 0.35
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Rib Plateau Back"
+   },
+   "transform": {
+    "position": [
+     0.09037,
+     -0.11605,
+     -0.5625
+    ],
+    "rotation": [
+     -43.7385,
+     1.0164,
+     1.3044
+    ],
+    "rotation_quaternion": [
+     0.9279021,
+     -0.3725446,
+     0.0039906,
+     0.013867
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.2,
+     1.6,
+     0.25
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1041,
     "bone_name": "Chest"
    }
   },
@@ -52813,20 +52283,20 @@
    },
    "transform": {
     "position": [
-     0.00189,
-     0.15899,
-     -0.74425
+     0.09491,
+     -0.36224,
+     -0.62213
     ],
     "rotation": [
-     175.5271,
-     1.4092,
-     178.4762
+     -136.2615,
+     -1.0164,
+     -178.6956
     ],
     "rotation_quaternion": [
-     0.012806,
-     0.0128062,
-     0.9990808,
-     0.0388541
+     -0.0039906,
+     -0.013867,
+     0.9279021,
+     -0.3725446
     ],
     "scale": [
      0.06666666666666667,
@@ -52856,173 +52326,19 @@
     "grab_prompt": "Grab [E]",
     "link_down": "TitanBackPlateHigh"
    },
-   "parent": {
-    "index": 1047,
-    "bone_name": "Chest"
-   }
-  },
-  {
-   "tag": {
-    "name": "Titan Flank Ledge"
-   },
-   "transform": {
-    "position": [
-     0.42206,
-     -0.03031,
-     -0.50568
+   "glow_sprite": {
+    "is_visible": false,
+    "color": [
+     1.0,
+     0.75,
+     0.35
     ],
-    "rotation": [
-     4.4332,
-     -0.6044,
-     -0.653
-    ],
-    "rotation_quaternion": [
-     0.9992228,
-     0.0386462,
-     -0.0054904,
-     -0.0054904
-    ],
-    "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
-    ]
-   },
-   "model": {
-    "is_visible": true,
-    "model_name": "titan_ledge_a"
-   },
-   "box_collider": {
-    "half_extents": [
-     2.2,
-     0.3,
-     1.6
-    ],
-    "is_trigger": false,
-    "layer": 1,
-    "local_offset": [
-     0.0,
-     -0.3,
-     -1.6
-    ],
-    "show_gizmos": false,
-    "blocks_camera": false
-   },
-   "moving_surface": {
-    "carries_turn": true,
-    "walkable_slope": 50.0,
-    "stick_meters": 0.35
+    "size": 3.2,
+    "intensity": 1.1,
+    "fog_amount": 0.3
    },
    "parent": {
-    "index": 1047,
-    "bone_name": "Spine"
-   }
-  },
-  {
-   "tag": {
-    "name": "TitanShrineClimb"
-   },
-   "transform": {
-    "position": [
-     0.14916,
-     0.36219,
-     -0.54525
-    ],
-    "rotation": [
-     160.5271,
-     1.4092,
-     178.4762
-    ],
-    "rotation_quaternion": [
-     0.014368,
-     0.0110251,
-     0.985462,
-     0.1689279
-    ],
-    "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
-    ]
-   },
-   "climbable": {
-    "is_enabled": false,
-    "is_rope": false,
-    "half_width": 1.8,
-    "half_height": 1.4,
-    "hang_offset": [
-     0.0,
-     -1.74,
-     0.42
-    ],
-    "grab_reach": 1.6,
-    "climb_speed": 0.4,
-    "shimmy_speed": 0.32,
-    "can_climb_over": false,
-    "over_stand_offset": [
-     0.0,
-     0.0,
-     -0.5
-    ],
-    "grab_prompt": "Grab [E]",
-    "link_up": "TitanShrineClimbHigh"
-   },
-   "parent": {
-    "index": 1047,
-    "bone_name": "Chest"
-   }
-  },
-  {
-   "tag": {
-    "name": "TitanShrineClimbHigh"
-   },
-   "transform": {
-    "position": [
-     0.15411,
-     0.63871,
-     -0.44749
-    ],
-    "rotation": [
-     160.5271,
-     1.4092,
-     178.4762
-    ],
-    "rotation_quaternion": [
-     0.014368,
-     0.0110251,
-     0.985462,
-     0.1689279
-    ],
-    "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
-    ]
-   },
-   "climbable": {
-    "is_enabled": false,
-    "is_rope": false,
-    "half_width": 1.8,
-    "half_height": 1.4,
-    "hang_offset": [
-     0.0,
-     -1.74,
-     0.42
-    ],
-    "grab_reach": 1.6,
-    "climb_speed": 0.4,
-    "shimmy_speed": 0.32,
-    "can_climb_over": true,
-    "over_stand_offset": [
-     0.0,
-     0.8,
-     -0.5
-    ],
-    "grab_prompt": "Grab [E]",
-    "link_down": "TitanShrineClimb"
-   },
-   "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Chest"
    }
   },
@@ -53032,25 +52348,25 @@
    },
    "transform": {
     "position": [
-     -0.00374,
-     0.66068,
-     0.02697
+     -0.00736,
+     0.27639,
+     -0.54677
     ],
     "rotation": [
-     4.4729,
-     -1.4092,
-     -1.5238
+     -67.0188,
+     -2.1428,
+     -1.1758
     ],
     "rotation_quaternion": [
-     0.9990808,
-     0.0388541,
-     -0.012806,
-     -0.0128062
+     0.8334998,
+     -0.552108,
+     -0.0099258,
+     -0.0188762
     ],
     "scale": [
-     0.06666666666666667,
-     0.06666666666666667,
-     0.06666666666666667
+     0.09000000000000001,
+     0.09000000000000001,
+     0.09000000000000001
     ]
    },
    "model": {
@@ -53079,7 +52395,60 @@
     "stick_meters": 0.35
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanShrineClimb"
+   },
+   "transform": {
+    "position": [
+     0.09025,
+     -0.22554,
+     -0.75594
+    ],
+    "rotation": [
+     -112.9812,
+     2.1428,
+     178.8242
+    ],
+    "rotation_quaternion": [
+     0.0099258,
+     0.0188762,
+     0.8334998,
+     -0.552108
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "climbable": {
+    "is_enabled": false,
+    "is_rope": false,
+    "half_width": 2.5,
+    "half_height": 1.2,
+    "hang_offset": [
+     0.0,
+     -1.74,
+     0.42
+    ],
+    "grab_reach": 1.6,
+    "climb_speed": 0.4,
+    "shimmy_speed": 0.32,
+    "can_climb_over": true,
+    "over_stand_offset": [
+     0.0,
+     0.0,
+     -0.5
+    ],
+    "grab_prompt": "Grab [E]"
+   },
+   "parent": {
+    "index": 1041,
     "bone_name": "Chest"
    }
   },
@@ -53124,10 +52493,10 @@
      0.0
     ],
     "show_gizmos": false,
-    "blocks_camera": false
+    "blocks_camera": true
    },
    "parent": {
-    "index": 1076,
+    "index": 1063,
     "bone_name": ""
    }
   },
@@ -53172,10 +52541,10 @@
      0.0
     ],
     "show_gizmos": false,
-    "blocks_camera": false
+    "blocks_camera": true
    },
    "parent": {
-    "index": 1076,
+    "index": 1063,
     "bone_name": ""
    }
   },
@@ -53220,10 +52589,10 @@
      0.0
     ],
     "show_gizmos": false,
-    "blocks_camera": false
+    "blocks_camera": true
    },
    "parent": {
-    "index": 1076,
+    "index": 1063,
     "bone_name": ""
    }
   },
@@ -53268,10 +52637,10 @@
      0.0
     ],
     "show_gizmos": false,
-    "blocks_camera": false
+    "blocks_camera": true
    },
    "parent": {
-    "index": 1076,
+    "index": 1063,
     "bone_name": ""
    }
   },
@@ -53316,10 +52685,10 @@
      0.0
     ],
     "show_gizmos": false,
-    "blocks_camera": false
+    "blocks_camera": true
    },
    "parent": {
-    "index": 1076,
+    "index": 1063,
     "bone_name": ""
    }
   },
@@ -53372,7 +52741,7 @@
     }
    ],
    "parent": {
-    "index": 1076,
+    "index": 1063,
     "bone_name": ""
    }
   },
@@ -53439,7 +52808,7 @@
     "fog_amount": 0.3
    },
    "parent": {
-    "index": 1076,
+    "index": 1063,
     "bone_name": ""
    }
   },
@@ -53449,20 +52818,20 @@
    },
    "transform": {
     "position": [
-     -0.12521,
-     -0.22054,
-     0.39061
+     -0.13051,
+     -0.1714,
+     0.45923
     ],
     "rotation": [
-     -131.0567,
-     -18.2122,
-     6.8693
+     -135.0834,
+     -6.0897,
+     4.3054
     ],
     "rotation_quaternion": [
-     -0.4169174,
-     0.8931535,
-     0.1192824,
-     0.1192831
+     -0.3830467,
+     0.9214395,
+     0.054942,
+     0.0347257
     ],
     "scale": [
      0.06666666666666667,
@@ -53492,7 +52861,7 @@
     "blocks_camera": false
    },
    "health": {
-    "max_health": 100.0,
+    "max_health": 300.0,
     "hit_effect": "Hit Sparks"
    },
    "glow_sprite": {
@@ -53507,7 +52876,7 @@
     "fog_amount": 0.35
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Foot_L"
    }
   },
@@ -53517,20 +52886,20 @@
    },
    "transform": {
     "position": [
-     -0.2424,
-     0.11511,
-     -0.56555
+     -0.28678,
+     -0.06743,
+     -0.42229
     ],
     "rotation": [
-     4.4332,
-     -0.6044,
-     -0.653
+     -16.1896,
+     3.4941,
+     -2.3712
     ],
     "rotation_quaternion": [
-     0.9992228,
-     0.0386462,
-     -0.0054904,
-     -0.0054904
+     0.9894532,
+     -0.1400914,
+     0.0330891,
+     -0.0161835
     ],
     "scale": [
      0.06666666666666667,
@@ -53575,7 +52944,7 @@
     "fog_amount": 0.35
    },
    "parent": {
-    "index": 1047,
+    "index": 1041,
     "bone_name": "Spine"
    }
   },
@@ -53585,20 +52954,20 @@
    },
    "transform": {
     "position": [
-     -0.17223,
-     0.19213,
-     -0.53157
+     -0.04307,
+     -0.08221,
+     -0.5216
     ],
     "rotation": [
-     4.4729,
-     -1.4093,
-     -1.5238
+     -43.7385,
+     1.0164,
+     1.3044
     ],
     "rotation_quaternion": [
-     0.9990808,
-     0.0388539,
-     -0.0128062,
-     -0.0128061
+     0.9279021,
+     -0.3725446,
+     0.0039906,
+     0.013867
     ],
     "scale": [
      0.06666666666666667,
@@ -53643,8 +53012,631 @@
     "fog_amount": 0.35
    },
    "parent": {
-    "index": 1047,
-    "bone_name": "Neck"
+    "index": 1041,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "animator": {
+    "current_animation_name": "Idle"
+   },
+   "boss": {
+    "phase_two_attack_speedup": 2.0,
+    "phase_two_damage_multiplier": 1.3,
+    "phase_two_health_fraction": 0.5,
+    "phase_two_animation": "Taunt",
+    "phase_two_glow": 3.6,
+    "phase_two_growth": 1.04,
+    "phase_two_light_attack_1_animation": "Attack_Light_1",
+    "phase_two_light_attack_2_animation": "Attack_Light_2",
+    "phase_two_light_attack_3_animation": "Attack_Heavy_2",
+    "phase_two_heavy_attack_animation": "Attack_Heavy_2",
+    "phase_two_light_hit_from": 0.306,
+    "phase_two_light_hit_to": 0.417,
+    "phase_two_heavy_hit_from": 0.176,
+    "phase_two_heavy_hit_to": 0.272,
+    "phase_two_shockwave_radius": 0.0,
+    "phase_two_max_light_combo": 3,
+    "phase_two_sound": "@game/Sounds/Boss/roar.ogg",
+    "phase_two_music": "@game/Sounds/Music/boss_phase_two.ogg",
+    "defeat_cutscene": "",
+    "defeat_cutscene_delay": 0.0
+   },
+   "box_collider": {
+    "half_extents": [
+     0.45,
+     1.3,
+     0.45
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     1.3,
+     0.0
+    ],
+    "show_gizmos": false
+   },
+   "character_actions": {
+    "attack_step_speed": 1.5,
+    "backstep_animation": "",
+    "backstep_speed": 4.0,
+    "blend_seconds": 0.13,
+    "block_animation": "Block",
+    "block_impact_animation": "Block_Impact",
+    "cancel_from": 0.75,
+    "death_animation": "Death",
+    "heavy_attack_animation": "Attack_Heavy",
+    "heavy_damage_multiplier": 1.8,
+    "heavy_hit_from": 0.329,
+    "heavy_hit_to": 0.388,
+    "hit_reaction_animation": "Hit",
+    "input_buffer_from": 0.3,
+    "invulnerable_from": 0.1,
+    "invulnerable_to": 0.55,
+    "leap_attack_animation": "",
+    "leap_hit_from": 0.35,
+    "leap_hit_to": 0.55,
+    "leap_speed": 14.0,
+    "light_attack_1_animation": "Attack_Light_1",
+    "light_attack_2_animation": "Attack_Light_2",
+    "light_attack_3_animation": "Attack_Light_3",
+    "light_hit_from": 0.306,
+    "light_hit_to": 0.417,
+    "parried_animation": "Parried",
+    "parry_animation": "",
+    "rest_animation": "",
+    "roll_animation": "",
+    "roll_speed": 5.5,
+    "stand_up_animation": "",
+    "shockwave_radius": 0.0,
+    "shockwave_damage": 45.0,
+    "shockwave_distance": 3.0,
+    "shockwave_effect": "Shockwave Burst",
+    "attack_turn_degrees_per_second": 150.0,
+    "shockwave_camera_shake": 0.7,
+    "attack_lunge_speed": 2.4,
+    "attack_reach": 2.3,
+    "attack_delay_chance": 0.12,
+    "attack_delay_seconds": 0.4,
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.306,
+      "hit_to": 0.417,
+      "cancel_from": 0.667,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.253,
+      "hit_to": 0.347,
+      "cancel_from": 0.597,
+      "damage_multiplier": 0.9
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.418,
+      "hit_to": 0.473,
+      "cancel_from": 0.723,
+      "damage_multiplier": 1.2,
+      "min_distance": 4.5,
+      "armor_from": 0.2,
+      "armor_to": 0.473
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.329,
+      "hit_to": 0.388,
+      "cancel_from": 0.638,
+      "damage_multiplier": 1.3,
+      "is_perilous": true,
+      "armor_from": 0.1,
+      "armor_to": 0.388
+     },
+     {
+      "animation": "Attack_Heavy_2",
+      "hit_from": 0.176,
+      "hit_to": 0.272,
+      "cancel_from": 0.85,
+      "damage_multiplier": 1.2
+     }
+    ],
+    "heavy_attack_2_animation": "Attack_Heavy_2",
+    "heavy_attacks_are_perilous": true,
+    "perilous_warning_effect": "Perilous Glint"
+   },
+   "character_animation": {
+    "blend_seconds": 0.25,
+    "idle_animation": "Idle",
+    "run_animation": "Run",
+    "strafe_left_animation": "Strafe_Left",
+    "strafe_right_animation": "Strafe_Right",
+    "walk_animation": "Walk",
+    "walk_back_animation": "Walk_Back",
+    "walk_animation_speed": 1.38,
+    "run_animation_speed": 2.9
+   },
+   "character_controller": {
+    "acceleration": 30.0,
+    "facing_offset_degrees": 0.0,
+    "is_player_controlled": false,
+    "run_speed": 2.9,
+    "turn_speed": 720.0,
+    "walk_speed": 1.38
+   },
+   "character_sounds": {
+    "attack_sound": "@game/Sounds/Combat/Swing",
+    "hurt_sound": "@game/Sounds/Combat/Hit",
+    "block_sound": "@game/Sounds/Combat/Block",
+    "parry_sound": "@game/Sounds/Combat/Parry",
+    "death_sound": "@game/Sounds/Combat/BodyFall",
+    "roll_sound": "@game/Sounds/Movement/Roll",
+    "footstep_sound": "@game/Sounds/Movement/Footsteps",
+    "shockwave_sound": "@game/Sounds/Combat/Shockwave",
+    "footstep_meters": 2.2,
+    "volume": 1.5,
+    "footstep_camera_shake": 0.12,
+    "footstep_shake_radius": 9.0
+   },
+   "currency_reward": {
+    "amount": 9000
+   },
+   "enemy": {
+    "eye_height": 2.4,
+    "hearing_distance": 3.0,
+    "sight_angle_degrees": 75.0,
+    "sight_distance": 30.0,
+    "starts_dormant": true
+   },
+   "enemy_health_bar": {
+    "display_name": "The God of Chains",
+    "height_above_feet": 2.9,
+    "is_boss": true,
+    "show_seconds_after_hit": 5.0
+   },
+   "health": {
+    "max_health": 2000.0,
+    "hit_effect": "Hit Sparks",
+    "death_slow_motion_seconds": 3.0,
+    "death_slow_motion_scale": 0.25
+   },
+   "lock_on": {
+    "eye_height": 1.5,
+    "is_player_controlled": false,
+    "max_distance": 18.0,
+    "require_line_of_sight": true,
+    "search_angle_degrees": 60.0,
+    "switch_mouse_distance": 120.0
+   },
+   "lock_on_target": {
+    "aim_height": 1.8,
+    "is_lockable": true,
+    "aim_bone": "Chest"
+   },
+   "melee_enemy": {
+    "attack_cooldown_seconds": 0.8,
+    "attack_distance": 2.6,
+    "give_up_distance": 30.0,
+    "heavy_attack_chance": 0.3,
+    "leap_attack_distance": 0.0,
+    "max_light_combo": 3,
+    "recover_seconds": 0.0,
+    "run_distance": 6.0,
+    "finisher_chance": 0.15,
+    "min_attack_distance": 1.5,
+    "guard_chance": 0.25,
+    "guard_seconds": 0.8,
+    "dodge_chance": 0.0,
+    "attack_cooldown_max_seconds": 1.6
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "god_of_chains",
+    "emissive_strength": 1.6
+   },
+   "physics_body": {
+    "angular_damping": 0.05000000074505806,
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "freeze_rotation_x": true,
+    "freeze_rotation_y": true,
+    "freeze_rotation_z": true,
+    "friction": 0.0,
+    "is_kinematic": false,
+    "linear_damping": 0.05000000074505806,
+    "mass": 260.0,
+    "restitution": 0.0,
+    "use_gravity": true,
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "poise": {
+    "max_poise": 120.0,
+    "recover_after_seconds": 2.0,
+    "stagger_immunity_seconds": 3.0
+   },
+   "tag": {
+    "name": "God of Chains"
+   },
+   "transform": {
+    "position": [
+     43.0,
+     80.0,
+     -176.0
+    ],
+    "rotation": [
+     0.0,
+     180.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "posture": {
+    "max_posture": 420.0,
+    "from_hits": 0.35,
+    "from_blocks": 0.5,
+    "from_being_parried": 60.0,
+    "recover_per_second": 14.0,
+    "recover_delay_seconds": 1.8,
+    "low_health_recover_factor": 0.35,
+    "broken_seconds": 3.0,
+    "finisher_damage": 0.34,
+    "finisher_slow_motion": 0.25,
+    "finisher_slow_seconds": 0.7,
+    "break_effect": "Posture Break",
+    "finisher_effect": "Finisher Burst"
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/god_of_chains.lua"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "name": "Shockwave Burst"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.1,
+     1.76
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1075
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 1.0,
+    "spawn_half_extents": [
+     0.7,
+     0.05,
+     0.7
+    ],
+    "velocity": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "velocity_randomness": 3.2,
+    "gravity": [
+     0.0,
+     -3.0,
+     0.0
+    ],
+    "start_size": 0.28,
+    "end_size": 0.03,
+    "start_color": [
+     1.0,
+     0.5,
+     0.12
+    ],
+    "end_color": [
+     0.4,
+     0.04,
+     0.0
+    ],
+    "intensity": 2.6,
+    "max_particles": 320
+   }
+  },
+  {
+   "tag": {
+    "name": "God Chain Sickle"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "god_chain_sickle",
+    "emissive_strength": 1.6
+   },
+   "hitbox": {
+    "local_offset": [
+     0.0,
+     0.608,
+     0.0
+    ],
+    "half_extents": [
+     0.356,
+     0.608,
+     0.089
+    ],
+    "damage": 36.0,
+    "poise_damage": 42.0,
+    "layer": 16,
+    "show_gizmos": false,
+    "hit_stop_seconds": 0.1,
+    "camera_shake": 0.45
+   },
+   "parent": {
+    "index": 1075,
+    "bone_name": "Weapon_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "God of Chains Guard"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "shield": {
+    "damage_through": 0.0,
+    "guard_angle_degrees": 110.0,
+    "stamina_per_damage": 0.0,
+    "block_effect": "Hit Sparks"
+   },
+   "parent": {
+    "index": 1075,
+    "bone_name": "Hand_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Floor God of Chains Waits"
+   },
+   "transform": {
+    "position": [
+     43.0,
+     79.5,
+     -176.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.0,
+     0.5,
+     3.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "box_collider": {
+    "half_extents": [
+     1.75,
+     2.3,
+     0.25
+    ],
+    "is_trigger": true,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.3,
+     0.0
+    ],
+    "show_gizmos": false
+   },
+   "fog_gate": {
+    "arena_center": [
+     43.0,
+     40.315000000000005,
+     -175.325
+    ],
+    "arena_half_extents": [
+     4.4,
+     3.0,
+     4.6
+    ],
+    "is_crossed_with_key": false,
+    "cutscene": "",
+    "battle_music": "@game/Sounds/Music/boss_phase_one.ogg",
+    "battle_music_volume": 0.6,
+    "victory_sound": "@game/Sounds/Boss/victory.ogg",
+    "victory_message": "GOD SLAIN"
+   },
+   "tag": {
+    "name": "Arena Shrine of Chains Fog"
+   },
+   "transform": {
+    "position": [
+     43.0,
+     37.815000000000005,
+     -169.925
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Fog Mist"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1080
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 45.0,
+    "lifetime_seconds": 3.0,
+    "spawn_half_extents": [
+     1.7,
+     2.1,
+     0.12
+    ],
+    "velocity": [
+     0.0,
+     0.12,
+     0.0
+    ],
+    "velocity_randomness": 0.18,
+    "gravity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "start_size": 1.0,
+    "end_size": 1.6,
+    "start_color": [
+     0.85,
+     0.7,
+     0.42
+    ],
+    "end_color": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "intensity": 0.5,
+    "max_particles": 220
    }
   }
  ],

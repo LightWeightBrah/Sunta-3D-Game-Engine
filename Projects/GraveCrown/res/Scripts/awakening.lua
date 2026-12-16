@@ -147,6 +147,11 @@ function OnUpdate(deltaTime)
     end
     since = since + deltaTime
     if since - lastHintAt < hintGap then return end
+    -- (not in the Earth Titan's valley: its own hints teach the climb there - titan_layout.py)
+    if player then
+        local p = player.transform.position
+        if p.x > 22.0 and p.x < 64.0 and p.z < -133.0 and p.z > -195.0 then return end
+    end
     for i, hint in ipairs(hints) do
         if not done[i] and hint.when(since, player) then
             done[i] = true
