@@ -499,7 +499,11 @@ void RecordVideoFrame(unsigned int width, unsigned int height)
 				+ "\" -y -loglevel error -f rawvideo -pix_fmt rgb24 -s " + std::to_string(width) + "x" + std::to_string(height)
 				+ " -r " + std::to_string(1.0f / step) + " -i - -vf \"vflip,crop=" + size + ":0:0\" -c:v libx264 -preset veryfast -crf 20"
 				+ " -pix_fmt yuv420p \"" + out + "\" 2>\"" + out + ".log\"\"";
+			#if defined(SUNTA_PLATFORM_WINDOWS)
 			videoPipe = _popen(command.c_str(), "wb");
+#else
+			videoPipe = popen(command.c_str(), "w");
+#endif
 			if (!videoPipe)
 			{
 				hasVideoFailed = true;
@@ -522,7 +526,11 @@ void InputPlayback::FinishRecording()
 {
 	if (videoPipe)
 	{
+#if defined(SUNTA_PLATFORM_WINDOWS)
 		_pclose(videoPipe);
+#else
+		pclose(videoPipe);
+#endif
 		videoPipe = nullptr;
 	}
 }
