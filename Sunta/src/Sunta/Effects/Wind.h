@@ -27,7 +27,11 @@ public:
 			+ 0.15f * std::sin(seconds * 2.3f + 0.4f));
 		const float now = strength * (1.0f - glm::clamp(gusts, 0.0f, 1.0f) * (1.0f - wave));
 		current = glm::vec3(std::cos(radians), 0.0f, std::sin(radians)) * now;
+		clock   = seconds;
 	}
+
+	// The game's seconds of the last Set (the beat of things waving in it)
+	static float Seconds() { return clock; }
 
 	static glm::vec3 Current() { return current; }
 
@@ -51,6 +55,7 @@ public:
 
 private:
 	static inline glm::vec3 current = glm::vec3(0.0f);
+	static inline float     clock   = 0.0f;
 };
 
 }

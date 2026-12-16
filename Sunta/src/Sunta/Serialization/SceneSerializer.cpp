@@ -980,6 +980,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::ModelRimGlow, { model->rimGlow.x, model->rimGlow.y, model->rimGlow.z } },
 			{ SceneKeys::ModelFillLight, { model->fillLight.x, model->fillLight.y, model->fillLight.z } },
 			{ SceneKeys::FogAmount, model->fogAmount },
+			{ "wind_sway", model->windSway }, { "sway_top", model->swayTop }, { "sway_length", model->swayLength },
 			{ SceneKeys::FadeBeforeCameraRadius, model->fadeBeforeCameraRadius }
 		};
 	}
@@ -2255,6 +2256,9 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 			modelComponent.fillLight = glm::vec3(modelData[SceneKeys::ModelFillLight][0], modelData[SceneKeys::ModelFillLight][1],
 				modelData[SceneKeys::ModelFillLight][2]);
 		modelComponent.fogAmount        = modelData.value(SceneKeys::FogAmount, modelComponent.fogAmount);
+		modelComponent.windSway         = modelData.value("wind_sway", modelComponent.windSway);
+		modelComponent.swayTop          = modelData.value("sway_top", modelComponent.swayTop);
+		modelComponent.swayLength       = modelData.value("sway_length", modelComponent.swayLength);
 		modelComponent.fadeBeforeCameraRadius = modelData.value(SceneKeys::FadeBeforeCameraRadius, modelComponent.fadeBeforeCameraRadius);
 		modelComponent.isDirty = true;
 	}

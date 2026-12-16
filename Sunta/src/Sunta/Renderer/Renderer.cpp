@@ -68,6 +68,7 @@ void Renderer::DrawMesh(const Mesh& mesh, Material& material, const glm::mat4& m
 	shader->TrySetUniform3f("modelGlow", glm::vec3(0.0f));
 	shader->TrySetUniform3f("modelRimGlow", glm::vec3(0.0f));
 	shader->TrySetUniform1f("expressionWeight", 0.0f);
+	shader->TrySetUniform4f("modelSway", 0.0f, 0.0f, 0.0f, 0.0f);
 
 	if (shader->HasFeature(ShaderFeature::Skinning))
 		shader->SetUniform1i("hasAnimations", false);
@@ -113,6 +114,8 @@ void Renderer::DrawModel(const Model& model, const glm::mat4& modelMatrix, const
 		shader->TrySetUniform3f("modelFillLight", fillLight);
 		shader->TrySetUniform4f("modelStain", stain.x, stain.y, stain.z, stain.w);
 		shader->TrySetUniform1f("expressionWeight", expression);
+		shader->TrySetUniform4f("modelSway", modelSway.x, modelSway.y, modelSway.z, modelSway.w);
+		shader->TrySetUniform4f("modelSwayRange", modelSwayRange.x, modelSwayRange.y, modelSwayRange.z, modelSwayRange.w);
 
 		// What is behind a see-through part: the copy of the scene drawn so far (none: it is milky, as without it)
 		const bool showsSceneThrough = parts == ModelParts::SeeThrough && isSeeThrough && PostProcessing::HasSceneCopy();

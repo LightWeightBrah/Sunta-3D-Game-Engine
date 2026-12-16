@@ -25,6 +25,10 @@ uniform bool hasAnimations;
 uniform float expressionWeight;
 // Above 0 while the model's aura is drawn: the copy pushed out along its normals by this much (meters)
 uniform float auraInflate;
+// The wind bending cloth (see ModelComponent::windSway): xyz meters at the bottom of the stretch (world), w 1 when on;
+// the stretch: its top and length up the model as made, the clock and the model's own beat
+uniform vec4 modelSway;
+uniform vec4 modelSwayRange;
 
 void main()
 {
@@ -45,8 +49,24 @@ void main()
 	if(auraInflate > 0.0)
 		localPosition.xyz += normalize(localNormal) * auraInflate;
 
-	gl_Position = projection * view * model * localPosition;
-	FragPos		= vec3(model * localPosition);
+	vec4 worldPosition = model * localPosition;
+	if(modelSway.w > 0.0)
+	{
+		float below = modelSwayRange.x - aPos.y;
+		if(below > 0.0 && below < modelSwayRange.y)
+		{
+			// More the lower it hangs; a wave running down the cloth, and a flutter across the wind
+			float hang  = pow(below / modelSwayRange.y, 1.4);
+			float clock = modelSwayRange.z * 2.2 + modelSwayRange.w;
+			float swell = 0.6 + 0.4 * sin(clock - below * 2.6);
+			vec3  across = vec3(-modelSway.z, 0.0, modelSway.x) * 0.35 * sin(clock * 1.7 - below * 4.1 + aPos.x * 3.0);
+			worldPosition.xyz += (modelSway.xyz * swell + across) * hang;
+			// (lifted a little as it blows out: the cloth doesn't stretch)
+			worldPosition.y += length(modelSway.xyz) * hang * hang * 0.35;
+		}
+	}
+	gl_Position = projection * view * worldPosition;
+	FragPos		= vec3(worldPosition);
 	Normal		= mat3(transpose(inverse(model))) * localNormal;
 	TexCoord	= aTexCoord;
 	BodyPos		= aPos;

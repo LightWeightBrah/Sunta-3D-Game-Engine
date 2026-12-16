@@ -540,6 +540,9 @@ void Scene::Render(Renderer& renderer)
 		float screenDoor;
 		glm::vec3 fillLight;
 		glm::vec4 stain;
+		// The wind bending its cloth (xyz: meters at the bottom, world) and its stretch (top, length, clock, own beat)
+		glm::vec4 sway = glm::vec4(0.0f);
+		glm::vec4 swayRange = glm::vec4(0.0f);
 	};
 
 	struct GizmosDrawItem
@@ -658,6 +661,14 @@ void Scene::Render(Renderer& renderer)
 					modelComponent->darkness, modelComponent->glowColor, modelComponent->rimGlow, modelComponent->expression,
 					modelComponent->aura, modelComponent->auraSize, modelComponent->fogAmount, modelComponent->screenDoor,
 					modelComponent->fillLight, modelComponent->stain });
+				if (modelComponent->windSway > 0.0f)
+				{
+					const glm::vec3 place(matrixComponent->matrix[3]);
+					// (each banner at its own beat: where it stands)
+					modelQueue.back().sway      = glm::vec4(Wind::At(entityManager, place) * modelComponent->windSway, 1.0f);
+					modelQueue.back().swayRange = glm::vec4(modelComponent->swayTop, modelComponent->swayLength, Wind::Seconds(),
+						place.x * 0.37f + place.z * 0.61f);
+				}
 			}
 		}
 
@@ -842,6 +853,7 @@ void Scene::Render(Renderer& renderer)
 	{
 		const bool seeThrough = isPostProcessing && Renderer::HasSeeThroughParts(*item.model);
 		hasSeeThrough = hasSeeThrough || seeThrough;
+		Renderer::SetModelSway(item.sway, item.swayRange);
 		renderer.DrawModel(*item.model, item.matrix, sceneData, item.animator, item.emissiveStrength, item.darkness, item.glowColor,
 			item.rimGlow, item.expression, seeThrough ? Renderer::ModelParts::Solid : Renderer::ModelParts::All, item.fogAmount,
 			item.screenDoor, item.fillLight, item.stain);
@@ -852,10 +864,14 @@ void Scene::Render(Renderer& renderer)
 		PostProcessing::CopySceneForSeeThrough();
 		for (const auto& item : modelQueue)
 			if (Renderer::HasSeeThroughParts(*item.model))
+			{
+				Renderer::SetModelSway(item.sway, item.swayRange);
 				renderer.DrawModel(*item.model, item.matrix, sceneData, item.animator, item.emissiveStrength, item.darkness,
 					item.glowColor, item.rimGlow, item.expression, Renderer::ModelParts::SeeThrough, item.fogAmount, item.screenDoor,
 					item.fillLight, item.stain);
+			}
 	}
+	Renderer::SetModelSway(glm::vec4(0.0f), glm::vec4(0.0f));
 
 	// The auras around the figures that have one: light, after everything solid
 	for (const auto& item : modelQueue)

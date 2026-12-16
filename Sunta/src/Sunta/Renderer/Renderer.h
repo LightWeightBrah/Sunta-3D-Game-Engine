@@ -44,6 +44,8 @@ public:
 	// The size in screen pixels of one cell of the screen-door pattern: the pixel-art pass reads the picture in blocks,
 	// so a finer pattern would be read as all there or all gone (set by the scene each frame)
 	static inline float screenDoorCellPixels = 1.0f;
+	// The wind bending the cloth of the next models drawn (see ModelComponent::windSway); zero when done
+	static void SetModelSway(const glm::vec4& sway, const glm::vec4& range) { modelSway = sway; modelSwayRange = range; }
 	void DrawModel(const Model& model, const glm::mat4& modelMatrix, const SceneData& sceneData, const Animator* animator,
 		float emissiveStrength = 1.0f, float darkness = 0.0f, const glm::vec3& glowColor = glm::vec3(0.0f),
 		const glm::vec3& rimGlow = glm::vec3(0.0f), float expression = 0.0f, ModelParts parts = ModelParts::All, float fogAmount = 1.0f,
@@ -82,6 +84,9 @@ private:
 	void SetPointLights(Shader& shader, const SceneData& sceneData) const;
 	void SetSpotLights(Shader& shader, const SceneData& sceneData) const;
 
+private:
+	static inline glm::vec4 modelSway      = glm::vec4(0.0f);
+	static inline glm::vec4 modelSwayRange = glm::vec4(0.0f);
 };
 
 }

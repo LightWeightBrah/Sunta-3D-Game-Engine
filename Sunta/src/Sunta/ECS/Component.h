@@ -504,6 +504,13 @@ struct ModelComponent
 	// 0..1: how far the model's expression shape is put on (its first morph target, e.g. a smile modelled on the face)
 	float     expression = 0.0f;
 
+	// Cloth of a model without bones waving in the scene's wind (a banner, a hanging rag; VISUAL_ALIVE_STUDY #3):
+	// everything hanging below 'swayTop' (meters up the model as made) bends with the wind, more the lower it hangs, by
+	// 'windSway' meters for every m/s of it at the bottom of its 'swayLength'; nothing above or below that stretch moves
+	float     windSway   = 0.0f;
+	float     swayTop    = 2.0f;
+	float     swayLength = 2.0f;
+
 	ModelComponent(const std::string& modelName)
 		: modelName(modelName) { }
 
@@ -517,7 +524,10 @@ struct ModelComponent
 				ADD_ASSET(ModelComponent, modelName, AssetType::Model),
 				ADD_PROPERTY_RANGED(ModelComponent, emissiveStrength, PropertyDataType::Float, 0.0f, MaxEmissiveStrength),
 				ADD_PROPERTY_RANGED(ModelComponent, fogAmount, PropertyDataType::Float, 0.0f, 1.0f),
-				ADD_PROPERTY_RANGED(ModelComponent, fadeBeforeCameraRadius, PropertyDataType::Float, 0.0f, 5.0f)
+				ADD_PROPERTY_RANGED(ModelComponent, fadeBeforeCameraRadius, PropertyDataType::Float, 0.0f, 5.0f),
+				ADD_PROPERTY_RANGED(ModelComponent, windSway, PropertyDataType::Float, 0.0f, 0.5f),
+				ADD_PROPERTY_RANGED(ModelComponent, swayTop, PropertyDataType::Float, 0.0f, 20.0f),
+				ADD_PROPERTY_RANGED(ModelComponent, swayLength, PropertyDataType::Float, 0.1f, 20.0f)
 			},
 			[](void* data)
 			{
