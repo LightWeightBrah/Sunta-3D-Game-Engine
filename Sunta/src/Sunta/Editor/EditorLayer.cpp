@@ -12,6 +12,7 @@
 #include "EditorShortcuts.h"
 #include "ProcessLauncher.h"
 #include "ProjectManager.h"
+#include "ProjectSetupDialog.h"
 #include "ProjectSettingsWindow.h"
 #include "SceneDocument.h"
 #include "StartScene.h"
@@ -92,6 +93,14 @@ void EditorLayer::OnAttach()
 
 	// Puts the project on top of the list in the project launcher
 	EditorSettings::AddRecentProject(ProjectManager::GetCurrentProjectDirectory());
+
+	// An older project gets the folders a new project starts with (Shaders, Sounds, Videos...), so every kind of asset has its place
+	std::string folderError;
+	if (!ProjectManager::EnsureStandardFolders(ProjectManager::GetCurrentProjectDirectory(), folderError))
+		SUNTA_ENGINE_LOG_WARNING("EditorLayer: {0}", folderError);
+
+	// Files the project downloads instead of keeping (a film, music): offered once when they are missing
+	ProjectSetupDialog::CheckProject(ProjectManager::GetCurrentProjectDirectory());
 
 	projectName = ProjectManager::ReadProjectName(ProjectManager::GetCurrentProjectDirectory());
 	UpdateWindowTitle();

@@ -16,10 +16,15 @@ public:
 	// Name from game.config, the folder name when there is no (readable) config
 	static std::string ReadProjectName(const std::filesystem::path& projectDirectory);
 
-	// Creates <parentDirectory>/<projectName>/res with Fonts, Materials, Models, Scenes, Scripts, Shaders, Textures and game.config
+	// Creates <parentDirectory>/<projectName>/res with every standard folder (see EnsureStandardFolders) and game.config
 	// On failure returns false and fills outError with a message for the user
 	static bool CreateProject(const std::filesystem::path& parentDirectory, const std::string& projectName,
 							  std::filesystem::path& outProjectDirectory, std::string& outError);
+
+	// Makes every standard folder (Models, Scripts, Shaders, Sounds, Textures, UI, Videos...) the project doesn't have yet,
+	// each with an empty ".gitkeep" so it stays in a repository. Called for a new project and when the editor opens one,
+	// so an older project gets the same layout as a new one. Existing folders and files are left as they are
+	static bool EnsureStandardFolders(const std::filesystem::path& projectDirectory, std::string& outError);
 
 	// The project the editor has open right now
 	static std::filesystem::path GetCurrentProjectDirectory();

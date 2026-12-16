@@ -123,34 +123,13 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 
 <div align="center">
   <h3>Sample Game: Strongest in History Vs Today</h3>
-  <img src="docs/media/sih-fight.webp" width="720" alt="A fist fight with a boss: arcs of light on every swing, rings on every hit" />
   <p><i>A parody boss fight made only from the engine's general components, data of the scene and Lua: a fist fight with
-  combos, blocks, parries and rolls, effects on every swing and hit, and a boss in four phases.</i></p>
-  <img src="docs/media/sih-domain-sign.jpg" width="356" alt="The boss making the sign of his domain" />
-  <img src="docs/media/sih-domain.jpg" width="356" alt="Domain Expansion: the temple rises out of the arena" />
-  <p><i>The boss's domain opens with a staged sequence of cutscenes timed to the soundtrack: the sky turns, a temple rises
-  out of the ground and thousands of stars fly out of its dome.</i></p>
-  <img src="docs/media/sih-diddy-domain.webp" width="720" alt="The player's domain: a whirl of baby oil, oil over the arena and two waves crashing on the boss" />
-  <p><i>The player's own domain, staged like the film: a close-up of the hand sign, a whirl of liquid made of
-  effect shapes, the floor of the arena covered with oil and two waves running in from both sides of the boss.</i></p>
-  <img src="docs/media/sih-armor.webp" width="720" alt="The boss's transformation: his armor falls out of a rift and snaps onto him" />
-  <p><i>At zero health of his last stand the boss doesn't fall: a rift drops his armor and his sword, the pieces fly
-  onto him in two beats and the engine puts his armored model on in their place (a model swapped at runtime, the
-  same skeleton and clip names), then he fights with a great sword in two more phases.</i></p>
-  <img src="docs/media/sih-smile.jpg" width="356" alt="A close-up of the boss's face as he smiles" />
-  <img src="docs/media/sih-summon.jpg" width="356" alt="The summon grows a blade of light, its wheel over its head" />
-  <p><i>Faces act in the close shots: the boss's smile is a morph target of his head (the engine's model expression),
-  made by the character generator from the corners of his mouth. His summon adapts to what hurts it - the wheel over
-  its head turns an eighth each time - rushes through a player who keeps away and grows a blade of light at half health.</i></p>
-  <img src="docs/media/sih-crystal-vessel.webp" width="720" alt="The player's answer: a bottle of baby oil, the sign, crystal armor and a crystal sword" />
-  <p><i>The player's answer to the armor, shot by shot from the user's scenario: a bottle of baby oil gathers beside his
-  open hand, bursts as he makes the sign, the oil crystallizes into armor on him and a sword of frozen oil comes out of
-  a burst - rendered with the engine's see-through crystal material: what is behind it shows through, bent by its
-  surface (the scene is copied after the solid parts and the crystal ones sample it).</i></p>
-  <img src="docs/media/sih-armored.jpg" width="356" alt="The armored boss with his burning sword and the seal behind his back" />
-  <img src="docs/media/sih-jump-plunge.webp" width="356" alt="A jump and a plunge into the ground with a shockwave" />
-  <p><i>A hexagonal seal burns behind the boss from the summoning on. The player can jump, kick from the air or plunge
-  both fists into the ground with a shockwave (general Jump and Jump Attack actions of the engine).</i></p>
+  combos, blocks, parries and rolls, a boss in four phases, staged cutscenes timed to the soundtrack, "domains" that
+  change the whole arena, a boss whose armored model is put on at runtime and a summon that adapts to the player's attacks.
+  It is a test of how far the engine goes beyond the classic souls-like, so it has no pictures here and is not part of
+  the releases: it uses a film and music that are somebody else's work. They are not in the repository either: when the
+  project is opened in the editor, it offers to download them for you (or double click
+  <code>Projects/StrongestInHistoryVsToday/Tools/get_film_media.bat</code>; Python 3.10+ is needed).</i></p>
 </div>
 
 ---

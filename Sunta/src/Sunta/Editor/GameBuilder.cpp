@@ -347,6 +347,10 @@ void GameBuilder::CopyDirectory(const fs::path& source, const fs::path& destinat
 				continue;
 			}
 
+			// The placeholders that keep empty project folders in a repository are not part of the game
+			if (entry.path().filename() == ".gitkeep")
+				continue;
+
 			fs::copy_file(entry.path(), targetPath, fs::copy_options::overwrite_existing);
 			progress.Advance();
 		}
@@ -371,7 +375,7 @@ size_t GameBuilder::CountFilesToCopy(const fs::path& source, bool skipEditorOnly
 		{
 			const bool isSkipped = skipEditorOnlyResources && IsEditorOnlyResource(fs::relative(entry.path(), source));
 
-			if (!entry.is_directory() && !isSkipped)
+			if (!entry.is_directory() && !isSkipped && entry.path().filename() != ".gitkeep")
 				++fileCount;
 		}
 	}

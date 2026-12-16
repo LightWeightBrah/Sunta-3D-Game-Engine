@@ -1,0 +1,11 @@
+{
+	"title": "Film media for Strongest in History Vs Today",
+	"message": "The film's opening, its soundtrack (the song it uses) and the characters' voices are somebody else's work, so they are not in the repository. 'Download now' opens a window that gets them from YouTube and cuts them the way the game expects (first time: about 2-3 GB of Python tools and 10-20 minutes). It needs Python 3.10 or newer from python.org. Without them the game runs, but without its opening, music and voices.",
+	"check_files": [
+		"res/Videos/intro.mpg",
+		"res/Sounds/Film/fight.ogg",
+		"res/Sounds/Voice/solid_baby_oil.ogg"
+	],
+	"command_windows": "Tools/get_film_media.bat",
+	"command_unix": "Tools/get_film_media.sh"
+}

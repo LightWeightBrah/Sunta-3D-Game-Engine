@@ -28,6 +28,7 @@
 #include "CollisionSettingsWindow.h"
 #include "ProjectSettingsWindow.h" 
 #include "SceneDocument.h"
+#include "ProjectSetupDialog.h"
 #include "UnsavedChangesDialog.h"
 #include "SceneCommands.h"
 #include "AssetTemplates.h"
@@ -473,6 +474,7 @@ void EditorGUI::DrawMainMenuBar(Scene& scene)
 	ProjectSettingsWindow::Draw();
 	CollisionSettingsWindow::Draw();
 	UnsavedChangesDialog::Draw();
+	ProjectSetupDialog::Draw();
 }
 
 void EditorGUI::DrawToolbar(Scene& scene, float toolbarHeight)

@@ -68,9 +68,12 @@ Tools/UI/Generated/
 SUNTA_CONTEXT.md
 
 # The film used as the opening and the soundtrack of the second sample project is somebody else's work: kept local only
-Projects/StrongestInHistoryVsToday/res/Videos/
-Projects/StrongestInHistoryVsToday/res/Sounds/Film/
-Projects/StrongestInHistoryVsToday/res/Sounds/Voice/
+Projects/StrongestInHistoryVsToday/res/Videos/*
+!Projects/StrongestInHistoryVsToday/res/Videos/.gitkeep
+Projects/StrongestInHistoryVsToday/res/Sounds/Film/*
+!Projects/StrongestInHistoryVsToday/res/Sounds/Film/.gitkeep
+Projects/StrongestInHistoryVsToday/res/Sounds/Voice/*
+!Projects/StrongestInHistoryVsToday/res/Sounds/Voice/.gitkeep
 
 # The user's reference pictures for the second sample project (local only; the models made from them are committed)
 Tools/Blender/Concepts/StrongestInHistory/
@@ -80,8 +83,11 @@ AIContext/
 
 # Downloads of Projects/StrongestInHistoryVsToday/Tools/fetch_film_assets.py
 Projects/StrongestInHistoryVsToday/Tools/.film_cache/
+Projects/StrongestInHistoryVsToday/Tools/.film_venv/
 Thesis/
 Tools/Blender/MPFB/
 Tools/Video/.mocap_venv/
 Tools/Video/models/
 Tools/Video/Recordings/
+# Assimp's own test models are not part of the engine build (ASSIMP_BUILD_TESTS is off)
+Dependencies/Assimp/test/

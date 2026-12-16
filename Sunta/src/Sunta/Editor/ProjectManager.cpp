@@ -1,6 +1,8 @@
 #include "Core/SuntaPreCompiled.h"
 #include "ProjectManager.h"
 
+#include <fstream>
+
 #include <nfd.hpp>
 
 #include "Core/GameConfig.h"
@@ -86,17 +88,8 @@ bool ProjectManager::CreateProject(const fs::path& parentDirectory, const std::s
 		return false;
 	}
 
-	for (const char* folderName : NewProjectFolders)
-	{
-		fs::create_directories(projectDirectory / ResourcesFolderName / folderName, error);
-		if (error)
-		{
-			outError = "Couldn't create the project folders: " + error.message();
-			return false;
-		}
-	}
-
-	fs::create_directories(projectDirectory / "Tools", error);
+	if (!EnsureStandardFolders(projectDirectory, outError))
+		return false;
 
 	GameConfig gameConfig;
 	gameConfig.name = projectName;
@@ -111,6 +104,38 @@ bool ProjectManager::CreateProject(const fs::path& parentDirectory, const std::s
 	SUNTA_ENGINE_LOG_INFO("ProjectManager: Created project '{0}' in '{1}'", projectName, projectDirectory.string());
 
 	outProjectDirectory = projectDirectory;
+	return true;
+}
+
+bool ProjectManager::EnsureStandardFolders(const fs::path& projectDirectory, std::string& outError)
+{
+	std::error_code error;
+	int createdCount = 0;
+
+	for (const char* folderName : NewProjectFolders)
+	{
+		const fs::path folder = projectDirectory / ResourcesFolderName / folderName;
+		if (fs::is_directory(folder, error))
+			continue;
+
+		fs::create_directories(folder, error);
+		if (error)
+		{
+			outError = "Couldn't create the project folders: " + error.message();
+			return false;
+		}
+
+		// git keeps no empty folders, so a placeholder file lets the folder stay in the repository
+		std::ofstream(folder / ".gitkeep");
+		++createdCount;
+	}
+
+	if (!fs::is_directory(projectDirectory / "Tools", error))
+		fs::create_directories(projectDirectory / "Tools", error);
+
+	if (createdCount > 0)
+		SUNTA_ENGINE_LOG_INFO("ProjectManager: Added {0} missing standard folders to '{1}'", createdCount, projectDirectory.string());
+
 	return true;
 }
 
