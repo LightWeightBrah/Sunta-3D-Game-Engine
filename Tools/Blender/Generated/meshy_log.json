@@ -4374,5 +4374,346 @@
     },
     "output": "Generated/GraveCrown/readiness_gc_drowned_reliquary.glb",
     "date": "2026-12-16T03:48:41"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27d8d-4e1c-7284-8849-e61ff7dfafb3",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A single thick flat shelf of rock broken off a cliff: a chunky slab of dark grey-brown weathered rock with patches of dead olive moss, cracked, its top flat and wide enough to stand on, its front edge rough, its underside tapering to a wedge, a few roots and a little dead grass on top, three-quarter view from above. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_ledge_a.png",
+    "date": "2026-12-16T07:34:09"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27d8d-4de2-7208-9064-f3273a23991b",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A single narrow long stone ledge: a thick horizontal beam of dark grey-brown weathered rock with patches of dead olive moss, cracked with a flat top, rough chipped edges, a rusted iron spike driven into its front, thin glowing orange lava cracks in one crack, three-quarter view from above showing its thickness. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "16:9"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_ledge_b.png",
+    "date": "2026-12-16T07:34:19"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27d8d-4e2c-77da-be5d-98cbc4cbf66a",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A single huge flat armour plate torn from a stone titan: a broad slightly curved rectangular slab, thick dark rusted black iron armour plate, heavy rivets, dented and chipped, its top edge thick and flat like a ledge to stand on, chunky bevelled rim, a few big rivets, one corner broken off, thin glowing orange lava cracks along one broken edge, three-quarter view from above showing its thickness. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_plate_a.png",
+    "date": "2026-12-16T07:34:19"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27d8d-4df3-70b5-8d09-4b64abc015e8",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A single huge pauldron-like armour plate of a stone titan: a wide thick flat slab with three overlapping horizontal bands like steps, thick dark rusted black iron armour plate, heavy rivets, dented and chipped, the top of each band flat, chunky rim, big rivets, three-quarter view from above showing its thickness. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_plate_b.png",
+    "date": "2026-12-16T07:34:20"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a27d8d-4eb3-7095-b326-20dd1fe82c29",
+    "input": "Concepts/ThirdGame/Variants/titan_a.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "The same colossal stone titan, same rock skin and proportions, but: remove the ruined city, the waterfalls, the trees and the wooden scaffolding completely. A hunched brute: very broad massive shoulders, the small head sunk low and forward between the shoulders, a thick neck, the top of the back and shoulders one broad and fairly flat rocky plateau. Its skin dark grey-brown weathered rock with patches of dead olive moss, cracked with thin glowing orange lava cracks running between the rocks, large thick dark rusted black iron armour plate, heavy rivets, dented and chippeds strapped on its chest, shoulders, forearms and shins, a thick stone belt with heavy rusted iron chains hanging from it in loops, short broken chain ends hanging from the shoulders, a few small glowing golden runes. Standing in a neutral A-pose with arms held straight down and out at 30 degrees from the body, legs slightly apart, empty open hands holding nothing, full body, front view. dark fantasy, painterly realistic concept art, NOT anime, muted colors, game character model reference sheet, single character, plain flat light grey background, no text"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan.png",
+    "date": "2026-12-16T07:34:22"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27d8d-cb1e-7299-b626-23d4929f2306",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A single round thick stone seal disc like a big medallion, pale cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, a bold simple golden rune of a crown pierced by three vertical lines carved deep into its face and glowing bright gold from within, a thick raised rim with small rivets, a few cracks, seen straight from the front. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_seal_c.png",
+    "date": "2026-12-16T07:34:41"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27d8d-a310-7482-90ef-41885dfee914",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A single round thick stone seal disc like a big medallion, pale cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, a bold simple golden rune of a sun with rays carved deep into its face and glowing bright gold from within, a thick raised rim with small rivets, a few cracks, seen straight from the front. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_seal_a.png",
+    "date": "2026-12-16T07:34:41"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27d8d-cacb-71a2-b39e-151ad9700982",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A single round thick stone seal disc like a big medallion, pale cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, a bold simple golden rune of an eye inside a triangle carved deep into its face and glowing bright gold from within, a thick raised rim with small rivets, a few cracks, seen straight from the front. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_seal_b.png",
+    "date": "2026-12-16T07:34:51"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27d8d-cd01-7604-b2db-fcdf674fb034",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A small ruined gothic shrine of the cruel gods standing on a thick square stone floor slab: the slab wider than the shrine, its edges broken; a front wall with one tall pointed gothic arched doorway, open and empty, wide and tall enough for a man to walk through; the side walls half collapsed to waist height; four broken clustered columns at the corners, two snapped halfway; no roof, the inside open to the sky; a few fallen blocks on the floor; the gods' sigil: a sun bound by chains carved above the door; pale cold violet-grey weathered limestone, worn and chipped, dark streaks of grime; three-quarter view from above showing the floor inside. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "4:3"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_shrine.png",
+    "date": "2026-12-16T07:34:52"
+  },
+  {
+    "task": "image-to-image",
+    "task_id": "01a27d8e-b252-768e-bc2b-51e14513e454",
+    "input": "Concepts/ThirdGame/Variants/titan_draft.png",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "Keep this exact titan, same pose, same face, same armour, colors and lighting, but remove every loose chain that hangs free: no chains dangling from the arms or elbows, no chain loops hanging over the thighs. Instead heavy rusted iron chains wrapped tightly two times around the thick stone belt, lying flat on it, and a short thick chain lying flat across each shoulder plate. Nothing hangs free from the body. Plain flat light grey background, full body, front view, A-pose."
+    },
+    "output": "Concepts/ThirdGame/Variants/titan.png",
+    "date": "2026-12-16T07:35:52"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d8f-523b-70c7-9666-fcc36932226c",
+    "input": "Concepts/ThirdGame/Variants/titan_ledge_b.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 4000
+    },
+    "output": "Generated/GraveCrown/titan_ledge_b.glb",
+    "date": "2026-12-16T07:36:55"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d8f-4bc9-74a8-a3ef-97c7b238c526",
+    "input": "Concepts/ThirdGame/Variants/titan_plate_a.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 4000
+    },
+    "output": "Generated/GraveCrown/titan_plate_a.glb",
+    "date": "2026-12-16T07:37:15"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d8f-508c-760b-a42c-13624c0beb12",
+    "input": "Concepts/ThirdGame/Variants/titan_seal_a.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 3000
+    },
+    "output": "Generated/GraveCrown/titan_seal_a.glb",
+    "date": "2026-12-16T07:37:16"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d8f-4d85-72f2-acd6-c1dcf9b49dd3",
+    "input": "Concepts/ThirdGame/Variants/titan_plate_b.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 4000
+    },
+    "output": "Generated/GraveCrown/titan_plate_b.glb",
+    "date": "2026-12-16T07:37:24"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d8f-55d9-7029-97bb-ff80273df197",
+    "input": "Concepts/ThirdGame/Variants/titan_ledge_a.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 4000
+    },
+    "output": "Generated/GraveCrown/titan_ledge_a.glb",
+    "date": "2026-12-16T07:37:27"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d90-781a-7205-afc4-f61ad91a2ab8",
+    "input": "Concepts/ThirdGame/Variants/titan_seal_c.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 3000
+    },
+    "output": "Generated/GraveCrown/titan_seal_c.glb",
+    "date": "2026-12-16T07:38:41"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d90-2b4a-7559-8181-ae5bdde0647a",
+    "input": "Concepts/ThirdGame/Variants/titan_seal_b.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 3000
+    },
+    "output": "Generated/GraveCrown/titan_seal_b.glb",
+    "date": "2026-12-16T07:38:42"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d90-7e6d-76a0-8e8e-90aa14ae7df8",
+    "input": "Concepts/ThirdGame/Variants/titan_shrine.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 16000
+    },
+    "output": "Generated/GraveCrown/titan_shrine.glb",
+    "date": "2026-12-16T07:39:03"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27d94-83af-76f2-8588-a3abe28962d5",
+    "input": "Concepts/ThirdGame/Variants/titan.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 30000,
+      "pose_mode": "a-pose"
+    },
+    "output": "Generated/GraveCrown/earth_titan.glb",
+    "date": "2026-12-16T07:43:37"
+  },
+  {
+    "task": "rigging",
+    "task_id": "01a27d96-4d88-7767-b4f3-1423ff751291",
+    "settings": {
+      "input_task_id": "01a27d94-83af-76f2-8588-a3abe28962d5",
+      "height_meters": 3.0
+    },
+    "output": "Generated/GraveCrown/earth_titan_rigged.glb",
+    "date": "2026-12-16T07:44:05"
+  },
+  {
+    "task": "text-to-image",
+    "task_id": "01a27da2-4dee-72ad-8132-3fee1edac6e6",
+    "settings": {
+      "ai_model": "nano-banana-2",
+      "prompt": "A single round thick stone seal disc like a big medallion, pale cold violet-grey weathered limestone, worn and chipped, dark streaks of grime, a bold simple golden sigil of the God of Chains: three thick interlocked chain links in a row, the middle link locked by a small padlock, carved deep into its face and glowing bright gold from within, a thick raised rim with small rivets, a few cracks, seen straight from the front. dark fantasy, painterly realistic concept art, NOT anime, muted desaturated colors, stylised but grounded, bold simple readable silhouette, chunky shapes, game asset model reference, single object only, isolated, centered, whole object visible, plain flat light grey background, even soft lighting, no text, no people",
+      "remove_background": true,
+      "aspect_ratio": "1:1"
+    },
+    "output": "Concepts/ThirdGame/Variants/titan_seal_b.png",
+    "date": "2026-12-16T07:57:16"
+  },
+  {
+    "task": "image-to-3d",
+    "task_id": "01a27da2-f12d-7406-8f9d-990d6d112436",
+    "input": "Concepts/ThirdGame/Variants/titan_seal_b.png",
+    "settings": {
+      "ai_model": "meshy-7.1",
+      "geometry_resolution": "2k",
+      "should_texture": true,
+      "enable_pbr": true,
+      "texture_resolution": "2k",
+      "should_remesh": true,
+      "topology": "triangle",
+      "target_formats": [
+        "glb"
+      ],
+      "target_polycount": 3000
+    },
+    "output": "Generated/GraveCrown/titan_seal_b.glb",
+    "date": "2026-12-16T07:58:52"
   }
 ]
