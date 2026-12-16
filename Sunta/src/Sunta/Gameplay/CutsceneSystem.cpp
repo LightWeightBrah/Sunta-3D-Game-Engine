@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "CharacterActionsSystem.h"
+#include "CharacterControllerSystem.h"
 #include "FollowCameraSystem.h"
 #include "EntityName.h"
 #include "GameplayMath.h"
@@ -70,6 +71,9 @@ constexpr float OpeningSeconds = 0.2f;
 // When a cutscene ends, the game's camera flies on from where the cutscene's camera was (no jump to wherever it was
 // before) over this long
 constexpr float HandOffSeconds = 0.5f;
+// A scene that ends in the black this far from the player (a raven's flight over a distant arena) hands nothing on: the
+// game's camera comes back out of the black behind the player, instead of swooping 30 m back through walls
+constexpr float FarHandOffDistance = 12.0f;
 // A crowd (see crowdAnimationEntity) without Character Actions changes into its animation over this long
 constexpr float CrowdBlendSeconds = 0.4f;
 
@@ -453,15 +457,22 @@ void Finish(EntityManager& entityManager, CutsceneComponent& cutscene)
 
 	// The game's camera goes on from where the cutscene left it, looking the same way (it jumped back to where it
 	// had been: the scene ended behind the hero, the game started in front of him)
+	const float fade = glm::max(cutscene.fadeSeconds, cutscene.chainFadeSeconds);
 	if (!cutscene.isVideo)
 	{
 		if (const TransformComponent* camera = FindActiveCamera(entityManager))
-			FollowCameraSystem::TakeOverFrom(entityManager, camera->position, camera->rotationQuaternion, HandOffSeconds);
+		{
+			unsigned int playerID = 0;
+			const TransformComponent* player = CharacterControllerSystem::TryFindPlayer(entityManager, playerID)
+				? entityManager.GetComponent<TransformComponent>(playerID) : nullptr;
+			const bool endsFarInBlack = fade > 0.0f && player && glm::distance(camera->position, player->position) > FarHandOffDistance;
+			if (!endsFarInBlack)
+				FollowCameraSystem::TakeOverFrom(entityManager, camera->position, camera->rotationQuaternion, HandOffSeconds);
+		}
 	}
 
 	// The game comes back out of the black - also when a later shot of a scene that faded in is skipped (it cut
 	// straight to the game) - and the bars are gone at once under it (they slid out over the game, the HUD under them)
-	const float fade = glm::max(cutscene.fadeSeconds, cutscene.chainFadeSeconds);
 	if (fade > 0.0f)
 	{
 		HUDSystem::FlashScreen(glm::vec3(0.0f), fade);

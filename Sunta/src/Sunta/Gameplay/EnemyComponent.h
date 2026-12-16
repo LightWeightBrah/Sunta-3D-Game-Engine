@@ -46,6 +46,13 @@ struct EnemyComponent
 	bool  startsResting   = false;
 	float restSightFactor = 0.5f;
 
+	// Noticing takes a while (stealth): an unaware enemy that sees the player grows its awareness (0..1) over about
+	// 'noticeSeconds' - faster the nearer the player is, at once inside 'hearingDistance' - and fights only when it is
+	// full. Halfway it turns to look (suspicious: a "?" over its head, filling as it grows); full, a "!" and the fight.
+	// Out of sight its awareness falls back over 'forgetSeconds'. 0 = it notices the moment it sees (as before)
+	float noticeSeconds = 0.0f;
+	float forgetSeconds = 4.0f;
+
 	// On the player's side (a summoned ally, as Elden Ring's spirit ashes): it fights the nearest enemy it sees and,
 	// with none about, keeps near the player; the enemies fight it too, the nearest of it and the player. Its body
 	// should be on the player's collision layer and its weapon on the player's hitbox layer (see SummonComponent)
@@ -62,6 +69,10 @@ struct EnemyComponent
 	bool isDormant = false;
 	// Kneeling in its rest now (see 'startsResting'). Not saved with the scene
 	bool isResting = false;
+
+	// How near it is to noticing the player (see 'noticeSeconds'), and how long its "!" still shows. Not saved
+	float awareness        = 0.0f;
+	float alertMarkSeconds = 0.0f;
 
 	// Where it stood when the game started (it walks back there when it loses the player)
 	glm::vec3 homePosition = glm::vec3(0.0f);
@@ -84,6 +95,8 @@ struct EnemyComponent
 				ADD_PROPERTY(EnemyComponent, startsDormant, PropertyDataType::Bool),
 				ADD_PROPERTY(EnemyComponent, startsResting, PropertyDataType::Bool),
 				ADD_PROPERTY_RANGED(EnemyComponent, restSightFactor, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(EnemyComponent, noticeSeconds, PropertyDataType::Float, 0.0f, 10.0f),
+				ADD_PROPERTY_RANGED(EnemyComponent, forgetSeconds, PropertyDataType::Float, 0.0f, 30.0f),
 				ADD_PROPERTY(EnemyComponent, isAlly, PropertyDataType::Bool)
 			});
 	}

@@ -318,7 +318,12 @@ void WriteFrameState(EntityManager& entityManager, unsigned int entityID, const 
 		action = ActionName(actions->currentAction);
 	std::string enemyState = "-";
 	if (const EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(entityID); enemy && enemy->stateMachine)
+	{
 		enemyState = enemy->stateMachine->GetCurrentStateName();
+		// (noticing over time: its awareness while it is still unaware, e.g. Idle@0.42)
+		if (enemy->noticeSeconds > 0.0f && enemy->awareness > 0.0f && enemy->awareness < 1.0f)
+			enemyState += "@" + std::to_string(enemy->awareness).substr(0, 4);
+	}
 
 	// The hips in the world, and against the character's place in its own directions
 	glm::vec3 hips(0.0f), hipsLocal(0.0f);

@@ -1020,6 +1020,9 @@ void UpdateEnemyBar(EntityManager& entityManager, EnemyHealthBarComponent& bar, 
 		bar.isEngaged = false;
 	bar.trailingHealth  = ShrinkTrailTowards(bar.trailingHealth, health->currentHealth, health->maxHealth, deltaTime);
 	bar.healthLastFrame = health->currentHealth;
+	// (the "!" of an enemy that has just noticed the player fades on its own)
+	if (EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(enemyID))
+		enemy->alertMarkSeconds = glm::max(enemy->alertMarkSeconds - deltaTime, 0.0f);
 }
 
 bool IsLockedOnByPlayer(EntityManager& entityManager, unsigned int enemyID)
@@ -1081,6 +1084,35 @@ void DrawFloatingBar(EntityManager& entityManager, const EnemyHealthBarComponent
 	const glm::vec2 topLeft = pixel - glm::vec2(EnemyBarSize.x * 0.5f, EnemyBarSize.y);
 	DrawBar(topLeft, EnemyBarSize, GetFraction(health.currentHealth, health.maxHealth), GetFraction(bar.trailingHealth, health.maxHealth), HealthColor);
 	DrawPostureBar(entityManager, enemyID, glm::vec2(pixel.x, topLeft.y - PostureBarGap - PostureBarHeight * 0.5f), EnemyBarSize.x);
+}
+
+// Over an enemy noticing the player (see EnemyComponent::noticeSeconds): a "?" that grows and warms from a dim grey to
+// amber as its awareness grows, then a red "!" for a moment when it has noticed
+constexpr float AwarenessMarkRise   = 0.35f;  // meters over its health bar's place
+constexpr float AwarenessMarkHeight = 36.0f;  // pixels
+const glm::vec4 AwarenessEmptyColor = glm::vec4(0.62f, 0.6f, 0.58f, 0.75f);
+const glm::vec4 AwarenessFillColor  = glm::vec4(1.0f, 0.72f, 0.25f, 1.0f);
+const glm::vec4 AwarenessAlertColor = glm::vec4(1.0f, 0.22f, 0.15f, 1.0f);
+
+void DrawAwarenessMark(EntityManager& entityManager, const EnemyHealthBarComponent& bar, unsigned int enemyID, const glm::mat4& viewProjection)
+{
+	const EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(enemyID);
+	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(enemyID);
+	if (!enemy || !transform || enemy->noticeSeconds <= 0.0f || enemy->isAlly)
+		return;
+	const bool isAlert = enemy->alertMarkSeconds > 0.0f;
+	if (!isAlert && (enemy->awareness <= 0.02f || enemy->awareness >= 1.0f))
+		return;
+
+	glm::vec2 pixel;
+	if (!UIRenderer::TryProjectToScreen(transform->position + glm::vec3(0.0f, bar.heightAboveFeet + AwarenessMarkRise, 0.0f), viewProjection, pixel))
+		return;
+	const std::string mark = isAlert ? "!" : "?";
+	const float awareness = glm::clamp(enemy->awareness, 0.0f, 1.0f);
+	const float height = AwarenessMarkHeight * (isAlert ? 1.25f : 0.75f + 0.35f * awareness);
+	const glm::vec4 color = isAlert ? AwarenessAlertColor : glm::mix(AwarenessEmptyColor, AwarenessFillColor, awareness);
+	const float width = UIRenderer::MeasureText(mark, height);
+	UIRenderer::DrawTextAt(mark, pixel - glm::vec2(width * 0.5f, height), height, color);
 }
 
 // 'row' 0 is the bar at the bottom, every next boss gets the row above. False when the bar is not shown yet
@@ -1168,7 +1200,10 @@ void DrawEnemies(EntityManager& entityManager, const glm::mat4& viewProjection, 
 		if (bar.isBoss)
 			bossBarsDrawn += DrawBossBar(entityManager, area, bar, enemyID, *health, style, bossBarsDrawn) ? 1 : 0;
 		else
+		{
 			DrawFloatingBar(entityManager, bar, enemyID, *health, viewProjection);
+			DrawAwarenessMark(entityManager, bar, enemyID, viewProjection);
+		}
 	}
 }
 

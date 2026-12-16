@@ -281,6 +281,14 @@ bool WantsToGuard(EnemyContext& context)
 // Near enough to its home to kneel there (see EnemyComponent::startsResting)
 constexpr float RestAtHomeDistance = 1.0f;
 
+// Noticing over time (see EnemyComponent::noticeSeconds): from this awareness it turns to look; how much faster it grows
+// at the nearest and at the edge of sight; how long the "!" shows; how long out of sight before it starts to forget
+constexpr float SuspiciousAwareness = 0.35f;
+constexpr float NoticeNearFactor    = 1.6f;
+constexpr float NoticeFarFactor     = 0.3f;
+constexpr float AlertMarkSeconds    = 1.2f;
+constexpr float ForgetDelaySeconds  = 1.0f;
+
 class WatchState : public EnemyState
 {
 public:
@@ -289,6 +297,9 @@ public:
 		context.Stop();
 		context.LookAtTarget(false);
 		hasTriedRest = false;
+		isLooking = false;
+		unseenSeconds = 0.0f;
+		context.GetEnemy().awareness = 0.0f;
 	}
 
 	std::string Update(EnemyContext& context) override
@@ -306,11 +317,18 @@ public:
 		// An ally with nobody to fight follows the player (its home moves with him, see EnemySystem)
 		if (enemy.isAlly && (!context.HasTarget() || !context.CanSeeTarget()) && context.GetDistanceToHome() > AllyFollowDistance)
 			return ReturnHome;
-		if (!context.CanSeeTarget())
-			return "";
 		// Kneeling it notices less: the player must come nearer
-		if (enemy.isResting && context.GetDistanceToTarget() > glm::max(enemy.sightDistance * enemy.restSightFactor, enemy.hearingDistance))
+		const bool isSeen = context.CanSeeTarget() && !(enemy.isResting
+			&& context.GetDistanceToTarget() > glm::max(enemy.sightDistance * enemy.restSightFactor, enemy.hearingDistance));
+		if (!isSeen)
+		{
+			Forget(context, enemy);
 			return "";
+		}
+		if (!IsAwareEnough(context, enemy))
+			return "";
+		enemy.awareness = 1.0f;
+		enemy.alertMarkSeconds = enemy.noticeSeconds > 0.0f ? AlertMarkSeconds : 0.0f;
 
 		// It has seen the player: up from its rest, a shout
 		if (enemy.isResting)
@@ -323,7 +341,43 @@ public:
 	}
 
 private:
-	bool hasTriedRest = false;
+	// Seen this frame: true once the awareness is full (at once for an enemy without a 'noticeSeconds' or an ally)
+	bool IsAwareEnough(EnemyContext& context, EnemyComponent& enemy)
+	{
+		unseenSeconds = 0.0f;
+		if (enemy.noticeSeconds <= 0.0f || enemy.isAlly)
+			return true;
+		const float distance = context.GetDistanceToTarget();
+		if (distance <= enemy.hearingDistance)
+			return true;
+		const float nearness = glm::clamp(NoticeNearFactor - distance / glm::max(enemy.sightDistance, 0.1f), NoticeFarFactor, NoticeNearFactor);
+		enemy.awareness = glm::min(enemy.awareness + context.GetDeltaTime() * nearness / enemy.noticeSeconds, 1.0f);
+		// Suspicious: it turns to look where it saw something (a kneeling one stays down until it is sure)
+		if (enemy.awareness >= SuspiciousAwareness && !isLooking && !enemy.isResting)
+		{
+			isLooking = true;
+			context.LookAtTarget(true);
+		}
+		return enemy.awareness >= 1.0f;
+	}
+
+	// Out of sight: after a moment the awareness falls back, and below suspicion it stops looking
+	void Forget(EnemyContext& context, EnemyComponent& enemy)
+	{
+		unseenSeconds += context.GetDeltaTime();
+		if (unseenSeconds < ForgetDelaySeconds || enemy.awareness <= 0.0f)
+			return;
+		enemy.awareness = glm::max(enemy.awareness - context.GetDeltaTime() / glm::max(enemy.forgetSeconds, 0.1f), 0.0f);
+		if (isLooking && enemy.awareness < SuspiciousAwareness)
+		{
+			isLooking = false;
+			context.LookAtTarget(false);
+		}
+	}
+
+	bool  hasTriedRest = false;
+	bool  isLooking = false;
+	float unseenSeconds = 0.0f;
 };
 
 // One dodge: a roll to a side (it passes through what was coming) or a backstep, then straight back to the fight

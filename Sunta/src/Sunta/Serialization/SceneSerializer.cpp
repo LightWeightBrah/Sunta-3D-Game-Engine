@@ -2060,6 +2060,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::EyeHeight,         enemy->eyeHeight         },
 			{ SceneKeys::StartsDormant,     enemy->startsDormant     },
 			{ "starts_resting", enemy->startsResting }, { "rest_sight_factor", enemy->restSightFactor },
+			{ "notice_seconds", enemy->noticeSeconds }, { "forget_seconds", enemy->forgetSeconds },
 			{ SceneKeys::IsAlly,            enemy->isAlly            }
 		};
 	}
@@ -3483,6 +3484,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		enemy.startsDormant     = enemyData.value(SceneKeys::StartsDormant,     enemy.startsDormant);
 		enemy.startsResting     = enemyData.value("starts_resting", enemy.startsResting);
 		enemy.restSightFactor   = enemyData.value("rest_sight_factor", enemy.restSightFactor);
+		enemy.noticeSeconds     = enemyData.value("notice_seconds", enemy.noticeSeconds);
+		enemy.forgetSeconds     = enemyData.value("forget_seconds", enemy.forgetSeconds);
 		enemy.isAlly            = enemyData.value(SceneKeys::IsAlly,            enemy.isAlly);
 	}
 
