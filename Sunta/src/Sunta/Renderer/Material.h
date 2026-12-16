@@ -21,6 +21,11 @@ public:
 
 		float			shininess			= 32.0f;
 		bool			useAlphaCutout      = false;
+
+		// 0..1: how much the surface is clear crystal or ice (see Lit.shader): it mirrors a sky above and the ground
+		// below, its edges catch the light, bands of light slide inside it as it turns and the lights glint on it.
+		// A model's material whose name contains "crystal" gets 1 when it is loaded
+		float			crystal				= 0.0f;
 	};
 	
 	Material(std::shared_ptr<Shader> shader);
@@ -41,9 +46,13 @@ public:
 	Material& SetShininess(float shininess);
 
 	Material& SetAlphaCutout(bool useAlphaCutout);
+	Material& SetCrystal(float crystal);
 	
 	Material& AddDiffuseMap(const std::shared_ptr<Texture> diffuseMap);
 	Material& AddSpecularMap(const std::shared_ptr<Texture> specularMap);
+
+	// The material's own light (see Lit.shader): shines without any light, scaled by the model's emissive strength
+	Material& AddEmissiveMap(const std::shared_ptr<Texture> emissiveMap);
 	
 	Material& SetDiffuseMap(const std::shared_ptr<Texture> diffuseMap, unsigned int index = 0);
 	Material& SetSpecularMap(const std::shared_ptr<Texture> specularMap, unsigned int index = 0);
@@ -59,6 +68,7 @@ public:
 
 	inline const std::vector<std::shared_ptr<Texture>>& GetDiffuseMaps()  const { return diffuseMaps; }
 	inline const std::vector<std::shared_ptr<Texture>>& GetSpecularMaps() const { return specularMaps; }
+	inline const std::vector<std::shared_ptr<Texture>>& GetEmissiveMaps() const { return emissiveMaps; }
 
 	bool						NeedsLoading()	const { return diffuseMaps.empty() && specularMaps.empty(); }
 	
@@ -69,6 +79,7 @@ private:
 
 	std::vector<std::shared_ptr<Texture>> diffuseMaps;
 	std::vector<std::shared_ptr<Texture>> specularMaps;
+	std::vector<std::shared_ptr<Texture>> emissiveMaps;
 
 	std::unordered_map<std::string, glm::vec3> customVec3Uniforms;
 

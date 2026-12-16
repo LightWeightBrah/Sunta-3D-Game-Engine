@@ -18,6 +18,8 @@ struct CollisionEnterEvent;
 struct CollisionStayEvent;
 struct CollisionExitEvent;
 
+struct EngineModeChangedEvent;
+
 struct OBB;
 
 struct CameraComponent;
@@ -46,6 +48,9 @@ public:
 	// Starts the game simulation from the current state of the scene
 	// Used by the game build on start and by the editor's Play button
 	void BeginPlay();
+
+	// Stops the game simulation (the editor's Stop button): silence, the scene stays as the game left it
+	void EndPlay();
 
 	int       GetEntityUnderMouse       (const glm::vec2& mousePosition, float viewportWidth, float viewportHeight);
 	glm::vec3 GetWorldPositionUnderMouse(const glm::vec2& mousePosition, float viewportWidth, float viewportHeight);
@@ -79,6 +84,10 @@ public:
 	// Puts the entity where the free camera is and turns it the same way (for placing a CameraComponent)
 	void AlignEntityWithEditorCamera(unsigned int entityID);
 
+	// The scene is drawn under the whole window, the editor's panels cover its edges:
+	// the editor gives the free space between them (pixels of the window), so the HUD's bars are not hidden
+	void SetHUDArea(const glm::vec2& topLeft, const glm::vec2& size);
+
 
 private:
 	EntityManager		entityManager;
@@ -89,8 +98,22 @@ private:
 	// The view of the current frame (matrices and position only), see GetViewMatrix()
 	SceneData			activeCameraData;
 	float				aspectRatio			= 16.0f / 9.0f; // of the window, a CameraComponent has no size of its own
+	glm::vec2			screenSize			= glm::vec2(0.0f); // of the window in pixels, the HUD is drawn over it
+
+	// Where the HUD's bars go: set by the editor (the space between its panels), the whole window when not set
+	glm::vec2			hudAreaTopLeft		= glm::vec2(0.0f);
+	glm::vec2			hudAreaSize			= glm::vec2(0.0f);
+	bool				hasHUDArea			= false;
+
+	// True in the Game mode, where the cursor is hidden and the mouse belongs to the game (to turn the camera)
+	// In the Editor mode the mouse moves a visible cursor over the editor, so the game ignores it
+	bool				isMouseOwnedByGame	= false;
+
+	// Time the scene has been drawn for (the waves of liquid, anything that moves by itself in a shader)
+	float				sceneSeconds		= 0.0f;
 
 	unsigned int		resizeEventID;
+	unsigned int		engineModeEventID   = 0;
 
 	unsigned int		triggerEnterEventID = 0;
 	unsigned int		triggerStayEventID  = 0;
@@ -104,6 +127,10 @@ private:
 	std::string			filePath;
 
 	void OnWindowResize(float windowWidth, float windowHeight);
+	void OnEngineModeChanged(const EngineModeChangedEvent& event);
+
+	// How far the mouse moved in this frame, or zero when the mouse isn't the game's
+	glm::vec2 GetGameLookDelta() const;
 
 	// The first active CameraComponent together with the Transform of its entity, false when the scene has none
 	bool TryFindActiveSceneCamera(CameraComponent*& outCamera, TransformComponent*& outTransform);

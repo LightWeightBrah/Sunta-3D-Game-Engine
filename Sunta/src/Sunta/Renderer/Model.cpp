@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 
+#include <cctype>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/quaternion.hpp>
@@ -74,6 +75,7 @@ void Model::LoadModel(std::string path, bool flipUV)
 	// Make suere model isn't super big on scene
 	globalInverseTransform = glm::scale(globalInverseTransform, glm::vec3(importScale));
 	ProcessNode(scene->mRootNode);
+	CollectNodes(scene->mRootNode, glm::mat4(1.0f));
 
 	localBoundsMin = glm::vec3(std::numeric_limits<float>::max());
 	localBoundsMax = glm::vec3(-std::numeric_limits<float>::max());
@@ -204,6 +206,14 @@ SubMesh Model::ProcessSubMesh(aiMesh* mesh)
 
 			meshMaterial->SetAlphaCutout(true);
 
+			// Clear crystal or ice by its name (a sword of frozen oil, armor of ice): see Material::Data::crystal
+			std::string lowerName = materialName.C_Str();
+			std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+			// (and not cut out where its texture is see-through: the glass of a generated crystal often has a low alpha,
+			// and the crystal shows what is behind it by itself)
+			if (lowerName.find("crystal") != std::string::npos)
+				meshMaterial->SetCrystal(1.0f).SetAlphaCutout(false);
+
 			float shininess = 0.0f;
 			bool hasShininess = (material->Get(AI_MATKEY_SHININESS, shininess) == AI_SUCCESS) && shininess > 1.0f;
 
@@ -241,6 +251,18 @@ SubMesh Model::ProcessSubMesh(aiMesh* mesh)
 		SetVertexData(mesh, vertices);
 		ProcessMeshBones(mesh, vertices);
 
+		// The first morph target is the model's expression (Assimp keeps the moved positions, not the offsets)
+		if (mesh->mNumAnimMeshes > 0 && mesh->mAnimMeshes[0]->mVertices && mesh->mAnimMeshes[0]->mNumVertices == mesh->mNumVertices)
+		{
+			const aiAnimMesh* expression = mesh->mAnimMeshes[0];
+			for (unsigned int i = 0; i < mesh->mNumVertices; i++)
+			{
+				const aiVector3D offset = expression->mVertices[i] - mesh->mVertices[i];
+				vertices[i].expressionOffset = glm::vec3(offset.x, offset.y, offset.z);
+			}
+			SUNTA_ENGINE_LOG_INFO("Model: an expression shape on mesh '{}'", mesh->mName.C_Str());
+		}
+
 		// Save these vertices so LoadModel can skin them later (once bone matrices
 		// are ready) and measure their real positions to build the bounding box
 		skinnedVerticesForBounds.insert(skinnedVerticesForBounds.end(), vertices.begin(), vertices.end());
@@ -256,6 +278,11 @@ SubMesh Model::ProcessSubMesh(aiMesh* mesh)
 
 	std::vector<StaticVertex> vertices(mesh->mNumVertices);
 	SetVertexData(mesh, vertices);
+
+	const unsigned int firstVertex = (unsigned int)staticVertices.size();
+	staticVertices.insert(staticVertices.end(), vertices.begin(), vertices.end());
+	for (unsigned int index : indices)
+		staticIndices.push_back(firstVertex + index);
 
 	glm::vec3 boundsMin, boundsMax;
 	ComputeVertexBounds(vertices, boundsMin, boundsMax);
@@ -305,6 +332,7 @@ void Model::LoadMaterialTextures(aiMaterial* mat, aiTextureType type, std::share
 		{
 			material->AddDiffuseMap(texture);
 			TryFillMissingTextureByNamingConvention(filename, "specular", material);
+			TryFillMissingTextureByNamingConvention(filename, "emissive", material);
 		}
 		else if (type == aiTextureType_SPECULAR)
 		{
@@ -317,6 +345,9 @@ void Model::LoadMaterialTextures(aiMaterial* mat, aiTextureType type, std::share
 void Model::TryFillMissingTextureByNamingConvention(const std::string& diffuseFilename, const std::string& textureTypeName, std::shared_ptr<Material>& material)
 {
 	if (textureTypeName == "specular" && !material->GetSpecularMaps().empty())
+		return;
+
+	if (textureTypeName == "emissive" && !material->GetEmissiveMaps().empty())
 		return;
 
 	std::vector<std::string> candidates =
@@ -333,6 +364,8 @@ void Model::TryFillMissingTextureByNamingConvention(const std::string& diffuseFi
 
 		if (textureTypeName == "specular")
 			material->AddSpecularMap(texture);
+		else if (textureTypeName == "emissive")
+			material->AddEmissiveMap(texture);
 
 		SUNTA_ENGINE_LOG_INFO("Model '{0}': added '{1}' texture by naming convention -> '{2}'",
 			directory, textureTypeName, fullPath);
@@ -340,7 +373,8 @@ void Model::TryFillMissingTextureByNamingConvention(const std::string& diffuseFi
 		return;
 	}
 
-	if (!candidates.empty())
+	// Most models don't glow: a missing emissive map is normal, not worth a warning
+	if (!candidates.empty() && textureTypeName != "emissive")
 	{
 		SUNTA_ENGINE_LOG_WARNING("Model '{0}': Tried {1} Texture naming-convention guess(es) for '{2}' (e.g. '{3}') but none of the files exist",
 			directory, candidates.size(), textureTypeName, directory + "/" + candidates.front());
@@ -411,6 +445,33 @@ unsigned int Model::GetBoneId(aiBone* bone)
 	return id;
 }
 
+bool Model::TryGetNodeIndex(const std::string& name, unsigned int& outIndex) const
+{
+	const auto found = std::find(nodeNames.begin(), nodeNames.end(), name);
+	if (found == nodeNames.end())
+		return false;
+
+	outIndex = static_cast<unsigned int>(found - nodeNames.begin());
+	return true;
+}
+
+glm::mat4 Model::GetRestNodeModelTransform(unsigned int nodeIndex) const
+{
+	return nodeIndex < restNodeModelTransforms.size() ? restNodeModelTransforms[nodeIndex] : glm::mat4(1.0f);
+}
+
+// Walks the nodes in the same order as Animation copies them (parent first, then the children in order)
+void Model::CollectNodes(const aiNode* node, const glm::mat4& parentTransform)
+{
+	const glm::mat4 globalTransform = parentTransform * AssimpUtilities::ConvertAssimpMatrixToGLM(node->mTransformation);
+
+	nodeNames.push_back(node->mName.C_Str());
+	restNodeModelTransforms.push_back(globalInverseTransform * globalTransform);
+
+	for (unsigned int i = 0; i < node->mNumChildren; i++)
+		CollectNodes(node->mChildren[i], globalTransform);
+}
+
 void Model::CalculateDefaultBoneTransform(aiNode* node, glm::mat4 parentTransform)
 {
 	glm::mat4 nodeTransform = AssimpUtilities::ConvertAssimpMatrixToGLM(node->mTransformation);
@@ -426,5 +487,51 @@ void Model::CalculateDefaultBoneTransform(aiNode* node, glm::mat4 parentTransfor
 
 }
 
+
+bool Model::RaycastTriangles(const glm::vec3& origin, const glm::vec3& direction, float& outDistance, bool& outIsEntering) const
+{
+	if (HasBones() || staticIndices.size() < 3)
+		return false;
+
+	// Moller-Trumbore, against every triangle (call it only for a ray that hits the model's box)
+	constexpr float Epsilon = 1e-7f;
+	bool isHit = false;
+	outDistance = std::numeric_limits<float>::max();
+
+	for (size_t i = 0; i + 2 < staticIndices.size(); i += 3)
+	{
+		const glm::vec3& a = staticVertices[staticIndices[i]].Position;
+		const glm::vec3& b = staticVertices[staticIndices[i + 1]].Position;
+		const glm::vec3& c = staticVertices[staticIndices[i + 2]].Position;
+
+		const glm::vec3 edge1 = b - a;
+		const glm::vec3 edge2 = c - a;
+		const glm::vec3 p     = glm::cross(direction, edge2);
+		const float determinant = glm::dot(edge1, p);
+		if (std::abs(determinant) < Epsilon)
+			continue;
+
+		const float inverse = 1.0f / determinant;
+		const glm::vec3 toOrigin = origin - a;
+		const float u = glm::dot(toOrigin, p) * inverse;
+		if (u < 0.0f || u > 1.0f)
+			continue;
+
+		const glm::vec3 q = glm::cross(toOrigin, edge1);
+		const float v = glm::dot(direction, q) * inverse;
+		if (v < 0.0f || u + v > 1.0f)
+			continue;
+
+		const float distance = glm::dot(edge2, q) * inverse;
+		if (distance > 0.0f && distance < outDistance)
+		{
+			outDistance = distance;
+			// Counter-clockwise triangles face out: a positive determinant is a ray against the outer side
+			outIsEntering = determinant > 0.0f;
+			isHit = true;
+		}
+	}
+	return isHit;
+}
 
 }

@@ -139,6 +139,14 @@ void GLFWWindowImplementation::SetCallbacks()
 			EventBus::Publish(MouseScrollEvent{ static_cast<float>(xOffset), static_cast<float>(yOffset) });
 		});
 
+	glfwSetMouseButtonCallback(window, [](GLFWwindow* window, int button, int action, int mods)
+		{
+			if (action == GLFW_PRESS)
+				EventBus::Publish(MouseButtonPressedEvent{ button });
+			else if (action == GLFW_RELEASE)
+				EventBus::Publish(MouseButtonReleasedEvent{ button });
+		});
+
 	glfwSetWindowCloseCallback(window, [](GLFWwindow* window)
 		{
 			// GLFW already marked the window as closing. It stays open until the application agrees to close,
@@ -185,6 +193,43 @@ void GLFWWindowImplementation::SetAsGraphicsTarget()
 void GLFWWindowImplementation::Show()
 {
 	glfwShowWindow(window);
+	isShown = true;
+
+	if (isMaximizedWhenShown)
+		glfwMaximizeWindow(window);
+	isMaximizedWhenShown = false;
+}
+
+void GLFWWindowImplementation::CenterOnScreen()
+{
+	GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+	if (!monitor || isFullscreen)
+		return;
+
+	int areaX = 0, areaY = 0, areaWidth = 0, areaHeight = 0;
+	glfwGetMonitorWorkarea(monitor, &areaX, &areaY, &areaWidth, &areaHeight);
+
+	int windowWidth = 0, windowHeight = 0;
+	glfwGetWindowSize(window, &windowWidth, &windowHeight);
+
+	// The title bar and the borders are outside the window's size: the whole frame is centered
+	int left = 0, top = 0, right = 0, bottom = 0;
+	glfwGetWindowFrameSize(window, &left, &top, &right, &bottom);
+
+	const int frameWidth  = windowWidth  + left + right;
+	const int frameHeight = windowHeight + top  + bottom;
+	glfwSetWindowPos(window, areaX + (areaWidth - frameWidth) / 2 + left, areaY + (areaHeight - frameHeight) / 2 + top);
+}
+
+void GLFWWindowImplementation::Maximize()
+{
+	if (isFullscreen)
+		return;
+
+	if (isShown)
+		glfwMaximizeWindow(window);
+	else
+		isMaximizedWhenShown = true;
 }
 
 void GLFWWindowImplementation::Hide()

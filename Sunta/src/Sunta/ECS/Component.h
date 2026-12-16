@@ -14,6 +14,59 @@
 #include "Physics/CollisionShapes.h"
 #include "Physics/CollisionLayers.h"
 #include "ECS/Entity.h"
+#include "Utilities/MathUtilities.h"
+#include "Audio/AudioSourceComponent.h"
+#include "Gameplay/BonfireComponent.h"
+#include "Gameplay/BossComponent.h"
+#include "Effects/ParticleEmitterComponent.h"
+#include "Effects/WeaponTrailComponent.h"
+#include "Effects/EnvironmentComponent.h"
+#include "Effects/GlowSpriteComponent.h"
+#include "Effects/LiquidOrbComponent.h"
+#include "Effects/SwarmComponent.h"
+#include "Effects/FlockComponent.h"
+#include "Effects/GroundMarksComponent.h"
+#include "Effects/WaterAreaComponent.h"
+#include "Gameplay/MovingSurfaceComponent.h"
+#include "Gameplay/ClimbableComponent.h"
+#include "Gameplay/ClimberComponent.h"
+#include "Gameplay/BreakableComponent.h"
+#include "Effects/FoliageComponent.h"
+#include "Effects/EffectShapeComponent.h"
+#include "Gameplay/CutsceneComponent.h"
+#include "Gameplay/FogGateComponent.h"
+#include "Gameplay/CharacterActionsComponent.h"
+#include "Gameplay/CharacterSoundsComponent.h"
+#include "Gameplay/CurrencyComponent.h"
+#include "Gameplay/HealingFlaskComponent.h"
+#include "Gameplay/LevelUpComponent.h"
+#include "Gameplay/EnemyComponent.h"
+#include "Gameplay/EnemyHealthBarComponent.h"
+#include "Gameplay/HealthComponent.h"
+#include "Gameplay/HitboxComponent.h"
+#include "Gameplay/PoiseComponent.h"
+#include "Gameplay/PostureComponent.h"
+#include "Gameplay/WrathComponent.h"
+#include "Gameplay/SummonComponent.h"
+#include "Gameplay/MountComponent.h"
+#include "Gameplay/TetherComponent.h"
+#include "Gameplay/WeaponFormsComponent.h"
+#include "Gameplay/PreparationComponent.h"
+#include "Gameplay/PickupComponent.h"
+#include "Gameplay/TerrainComponent.h"
+#include "Gameplay/ShieldComponent.h"
+#include "Gameplay/StaminaComponent.h"
+#include "Gameplay/CharacterAnimationComponent.h"
+#include "Gameplay/CharacterControllerComponent.h"
+#include "Gameplay/FollowCameraComponent.h"
+#include "Gameplay/LockOnComponent.h"
+#include "Gameplay/StrikeAimComponent.h"
+#include "Gameplay/LockOnTargetComponent.h"
+#include "Gameplay/MeleeEnemyComponent.h"
+#include "Gameplay/PlayerHUDComponent.h"
+#include "Gameplay/RespawnComponent.h"
+#include "Gameplay/ProjectileComponent.h"
+#include "Gameplay/SpellCasterComponent.h"
 
 namespace Sunta
 {
@@ -49,6 +102,24 @@ struct TransformComponent
 		: position(position) { }
 
 	TransformComponent() = default;
+
+	// The placement relative to the parent (to the world for an entity without a parent)
+	glm::mat4 GetLocalMatrix() const
+	{
+		return Math::ComposeTransform({ position, rotationQuaternion, scale });
+	}
+
+	void SetFromLocalMatrix(const glm::mat4& matrix)
+	{
+		const TransformParts parts = Math::DecomposeTransform(matrix);
+
+		position           = parts.position;
+		rotationQuaternion = parts.rotation;
+		scale              = parts.scale;
+
+		SyncEulerFromQuaternion();
+		isDirty = true;
+	}
 
 	void SyncQuaternionFromEuler()
 	{
@@ -113,6 +184,32 @@ struct WorldMatrixComponent
 	glm::mat4 matrix = glm::mat4(1.0f);
 };
 
+// Makes this entity a child of another one: it moves, turns and scales together with its parent
+// Its Transform is then relative to the parent (position 0 = where the parent is)
+//
+// The child can also follow a bone of the parent's Model ('boneName', e.g. 'Weapon_R' of the Knight):
+// a sword that is a child of the player, on the bone of the hand, swings with every animation
+//
+// In the editor: drag an entity onto another one in the Hierarchy to make it its child,
+// drag it onto the empty space below the list (or use Unparent) to make it free again
+// Children of a moving physics body follow it, but physics never moves a child on its own
+struct ParentComponent
+{
+	unsigned int parentID = 0;
+
+	// Empty: follows the parent itself. Otherwise the name of a bone (or socket) of the parent's Model
+	std::string boneName;
+	// Follows only where the bone is, turned as the parent (not as the bone): a halo over a monster's head rises
+	// and sinks with its jumps and slams, but stays level
+	bool followsBonePositionOnly = false;
+
+	static void RegisterToInspector()
+	{
+		// The Inspector draws it with a drawer (name of the parent, dropdown of its bones), so there is no list of properties
+		InspectorComponentRegistry::RegisterComponent<ParentComponent>("Parent", EngineAssets::Icons::Transform, { });
+	}
+};
+
 struct ScriptContainer
 {
 	std::string scriptPath;
@@ -135,6 +232,8 @@ struct ScriptContainer
 	sol::protected_function onCollisionEnterFunc;
 	sol::protected_function onCollisionStayFunc;
 	sol::protected_function onCollisionExitFunc;
+
+	sol::protected_function onDamagedFunc;
 
 	// Calls one Lua callback. If the script has an error, we log the script, the function and the Lua message
 	// (it contains the line number), then disable that callback until the script is saved (hot-reloaded) again
@@ -233,6 +332,9 @@ struct ScriptComponent
 		if (scriptEnvironment[Functions::OnCollisionExit].is<sol::function>())
 			container.onCollisionExitFunc = scriptEnvironment[Functions::OnCollisionExit];
 
+		if (scriptEnvironment[Functions::OnDamaged].is<sol::function>())
+			container.onDamagedFunc = scriptEnvironment[Functions::OnDamaged];
+
 		WarnAboutUnknownCallbacks(scriptEnvironment, container.scriptPath);
 	}
 
@@ -244,6 +346,12 @@ struct ScriptComponent
 	void InvokeOnCollisionStay (const Entity& other)  { InvokeOnAllScripts(&ScriptContainer::onCollisionStayFunc,  Scripting::Functions::OnCollisionStay,  other); }
 	void InvokeOnCollisionExit (const Entity& other)  { InvokeOnAllScripts(&ScriptContainer::onCollisionExitFunc,  Scripting::Functions::OnCollisionExit,  other); }
 
+
+	// The entity lost health ('kind' is "weapon", "spell" or "other", 'attacker' the one who did it)
+	void InvokeOnDamaged(float amount, const std::string& kind, const Entity& attacker)
+	{
+		InvokeOnAllScripts(&ScriptContainer::onDamagedFunc, Scripting::Functions::OnDamaged, amount, kind, attacker);
+	}
 
 	static void RegisterToInspector()
 	{
@@ -282,7 +390,8 @@ private:
 			|| name == std::string_view(Functions::OnTriggerExit)
 			|| name == std::string_view(Functions::OnCollisionEnter)
 			|| name == std::string_view(Functions::OnCollisionStay)
-			|| name == std::string_view(Functions::OnCollisionExit);
+			|| name == std::string_view(Functions::OnCollisionExit)
+			|| name == std::string_view(Functions::OnDamaged);
 	}
 
 	// A misspelled callback (e.g. 'OnUpdte') is valid Lua, so nothing would fail and nothing would happen
@@ -353,11 +462,58 @@ struct ModelComponent
 {
 	static constexpr const char* NULL_ASSET_NAME = "None";
 
+	static constexpr float MaxEmissiveStrength = 10.0f;
+
 	bool isDirty = true;
 	bool isVisible = true;
 
 	std::string modelName = NULL_ASSET_NAME;
 	std::shared_ptr<ModelData> modelData;
+
+	// How strongly the model's own light shines (its *_emissive texture: glowing cracks, embers), 0 = off.
+	// A script or the Boss can change it during the game, e.g. this.model.emissiveStrength = 2
+	float emissiveStrength = 1.0f;
+
+	// How much of the scene's fog lies over the model (1 = as over everything, 0.3 = it shows through a thick haze):
+	// scenery far away on the horizon - a giant, a mountain, a tower - stays a silhouette instead of fading out
+	float fogAmount = 1.0f;
+
+	// More than 0: a moving thing that may swing in front of the follow camera (a censer on a chain, a pendulum blade) is
+	// seen through while it is within this many meters of the line from the lens to the player
+	float fadeBeforeCameraRadius = 0.0f;
+
+	// Set by a script, not saved with the scene: 'darkness' takes the model's colors away (1 = a black silhouette),
+	// 'glowColor' is light it gives off all over (an aura; white and strong = a figure of pure light).
+	// this.model.darkness = 1, this.model.glow = vec3(1.2, 0.6, 0.1)
+	float     darkness  = 0.0f;
+	glm::vec3 glowColor = glm::vec3(0.0f);
+	// How much of the model is left out in a fine screen-door pattern (0 = solid, 1 = gone): a body between the camera
+	// and the player is seen through (FollowCameraSystem), not saved with the scene
+	float     screenDoor = 0.0f;
+	// 'rimGlow' is light along its outline only (the edges that turn away from the camera): a figure outlined in light
+	// without turning flat. this.model.rimGlow = vec3(1.0, 0.7, 0.2)
+	glm::vec3 rimGlow   = glm::vec3(0.0f);
+	// 'fillLight' is light from the camera's side on the model's own colors (strongest on what faces the camera): a
+	// figure with the sun behind it keeps its tones instead of turning into a black blob. this.model.fillLight = vec3(0.2)
+	glm::vec3 fillLight = glm::vec3(0.0f);
+	// Blood (or mud, ash) on the body: its color and how much of the body it covers (0..1), in patches that stay where
+	// they are on the body as it moves. Filled by the combat (Health's 'stainPerHurt' and the rest), not saved.
+	// this.model.stain = vec4(0.2, 0.02, 0.03, 0.5)
+	glm::vec4 stain     = glm::vec4(0.0f);
+	// 'aura' is a soft light around the figure, out beyond its outline (a second, slightly bigger copy of it drawn as
+	// light, brightest at its edges): a figure wrapped in a golden glow. this.model.aura = vec3(1.4, 0.8, 0.2),
+	// this.model.auraSize = 0.12 (meters out from the body)
+	glm::vec3 aura      = glm::vec3(0.0f);
+	float     auraSize  = 0.1f;
+	// 0..1: how far the model's expression shape is put on (its first morph target, e.g. a smile modelled on the face)
+	float     expression = 0.0f;
+
+	// Cloth of a model without bones waving in the scene's wind (a banner, a hanging rag; VISUAL_ALIVE_STUDY #3):
+	// everything hanging below 'swayTop' (meters up the model as made) bends with the wind, more the lower it hangs, by
+	// 'windSway' meters for every m/s of it at the bottom of its 'swayLength'; nothing above or below that stretch moves
+	float     windSway   = 0.0f;
+	float     swayTop    = 2.0f;
+	float     swayLength = 2.0f;
 
 	ModelComponent(const std::string& modelName)
 		: modelName(modelName) { }
@@ -369,7 +525,13 @@ struct ModelComponent
 		InspectorComponentRegistry::RegisterComponent<ModelComponent>("Model", EngineAssets::Icons::Skeleton,
 			{
 				ADD_PROPERTY(ModelComponent, isVisible, PropertyDataType::Bool),
-				ADD_ASSET(ModelComponent, modelName, AssetType::Model)
+				ADD_ASSET(ModelComponent, modelName, AssetType::Model),
+				ADD_PROPERTY_RANGED(ModelComponent, emissiveStrength, PropertyDataType::Float, 0.0f, MaxEmissiveStrength),
+				ADD_PROPERTY_RANGED(ModelComponent, fogAmount, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(ModelComponent, fadeBeforeCameraRadius, PropertyDataType::Float, 0.0f, 5.0f),
+				ADD_PROPERTY_RANGED(ModelComponent, windSway, PropertyDataType::Float, 0.0f, 0.5f),
+				ADD_PROPERTY_RANGED(ModelComponent, swayTop, PropertyDataType::Float, 0.0f, 20.0f),
+				ADD_PROPERTY_RANGED(ModelComponent, swayLength, PropertyDataType::Float, 0.1f, 20.0f)
 			},
 			[](void* data)
 			{
@@ -383,6 +545,10 @@ struct AnimatorComponent
 	Animator animator;
 	std::string currentAnimationName;
 	bool needsModelSync = true;
+
+	// Bones that swing on their own: a cape, a loincloth (see SpringBoneSettings; an empty prefix: none)
+	SpringBoneSettings springBones;
+	bool               areSpringsSet = false;
 
 	static void RegisterToInspector()
 	{
@@ -399,8 +565,12 @@ struct BoxColliderComponent
 
 	bool isTrigger = false;
 
-	CollisionLayer layer        = CollisionLayer::Environment;
-	CollisionMask  collidesWith = MakeMask(CollisionLayer::Environment, CollisionLayer::Player, CollisionLayer::Enemy);
+	// Off: the follow camera goes through it (an unseen wall at the edge of an arena: it keeps the fighters in, but
+	// the camera pushed by it would come up to the player's head)
+	bool blocksCamera = true;
+
+	// Which layers this one collides with is decided by the project's collision rules (editor: Project > Collision Layers & Matrix...)
+	CollisionLayer layer = DefaultCollisionLayer;
 
 	OBB worldOBB;
 
@@ -411,7 +581,9 @@ struct BoxColliderComponent
 				ADD_PROPERTY(BoxColliderComponent, showGizmos,	 PropertyDataType::Bool),
 				ADD_PROPERTY(BoxColliderComponent, localOffset,	 PropertyDataType::Float3),
 				ADD_PROPERTY(BoxColliderComponent, halfExtents,	 PropertyDataType::Float3),
-				ADD_PROPERTY(BoxColliderComponent, isTrigger,	 PropertyDataType::Bool)
+				ADD_PROPERTY(BoxColliderComponent, isTrigger,	 PropertyDataType::Bool),
+				ADD_PROPERTY(BoxColliderComponent, blocksCamera, PropertyDataType::Bool),
+				ADD_PROPERTY(BoxColliderComponent, layer,		 PropertyDataType::CollisionLayer)
 			});
 	}
 };
@@ -486,9 +658,23 @@ struct PhysicsBodyComponent
 	}
 };
 
+// The light of the sun or the moon: parallel rays from one direction (the entity's rotation)
+// The first one with 'castsShadows' casts shadows (see ShadowRenderer): 'shadowDistance' meters around the camera,
+// 'shadowStrength' how dark they are (1 = only the ambient light is left), 'shadowSoftness' how soft their edge is
+// (0 = hard, 1..3 = more samples), 'shadowResolution' the pixels of the shadow map (sharper for more memory and time)
 struct DirectionalLightComponent
 {
+	// Limits of the sliders in the Inspector
+	static constexpr float MinShadowDistance = 5.0f;
+	static constexpr float MaxShadowDistance = 200.0f;
+
 	LightColor color;
+
+	bool  castsShadows     = true;
+	float shadowDistance   = 30.0f;
+	float shadowStrength   = 0.85f;
+	int   shadowSoftness   = 1;
+	int   shadowResolution = 2048;
 
 	static void RegisterToInspector()
 	{
@@ -497,6 +683,11 @@ struct DirectionalLightComponent
 				ADD_PROPERTY(DirectionalLightComponent, color.ambientIntensity,	 PropertyDataType::Color),
 				ADD_PROPERTY(DirectionalLightComponent, color.diffuseIntensity,	 PropertyDataType::Color),
 				ADD_PROPERTY(DirectionalLightComponent, color.specularIntensity, PropertyDataType::Color),
+				ADD_PROPERTY(DirectionalLightComponent, castsShadows,            PropertyDataType::Bool),
+				ADD_PROPERTY_RANGED(DirectionalLightComponent, shadowDistance,   PropertyDataType::Float, MinShadowDistance, MaxShadowDistance),
+				ADD_PROPERTY_RANGED(DirectionalLightComponent, shadowStrength,   PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY(DirectionalLightComponent, shadowSoftness,          PropertyDataType::Int),
+				ADD_PROPERTY(DirectionalLightComponent, shadowResolution,        PropertyDataType::Int)
 			});
 	}
 };
@@ -505,6 +696,9 @@ struct PointLightComponent
 {
 	LightColor  color;
 	Attenuation attenuation;
+	// A flame's light: 0 = steady, 1 = a torch in the wind - its brightness breathes and stutters (two noises, each
+	// light at its own pace) and it sways a few centimeters, so the shadows and lit walls around it never stand still
+	float       flicker = 0.0f;
 
 	static void RegisterToInspector()
 	{
@@ -516,7 +710,8 @@ struct PointLightComponent
 
 				ADD_PROPERTY(PointLightComponent, attenuation.constant,		PropertyDataType::Float),
 				ADD_PROPERTY(PointLightComponent, attenuation.linear,		PropertyDataType::Float),
-				ADD_PROPERTY(PointLightComponent, attenuation.quadratic,	PropertyDataType::Float)
+				ADD_PROPERTY(PointLightComponent, attenuation.quadratic,	PropertyDataType::Float),
+				ADD_PROPERTY_RANGED(PointLightComponent, flicker,			PropertyDataType::Float, 0.0f, 1.0f)
 			});
 	}
 };

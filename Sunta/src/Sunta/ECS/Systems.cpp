@@ -1,5 +1,7 @@
 #include "Core/SuntaPreCompiled.h"
 #include "Systems.h"
+#include "Effects/Wind.h"
+#include "Gameplay/CharacterActionsSystem.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -8,32 +10,16 @@
 #include "EntityManager.h"
 #include "Component.h"
 #include "Core/EngineAssets.h"
+#include "Scene/EntityHierarchy.h"
+#include "Gameplay/CombatSystem.h"
 
 namespace Sunta
 {
 
+// Every frame for every entity (not only the changed ones): a child moves whenever its parent or the parent's bone does
 void Systems::UpdateTransform(EntityManager& entityManager)
 {
-	auto& transforms = entityManager.GetAllComponents<TransformComponent>();
-	auto& matrices = entityManager.GetAllComponents<WorldMatrixComponent>();
-
-	for (int i = 0; i < transforms.size(); i++)
-	{
-		if (transforms[i].isDirty)
-		{
-			glm::mat4 model = glm::mat4(1.0f);
-
-			glm::mat4 translation = glm::translate(model, transforms[i].position);
-			glm::mat4 rotation = glm::mat4_cast(transforms[i].rotationQuaternion);
-			glm::mat4 scale = glm::scale(model, transforms[i].scale);
-
-			model = translation * rotation * scale;
-
-			matrices[i].matrix = model;
-			transforms[i].isDirty = false;
-		}
-
-	}
+	EntityHierarchy::UpdateWorldMatrices(entityManager);
 }
 
 void Systems::SyncMeshComponents(EntityManager& entityManager)
@@ -79,6 +65,7 @@ void Systems::SyncModelComponents(EntityManager& entityManager)
 		if (!component.isDirty && !needsAnimatorSync)
 			continue;
 
+		const bool isSwapped = component.isDirty && component.modelData != nullptr;
 		if (component.isDirty)
 		{
 			component.modelData = (!component.modelName.empty() && component.modelName != ModelComponent::NULL_ASSET_NAME)
@@ -114,9 +101,51 @@ void Systems::SyncModelComponents(EntityManager& entityManager)
 			}
 
 			animatorComponent->needsModelSync = false;
+
+			// A model put on while the game plays (a boss changing his body): what the character was doing goes on
+			if (isSwapped)
+				CharacterActionsSystem::RestartAction(entityManager, entityID);
 		}
 
 	}
+}
+
+namespace
+{
+
+// The capsules "A>B,C>D" of the bones of the nearest parent with an Animator, in the world
+std::vector<std::pair<glm::vec3, glm::vec3>> GetOwnerCapsules(EntityManager& entityManager, unsigned int entityID, const std::string& pairs)
+{
+	std::vector<std::pair<glm::vec3, glm::vec3>> capsules;
+	unsigned int ownerID = entityID;
+	bool found = false;
+	while (EntityHierarchy::TryGetParent(entityManager, ownerID, ownerID))
+		if (entityManager.GetComponent<AnimatorComponent>(ownerID))
+		{
+			found = true;
+			break;
+		}
+	if (!found)
+		return capsules;
+	size_t start = 0;
+	while (start < pairs.size())
+	{
+		size_t end = pairs.find(',', start);
+		if (end == std::string::npos)
+			end = pairs.size();
+		const std::string pair = pairs.substr(start, end - start);
+		start = end + 1;
+		const size_t arrow = pair.find('>');
+		if (arrow == std::string::npos)
+			continue;
+		glm::mat4 first, second;
+		if (EntityHierarchy::TryGetBoneWorldTransform(entityManager, ownerID, pair.substr(0, arrow), first)
+			&& EntityHierarchy::TryGetBoneWorldTransform(entityManager, ownerID, pair.substr(arrow + 1), second))
+			capsules.push_back({ glm::vec3(first[3]), glm::vec3(second[3]) });
+	}
+	return capsules;
+}
+
 }
 
 void Systems::UpdateAnimators(EntityManager& entityManager, float deltaTime)
@@ -124,19 +153,73 @@ void Systems::UpdateAnimators(EntityManager& entityManager, float deltaTime)
 	auto& animatorComponents = entityManager.GetAllComponents<AnimatorComponent>();
 
 	for (auto& component : animatorComponents)
+	{
+		if (!component.springBones.prefix.empty())
+		{
+			if (!component.areSpringsSet)
+			{
+				component.animator.SetSpringBones(component.springBones);
+				component.areSpringsSet = true;
+			}
+			const auto entity = entityManager.GetEntityIDForComponent(component);
+			if (const auto* world = entityManager.GetComponent<WorldMatrixComponent>(entity))
+			{
+				component.animator.SetWorldTransform(world->matrix);
+				component.animator.SetWind(component.springBones.windResponse > 0.0f ? Wind::At(entityManager, glm::vec3(world->matrix[3])) : glm::vec3(0.0f));
+			}
+			if (!component.springBones.ownerColliders.empty())
+				component.animator.SetOwnerCapsules(GetOwnerCapsules(entityManager, entity, component.springBones.ownerColliders));
+		}
 		component.animator.UpdateAnimation(deltaTime);
+	}
+}
+
+namespace
+{
+
+const char* GetDamageKindName(DamageKind kind)
+{
+	switch (kind)
+	{
+	case DamageKind::Weapon: return "weapon";
+	case DamageKind::Spell:  return "spell";
+	default:                 return "other";
+	}
+}
+
+// Everyone hurt since the scripts ran the last time hears of it now (OnDamaged)
+void TellScriptsAboutDamage(EntityManager& entityManager)
+{
+	for (const DamageEvent& event : CombatSystem::TakeDamageEvents())
+	{
+		ScriptComponent* script = entityManager.GetComponent<ScriptComponent>(event.targetEntityID);
+		if (script)
+			script->InvokeOnDamaged(event.damage, GetDamageKindName(event.kind), Entity(event.attackerEntityID, &entityManager));
+	}
+}
+
 }
 
 void Systems::UpdateScripts(EntityManager& entityManager, float deltaTime, bool isHotReloadEnabled)
 {
-	auto& scriptComponents = entityManager.GetAllComponents<ScriptComponent>();
+	// The owners as they are now: a script may spawn entities with scripts of their own (they start next frame), which
+	// moves the components in memory - so each one is looked up again before each of its scripts
+	std::vector<unsigned int> owners;
+	for (auto& component : entityManager.GetAllComponents<ScriptComponent>())
+		owners.push_back(entityManager.GetEntityIDForComponent(component));
 
-	for (auto& component : scriptComponents)
+	for (unsigned int ownerID : owners)
 	{
-		Entity owner(entityManager.GetEntityIDForComponent(component), &entityManager);
+		Entity owner(ownerID, &entityManager);
 
-		for (auto& script : component.scripts)
+		for (size_t scriptIndex = 0; ; scriptIndex++)
 		{
+			ScriptComponent* found = entityManager.GetComponent<ScriptComponent>(ownerID);
+			if (!found || scriptIndex >= found->scripts.size())
+				break;
+			ScriptComponent& component = *found;
+			auto& script = component.scripts[scriptIndex];
+
 			if (script.scriptPath.empty())
 				continue;
 
@@ -171,6 +254,8 @@ void Systems::UpdateScripts(EntityManager& entityManager, float deltaTime, bool 
 				script.CallFunction(script.onUpdateFunc, Scripting::Functions::OnUpdate, deltaTime);
 		}
 	}
+
+	TellScriptsAboutDamage(entityManager);
 }
 
 namespace

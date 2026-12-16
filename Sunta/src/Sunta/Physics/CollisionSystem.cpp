@@ -1,6 +1,7 @@
 #include "Core/SuntaPreCompiled.h"
 #include "CollisionSystem.h"
 #include "PhysicsSystem.h"
+#include "CollisionSettings.h"
 
 #include "ECS/EntityManager.h"
 #include "ECS/Component.h"
@@ -202,7 +203,7 @@ bool ShouldResolveAsSolid(const BoxColliderComponent& a, const BoxColliderCompon
 	if (a.isTrigger || b.isTrigger)
 		return false;
 
-	return LayersCanInteract(a.layer, a.collidesWith, b.layer, b.collidesWith);
+	return CollisionSettings::GetActive().CanCollide(a.layer, b.layer);
 }
 
 // If no physics body or isKinematic = unmovable object (wall etc.)
@@ -796,14 +797,7 @@ std::vector<CollisionPair> CollectCollisionPairs(EntityManager& entityManager)
 			unsigned int entityA = entityManager.GetEntityIDForComponent(colliders[i]);
 			unsigned int entityB = entityManager.GetEntityIDForComponent(colliders[j]);
 
-			int preferredAxisIndex = GetPreviousUsedAxisIndex(entityA, entityB);
-
-			ContactManifold manifold = GetContactManifoldBoxVsBox(colliders[i].worldOBB,
-				colliders[j].worldOBB, preferredAxisIndex);
-
-			if (!manifold.areOverlapping || manifold.contacts.empty())
-				continue;
-
+			// (two walls never push each other: no need to find how they touch)
 			auto* bodyA = entityManager.GetComponent<PhysicsBodyComponent>(entityA);
 			auto* bodyB = entityManager.GetComponent<PhysicsBodyComponent>(entityB);
 
@@ -812,6 +806,14 @@ std::vector<CollisionPair> CollectCollisionPairs(EntityManager& entityManager)
 
 			bool bothAreImmovable = inverseMassA <= 0.0f && inverseMassB <= 0.0f;
 			if (bothAreImmovable)
+				continue;
+
+			int preferredAxisIndex = GetPreviousUsedAxisIndex(entityA, entityB);
+
+			ContactManifold manifold = GetContactManifoldBoxVsBox(colliders[i].worldOBB,
+				colliders[j].worldOBB, preferredAxisIndex);
+
+			if (!manifold.areOverlapping || manifold.contacts.empty())
 				continue;
 
 			pairs.push_back(BuildCollisionPair(
@@ -1147,8 +1149,7 @@ void CollisionSystem::DetectTriggerEvents(EntityManager& entityManager)
 	{
 		for (unsigned int j = i + 1; j < colliders.size(); j++)
 		{
-			bool layersCanInteract = LayersCanInteract(colliders[i].layer, colliders[i].collidesWith,
-				colliders[j].layer, colliders[j].collidesWith);
+			bool layersCanInteract = CollisionSettings::GetActive().CanCollide(colliders[i].layer, colliders[j].layer);
 
 			if (!layersCanInteract)
 				continue;

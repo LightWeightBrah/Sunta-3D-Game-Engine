@@ -4,6 +4,7 @@
 #include <nlohmann/json.hpp>
 
 #include "Log.h"
+#include "Serialization/CollisionSettingsSerializer.h"
 #include "VirtualFileSystem.h"
 
 namespace Sunta
@@ -19,6 +20,7 @@ namespace GameConfigKeys
 	constexpr const char* Fullscreen   = "fullscreen";
 	constexpr const char* VSync        = "vsync";
 	constexpr const char* DeveloperMode = "developer_mode";
+	constexpr const char* DeveloperCheats = "developer_cheats";
 }
 
 bool GameConfig::TryLoad(const std::string& virtualPath, GameConfig& outConfig)
@@ -46,6 +48,8 @@ bool GameConfig::TryLoad(const std::string& virtualPath, GameConfig& outConfig)
 		loadedConfig.fullscreen   = configJson.value(GameConfigKeys::Fullscreen,   loadedConfig.fullscreen);
 		loadedConfig.vsync        = configJson.value(GameConfigKeys::VSync,        loadedConfig.vsync);
 		loadedConfig.developerMode = configJson.value(GameConfigKeys::DeveloperMode, loadedConfig.developerMode);
+		loadedConfig.developerCheats = configJson.value(GameConfigKeys::DeveloperCheats, loadedConfig.developerCheats);
+		loadedConfig.collisionSettings = CollisionSettingsSerializer::Deserialize(configJson, loadedConfig.collisionSettings);
 
 		outConfig = loadedConfig;
 		return true;
@@ -76,10 +80,13 @@ bool GameConfig::TrySaveToFile(const std::filesystem::path& filePath, const Game
 	configJson[GameConfigKeys::WindowIcon]   = config.windowIcon;
 	configJson[GameConfigKeys::Fullscreen]   = config.fullscreen;
 	configJson[GameConfigKeys::VSync]        = config.vsync;
+	CollisionSettingsSerializer::Serialize(configJson, config.collisionSettings);
 
 	// A normal project never has this key, so a shipped game can't get a console by accident
 	if (config.developerMode)
 		configJson[GameConfigKeys::DeveloperMode] = true;
+	if (config.developerCheats)
+		configJson[GameConfigKeys::DeveloperCheats] = true;
 
 	std::ofstream configFile(physicalPath);
 	if (!configFile.is_open())

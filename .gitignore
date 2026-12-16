@@ -40,6 +40,16 @@ bin-intermediates/**.obj
 
 **/imgui.ini
 
+# Raw Mixamo downloads: their license forbids sharing the files, only the knight with the animations baked in is committed
+Tools/Blender/Mixamo/
+# Quaternius animation libraries (CC0) as served by Mesh2Motion, downloaded by hand (see enemies_generator.py)
+Tools/Blender/Mesh2Motion/
+Tools/Blender/PolyHaven/
+
+# Python caches (made when Blender runs the Tools/Blender scripts)
+__pycache__/
+*.pyc
+
 # ========================= ASSETS ====================================== 
 
 
@@ -49,4 +59,39 @@ bin-intermediates/**.obj
 !**/res/Models/
 !**/res/Models/**
 !**/res/Models/**/*.obj
-!**/res/Models/**/*.mtl
+!**/res/Models/**/*.mtl
+
+# Intermediate pictures of Tools/UI (the finished ones are copied into Projects/ScrapSouls/res/UI)
+Tools/UI/Generated/
+
+# Working notes for the AI assistant (local only)
+SUNTA_CONTEXT.md
+
+# The film used as the opening and the soundtrack of the second sample project is somebody else's work: kept local only
+Projects/StrongestInHistoryVsToday/res/Videos/*
+!Projects/StrongestInHistoryVsToday/res/Videos/.gitkeep
+Projects/StrongestInHistoryVsToday/res/Sounds/Film/*
+!Projects/StrongestInHistoryVsToday/res/Sounds/Film/.gitkeep
+Projects/StrongestInHistoryVsToday/res/Sounds/Voice/*
+!Projects/StrongestInHistoryVsToday/res/Sounds/Voice/.gitkeep
+
+# The user's reference pictures for the second sample project (local only; the models made from them are committed)
+Tools/Blender/Concepts/StrongestInHistory/
+
+# Materials for the AI assistant: film frames, screenshots, previews, helper scripts (local only)
+AIContext/
+
+# Downloads of Projects/StrongestInHistoryVsToday/Tools/fetch_film_assets.py
+Projects/StrongestInHistoryVsToday/Tools/.film_cache/
+Projects/StrongestInHistoryVsToday/Tools/.film_venv/
+Thesis/
+Tools/Blender/MPFB/
+Tools/Video/.mocap_venv/
+Tools/Video/models/
+Tools/Video/Recordings/
+# Assimp's own test models are not part of the engine build (ASSIMP_BUILD_TESTS is off)
+Dependencies/Assimp/test/
+
+# Local leftovers of Blender and Kimodo runs
+waveletNoiseTile.bin
+Tools/Blender/Kimodo/slash1/

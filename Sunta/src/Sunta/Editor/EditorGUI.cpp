@@ -25,14 +25,28 @@
 #include "Serialization/SceneSerializer.h"
 #include "Utilities/FileSystemUtilities.h"
 #include "Core/VirtualFileSystem.h"
+#include "CollisionSettingsWindow.h"
 #include "ProjectSettingsWindow.h" 
 #include "SceneDocument.h"
+#include "ProjectSetupDialog.h"
 #include "UnsavedChangesDialog.h"
 #include "SceneCommands.h"
 #include "AssetTemplates.h"
 #include "ComponentDrawerFactory.h"
+#include "AddComponentMenu.h"
 #include "Renderer/DebugRenderer.h"
+#include "Physics/CollisionSettings.h"
 #include "Physics/CollisionSystem.h"
+#include "Gameplay/BonfireSetup.h"
+#include "Gameplay/CharacterActionsSystem.h"
+#include "Gameplay/CharacterAnimationSystem.h"
+#include "Gameplay/EnemySystem.h"
+#include "Gameplay/RustedKnightSetup.h"
+#include "Gameplay/MeleeEnemy.h"
+#include "Gameplay/CharacterControllerSystem.h"
+#include "Gameplay/FollowCameraSystem.h"
+#include "Gameplay/SoulsPlayerSetup.h"
+#include "Scene/EntityHierarchy.h"
 
 namespace Sunta
 {
@@ -94,6 +108,26 @@ bool EditorGUI::Button(const std::string& label)
 	
 namespace
 {
+
+// What is carried while an entity is dragged in the Hierarchy (its ID)
+constexpr const char* HierarchyEntityPayload = "HIERARCHY_ENTITY";
+
+// The empty space below the Hierarchy list (dropping an entity there unparents it) is never smaller than this
+constexpr float HierarchyDropZoneMinHeight = 30.0f;
+
+// A new Souls player (or enemy) stands on the ground (height 0) this far in front of the free camera
+constexpr float CharacterDistanceFromView = 5.0f;
+
+glm::vec3 GetGroundPointInFrontOfView(const Camera& camera, float distance)
+{
+	glm::vec3 forward = camera.GetRotation() * glm::vec3(0.0f, 0.0f, -1.0f);
+	forward.y = 0.0f;
+
+	const glm::vec3 horizontalForward = glm::length(forward) > 0.0f ? glm::normalize(forward) : glm::vec3(0.0f, 0.0f, -1.0f);
+	const glm::vec3 point = camera.GetPosition() + horizontalForward * distance;
+
+	return glm::vec3(point.x, 0.0f, point.z);
+}
 
 // Where we store a copy of the scene as it looked in the editor right before Play
 // Stop loads it back, so everything the game changed (physics, scripts) is undone
@@ -181,7 +215,7 @@ void EditorGUI::StopPlayMode(Scene& scene)
 	if (!scene.IsPlaying())
 		return;
 
-	scene.SetPlayState(PlayState::Stopped);
+	scene.EndPlay();
 
 	// Deserialize() sets the scene's file path to the file it loads from
 	// Here that is the temp snapshot, so we remember the real path and restore it afterwards
@@ -306,6 +340,29 @@ void EditorGUI::DrawMainMenuBar(Scene& scene)
 				SceneDocument::NotifyChanged();
 			}
 
+			ImGui::Separator();
+
+			// A knight with a sword, all the movement and combat components and a camera that follows him, ready for Play
+			if (ImGui::MenuItem("Create Souls Player", nullptr, false, canEditScene))
+			{
+				CreateSoulsPlayerInFrontOfView(scene);
+				SceneDocument::NotifyChanged();
+			}
+
+			// A place to rest: heals the player, brings the enemies back and is where the player comes back after dying
+			if (ImGui::MenuItem("Create Bonfire", nullptr, false, canEditScene))
+			{
+				CreateBonfireInFrontOfView(scene);
+				SceneDocument::NotifyChanged();
+			}
+
+			// A rusted knight that chases the player and fights with a sword
+			if (ImGui::MenuItem("Create Rusted Knight (enemy)", nullptr, false, canEditScene))
+			{
+				CreateRustedKnightInFrontOfView(scene);
+				SceneDocument::NotifyChanged();
+			}
+
 			ImGui::EndMenu();
 		}
 
@@ -345,6 +402,29 @@ void EditorGUI::DrawMainMenuBar(Scene& scene)
 			glm::vec3 boundsColor = DebugRenderer::GetBoundsGizmoColor();
 			if (ImGui::ColorEdit3("Bounding Box Color", &boundsColor.x))
 				DebugRenderer::SetBoundsGizmoColor(boundsColor);
+
+			ImGui::Separator();
+
+			bool showLockOnSightRays = DebugRenderer::GetShowLockOnSightRays();
+			if (ImGui::Checkbox("Show Lock-On Sight Rays", &showLockOnSightRays))
+				DebugRenderer::SetShowLockOnSightRays(showLockOnSightRays);
+
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("While playing, Q draws the line of sight to every enemy it checks.\nGreen: visible. Red: hits a wall there (orange cross), grey: the rest of the way to the enemy");
+
+			bool showCutscenePaths = DebugRenderer::GetShowCutscenePaths();
+			if (ImGui::Checkbox("Show Cutscene Camera Paths", &showCutscenePaths))
+				DebugRenderer::SetShowCutscenePaths(showCutscenePaths);
+
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("Draws where the camera of every cutscene flies: a cross at each of its Camera Points,\nthe smooth curve it takes (blue) and a line to what it looks at (grey)");
+
+			bool showWeaponHitboxes = DebugRenderer::GetShowWeaponHitboxes();
+			if (ImGui::Checkbox("Show Weapon Hitboxes", &showWeaponHitboxes))
+				DebugRenderer::SetShowWeaponHitboxes(showWeaponHitboxes);
+
+			if (ImGui::IsItemHovered())
+				ImGui::SetTooltip("Draws the boxes of the weapons that deal damage (Hitbox).\nGreen, and red for a moment after the weapon hurt someone");
 
 			ImGui::Separator();
 
@@ -392,7 +472,9 @@ void EditorGUI::DrawMainMenuBar(Scene& scene)
 
 	ImGui::PopStyleColor(2);
 	ProjectSettingsWindow::Draw();
+	CollisionSettingsWindow::Draw();
 	UnsavedChangesDialog::Draw();
+	ProjectSetupDialog::Draw();
 }
 
 void EditorGUI::DrawToolbar(Scene& scene, float toolbarHeight)
@@ -499,6 +581,21 @@ void EditorGUI::DrawToolbar(Scene& scene, float toolbarHeight)
 				EntityFactory::CreateModel(scene, glm::vec3(0.0f, 2.0f, 0.0f), "Model");
 			});
 
+		DrawToolbarButton(Icons::SoulsPlayer, "##CreateSoulsPlayer", "Create Souls Player (knight with a sword, ready for Play)", [&]()
+			{
+				CreateSoulsPlayerInFrontOfView(scene);
+			});
+
+		DrawToolbarButton(Icons::SoulsBonfire, "##CreateBonfire", "Create Bonfire (rest, heal and come back here after dying)", [&]()
+			{
+				CreateBonfireInFrontOfView(scene);
+			});
+
+		DrawToolbarButton(Icons::RustedKnight, "##CreateRustedKnight", "Create Rusted Knight (an enemy: a rusted knight that fights the player)", [&]()
+			{
+				CreateRustedKnightInFrontOfView(scene);
+			});
+
 		// Play / Stop, centered in the toolbar
 		float buttonWidth = iconSize + framePadding * 2.0f;
 		float groupWidth = buttonWidth * 2.0f + ImGui::GetStyle().ItemSpacing.x;
@@ -536,110 +633,44 @@ void EditorGUI::DrawToolbar(Scene& scene, float toolbarHeight)
 	ImGui::PopStyleVar(3);
 }
 
+void EditorGUI::CreateSoulsPlayerInFrontOfView(Scene& scene)
+{
+	const glm::vec3    position = GetGroundPointInFrontOfView(scene.GetCamera(), CharacterDistanceFromView);
+	const unsigned int player   = EntityFactory::CreateSoulsPlayer(scene, position);
+
+	SetSelectedEntity(static_cast<int>(player));
+}
+
+void EditorGUI::CreateBonfireInFrontOfView(Scene& scene)
+{
+	const glm::vec3    position = GetGroundPointInFrontOfView(scene.GetCamera(), CharacterDistanceFromView);
+	const unsigned int bonfire  = EntityFactory::CreateBonfire(scene, position);
+
+	SetSelectedEntity(static_cast<int>(bonfire));
+}
+
+void EditorGUI::CreateRustedKnightInFrontOfView(Scene& scene)
+{
+	const glm::vec3    position = GetGroundPointInFrontOfView(scene.GetCamera(), CharacterDistanceFromView);
+	const unsigned int enemy    = EntityFactory::CreateRustedKnight(scene, position);
+
+	SetSelectedEntity(static_cast<int>(enemy));
+}
+
 void EditorGUI::DrawHierarchy(EntityManager& entityManager)
 {
-	unsigned int totalEntities = entityManager.GetEntityCount();
+	const unsigned int totalEntities = entityManager.GetEntityCount();
 
+	// Children are drawn inside the node of their parent, so only entities without a parent start a branch
 	for (unsigned int entityID = 0; entityID < totalEntities; entityID++)
 	{
-		if(!entityManager.IsAlive(entityID))
-			continue;
+		unsigned int parentID = 0;
 
-		std::string label = ("Entity " + std::to_string(entityID));
-
-		if (auto* tag = entityManager.GetComponent<TagComponent>(entityID))
-			if (!tag->name.empty())
-				label = tag->name;
-
-		// ### is special imgui separator, everything after this is seen via imGUI
-		// as a permament unique ID (so we won't see ###EntityID-, but it works for 
-		// changing names in inspector)
-		std::string uniqueID = "###EntityID-" + std::to_string(entityID);
-
-		if (entityToRename == static_cast<int>(entityID))
-		{
-			ImGui::SetNextItemWidth(-1.0f);
-			ImGui::SetKeyboardFocusHere();
-
-			if (ImGui::InputText(uniqueID.c_str(), entityNameBuffer, IM_ARRAYSIZE(entityNameBuffer), ImGuiInputTextFlags_EnterReturnsTrue))
-			{
-				if (auto* tag = entityManager.GetComponent<TagComponent>(entityID))
-					tag->name = entityNameBuffer;
-
-				SceneDocument::NotifyChanged();
-				entityToRename = -1;
-			}
-
-			if (ImGui::IsItemDeactivated() && !ImGui::IsKeyDown(ImGuiKey_Enter))
-				entityToRename = -1;
-		}
-		else
-		{
-			ImGuiTreeNodeFlags flags = (inspectedEntity == static_cast<int>(entityID)) ? ImGuiTreeNodeFlags_Selected : 0;
-			flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-			ImGui::TreeNodeEx((label + uniqueID).c_str(), flags);
-
-			if (ImGui::IsItemFocused() && ImGui::IsKeyPressed(ImGuiKey_F2))
-			{
-				entityToRename = entityID;
-				snprintf(entityNameBuffer, sizeof(entityNameBuffer), "%s", label.c_str());
-			}
-		}
-
-		ImGui::PushID(static_cast<int>(entityID));
-		if (ImGui::BeginPopupContextItem("EntityMenu"))
-		{
-			SetSelectedEntity(static_cast<int>(entityID));
-			selectedFile = "";
-
-			if (ImGui::MenuItem("Rename"))
-			{
-				entityToRename = entityID;
-				snprintf(entityNameBuffer, sizeof(entityNameBuffer), "%s", label.c_str());
-			}
-
-			if (ImGui::MenuItem("Delete"))
-			{
-				SUNTA_ENGINE_LOG_INFO("Deleted entity: '{0}'", entityID);
-				CollisionSystem::ForgetEntity(entityID);
-				entityManager.DestroyEntity(entityID);
-				SceneDocument::NotifyChanged();
-				SetSelectedEntity(-1);
-
-				ImGui::CloseCurrentPopup();
-			}
-
-			if (ImGui::MenuItem("Reset Transform"))
-			{
-				if (auto* transform = entityManager.GetComponent<TransformComponent>(entityID))
-				{
-					// Teleport, not real movement. Clear any remembered contact
-					// state for this entity, otherwise next physics step warm-starts
-					// the solver with impulses computed for the old geometry
-					CollisionSystem::ForgetEntity(entityID);
-
-					transform->position = glm::vec3(0.0f);
-					transform->rotation = glm::vec3(0.0f);
-					transform->scale = glm::vec3(1.0f);
-					transform->isDirty = true;
-					SceneDocument::NotifyChanged();
-				}
-
-				ImGui::CloseCurrentPopup();
-			}
-
-			ImGui::EndPopup();
-		}
-
-		ImGui::PopID();
-
-		if (ImGui::IsItemClicked())
-		{
-			SetSelectedEntity(static_cast<int>(entityID));
-			selectedFile = "";
-		}
-
+		if (entityManager.IsAlive(entityID) && !EntityHierarchy::TryGetParent(entityManager, entityID, parentID))
+			DrawHierarchyEntity(entityManager, entityID);
 	}
+
+	DrawHierarchyUnparentDropZone(entityManager);
 
 	if (IsClickingEmptySpace())
 	{
@@ -650,14 +681,189 @@ void EditorGUI::DrawHierarchy(EntityManager& entityManager)
 	if (selectedEntity != -1 && entityToRename == -1)
 	{
 		if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows) && ImGui::IsKeyPressed(ImGuiKey_Delete))
-		{
-			SUNTA_ENGINE_LOG_INFO("Deleted entity: '{0}'", selectedEntity);
-			CollisionSystem::ForgetEntity(static_cast<unsigned int>(selectedEntity));
-			entityManager.DestroyEntity(static_cast<unsigned int>(selectedEntity));
-			SceneDocument::NotifyChanged();
-			SetSelectedEntity(-1);
-		}
+			DeleteEntityWithChildren(entityManager, static_cast<unsigned int>(selectedEntity));
 	}
+}
+
+void EditorGUI::DrawHierarchyEntity(EntityManager& entityManager, unsigned int entityID)
+{
+	std::string label = ("Entity " + std::to_string(entityID));
+
+	if (auto* tag = entityManager.GetComponent<TagComponent>(entityID))
+		if (!tag->name.empty())
+			label = tag->name;
+
+	// ### is special imgui separator, everything after this is seen via imGUI
+	// as a permament unique ID (so we won't see ###EntityID-, but it works for
+	// changing names in inspector)
+	std::string uniqueID = "###EntityID-" + std::to_string(entityID);
+
+	const std::vector<unsigned int> children = EntityHierarchy::GetChildren(entityManager, entityID);
+
+	// While the name is edited there is no tree node, the children are just indented
+	bool areChildrenShown = !children.empty();
+
+	if (entityToRename == static_cast<int>(entityID))
+	{
+		ImGui::SetNextItemWidth(-1.0f);
+		ImGui::SetKeyboardFocusHere();
+
+		if (ImGui::InputText(uniqueID.c_str(), entityNameBuffer, IM_ARRAYSIZE(entityNameBuffer), ImGuiInputTextFlags_EnterReturnsTrue))
+		{
+			if (auto* tag = entityManager.GetComponent<TagComponent>(entityID))
+				tag->name = entityNameBuffer;
+
+			SceneDocument::NotifyChanged();
+			entityToRename = -1;
+		}
+
+		if (ImGui::IsItemDeactivated() && !ImGui::IsKeyDown(ImGuiKey_Enter))
+			entityToRename = -1;
+
+		if (areChildrenShown)
+			ImGui::TreePush(uniqueID.c_str());
+	}
+	else
+	{
+		ImGuiTreeNodeFlags flags = (inspectedEntity == static_cast<int>(entityID)) ? ImGuiTreeNodeFlags_Selected : 0;
+		flags |= ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_DefaultOpen;
+
+		if (children.empty())
+			flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+		const bool isOpen = ImGui::TreeNodeEx((label + uniqueID).c_str(), flags);
+		areChildrenShown  = isOpen && !children.empty();
+
+		if (ImGui::IsItemFocused() && ImGui::IsKeyPressed(ImGuiKey_F2))
+		{
+			entityToRename = entityID;
+			snprintf(entityNameBuffer, sizeof(entityNameBuffer), "%s", label.c_str());
+		}
+
+		DrawHierarchyDragAndDrop(entityManager, entityID, label);
+	}
+
+	ImGui::PushID(static_cast<int>(entityID));
+	if (ImGui::BeginPopupContextItem("EntityMenu"))
+	{
+		SetSelectedEntity(static_cast<int>(entityID));
+		selectedFile = "";
+
+		if (ImGui::MenuItem("Rename"))
+		{
+			entityToRename = entityID;
+			snprintf(entityNameBuffer, sizeof(entityNameBuffer), "%s", label.c_str());
+		}
+
+		if (ImGui::MenuItem("Unparent", nullptr, false, entityManager.GetComponent<ParentComponent>(entityID) != nullptr))
+		{
+			EntityHierarchy::ClearParent(entityManager, entityID);
+			SceneDocument::NotifyChanged();
+		}
+
+		if (ImGui::MenuItem("Delete"))
+		{
+			DeleteEntityWithChildren(entityManager, entityID);
+			ImGui::CloseCurrentPopup();
+		}
+
+		if (ImGui::MenuItem("Reset Transform"))
+		{
+			if (auto* transform = entityManager.GetComponent<TransformComponent>(entityID))
+			{
+				// Teleport, not real movement. Clear any remembered contact
+				// state for this entity, otherwise next physics step warm-starts
+				// the solver with impulses computed for the old geometry
+				CollisionSystem::ForgetEntity(entityID);
+
+				transform->position = glm::vec3(0.0f);
+				transform->rotation = glm::vec3(0.0f);
+				transform->scale = glm::vec3(1.0f);
+				transform->isDirty = true;
+				SceneDocument::NotifyChanged();
+			}
+
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::EndPopup();
+	}
+
+	ImGui::PopID();
+
+	if (ImGui::IsItemClicked())
+	{
+		SetSelectedEntity(static_cast<int>(entityID));
+		selectedFile = "";
+	}
+
+	if (!areChildrenShown)
+		return;
+
+	// A child deleted from the menu of an entity above is gone, the others are drawn as they are now
+	for (unsigned int childID : children)
+	{
+		if (entityManager.IsAlive(childID))
+			DrawHierarchyEntity(entityManager, childID);
+	}
+
+	ImGui::TreePop();
+}
+
+// Drag an entity onto another one to make it its child
+void EditorGUI::DrawHierarchyDragAndDrop(EntityManager& entityManager, unsigned int entityID, const std::string& label)
+{
+	if (ImGui::BeginDragDropSource())
+	{
+		ImGui::SetDragDropPayload(HierarchyEntityPayload, &entityID, sizeof(entityID));
+		ImGui::Text("%s", label.c_str());
+		ImGui::EndDragDropSource();
+	}
+
+	if (ImGui::BeginDragDropTarget())
+	{
+		if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(HierarchyEntityPayload))
+		{
+			const unsigned int childID = *static_cast<const unsigned int*>(payload->Data);
+
+			if (EntityHierarchy::SetParent(entityManager, childID, entityID))
+				SceneDocument::NotifyChanged();
+		}
+
+		ImGui::EndDragDropTarget();
+	}
+}
+
+// The empty space below the list: an entity dropped there no longer has a parent
+void EditorGUI::DrawHierarchyUnparentDropZone(EntityManager& entityManager)
+{
+	const ImVec2 freeSpace = ImGui::GetContentRegionAvail();
+	ImGui::Dummy(ImVec2(freeSpace.x, std::max(freeSpace.y, HierarchyDropZoneMinHeight)));
+
+	if (!ImGui::BeginDragDropTarget())
+		return;
+
+	if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(HierarchyEntityPayload))
+	{
+		EntityHierarchy::ClearParent(entityManager, *static_cast<const unsigned int*>(payload->Data));
+		SceneDocument::NotifyChanged();
+	}
+
+	ImGui::EndDragDropTarget();
+}
+
+// A parent takes its children with it (the sword of a deleted player would float in the air)
+void EditorGUI::DeleteEntityWithChildren(EntityManager& entityManager, unsigned int entityID)
+{
+	for (unsigned int deletedID : EntityHierarchy::GetWithDescendants(entityManager, entityID))
+	{
+		SUNTA_ENGINE_LOG_INFO("Deleted entity: '{0}'", deletedID);
+		CollisionSystem::ForgetEntity(deletedID);
+		entityManager.DestroyEntity(deletedID);
+	}
+
+	SceneDocument::NotifyChanged();
+	SetSelectedEntity(-1);
 }
 
 void EditorGUI::DrawInspector(EntityManager& entityManager)
@@ -737,6 +943,7 @@ void EditorGUI::DrawInspector(EntityManager& entityManager)
 			changed |= ImGui::DragFloat("Shininess", &data.shininess, 0.5f, 1.0f, 256.0f);
 
 			changed |= ImGui::Checkbox("Use Alpha Cutout", &data.useAlphaCutout);
+			changed |= ImGui::SliderFloat("Crystal", &data.crystal, 0.0f, 1.0f);
 
 			ImGui::Spacing();
 			ImGui::Separator();
@@ -806,87 +1013,10 @@ void EditorGUI::DrawInspector(EntityManager& entityManager)
 
 	if (ImGui::BeginPopup("AddComponentPopup"))
 	{
-		struct ComponentAction
+		if (AddComponentMenu::Draw(entityManager, inspectedEntity))
 		{
-			std::string name;
-			std::function<bool()> hasComponent;
-			std::function<void()> addComponent;
-		};
-
-		ComponentAction availableComponents[] =
-		{
-			{
-				"Mesh",
-				[&]() { return entityManager.GetComponent<MeshComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<MeshComponent>(inspectedEntity); }
-			},
-
-			{
-				"Directional Light",
-				[&]() { return entityManager.GetComponent<DirectionalLightComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<DirectionalLightComponent>(inspectedEntity); }
-			},
-
-			{
-				"Point Light",
-				[&]() { return entityManager.GetComponent<PointLightComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<PointLightComponent>(inspectedEntity); }
-			},
-
-			{
-				"Spot Light",
-				[&]() { return entityManager.GetComponent<SpotLightComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<SpotLightComponent>(inspectedEntity); }
-			},
-
-			{
-				"Camera",
-				[&]() { return entityManager.GetComponent<CameraComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<CameraComponent>(inspectedEntity); }
-			},
-
-			{
-				"Script",
-				[&]() { return entityManager.GetComponent<ScriptComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<ScriptComponent>(inspectedEntity); }
-			},
-
-			{
-				"Model",
-				[&]() { return entityManager.GetComponent<ModelComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<ModelComponent>(inspectedEntity); }
-			},
-
-			{
-				"Animator",
-				[&]() { return entityManager.GetComponent<AnimatorComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<AnimatorComponent>(inspectedEntity); }
-			},
-
-			{
-				"Box Collider",
-				[&]() { return entityManager.GetComponent<BoxColliderComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<BoxColliderComponent>(inspectedEntity); }
-			},
-
-			{
-				"Physics Body",
-				[&]() { return entityManager.GetComponent<PhysicsBodyComponent>(inspectedEntity) != nullptr; },
-				[&]() { return entityManager.AddComponent<PhysicsBodyComponent>(inspectedEntity); }
-			}
-		};
-
-		for (const auto& action : availableComponents)
-		{
-			if (!action.hasComponent())
-			{
-				if (ImGui::MenuItem(action.name.c_str()))
-				{
-					action.addComponent();
-					SceneDocument::NotifyChanged();
-					ImGui::CloseCurrentPopup();
-				}
-			}
+			SceneDocument::NotifyChanged();
+			ImGui::CloseCurrentPopup();
 		}
 
 		ImGui::EndPopup();
@@ -1408,9 +1538,9 @@ void EditorGUI::DrawTransformGizmo(Scene& scene)
 
 	// Build the matrix straight from the transform (not from WorldMatrixComponent),
 	// so it is never one frame behind when isDirty is still true
-	glm::mat4 model = glm::translate(glm::mat4(1.0f), transform->position)
-		* glm::mat4_cast(transform->rotationQuaternion)
-		* glm::scale(glm::mat4(1.0f), transform->scale);
+	// A child's Transform is relative to its parent, the gizmo works in the world
+	const glm::mat4 parentSpace = EntityHierarchy::GetParentSpace(entityManager, entityID);
+	glm::mat4 model = parentSpace * transform->GetLocalMatrix();
 
 	ImGuizmo::OPERATION operation = ImGuizmo::TRANSLATE;
 	float snapValue = 0.5f;
@@ -1453,36 +1583,22 @@ void EditorGUI::DrawTransformGizmo(Scene& scene)
 	if (!ImGuizmo::IsUsing())
 		return;
 
-	// Split the edited matrix back into position / scale / rotation
-	glm::vec3 newPosition = glm::vec3(model[3]);
-
-	// Scale = length of each basis axis
-	glm::vec3 newScale(
-		glm::length(glm::vec3(model[0])),
-		glm::length(glm::vec3(model[1])),
-		glm::length(glm::vec3(model[2]))
-	);
-
-	// Rotation = basis axes with the scale divided out
-	glm::mat3 rotationMatrix(
-		glm::vec3(model[0]) / newScale.x,
-		glm::vec3(model[1]) / newScale.y,
-		glm::vec3(model[2]) / newScale.z
-	);
+	// Split the edited matrix (back in the space of the parent) into position / rotation / scale
+	const TransformParts edited = Math::DecomposeTransform(glm::inverse(parentSpace) * model);
 
 	switch (gizmoOperation)
 	{
 	case GizmoOperation::Translate:
-		transform->position = newPosition;
+		transform->position = edited.position;
 		break;
 
 	case GizmoOperation::Rotate:
-		transform->rotationQuaternion = glm::normalize(glm::quat_cast(rotationMatrix));
+		transform->rotationQuaternion = edited.rotation;
 		transform->SyncEulerFromQuaternion(); // keeps the Inspector values up to date
 		break;
 
 	case GizmoOperation::Scale:
-		transform->scale = newScale;
+		transform->scale = edited.scale;
 		break;
 	}
 
@@ -1853,7 +1969,18 @@ std::string EditorGUI::GetIconKeyForPath(const std::filesystem::path& path, bool
 			{ "materials",		"material_folder" },
 			{ "audio",			"audio_folder" },		{ "sounds",		"audio_folder" },		{ "sfx",	"audio_folder" },
 			{ "fonts",			"fonts_folder" },
-			{ "scenes",			"scene_folder" }
+			{ "scenes",			"scene_folder" },
+			{ "voice",			"audio_folder" },		{ "music",		"audio_folder" },
+			{ "skyboxes",		"skybox_folder" },		{ "skybox",		"skybox_folder" },		{ "sky",	"skybox_folder" },
+			{ "videos",			"video_folder" },		{ "video",		"video_folder" },		{ "movies", "video_folder" },
+			{ "ui",				"ui_folder" },			{ "hud",		"ui_folder" },			{ "interface", "ui_folder" },
+			{ "app",			"app_folder" },			{ "icons",		"app_folder" },
+			{ "animations",		"animation_folder" },	{ "animation",	"animation_folder" },	{ "mixamo", "animation_folder" },
+			{ "clips",			"animation_folder" },	{ "motions",	"animation_folder" },
+			{ "effects",		"effects_folder" },		{ "particles",	"effects_folder" },		{ "vfx",	"effects_folder" },
+			{ "flipbooks",		"effects_folder" },
+			{ "characters",		"character_folder" },	{ "enemies",	"character_folder" },	{ "bosses", "character_folder" },
+			{ "props",			"props_folder" },		{ "kit",		"props_folder" },		{ "arena",	"props_folder" }
 		};
 
 		std::string name = path.filename().string();
@@ -1869,11 +1996,14 @@ std::string EditorGUI::GetIconKeyForPath(const std::filesystem::path& path, bool
 			{".cpp",		"cpp_file"},		{".h", "cpp_file"},
 			{".lua",		"lua_file"},
 			{".obj",		"3d_model_file"},	{".fbx", "3d_model_file"},  {".dae", "3d_model_file"},
+			{".gltf",		"3d_model_file"},	{".glb", "3d_model_file"},  {".blend", "3d_model_file"},
 			{".shader",		"shader_file"},
 			{".png",		"image_file"},		{".jpg", "image_file"},	    {".jpeg", "image_file"}, {".tga","image_file"}, {".bmp", "image_file"}, {".psd", "image_file"}, {".hdr", "image_file"},
 			{".material",	"material_file"},
-			{".wav",		"audio_file"},		{".ogg", "audio_file"},
-			{".ttf",		"font_file"},
+			{".wav",		"audio_file"},		{".ogg", "audio_file"},		{".mp3", "audio_file"},	{".flac", "audio_file"},
+			{".ttf",		"font_file"},		{".otf", "font_file"},
+			{".mpg",		"video_file"},		{".mpeg", "video_file"},	{".mp4", "video_file"},	{".webm", "video_file"}, {".avi", "video_file"},
+			{".webp",		"image_file"},		{".ico", "image_file"},
 			{".scene",		"scene_file"}
 		};
 
@@ -1962,7 +2092,9 @@ void EditorGUI::DrawEntityComponentList(unsigned int entityID, EntityManager& en
 			DrawSingleComponent(entityID, entityManager, componentType, transformIterator->second);
 	}
 
-	// Draw rest of the components randomly
+	// Draw the rest of the components in the order they were registered (not in the order they were added to the entity)
+	std::vector<std::pair<const ComponentType*, IInspectableStorage*>> otherComponents;
+
 	for (auto const& [typeHash, storage] : inspectableMap)
 	{
 		// Don't draw again tag nor transform components, since they are already drawn
@@ -1977,9 +2109,16 @@ void EditorGUI::DrawEntityComponentList(unsigned int entityID, EntityManager& en
 		if (!componentType)
 			continue;
 
-		DrawSingleComponent(entityID, entityManager, componentType, storage);
-
+		otherComponents.emplace_back(componentType, storage);
 	}
+
+	std::sort(otherComponents.begin(), otherComponents.end(), [](const auto& first, const auto& second)
+	{
+		return first.first->sortOrder < second.first->sortOrder;
+	});
+
+	for (const auto& [componentType, storage] : otherComponents)
+		DrawSingleComponent(entityID, entityManager, componentType, storage);
 }
 
 namespace // Makes sure this struct name is only within this single file
@@ -2128,6 +2267,32 @@ bool EditorGUI::DrawPropertyWidget(const PropertyDefinition& property, void* pro
 	case PropertyDataType::String:
 		changed = ImGui::InputText(property.label.c_str(), (std::string*)propertyData);
 		break;
+	case PropertyDataType::CollisionLayer:
+	{
+		auto* layer = static_cast<CollisionLayer*>(propertyData);
+		const CollisionLayerSet& projectLayers = CollisionSettings::GetActive().GetLayers();
+
+		if (ImGui::BeginCombo(property.label.c_str(), projectLayers.GetName(*layer).c_str()))
+		{
+			for (CollisionLayer projectLayer : projectLayers.GetLayers())
+			{
+				const bool isSelected = (*layer == projectLayer);
+
+				if (ImGui::Selectable(projectLayers.GetName(projectLayer).c_str(), isSelected))
+				{
+					*layer = projectLayer;
+					changed = true;
+				}
+
+				if (isSelected)
+					ImGui::SetItemDefaultFocus();
+			}
+
+			ImGui::EndCombo();
+		}
+
+		break;
+	}
 	case PropertyDataType::AssetPath:
 	{
 		std::string& currentPath = *(std::string*)propertyData;

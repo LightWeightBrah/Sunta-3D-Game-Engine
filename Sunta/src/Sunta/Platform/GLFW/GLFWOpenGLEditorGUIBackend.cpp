@@ -5,6 +5,8 @@
 #include "imgui/backends/imgui_impl_glfw.h"
 #include "imgui/backends/imgui_impl_opengl3.h"
 #include "Renderer/RendererAPI.h"
+#include "Core/InputPlayback.h"
+#include <GLFW/glfw3.h>
 
 namespace Sunta
 {
@@ -50,6 +52,26 @@ void GLFWOpenGLEditorGUIBackend::NewFrame(void* window)
 {
 	ImGui_ImplOpenGL3_NewFrame();
 	ImGui_ImplGlfw_NewFrame();
+
+	// A test script drives the pointer: its position and its buttons, as if the mouse did it (with viewports the
+	// GUI works in the coordinates of the desktop)
+	glm::vec2 cursor;
+	if (InputPlayback::TryGetCursor(cursor))
+	{
+		ImGuiIO& io = ImGui::GetIO();
+		int windowX = 0, windowY = 0;
+		if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+			glfwGetWindowPos((GLFWwindow*)window, &windowX, &windowY);
+		// (a hidden window of a background test run never gets the system's focus: the script's clicks count anyway)
+		io.AddFocusEvent(true);
+		io.AddMousePosEvent(windowX + cursor.x, windowY + cursor.y);
+		// (each press and release on its own: ImGui trickles them over the next frames, so a double click is seen)
+		for (const auto& [button, isDown] : InputPlayback::TakeMouseButtonChanges())
+		{
+			if (button >= 0 && button < 3)
+				io.AddMouseButtonEvent(button, isDown);
+		}
+	}
 	ImGui::NewFrame();
 }
 

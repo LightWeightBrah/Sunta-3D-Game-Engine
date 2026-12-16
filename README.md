@@ -18,7 +18,15 @@
 3. In the launcher click **Open Sample Project**, or create a project of your own.
 4. Press the play button in the toolbar to run the scene, or choose `Project > Project Settings > Save and Build Game` to make a game you can send to players.
 
+**Just want to play?** The same Releases page has the sample games ready to run: `ScrapSouls-*` (Windows, Linux,
+macOS) and `GraveCrown-Windows.zip`. Unpack the whole folder and start the game's executable.
+
 Do you want to compile the engine yourself? See [Building the Engine](#building-the-engine).
+
+**Documentation** (in [`docs/`](docs/index.md), ready for GitHub Pages): [Getting started](docs/getting-started.md),
+a step-by-step [tutorial for a small souls-like](docs/tutorial-soulslike.md), [Scripting](docs/scripting.md),
+the [Components](docs/components.md) and [Scripting reference](docs/scripting-reference.md) (both generated from the
+engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing.md).
 
 ---
 
@@ -26,7 +34,7 @@ Do you want to compile the engine yourself? See [Building the Engine](#building-
 
 <div align="center">
   <h3>Editor</h3>
-  <img src="docs/media/editor.gif" width="800" alt="The Sunta editor: hierarchy, inspector, gizmos and docking windows" />
+  <img src="docs/media/editor.webp" width="800" alt="The Sunta editor: hierarchy, inspector, gizmos and docking windows" />
   <p><i>A dockable workspace made with ImGui: a hierarchy of entities, an inspector generated from the C++ components, a file browser and transform gizmos for moving, rotating and scaling objects.</i></p>
 </div>
 
@@ -34,7 +42,7 @@ Do you want to compile the engine yourself? See [Building the Engine](#building-
 
 <div align="center">
   <h3>Play Mode and Lua Scripting</h3>
-  <img src="docs/media/play-mode.gif" width="800" alt="Play mode with a Lua script that reloads after a change" />
+  <img src="docs/media/play-mode.webp" width="800" alt="Play mode with a Lua script that reloads after a change" />
   <p><i>Press play to run the scene in the editor. Gameplay is written in Lua, and a script reloads as soon as you save it, so you can change the game while it runs.</i></p>
 </div>
 
@@ -42,7 +50,7 @@ Do you want to compile the engine yourself? See [Building the Engine](#building-
 
 <div align="center">
   <h3>Lighting and Materials</h3>
-  <img src="docs/media/lighting.gif" width="800" alt="Directional, point and spot lights and a specular map" />
+  <img src="docs/media/lighting.webp" width="800" alt="Directional, point and spot lights and a specular map" />
   <p><i>Phong lighting with directional, point and spot lights. Specular maps decide how shiny each pixel of a surface is, so metal and matte parts can share one material.</i></p>
 </div>
 
@@ -50,23 +58,23 @@ Do you want to compile the engine yourself? See [Building the Engine](#building-
 
 <div align="center">
   <h3>Physics</h3>
-  <img src="docs/media/physics.gif" width="800" alt="Falling bodies, a trigger and the collider debug view" />
-  <p><i>Collisions with collision layers, triggers that report enter, stay and exit, and raycasts. A debug view draws the colliders over the scene.</i></p>
+  <img src="docs/media/physics.webp" width="800" alt="A pyramid of crates knocked over by falling boxes and a thrown block" />
+  <p><i>Rigid bodies with mass, friction, bounce and spin: oriented boxes collide (SAT) and come to rest stacked; collision layers, triggers that report enter, stay and exit, and raycasts. The scene is <code>Projects/Showcase</code> (made by its own script).</i></p>
 </div>
 
 <br />
 
 <div align="center">
   <h3>Skeletal Animation</h3>
-  <img src="docs/media/skeletal-animation.gif" width="800" alt="Bone-based skeletal animation on a 3D model" />
-  <p><i>Bone-based animation of imported models with smooth transitions.</i></p>
+  <img src="docs/media/skeletal-animation.webp" width="800" alt="Knights and a boss, each playing another animation of its model" />
+  <p><i>Skinned glTF and FBX models with their clips: bones driven on the CPU, smooth cross-fades between clips, an upper-body layer (blocking while walking), held items on bones and procedural aim of the strikes. The scene is <code>Projects/Showcase</code>.</i></p>
 </div>
 
 <br />
 
 <div align="center">
   <h3>Game Camera</h3>
-  <img src="docs/media/camera.gif" width="800" alt="Creating a game camera from the editor view" />
+  <img src="docs/media/camera.webp" width="800" alt="Creating a game camera from the editor view" />
   <p><i>Place a camera in the scene or create one from the current editor view. The editor shows what it sees, and Play mode uses it.</i></p>
 </div>
 
@@ -74,8 +82,57 @@ Do you want to compile the engine yourself? See [Building the Engine](#building-
 
 <div align="center">
   <h3>Project Launcher and One-Click Build</h3>
-  <img src="docs/media/project-build.gif" width="800" alt="Project launcher and building a game" />
+  <img src="docs/media/project-launcher.png" width="800" alt="The project launcher with recent projects" />
   <p><i>The launcher lists your recent projects and the sample project. When the game is ready, one click packages it into a folder for players, no compiler needed.</i></p>
+</div>
+
+<br />
+
+<div align="center">
+  <h3>Sample Game: Grave Crown</h3>
+  <img src="docs/media/gc-crypt.webp" width="720" alt="The king fights hollow knights in a candle-lit crypt, in the game's pixel-art look" />
+  <p><i>The third sample game and the biggest one: a dark gothic souls-like in the spirit of Sekiro with a bit of Elden
+  Ring, in a pixel-art look made by the engine's post-processing (a low-resolution picture, a palette with color ramps,
+  ink from the depth). It wakes in a crypt with an opening cutscene, then opens onto plains, a sunken monastery and a
+  valley with a walking giant.</i></p>
+  <img src="docs/media/gc-plains-horse.webp" width="356" alt="Riding a horse across the plains and cutting from the saddle" />
+  <img src="docs/media/gc-stealth.webp" width="356" alt="Sneaking up on a knight at a vigil and the deathblow prompt" />
+  <p><i>A horse to ride and fight from (a skeleton rider charges on his own), and stealth: enemies notice the king over
+  time ("?" then "!"), crouching keeps him quiet and a silent deathblow from behind ends a foe at once.</i></p>
+  <img src="docs/media/gc-titan-climb.webp" width="720" alt="Climbing the back of a walking titan, a shrine on its spine" />
+  <p><i>The final set piece: an earth titan walks the burning valley with a shrine on its back. Break the seal on its
+  ankle and it kneels; climb its belt chain, its plates and its ribs while it tries to shake the king off, throw the
+  wrist chain to zip up to a hold, then duel the God of Chains in the shrine on its spine. Climbing on moving bones,
+  carrying on moving surfaces and the zip are general engine components.</i></p>
+  <img src="docs/media/gc-god-duel.webp" width="356" alt="The duel with the God of Chains in the shrine" />
+  <img src="docs/media/gc-monastery.webp" width="356" alt="The Drowned Abbot fought in the flooded hall of the sunken monastery" />
+  <p><i>Bosses with intros, two phases and defeat scenes; a raven to scout a boss before the fight and a readiness
+  page that rewards preparation; weapon forms (a chain blade, a great sword) with skills; a world that reacts: crows fly
+  up, grass is cut by a low swing, blood, footprints and hoofprints stay on the ground, water splashes, banners and capes
+  move in one shared wind.</i></p>
+</div>
+
+<br />
+
+<div align="center">
+  <h3>Sample Game: Scrap Souls</h3>
+  <img src="docs/media/scrapsouls-boss.webp" width="720" alt="A boss fight in a castle in the style of the first Dark Souls" />
+  <p><i>The first sample game, in the style of the first Dark Souls: slow, heavy combat, a castle of corridors and a boss
+  behind a fog gate. It uses the engine's plain defaults: none of Grave Crown's newer rules (stealth, a camera that
+  looks past bodies, a hold to skip cutscenes) are turned on in its scene, so it plays as it always did.</i></p>
+</div>
+
+<br />
+
+<div align="center">
+  <h3>Sample Game: Strongest in History Vs Today</h3>
+  <p><i>A parody boss fight made only from the engine's general components, data of the scene and Lua: a fist fight with
+  combos, blocks, parries and rolls, a boss in four phases, staged cutscenes timed to the soundtrack, "domains" that
+  change the whole arena, a boss whose armored model is put on at runtime and a summon that adapts to the player's attacks.
+  It is a test of how far the engine goes beyond the classic souls-like, so it has no pictures here and is not part of
+  the releases: it uses a film and music that are somebody else's work. They are not in the repository either: when the
+  project is opened in the editor, it offers to download them for you (or double click
+  <code>Projects/StrongestInHistoryVsToday/Tools/get_film_media.bat</code>; Python 3.10+ is needed).</i></p>
 </div>
 
 ---
@@ -91,10 +148,59 @@ Do you want to compile the engine yourself? See [Building the Engine](#building-
 * Tracking of unsaved changes with the usual shortcuts (`Ctrl+N`, `Ctrl+O`, `Ctrl+S`, `Ctrl+Shift+S`).
 * **Build Game:** packages a project into a folder for players. The game icon is made from one PNG for the system you build on. The build also works without a window: `SuntaEditor --build-game <project folder>`.
 
+**Souls-like gameplay** (general components, a game's names and numbers are data of its scene)
+* **Character Actions:** light combos, heavy attacks, running, leaping and riposte attacks, each attack with its own hit
+  window, damage and cancel point; rolls and backsteps with invulnerability; jumps with attacks from the air and a
+  plunge with its own shockwave; blocking, parrying, poise, hyper armor and stamina; staggers that can be rolled out of
+  and a short immunity to a volley of projectiles.
+* **Strike Aim:** while a character attacks, its spine bends and turns towards the enemy's face or chest (an aim
+  offset), so animations made for an opponent of another height still land where they look like they land.
+* **Enemies and bosses:** a state machine of enemies extended from Lua, lock-on with switching, a fog gate into the
+  arena, boss phases with health floors, a summon, spells and projectiles.
+* **Healing flask, currency, bonfires and level up**, all with display names of the game's own choosing.
+* **Effects:** instanced particles (glow, flame, smoke, sparks, rings) with drag and three-colour lifetimes, effect
+  shapes (rings, slash arcs, flashes) composed into named effects, swarms of thousands of meshes, weapon trails, bloom,
+  hit stop, camera shake and an impact frame.
+* **Cutscenes:** sequences of camera shots and character moves, skippable, chained into staged moments; a shot started
+  during another cuts in on it, and the HUD stays away between the shots of one scene. Faces can act in them: a
+  model's first morph target is its expression (`model.expression`, e.g. a smile), and a character can be outlined in
+  light (`model.rimGlow`) for the moment a technique is called. *View > Show Cutscene Camera Paths* draws every shot's
+  camera points and the curve its camera flies along in the editor; a quick-time event (pressing a key quickly, a
+  button on the screen popping with each press) is a cutscene setting.
+* **Knockback:** a blow can throw the one it staggers back along the ground - sliding back on the feet, slowing
+  down in a trail of dust, standing up clean (`hitbox.knockback`, `characterActions:knockBack()`).
+* **Transformations at runtime:** a script can put another model on a character (same skeleton, same clip names), switch
+  its weapons' hitboxes, change the timing of its attacks and the effects of its swings - a boss that takes up armor and
+  a sword in the middle of the fight.
+* **Follow camera** that rises over low obstacles behind the player instead of coming up to their head, and goes
+  through unseen walls.
+* **Stealth and perception:** enemies notice the player over time by sight and sound, call their neighbours, patrol
+  and sleep; crouching and a silent deathblow from behind (all off unless an enemy has a notice time).
+* **Climbing:** walls, ledges and ropes to grab, climb, shimmy, hop between and climb over, also on the bones of a
+  moving giant (Climbable, Climber, Moving Surface); a giant can shake the climbers off.
+* **Wrist chain (Tether):** pulls a foe in, or the thrower to a heavy one; thrown at a climbable anchor it zips the
+  thrower up to hang on it.
+* **Mounts:** riding a horse, fighting from the saddle, enemy riders.
+* **Weapon forms and skills, items, books, readiness before a boss** and a raven to scout it.
+* **One game's rules are another game's options:** the newer camera (looking past bodies, keeping off walls), a hold
+  to skip cutscenes, a gap before a blow's step and a slow turn back after a roll are component settings that default
+  to the older games' feel, so each souls-like made with the engine picks its own.
+
+**Automated testing**
+* `SUNTA_INPUT_SCRIPT=<file>` plays keyboard and mouse input from a text file (taps, holds, mouse looks, saved frames)
+  and a test bot locks on, approaches and fights an enemy, so a test really plays the game.
+* `SUNTA_COMBAT_LOG=1` writes every swing to a CSV: whether it landed and at which height of the target's body;
+  `SUNTA_COMBAT_TRACE=1` adds where each fist, foot or weapon is in every frame of an attack.
+* `SUNTA_FIXED_DT=0.033` advances the game by fixed steps for smooth recordings; `SUNTA_MUTE=1` silences test runs.
+
 **Engine**
-* **Rendering:** wrappers for OpenGL objects (VAO, VBO, EBO, textures, shaders), Phong lighting with directional, point and spot lights, specular maps, materials and a debug renderer for colliders.
+* **Shaders of your own:** every `.shader` file in a game's `res` folder is loaded by its file name and can be chosen
+  by its materials; an Environment's `screen_shader` draws the finished picture with the game's own shader. The
+  general ones (lit, pixel art, liquid, foliage, particles, water marks, sky) come with the engine for every project.
+* **Rendering:** wrappers for OpenGL objects (VAO, VBO, EBO, textures, shaders), Phong lighting with directional, point and spot lights, shadows, fog, specular and emissive maps, materials (a *Crystal* setting renders clear crystal or ice: Fresnel edges, light caught inside, glints; set by a material named `*crystal*`) and a debug renderer for colliders.
 * **ECS:** a data-oriented entity component system. Components: Tag, Transform, Script, Mesh, Model, Animator, Directional / Point / Spot Light, Box Collider, Physics Body and Camera.
 * **Physics:** collisions (Separating Axis Theorem), collision layers, triggers (enter, stay, exit) and raycasts.
+* **Audio:** spatial sounds heard from the game camera, looping Audio Sources, character sounds played by the fight (swings, hits, blocks, parries, footsteps), battle music with fades; `.wav`, `.ogg`, `.flac` and `.mp3`.
 * **Scripting:** gameplay in Lua ([sol2](https://github.com/ThePhD/sol2)) with access to transforms, physics bodies and input.
 * **Assets:** OBJ, FBX, glTF and Collada models through Assimp. Scenes are JSON files, and resource paths are virtual (`@engine/...`, `@game/...`), so projects can be moved between computers.
 * **Platforms:** Windows, Linux and macOS, built by CI on every commit.
@@ -110,9 +216,38 @@ Do you want to compile the engine yourself? See [Building the Engine](#building-
 * [**ImGuizmo**](https://github.com/CedricGuillemet/ImGuizmo) - transform gizmos in the editor.
 * [**Assimp**](https://www.assimp.org/) - 3D model and animation loading.
 * [**stb_image**](https://github.com/nothings/stb) - texture and image loading.
+* [**miniaudio**](https://github.com/mackron/miniaudio) and [**stb_vorbis**](https://github.com/nothings/stb) - sound playback and `.ogg` decoding.
+* [**pl_mpeg**](https://github.com/phoboslab/pl_mpeg) - MPEG-1 video for cutscenes.
 * [**Lua**](https://www.lua.org/) and [**sol2**](https://github.com/ThePhD/sol2) - gameplay scripting.
 * [**nlohmann/json**](https://github.com/nlohmann/json) - scene and config files.
 * [**nativefiledialog-extended**](https://github.com/btzy/nativefiledialog-extended) - native file and folder dialogs.
+
+---
+
+## Lines of Code
+How big the engine and each game made with it are, counted automatically:
+
+<!-- LINES-OF-CODE:START -->
+
+| Part | Lines of code | Files | Languages |
+|---|---:|---:|---|
+| Engine core (`Sunta/src`, without the editor) | 49,403 | 369 | C++ 49,403 |
+| Editor (`Sunta/src/Sunta/Editor`, `Apps/Editor`) | 6,882 | 65 | C++ 6,882 |
+| Game runtime (`Apps/Runtime`) | 35 | 1 | C++ 35 |
+| Shaders and engine scripts (`Sunta/res`) | 2,545 | 23 | GLSL 2,501, Lua 44 |
+| Build (CMake, `cmake/`) | 252 | 5 | CMake 252 |
+| Tools (`Tools/`: asset generators, tests, docs) | 14,372 | 62 | Python 14,341, JavaScript 31 |
+| **Engine in all** | **73,489** | **525** | |
+| Game: [`GraveCrown`](Projects/GraveCrown) | 14,313 | 58 | Python 12,594, Lua 1,719 |
+| Game: [`StrongestInHistoryVsToday`](Projects/StrongestInHistoryVsToday) | 8,560 | 15 | Lua 4,519, Python 4,032, Shell 9 |
+| Game: [`Showcase`](Projects/Showcase) | 98 | 2 | Python 88, Lua 10 |
+| Game: [`ScrapSouls`](Projects/ScrapSouls) | 60 | 3 | Lua 45, GLSL 15 |
+| **Games in all** | **23,031** | **78** | |
+| **Everything** | **96,520** | **603** | |
+
+Non-empty lines of the files tracked by git, without third-party code (`Dependencies/`) and generated files (scenes, models). Counted by [`Tools/count_lines.py`](Tools/count_lines.py) on every push to main.
+
+<!-- LINES-OF-CODE:END -->
 
 ---
 
@@ -194,9 +329,9 @@ The results go to `bin/<Configuration>-<System>-<Processor>/` and contain `Sunta
 ## Projects and Game Builds
 
 ### Projects
-A project is a folder with a `res` folder inside. Create one in the launcher or open an existing one (the sample project is `Projects/MyGame`):
+A project is a folder with a `res` folder inside. A new project gets all these folders at once. Create one in the launcher or open an existing one (the sample project is `Projects/ScrapSouls`):
 ```text
-MyGame/
+ScrapSouls/
   res/
     game.config      game settings (edited in Project Settings)
     Scenes/          scenes (.scene)
@@ -204,9 +339,12 @@ MyGame/
     Materials/       materials
     Models/          3D models
     Textures/        textures and images
-    Shaders/         shaders
+    Shaders/         the game's own shaders (loaded by file name)
+    Sounds/          music, combat, movement, ambience and voice
+    Skyboxes/ Terrain/ UI/ Videos/
     Fonts/           fonts
     App/             game icon (window_icon.png)
+  Tools/             the project's own scripts (model generators, scene builders), not part of the game
   Build/             where the built game goes
 ```
 `game.config` holds the name of the game, the start scene, the window size, fullscreen, vsync and the icon.
@@ -222,8 +360,8 @@ Build/<GameName>_Release/
 * **Game icon:** choose one PNG in Project Settings and the editor makes the icon for the system it runs on (an `.exe` icon on Windows, an `.icns` inside the `.app` on macOS, the PNG itself and a `.desktop` file on Linux). Build the game on the system you want to run it on.
 * **From the command line:** the same build runs without a window, for scripts and CI:
   ```bash
-  SuntaEditor --build-game Projects/MyGame
-  SuntaEditor --build-game Projects/MyGame --development
+  SuntaEditor --build-game Projects/ScrapSouls
+  SuntaEditor --build-game Projects/ScrapSouls --development
   ```
 * The game is a copy of the Release `SuntaRuntime` program, so the Release configuration has to be compiled. A Release editor already has it.
 
@@ -250,10 +388,17 @@ Apps/
   Editor/                 SuntaEditor, the editor program
   Runtime/                SuntaRuntime, the game template
 Projects/
-  MyGame/                 sample game project
+  ScrapSouls/              the sample souls-like (what the launcher opens as the sample project)
+  StrongestInHistoryVsToday/  the second sample: one boss fight in phases, built by its own Tools/ scripts
+  Showcase/               small scenes recorded for this README (physics, animation)
+Tools/
+  Blender/                asset generators (characters, enemies, the arena kit) run in Blender
+  Testing/                test builds of a game driven by an input script (see docs/testing.md)
+  Docs/                   generators of docs/components.md and docs/scripting-reference.md
+  count_lines.py          the table of Lines of Code above
 cmake/                    CMake helpers (program icons)
 Dependencies/             third-party libraries
-docs/
+docs/                     documentation (GitHub Pages)
   media/                  images and GIFs of this README
 ```
 CMake targets: `Sunta` (engine core), `SuntaEditorModule` (editor code), `SuntaEditor` and `SuntaRuntime`.
@@ -274,3 +419,7 @@ The following resources were used to study and implement the core systems of Sun
 * [**GamesWithGabe**](https://www.youtube.com/watch?v=Nm1Cgmbg5SQ) - Separating Axis Theorem explained.
 * [**tutorials123**](https://www.youtube.com/watch?v=Euuw72Ymu0M) - Sutherland-Hodgman polygon clipping.
 * [**DLBmaths**](https://www.youtube.com/watch?v=HC5YikQxwZA) - shortest distance between two skew lines in 3D space (closest points of two segments).
+
+**Sounds and music of the sample game**
+* Sound effects from [**Freesound**](https://freesound.org), all CC0 (authors listed in `Projects/ScrapSouls/res/Sounds/CREDITS.md`).
+* Boss music: *Colossal Boss Battle* and *Heroic Demise* by [**Matthew Pablo**](http://www.matthewpablo.com), CC-BY 3.0, from [OpenGameArt](https://opengameart.org/users/matthew-pablo).

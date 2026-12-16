@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "Renderer.h"
+#include "PostProcessing.h"
 
 #include "ElementBuffer.h"
 #include "VertexArray.h"
@@ -14,6 +15,7 @@
 #include "Scene/Camera.h"
 #include "Core/Log.h"
 #include "RendererDevice.h"
+#include "ShadowRenderer.h"
 
 #include "Events/EventBus.h"
 #include "Events/EventTypes.h"
@@ -23,6 +25,15 @@ namespace Sunta
 {
 
 std::unique_ptr<RendererDevice> Renderer::rendererDevice;
+
+namespace
+{
+
+// The shadow map's texture slot: above the slots the materials use for their maps
+constexpr unsigned int ShadowMapSlot = 10;
+constexpr unsigned int SceneCopySlot = 11; // the scene behind a see-through part (see DrawModel)
+
+}
 	
 void Renderer::Init()
 {
@@ -41,6 +52,7 @@ void Renderer::Init()
 
 void Renderer::Clear(float r, float g, float b, float a)
 {
+	clearColor = glm::vec4(r, g, b, a);
 	rendererDevice->Clear(r, g, b, a);
 }
 
@@ -51,6 +63,12 @@ void Renderer::DrawMesh(const Mesh& mesh, Material& material, const glm::mat4& m
 
 	SetBaseTransform(*shader, modelMatrix, sceneData);
 	SetBaseLighting(*shader, sceneData);
+	shader->TrySetUniform1f("modelDarkness", 0.0f);
+	shader->TrySetUniform1f("modelFogAmount", 1.0f);
+	shader->TrySetUniform3f("modelGlow", glm::vec3(0.0f));
+	shader->TrySetUniform3f("modelRimGlow", glm::vec3(0.0f));
+	shader->TrySetUniform1f("expressionWeight", 0.0f);
+	shader->TrySetUniform4f("modelSway", 0.0f, 0.0f, 0.0f, 0.0f);
 
 	if (shader->HasFeature(ShaderFeature::Skinning))
 		shader->SetUniform1i("hasAnimations", false);
@@ -60,11 +78,25 @@ void Renderer::DrawMesh(const Mesh& mesh, Material& material, const glm::mat4& m
 	rendererDevice->DrawElements(mesh.GetVertexArray());
 }
 	
-void Renderer::DrawModel(const Model& model, const glm::mat4& modelMatrix, const SceneData& sceneData, const Animator* animator) const
+bool Renderer::HasSeeThroughParts(const Model& model)
+{
+	for (const auto& subMesh : model.GetSubMeshes())
+		if (subMesh.material && subMesh.material->GetData().crystal > 0.0f)
+			return true;
+	return false;
+}
+
+void Renderer::DrawModel(const Model& model, const glm::mat4& modelMatrix, const SceneData& sceneData, const Animator* animator,
+	float emissiveStrength, float darkness, const glm::vec3& glowColor, const glm::vec3& rimGlow, float expression, ModelParts parts,
+	float fogAmount, float screenDoor, const glm::vec3& fillLight, const glm::vec4& stain) const
 {
 	for (const auto& subMesh : model.GetSubMeshes())
 	{
 		if (!subMesh.mesh || !subMesh.material)
+			continue;
+
+		const bool isSeeThrough = subMesh.material->GetData().crystal > 0.0f;
+		if ((parts == ModelParts::Solid && isSeeThrough) || (parts == ModelParts::SeeThrough && !isSeeThrough))
 			continue;
 
 		auto shader = subMesh.material->GetShader();
@@ -72,6 +104,29 @@ void Renderer::DrawModel(const Model& model, const glm::mat4& modelMatrix, const
 
 		SetBaseTransform(*shader, modelMatrix, sceneData);
 		SetBaseLighting(*shader, sceneData);
+		shader->TrySetUniform1f("emissiveStrength", emissiveStrength);
+		shader->TrySetUniform1f("modelDarkness", darkness);
+		shader->TrySetUniform1f("modelFogAmount", fogAmount);
+		shader->TrySetUniform1f("modelScreenDoor", screenDoor);
+		shader->TrySetUniform1f("modelScreenDoorCell", screenDoorCellPixels);
+		shader->TrySetUniform3f("modelGlow", glowColor);
+		shader->TrySetUniform3f("modelRimGlow", rimGlow);
+		shader->TrySetUniform3f("modelFillLight", fillLight);
+		shader->TrySetUniform4f("modelStain", stain.x, stain.y, stain.z, stain.w);
+		shader->TrySetUniform1f("expressionWeight", expression);
+		shader->TrySetUniform4f("modelSway", modelSway.x, modelSway.y, modelSway.z, modelSway.w);
+		shader->TrySetUniform4f("modelSwayRange", modelSwayRange.x, modelSwayRange.y, modelSwayRange.z, modelSwayRange.w);
+
+		// What is behind a see-through part: the copy of the scene drawn so far (none: it is milky, as without it)
+		const bool showsSceneThrough = parts == ModelParts::SeeThrough && isSeeThrough && PostProcessing::HasSceneCopy();
+		shader->TrySetUniformBool("hasSceneCopy", showsSceneThrough);
+		if (showsSceneThrough)
+		{
+			PostProcessing::BindSceneCopy(SceneCopySlot);
+			shader->TrySetUniform1i("sceneCopy", SceneCopySlot);
+			const glm::vec2 copySize = PostProcessing::GetSceneCopySize();
+			shader->TrySetUniform4f("sceneCopySize", copySize.x, copySize.y, 0.0f, 0.0f);
+		}
 			
 		bool supportsSkinning = shader->HasFeature(ShaderFeature::Skinning);
 		bool isSkinnedMesh = supportsSkinning && model.HasBones();
@@ -94,6 +149,49 @@ void Renderer::DrawModel(const Model& model, const glm::mat4& modelMatrix, const
 
 		rendererDevice->DrawElements(subMesh.mesh->GetVertexArray());
 	}
+}
+
+void Renderer::DrawModelAura(const Model& model, const glm::mat4& modelMatrix, const SceneData& sceneData, const Animator* animator,
+	const glm::vec3& auraColor, float auraSize) const
+{
+	rendererDevice->SetAdditiveBlending(true);
+	rendererDevice->SetDepthWrite(false);
+	// (from the inside: the figure hides the copy in front of it, only the glow around its outline is seen)
+	rendererDevice->SetBackFacesOnly(true);
+
+	for (const auto& subMesh : model.GetSubMeshes())
+	{
+		if (!subMesh.mesh || !subMesh.material)
+			continue;
+
+		auto shader = subMesh.material->GetShader();
+		shader->Bind();
+		SetBaseTransform(*shader, modelMatrix, sceneData);
+		SetBaseLighting(*shader, sceneData);
+		shader->TrySetUniform1f("expressionWeight", 0.0f);
+		shader->TrySetUniform1f("auraInflate", auraSize);
+		shader->TrySetUniform3f("modelAura", auraColor);
+
+		const bool isSkinnedMesh = shader->HasFeature(ShaderFeature::Skinning) && model.HasBones();
+		if (shader->HasFeature(ShaderFeature::Skinning))
+		{
+			shader->SetUniform1i("hasAnimations", isSkinnedMesh);
+			if (isSkinnedMesh)
+				shader->TrySetBoneMatrices(animator && animator->GetCurrentAnimation() ? animator->GetFinalBoneMatrices()
+				                                                                         : model.GetDefaultBoneMatrices());
+		}
+
+		subMesh.material->Apply();
+		subMesh.mesh->Bind();
+		rendererDevice->DrawElements(subMesh.mesh->GetVertexArray());
+
+		// (back to an ordinary draw for the next model that uses this shader)
+		shader->TrySetUniform1f("auraInflate", 0.0f);
+	}
+
+	rendererDevice->SetBackFacesOnly(false);
+	rendererDevice->SetDepthWrite(true);
+	rendererDevice->SetAdditiveBlending(false);
 }
 
 void Renderer::DrawLigthSource(const Mesh& mesh, Shader& shader, const glm::mat4& modelMatrix, const SceneData& sceneData) const
@@ -119,7 +217,27 @@ void Renderer::SetBaseLighting(Shader& shader, const SceneData& sceneData) const
 		return;
 
 	shader.SetUniform3f("viewerPosition", sceneData.cameraPosition);
+	shader.TrySetUniform3f("fogColor", sceneData.fogColor);
+	shader.TrySetUniform1f("fogDensity", sceneData.fogDensity);
 
+	shader.TrySetUniform4f("cloudShadow", sceneData.cloudShadow.x, sceneData.cloudShadow.y, sceneData.cloudShadow.z, sceneData.cloudShadow.w);
+	shader.TrySetUniform1f("cloudTime", sceneData.cloudTime);
+	shader.TrySetUniform3f("textureDetail", sceneData.textureDetail);
+	shader.TrySetUniformBool("hasShadows", sceneData.hasShadows);
+	if (sceneData.hasShadows)
+	{
+		ShadowRenderer::BindShadowMap(ShadowMapSlot);
+		shader.TrySetUniform1i("shadowMap", ShadowMapSlot);
+		shader.TrySetUniformMatrix4fv("lightSpaceMatrix", sceneData.lightSpaceMatrix);
+		shader.TrySetUniform1f("shadowStrength", sceneData.shadowStrength);
+		shader.TrySetUniform1f("shadowNormalOffset", sceneData.shadowNormalOffset);
+		shader.TrySetUniform1i("shadowSoftness", sceneData.shadowSoftness);
+	}
+
+	// The lights: once a picture per shader (see NewLightingVersion)
+	if (shader.uploadedLightingVersion == lightingVersion)
+		return;
+	shader.uploadedLightingVersion = lightingVersion;
 	SetDirectionalLights(shader, sceneData);
 	SetPointLights(shader, sceneData);
 	SetSpotLights(shader, sceneData);

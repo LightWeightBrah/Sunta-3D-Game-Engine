@@ -34,7 +34,7 @@ if(WIN32)
 # Linux
 elseif(UNIX AND NOT APPLE)
 	file(GLOB_RECURSE PLATFORM_SOURCES "src/Sunta/Platform/Linux/*.cpp" "src/Sunta/Platform/Linux/*.h")
-	set(PLATFORM_LIBS GL X11 pthread dl)
+	set(PLATFORM_LIBS GL X11 pthread dl m)
 
 # Mac
 elseif(APPLE)
@@ -62,6 +62,10 @@ list(APPEND ENGINE_SOURCES
 "${CMAKE_SOURCE_DIR}/Dependencies/imgui_wrapper/imgui/backends/imgui_impl_opengl3.cpp"
 "${CMAKE_SOURCE_DIR}/Dependencies/imguizmo_wrapper/imguizmo/ImGuizmo.cpp"
 "${CMAKE_SOURCE_DIR}/Dependencies/stb_wrapper/stb/stb_image.cpp"
+"${CMAKE_SOURCE_DIR}/Dependencies/stb_wrapper/stb/stb_truetype.cpp"
+"${CMAKE_SOURCE_DIR}/Dependencies/stb_wrapper/stb/stb_image_write.cpp"
+"${CMAKE_SOURCE_DIR}/Dependencies/pl_mpeg_wrapper/pl_mpeg/pl_mpeg.cpp"
+"${CMAKE_SOURCE_DIR}/Dependencies/miniaudio_wrapper/miniaudio/miniaudio.c"
 )
 
 # ========================= IDE ORGANIZATION =============================  
@@ -92,6 +96,8 @@ set(SUNTA_PRIVATE_INCLUDE_DIRS
 "${CMAKE_SOURCE_DIR}/Dependencies/imgui_wrapper/imgui/backends"		# for internal imgui implementation (files from folder backends can see folder imgui)
 "${CMAKE_SOURCE_DIR}/Dependencies/imguizmo_wrapper"
 "${CMAKE_SOURCE_DIR}/Dependencies/stb_wrapper"
+"${CMAKE_SOURCE_DIR}/Dependencies/pl_mpeg_wrapper"						# for #include <pl_mpeg/pl_mpeg.h> (MPEG-1 videos)
+"${CMAKE_SOURCE_DIR}/Dependencies/miniaudio_wrapper"						# for #include <miniaudio/miniaudio.h> (sound)
 "${CMAKE_SOURCE_DIR}/Dependencies/nlohmann_wrapper"
 "${CMAKE_SOURCE_DIR}/Dependencies/Lua"
 )
@@ -110,10 +116,14 @@ target_compile_definitions(${PROJECT_NAME} PUBLIC SUNTA_DEVELOPMENT)
 # in nested macros (GLCall + SUNTA_ASSERT), this fixes it so macros actually work with no errors
 if(MSVC)
 	target_compile_options(${PROJECT_NAME} PUBLIC /Zc:preprocessor)
+
+	# The Lua bindings (sol2 templates) make more sections than one object file can hold in Debug
+	target_compile_options(${PROJECT_NAME} PRIVATE /bigobj)
 endif()
 
-# --- GLAD FIX TO HIDE PRECOMPILED HEADER ---
+# --- GLAD AND MINIAUDIO FIX TO HIDE PRECOMPILED HEADER (C files, the header is C++) ---
 set_source_files_properties("${CMAKE_SOURCE_DIR}/Dependencies/GLAD/src/glad.c" 
+"${CMAKE_SOURCE_DIR}/Dependencies/miniaudio_wrapper/miniaudio/miniaudio.c"
 PROPERTIES LANGUAGE C
 SKIP_PRECOMPILE_HEADERS ON)
 

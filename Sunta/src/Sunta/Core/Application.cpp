@@ -1,5 +1,7 @@
 #include "SuntaPreCompiled.h"
 #include "Application.h"
+#include "Gameplay/DeveloperCheats.h"
+#include "Gameplay/CombatLog.h"
 
 #include "Scene/Scene.h"
 #include "Renderer/Renderer.h"
@@ -8,6 +10,7 @@
 #include "EngineTime.h"
 #include "FatalError.h"
 #include "InputManager.h"
+#include "InputPlayback.h"
 #include "Log.h"
 #include "Events/EventBus.h"
 #include "Events/EventTypes.h"
@@ -15,6 +18,9 @@
 #include "ResourceLoader.h"
 #include "Platform.h"
 #include "Scripting/ScriptingEngine.h"
+#include "Audio/Audio.h"
+#include "BackgroundRun.h"
+#include "LoadingScreen.h"
 
 namespace Sunta
 {
@@ -58,6 +64,7 @@ void Application::Run()
 
 	bool isWindowShown = false;
 	int  framesDrawn   = 0;
+	float playbackSeconds = 0.0f; // time of the test input script (real frame time, starts at the first frame)
 
 	while (isRunning)
 	{
@@ -66,7 +73,10 @@ void Application::Run()
 		// Shown here, not in Init(), and only after a few frames, so the window doesn't appear empty while layers are still loading
 		if (!isWindowShown && framesDrawn >= HiddenWarmUpFrames)
 		{
-			window->Show();
+			// A background test run keeps drawing into the hidden window (see BackgroundRun.h)
+			if (!IsBackgroundRun())
+				window->Show();
+			LoadingScreen::End();
 			isWindowShown = true;
 		}
 
@@ -78,14 +88,29 @@ void Application::Run()
 		if (isMinimized)
 			continue;
 
+		if (InputPlayback::IsActive())
+		{
+			playbackSeconds += EngineTime::deltaTime;
+			InputPlayback::Update(playbackSeconds);
+			if (InputPlayback::WantsQuit())
+				isRunning = false;
+		}
+
 		ProcessInput();
 		Update(EngineTime::deltaTime);
 		Render();
 
+		if (InputPlayback::IsActive())
+			InputPlayback::AfterRender(window->GetWidth(), window->GetHeight());
+
 		InputManager::Clear();
 
 		if (!isWindowShown)
+		{
 			++framesDrawn;
+			// (the loading screen stays over the first frames, while the editor's panels are still laid out)
+			LoadingScreen::Cover();
+		}
 	}
 
 	// Shutdown takes a moment, the window shouldn't sit there frozen in the meantime
@@ -119,6 +144,7 @@ void Application::Init()
 
 	ScriptingEngine::Init();
 	InputManager::Init();
+	InputPlayback::Init();
 
 	RendererAPI::SetAPI(RendererAPI::API::OpenGL);
 
@@ -133,7 +159,14 @@ void Application::Init()
 	DebugRenderer::Init();
 	ResourceManager::Init(Renderer::GetDevice());
 	if (specification.loadEngineResources)
+	{
+		// The window shows a loading screen while everything loads (see LoadingScreen)
+		LoadingScreen::Begin(*window, specification.windowTitle);
 		ResourceLoader::Init();
+		LoadingScreen::Step(0.92f, "Starting the sound");
+		Audio::Init();
+		LoadingScreen::Step(0.94f, "Loading the scene");
+	}
 
 	scene = std::make_unique<Scene>();
 	scene->Init(Renderer::GetDevice(), window->GetWidth(), window->GetHeight());
@@ -150,17 +183,29 @@ void Application::LoadGameConfig()
 	specification.windowTitle  = gameConfig.name;
 	specification.windowWidth  = gameConfig.windowWidth;
 	specification.windowHeight = gameConfig.windowHeight;
+	// A playthrough recorded for watching (SUNTA_RECORD_VIDEO) is drawn at full HD, whatever the game's own window
+	if (const char* video = std::getenv("SUNTA_RECORD_VIDEO"); video && *video)
+	{
+		specification.windowWidth  = 1920;
+		specification.windowHeight = 1080;
+	}
 	specification.fullscreen   = gameConfig.fullscreen;
 	specification.vsync        = gameConfig.vsync;
+
+	CollisionSettings::SetActive(gameConfig.collisionSettings);
 }
 
 // A development build (see GameBuilder) shows its log in a console window, other builds stay clean
 void Application::ApplyDeveloperMode()
 {
+	if (gameConfig.developerCheats)
+		DeveloperCheats::isAllowed = true;
 	if (!gameConfig.developerMode)
 		return;
 
-	Terminal::OpenConsole();
+	if (!IsBackgroundRun())
+		Terminal::OpenConsole();
+	DeveloperCheats::isAllowed = true;
 	SUNTA_ENGINE_LOG_INFO("Application: Development build, the log is shown in the console too");
 }
 
@@ -179,6 +224,17 @@ void Application::ApplyGameWindowIcon()
 void Application::ApplyWindowSettings()
 {
 	window->SetVSync(specification.vsync);
+	window->CenterOnScreen();
+
+	// The window of a background run is never shown, so it also must not take over the screen
+	if (IsBackgroundRun())
+	{
+		SUNTA_ENGINE_LOG_INFO("Application: background run (SUNTA_BACKGROUND), the window stays hidden");
+		return;
+	}
+
+	if (specification.maximized)
+		window->Maximize();
 	window->SetFullscreen(specification.fullscreen);
 }
 
@@ -233,6 +289,8 @@ void Application::Render()
 
 void Application::Shutdown()
 {
+	CombatLog::Flush();
+
 	// Last attached layer is detached first
 	for (auto layerIterator = layers.rbegin(); layerIterator != layers.rend(); ++layerIterator)
 		(*layerIterator)->OnDetach();
@@ -240,6 +298,8 @@ void Application::Shutdown()
 	layers.clear();
 
 	scene->Clear();
+	InputPlayback::FinishRecording();
+	Audio::Shutdown();
 	ScriptingEngine::Shutdown();
 
 	if (window)

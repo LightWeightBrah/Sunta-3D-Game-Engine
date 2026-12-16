@@ -1,14 +1,18 @@
 #include "Core/SuntaPreCompiled.h"
 #include "EditorLayer.h"
+#include "Gameplay/DeveloperCheats.h"
+#include "Gameplay/PauseMenu.h"
 
 #include <imgui/imgui.h>
 
+#include "CollisionSettingsWindow.h"
 #include "EditorGUI.h"
 #include "EditorGUIContext.h"
 #include "EditorSettings.h"
 #include "EditorShortcuts.h"
 #include "ProcessLauncher.h"
 #include "ProjectManager.h"
+#include "ProjectSetupDialog.h"
 #include "ProjectSettingsWindow.h"
 #include "SceneDocument.h"
 #include "StartScene.h"
@@ -57,6 +61,9 @@ EditorLayer::EditorLayer(Application& application)
 
 void EditorLayer::OnAttach()
 {
+	// Playing in the editor may use the developer's cheats (F1: god mode)
+	DeveloperCheats::isAllowed = true;
+
 	sceneChangedSubscriptionID = EventBus::Subscribe<SceneChangedEvent>([this](const SceneChangedEvent&)
 	{
 		windowTitleOutdated = true;
@@ -76,6 +83,9 @@ void EditorLayer::OnAttach()
 
 	application.GetScene().SetScriptHotReloadEnabled(true);
 
+	// Play mode uses the collision rules of the project, even before the Collision Layers & Matrix window is opened
+	CollisionSettingsWindow::LoadProjectSettings();
+
 	StartScene::OpenInEditor(application.GetScene());
 
 	// After the start scene is loaded (or created), so it starts as "no unsaved changes"
@@ -83,6 +93,14 @@ void EditorLayer::OnAttach()
 
 	// Puts the project on top of the list in the project launcher
 	EditorSettings::AddRecentProject(ProjectManager::GetCurrentProjectDirectory());
+
+	// An older project gets the folders a new project starts with (Shaders, Sounds, Videos...), so every kind of asset has its place
+	std::string folderError;
+	if (!ProjectManager::EnsureStandardFolders(ProjectManager::GetCurrentProjectDirectory(), folderError))
+		SUNTA_ENGINE_LOG_WARNING("EditorLayer: {0}", folderError);
+
+	// Files the project downloads instead of keeping (a film, music): offered once when they are missing
+	ProjectSetupDialog::CheckProject(ProjectManager::GetCurrentProjectDirectory());
 
 	projectName = ProjectManager::ReadProjectName(ProjectManager::GetCurrentProjectDirectory());
 	UpdateWindowTitle();
@@ -99,10 +117,25 @@ void EditorLayer::OnDetach()
 	EditorGUIContext::Shutdown(&application.GetWindow());
 }
 
+// Escape no longer closes the editor (too easy to hit while playing): in Play mode it opens the game's pause menu
+// (see PauseMenu), whose "Quit" stops Play mode
 void EditorLayer::OnProcessInput()
 {
-	if (InputManager::IsKeyDown(GLFW_KEY_ESCAPE))
-		RequestClose();
+	Scene& scene = application.GetScene();
+	if (PauseMenu::TakeQuitRequest() && scene.IsPlaying())
+	{
+		EditorGUI::StopPlayMode(scene);
+		if (currentEngineMode == EngineMode::Game)
+			ToggleEngineMode();
+	}
+
+	// Over the pause menu the cursor shows; in the game's mode it is hidden again
+	const bool wantsCursor = currentEngineMode == EngineMode::Editor || PauseMenu::IsPaused();
+	if (wantsCursor != isCursorShown)
+	{
+		isCursorShown = wantsCursor;
+		application.GetWindow().EnableMouseCursor(wantsCursor);
+	}
 
 	if (InputManager::IsKeyDown(GLFW_KEY_TAB))
 		ToggleEngineMode();
@@ -132,11 +165,14 @@ void EditorLayer::OnRender()
 	Scene& scene = application.GetScene();
 
 	EditorGUIContext::RenderUI(&application.GetWindow(), scene, Renderer::GetDevice());
-	EditorGUI::HandleSelectionInteraction(scene);
 
-	// In Game mode the keys belong to the game (and the cursor is hidden), so the shortcuts are for the Editor mode only
-	if (currentEngineMode == EngineMode::Editor)
-		EditorShortcuts::Process(scene);
+	// In Game mode the mouse and the keys belong to the game (the cursor is hidden): a click is an attack,
+	// not picking an entity, and the keys don't trigger shortcuts. TAB gives them back to the editor
+	if (currentEngineMode != EngineMode::Editor)
+		return;
+
+	EditorGUI::HandleSelectionInteraction(scene);
+	EditorShortcuts::Process(scene);
 }
 
 bool EditorLayer::OnCloseRequested()
@@ -199,16 +235,72 @@ void EditorLayer::RegisterComponentsToInspector()
 {
 	TagComponent::RegisterToInspector();
 	TransformComponent::RegisterToInspector();
-	ScriptComponent::RegisterToInspector();
+	ParentComponent::RegisterToInspector();
 	MeshComponent::RegisterToInspector();
 	ModelComponent::RegisterToInspector();
 	AnimatorComponent::RegisterToInspector();
+	CharacterAnimationComponent::RegisterToInspector();
+	CharacterControllerComponent::RegisterToInspector();
+	CharacterActionsComponent::RegisterToInspector();
+	HealthComponent::RegisterToInspector();
+	StaminaComponent::RegisterToInspector();
+	PoiseComponent::RegisterToInspector();
+	PostureComponent::RegisterToInspector();
+	WrathComponent::RegisterToInspector();
+	SummonComponent::RegisterToInspector();
+	MountComponent::RegisterToInspector();
+	TetherComponent::RegisterToInspector();
+	WeaponFormsComponent::RegisterToInspector();
+	PreparationComponent::RegisterToInspector();
+	PickupComponent::RegisterToInspector();
+	InventoryComponent::RegisterToInspector();
+	LootDropComponent::RegisterToInspector();
+	TerrainComponent::RegisterToInspector();
+	ParticleEmitterComponent::RegisterToInspector();
+	WeaponTrailComponent::RegisterToInspector();
+	ProjectileComponent::RegisterToInspector();
+	SpellCasterComponent::RegisterToInspector();
+	EnvironmentComponent::RegisterToInspector();
+	GlowSpriteComponent::RegisterToInspector();
+	LiquidOrbComponent::RegisterToInspector();
+	SwarmComponent::RegisterToInspector();
+	FlockComponent::RegisterToInspector();
+	GroundMarksComponent::RegisterToInspector();
+	WaterAreaComponent::RegisterToInspector();
+	MovingSurfaceComponent::RegisterToInspector();
+	ClimbableComponent::RegisterToInspector();
+	ClimberComponent::RegisterToInspector();
+	BreakableComponent::RegisterToInspector();
+	FoliageComponent::RegisterToInspector();
+	EffectShapeComponent::RegisterToInspector();
+	CutsceneComponent::RegisterToInspector();
+	AudioSourceComponent::RegisterToInspector();
+	CharacterSoundsComponent::RegisterToInspector();
+	HealingFlaskComponent::RegisterToInspector();
+	CurrencyComponent::RegisterToInspector();
+	CurrencyRewardComponent::RegisterToInspector();
+	LevelUpComponent::RegisterToInspector();
+	EnemyComponent::RegisterToInspector();
+	MeleeEnemyComponent::RegisterToInspector();
+	PlayerHUDComponent::RegisterToInspector();
+	EnemyHealthBarComponent::RegisterToInspector();
+	RespawnComponent::RegisterToInspector();
+	BonfireComponent::RegisterToInspector();
+	BossComponent::RegisterToInspector();
+	FogGateComponent::RegisterToInspector();
+	PhysicsBodyComponent::RegisterToInspector();
+	BoxColliderComponent::RegisterToInspector();
+	HitboxComponent::RegisterToInspector();
+	ShieldComponent::RegisterToInspector();
+	CameraComponent::RegisterToInspector();
+	FollowCameraComponent::RegisterToInspector();
+	LockOnComponent::RegisterToInspector();
+	StrikeAimComponent::RegisterToInspector();
+	LockOnTargetComponent::RegisterToInspector();
 	DirectionalLightComponent::RegisterToInspector();
 	PointLightComponent::RegisterToInspector();
 	SpotLightComponent::RegisterToInspector();
-	CameraComponent::RegisterToInspector();
-	BoxColliderComponent::RegisterToInspector();
-	PhysicsBodyComponent::RegisterToInspector();
+	ScriptComponent::RegisterToInspector();
 }
 
 }

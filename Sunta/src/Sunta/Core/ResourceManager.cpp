@@ -1,5 +1,6 @@
 #include "SuntaPreCompiled.h"
 #include "ResourceManager.h"
+#include "Animation/RootMotion.h"
 
 #include "Log.h"
 #include "Renderer/Texture.h"
@@ -74,6 +75,8 @@ void ResourceManager::LoadModel(const std::string& name, const std::string& file
 				data->animations[animationNames[i]] = animation;
 	}
 
+	// (how far its clips carry it, when the tools saved that beside it: RootMotion)
+	RootMotion::Load(data.get(), resolvedPath);
 	modelsRegistered[name] = data;
 	SUNTA_ENGINE_LOG_INFO("Resource Manager: Registered Model: '{0}' filepath: '{1}'", name, resolvedPath);
 }
@@ -173,6 +176,7 @@ void ResourceManager::UnloadModel(const std::string& name)
 {
 	if (modelsRegistered.count(name))
 	{
+		RootMotion::Unload(modelsRegistered[name].get());
 		modelsRegistered.erase(name);
 		SUNTA_ENGINE_LOG_INFO("ResourceManager::UnloadModel: Unloaded 3D Model: '{0}'", name);
 	}

@@ -1,0 +1,81 @@
+# king's block and parry close, then a hollow knight walking up and attacking (immortal king standing still)
+12.6 tap E
+13.4 tap E
+14.6 tap E
+15.8 tap E
+16.0 tap F1
+16.5 teleport 6 0 -30
+17.0 freeze
+18.0 look 900 0 0.8
+19.2 shot idle
+19.5 hold rmb 1.6
+19.50 shot b_00
+19.55 shot b_01
+19.60 shot b_02
+19.65 shot b_03
+19.70 shot b_04
+19.75 shot b_05
+19.80 shot b_06
+19.85 shot b_07
+19.90 shot b_08
+19.95 shot b_09
+20.00 shot b_10
+20.05 shot b_11
+21.0 shot b_hold
+22.0 tap rmb
+22.00 shot p_00
+22.04 shot p_01
+22.08 shot p_02
+22.12 shot p_03
+22.16 shot p_04
+22.20 shot p_05
+22.24 shot p_06
+22.28 shot p_07
+22.32 shot p_08
+22.36 shot p_09
+22.40 shot p_10
+22.44 shot p_11
+24.0 teleport 12 0 -13
+24.5 unfreeze
+24.6 lockon
+24.80 shot k_00
+24.95 shot k_01
+25.10 shot k_02
+25.25 shot k_03
+25.40 shot k_04
+25.55 shot k_05
+25.70 shot k_06
+25.85 shot k_07
+26.00 shot k_08
+26.15 shot k_09
+26.30 shot k_10
+26.45 shot k_11
+26.60 shot k_12
+26.75 shot k_13
+26.90 shot k_14
+27.05 shot k_15
+27.20 shot k_16
+27.35 shot k_17
+27.50 shot k_18
+27.65 shot k_19
+27.80 shot k_20
+27.95 shot k_21
+28.10 shot k_22
+28.25 shot k_23
+28.40 shot k_24
+28.55 shot k_25
+28.70 shot k_26
+28.85 shot k_27
+29.00 shot k_28
+29.15 shot k_29
+29.30 shot k_30
+29.45 shot k_31
+29.60 shot k_32
+29.75 shot k_33
+29.90 shot k_34
+30.05 shot k_35
+30.20 shot k_36
+30.35 shot k_37
+30.50 shot k_38
+30.65 shot k_39
+31.5 quit

@@ -120,6 +120,15 @@ inline std::array<glm::vec3, OBB_VS_OBB_AXIS_COUNT> BuildBoxVsBoxAxes(const OBB&
 	return testAxes;
 }
 
+// Each box fits in a ball (center, radius = the length of its half extents): balls that don't touch can't hold
+// boxes that do - one cheap test before the 15 axes (the whole scene is tested pair by pair, most pairs far apart)
+bool AreTooFarApartToTouch(const OBB& a, const OBB& b)
+{
+	const float reach = glm::length(a.halfExtents) + glm::length(b.halfExtents);
+	const glm::vec3 apart = b.center - a.center;
+	return glm::dot(apart, apart) > reach * reach;
+}
+
 }
 
 namespace
@@ -735,6 +744,9 @@ ContactManifold BuildManifoldFromChosenAxis(
 
 bool Overlaps(const OBB& a, const OBB& b)
 {
+	if (AreTooFarApartToTouch(a, b))
+		return false;
+
 	std::array<glm::vec3, OBB_VS_OBB_AXIS_COUNT> testAxes = BuildBoxVsBoxAxes(a, b);
 
 	for (const glm::vec3& axis : testAxes)
@@ -801,6 +813,8 @@ SeparationInfo GetSeparationInfo(const OBB& a, const OBB& b)
 ContactManifold GetContactManifoldBoxVsBox(const OBB& a, const OBB& b, int preferredAxisIndex)
 {
 	ContactManifold manifold;
+	if (AreTooFarApartToTouch(a, b))
+		return manifold;
 
 	std::array<glm::vec3, OBB_VS_OBB_AXIS_COUNT> testAxes = BuildBoxVsBoxAxes(a, b);
 

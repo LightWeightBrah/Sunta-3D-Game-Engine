@@ -23,7 +23,7 @@ namespace
 constexpr const char* BuildGameArgument   = "--build-game";
 constexpr const char* DevelopmentArgument = "--development";
 
-constexpr const char* PackagedSampleProjectFolder = "Projects/MyGame";
+constexpr const char* PackagedSampleProjectFolder = "Projects/ScrapSouls";
 
 constexpr unsigned int LauncherWindowWidth  = 1100;
 constexpr unsigned int LauncherWindowHeight = 680;
@@ -80,6 +80,9 @@ void RunEditor(const std::filesystem::path& projectDirectory)
 {
 	Sunta::ApplicationSpecification specification;
 	specification.windowTitle      = "Sunta Editor";
+	// (the editor has no console window: its log is in this file and in its Console panel)
+	specification.logFilePath      = Sunta::VirtualFileSystem::GetExecutablePath().replace_extension(".log");
+	specification.maximized        = true;
 	specification.assetSource      = Sunta::AssetSource::SourceTree;
 	specification.projectDirectory = projectDirectory;
 
