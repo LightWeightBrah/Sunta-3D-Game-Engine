@@ -86,6 +86,42 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 <br />
 
 <div align="center">
+  <h3>Sample Game: Grave Crown</h3>
+  <img src="docs/media/gc-crypt.webp" width="720" alt="The king fights hollow knights in a candle-lit crypt, in the game's pixel-art look" />
+  <p><i>The third sample game and the biggest one: a dark gothic souls-like in the spirit of Sekiro with a bit of Elden
+  Ring, in a pixel-art look made by the engine's post-processing (a low-resolution picture, a palette with color ramps,
+  ink from the depth). It wakes in a crypt with an opening cutscene, then opens onto plains, a sunken monastery and a
+  valley with a walking giant.</i></p>
+  <img src="docs/media/gc-plains-horse.webp" width="356" alt="Riding a horse across the plains and cutting from the saddle" />
+  <img src="docs/media/gc-stealth.webp" width="356" alt="Sneaking up on a knight at a vigil and the deathblow prompt" />
+  <p><i>A horse to ride and fight from (a skeleton rider charges on his own), and stealth: enemies notice the king over
+  time ("?" then "!"), crouching keeps him quiet and a silent deathblow from behind ends a foe at once.</i></p>
+  <img src="docs/media/gc-titan-climb.webp" width="720" alt="Climbing the back of a walking titan, a shrine on its spine" />
+  <p><i>The final set piece: an earth titan walks the burning valley with a shrine on its back. Break the seal on its
+  ankle and it kneels; climb its belt chain, its plates and its ribs while it tries to shake the king off, throw the
+  wrist chain to zip up to a hold, then duel the God of Chains in the shrine on its spine. Climbing on moving bones,
+  carrying on moving surfaces and the zip are general engine components.</i></p>
+  <img src="docs/media/gc-god-duel.webp" width="356" alt="The duel with the God of Chains in the shrine" />
+  <img src="docs/media/gc-monastery.webp" width="356" alt="The Drowned Abbot fought in the flooded hall of the sunken monastery" />
+  <p><i>Bosses with intros, two phases and defeat scenes; a raven to scout a boss before the fight and a readiness
+  page that rewards preparation; weapon forms (a chain blade, a great sword) with skills; a world that reacts: crows fly
+  up, grass is cut by a low swing, blood, footprints and hoofprints stay on the ground, water splashes, banners and capes
+  move in one shared wind.</i></p>
+</div>
+
+<br />
+
+<div align="center">
+  <h3>Sample Game: Scrap Souls</h3>
+  <img src="docs/media/scrapsouls-boss.webp" width="720" alt="A boss fight in a castle in the style of the first Dark Souls" />
+  <p><i>The first sample game, in the style of the first Dark Souls: slow, heavy combat, a castle of corridors and a boss
+  behind a fog gate. It uses the engine's plain defaults: none of Grave Crown's newer rules (stealth, a camera that
+  looks past bodies, a hold to skip cutscenes) are turned on in its scene, so it plays as it always did.</i></p>
+</div>
+
+<br />
+
+<div align="center">
   <h3>Sample Game: Strongest in History Vs Today</h3>
   <img src="docs/media/sih-fight.webp" width="720" alt="A fist fight with a boss: arcs of light on every swing, rings on every hit" />
   <p><i>A parody boss fight made only from the engine's general components, data of the scene and Lua: a fist fight with
@@ -156,6 +192,17 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
   a sword in the middle of the fight.
 * **Follow camera** that rises over low obstacles behind the player instead of coming up to their head, and goes
   through unseen walls.
+* **Stealth and perception:** enemies notice the player over time by sight and sound, call their neighbours, patrol
+  and sleep; crouching and a silent deathblow from behind (all off unless an enemy has a notice time).
+* **Climbing:** walls, ledges and ropes to grab, climb, shimmy, hop between and climb over, also on the bones of a
+  moving giant (Climbable, Climber, Moving Surface); a giant can shake the climbers off.
+* **Wrist chain (Tether):** pulls a foe in, or the thrower to a heavy one; thrown at a climbable anchor it zips the
+  thrower up to hang on it.
+* **Mounts:** riding a horse, fighting from the saddle, enemy riders.
+* **Weapon forms and skills, items, books, readiness before a boss** and a raven to scout it.
+* **One game's rules are another game's options:** the newer camera (looking past bodies, keeping off walls), a hold
+  to skip cutscenes, a gap before a blow's step and a slow turn back after a roll are component settings that default
+  to the older games' feel, so each souls-like made with the engine picks its own.
 
 **Automated testing**
 * `SUNTA_INPUT_SCRIPT=<file>` plays keyboard and mouse input from a text file (taps, holds, mouse looks, saved frames)
@@ -165,6 +212,9 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 * `SUNTA_FIXED_DT=0.033` advances the game by fixed steps for smooth recordings; `SUNTA_MUTE=1` silences test runs.
 
 **Engine**
+* **Shaders of your own:** every `.shader` file in a game's `res` folder is loaded by its file name and can be chosen
+  by its materials; an Environment's `screen_shader` draws the finished picture with the game's own shader. The
+  general ones (lit, pixel art, liquid, foliage, particles, water marks, sky) come with the engine for every project.
 * **Rendering:** wrappers for OpenGL objects (VAO, VBO, EBO, textures, shaders), Phong lighting with directional, point and spot lights, shadows, fog, specular and emissive maps, materials (a *Crystal* setting renders clear crystal or ice: Fresnel edges, light caught inside, glints; set by a material named `*crystal*`) and a debug renderer for colliders.
 * **ECS:** a data-oriented entity component system. Components: Tag, Transform, Script, Mesh, Model, Animator, Directional / Point / Spot Light, Box Collider, Physics Body and Camera.
 * **Physics:** collisions (Separating Axis Theorem), collision layers, triggers (enter, stay, exit) and raycasts.
@@ -296,7 +346,7 @@ The results go to `bin/<Configuration>-<System>-<Processor>/` and contain `Sunta
 ## Projects and Game Builds
 
 ### Projects
-A project is a folder with a `res` folder inside. Create one in the launcher or open an existing one (the sample project is `Projects/ScrapSouls`):
+A project is a folder with a `res` folder inside. A new project gets all these folders at once. Create one in the launcher or open an existing one (the sample project is `Projects/ScrapSouls`):
 ```text
 ScrapSouls/
   res/
@@ -306,9 +356,12 @@ ScrapSouls/
     Materials/       materials
     Models/          3D models
     Textures/        textures and images
-    Shaders/         shaders
+    Shaders/         the game's own shaders (loaded by file name)
+    Sounds/          music, combat, movement, ambience and voice
+    Skyboxes/ Terrain/ UI/ Videos/
     Fonts/           fonts
     App/             game icon (window_icon.png)
+  Tools/             the project's own scripts (model generators, scene builders), not part of the game
   Build/             where the built game goes
 ```
 `game.config` holds the name of the game, the start scene, the window size, fullscreen, vsync and the icon.
