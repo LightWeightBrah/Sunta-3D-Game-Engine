@@ -797,14 +797,7 @@ std::vector<CollisionPair> CollectCollisionPairs(EntityManager& entityManager)
 			unsigned int entityA = entityManager.GetEntityIDForComponent(colliders[i]);
 			unsigned int entityB = entityManager.GetEntityIDForComponent(colliders[j]);
 
-			int preferredAxisIndex = GetPreviousUsedAxisIndex(entityA, entityB);
-
-			ContactManifold manifold = GetContactManifoldBoxVsBox(colliders[i].worldOBB,
-				colliders[j].worldOBB, preferredAxisIndex);
-
-			if (!manifold.areOverlapping || manifold.contacts.empty())
-				continue;
-
+			// (two walls never push each other: no need to find how they touch)
 			auto* bodyA = entityManager.GetComponent<PhysicsBodyComponent>(entityA);
 			auto* bodyB = entityManager.GetComponent<PhysicsBodyComponent>(entityB);
 
@@ -813,6 +806,14 @@ std::vector<CollisionPair> CollectCollisionPairs(EntityManager& entityManager)
 
 			bool bothAreImmovable = inverseMassA <= 0.0f && inverseMassB <= 0.0f;
 			if (bothAreImmovable)
+				continue;
+
+			int preferredAxisIndex = GetPreviousUsedAxisIndex(entityA, entityB);
+
+			ContactManifold manifold = GetContactManifoldBoxVsBox(colliders[i].worldOBB,
+				colliders[j].worldOBB, preferredAxisIndex);
+
+			if (!manifold.areOverlapping || manifold.contacts.empty())
 				continue;
 
 			pairs.push_back(BuildCollisionPair(
