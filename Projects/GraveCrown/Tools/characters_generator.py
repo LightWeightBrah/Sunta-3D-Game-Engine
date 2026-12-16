@@ -577,6 +577,15 @@ KING = {
     # a man standing beside the horse, the left hand on the reins; the left one a backhand across the body
     "Ride_Attack_L":  MotionClip("Mesh2Motion/human/Mount_Idle.glb", 0, 36, rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
     "Ride_Attack_R":  MotionClip("Mesh2Motion/human/Mount_Idle.glb", 0, 36, rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
+    # Stealth (plan item 27): crouched on Left Ctrl - Mixamo's sneaking crouch and crouched walk (Pro Magic pack, made
+    # without a weapon), stood off their tiptoes onto flat feet with the hips brought down to a low crouch, the walk
+    # re-strided, the great sword in a low guard at the right hip (keyed_moves.crouch); and the deathblow from stealth,
+    # keyed by hand (keyed_moves.stealth_thrust, 1.9 s): from 1.6 m behind, out of the low guard, a silent step in with the
+    # blade drawn back at the hip, one lunging two-handed drive into the unaware foe's back, borne down with him as he
+    # dies, drawn straight back out along its line with a step back, up into guard once he is down
+    "Crouch_Idle":    MotionClip("Mixamo/ProMagic/Crouch Idle.fbx"),
+    "Crouch_Walk":    MotionClip("Mixamo/ProMagic/Crouch Walk Forward.fbx"),
+    "Attack_Stealth": king("GS_Idle", 0, 57),
 }
 RIDING = ("Ride_Idle", "Ride_Walk", "Ride_Gallop", "Ride_Attack_L", "Ride_Attack_R")
 
@@ -1266,6 +1275,9 @@ HEAVY_TIMING = {"Attack_Heavy": {"wind_scale": 0.75, "strike_scale": 0.7, "hold"
 # riding clip's own lies across his back and the finishing turns it out to here - the cuts from the saddle start and end
 # on it (measured from the exported Ride_Idle)
 RIDE_CARRY = (0.051, -0.748, 0.662)
+# the crouch's low guard (keyed_moves.low_guard): the grip by the right hip, the point forward and down ~0.4 m off the
+# ground, turned 30 degrees out to the right (clear of the right knee as it steps)
+CROUCH_GUARD = {"grip": (0.40, 0.12, 0.02), "pitch": -110.0, "yaw": 30.0}
 KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhead_chop", {}),
               "Riposte": ("thrust", {"step": 0.2}), "Attack_Running": ("running_thrust", {}), "Roll": ("keyed_roll", {}),
               "Backstep": ("grounded", {}), "Knockback": ("thrown_back", {"travel": 0.65}),
@@ -1276,7 +1288,13 @@ KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhe
               "Weapon_Transform": ("weapon_whirl", {}), "Skill_GraveWhirl": ("grave_whirl", {}),
               "Skill_Crownfall": ("crownfall", {}), "Chain_Light_1": ("chain_sweep", {}),
               "Chain_Light_2": ("chain_backhand", {}), "Chain_Light_3": ("chain_crack", {}),
-              "Chain_Heavy": ("chain_lash", {})}
+              "Chain_Heavy": ("chain_lash", {}),
+              # (the review of the stealth clips: the blade carried upright before the face, its tip a metre over his
+              # head - a low guard of the crouch's own, the hilt at the right hip, the point forward and down, turned
+              # out past the right knee; the walk's creeping 1.1 m steps re-strided to ~0.7 m)
+              "Crouch_Idle": ("crouch", {"hips_to": 0.75, "guard": CROUCH_GUARD}),
+              "Crouch_Walk": ("crouch", {"hips_to": 0.80, "stride": 0.58, "guard": CROUCH_GUARD}),
+              "Attack_Stealth": ("stealth_thrust", {})}
 # (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
 # the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
 # every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)
@@ -1298,7 +1316,8 @@ KING_FINISHED = finish_character.FinishedCharacter(
     # heads clashing - the second cut steps half as far, the third ~0.1 m)
     root_scale={"Attack_Light_2": 0.5, "Attack_Light_3": 0.15},
     # (the chain's clips key the left fist themselves: off the haft and back onto it)
-    one_hand=RIDING + ("Drink", "Death", "Tether_Throw", "Tether_Zip"), in_guard=("Backstep",), brightness=0.9,
+    one_hand=RIDING + ("Drink", "Death", "Tether_Throw", "Tether_Zip"), in_guard=("Backstep",),
+    brightness=0.9,
     # (bone heat gave the left fist other weights than the right one: it tore at the fingers in every clip)
     mirror_hand="_R",
     # (the fists side by side on the grip: a hand's width apart, as a long sword is held)

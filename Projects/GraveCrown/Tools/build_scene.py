@@ -23,6 +23,7 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import terrain_map  # noqa: E402
+import stealth_layout  # noqa: E402
 SOURCE_PROJECT = PROJECT.parent / "ScrapSouls"
 SOURCE_SCENE = SOURCE_PROJECT / "res" / "Scenes" / "Main.scene"
 TARGET_SCENE = PROJECT / "res" / "Scenes" / "Main.scene"
@@ -107,6 +108,12 @@ KING_MOVES = [
     {"animation": "Attack_Running", "hit_from": 0.36, "hit_to": 0.54, "damage_multiplier": 1.2},
     # the finisher: a thrust through the staggered foe (anim_polish: strike frames 18-24 of 91, retimed to 73)
     {"animation": "Riposte", "hit_from": 0.28, "hit_to": 0.45, "damage_multiplier": 1.0},
+    # the deathblow from stealth (plan item 27; keyed_moves.stealth_thrust, 1.9 s): a lunging thrust from 1.6 m behind
+    # (stealth_stand_distance below), the point at his back at ~0.39 s and through him by 0.43; a sure blow, landed at
+    # the window's middle (0.41 s - the stealth damage multiplier of Character Actions makes it deadly), borne down with
+    # him as he dies and drawn back out by 1.37 s; not cut short by walking away before 0.82 (1.56 s), when he is down
+    # and the blade held clear of him (a cross-fade to walking earlier swept it up over him)
+    {"animation": "Attack_Stealth", "hit_from": 0.19, "hit_to": 0.24, "damage_multiplier": 1.0, "cancel_from": 0.82},
     # Cuts from the saddle (keyed_moves.saddle_cut, 1.2 s): the blade sweeps out over the flank through a man standing
     # 1-2 m beside the horse from ~0.34 (out of the wind-up) until it passes ahead of the knee (~0.55)
     {"animation": "Ride_Attack_R", "hit_from": 0.34, "hit_to": 0.54, "damage_multiplier": 1.0},
@@ -376,6 +383,10 @@ def add_player(builder):
                     "heavy_damage_multiplier": 1.7, "riposte_damage_multiplier": 3.0, "parry_from": 0.0, "parry_to": 0.35,
                     # the deflect: the block raised just before a blow turns it away (Sekiro's main defence)
                     "deflect_seconds": 0.22, "riposte_animation": "Riposte",
+                    # stealth (plan item 27): an unaware foe within 1.8 m before him dies to a thrust in the back
+                    "stealth_attack_animation": "Attack_Stealth",
+                    # (its thrust is keyed for 1.6 m behind the foe: the 1.45 m blade held ready nearer rests in him)
+                    "stealth_stand_distance": 1.6,
                     "swing_effect": "", "heavy_swing_effect": "",
                     # (the second review of his clips: a 3.4 m roll at a foe 3.5 m away ended inside him - the hand-keyed
                     # shoulder roll carries him ~2.6 m)
@@ -392,9 +403,13 @@ def add_player(builder):
     # (2026-12-12: the walks re-strided - keyed_moves.restride - longer, even steps: walk 1.70, back 1.62, aside 1.62 /
     # 1.79 m/s; the walk at 1.9 m/s plays at ~1.1x, no longer a skip)
     entity["character_animation"].update({"walk_animation_speed": 1.70, "run_animation_speed": 4.2})
+    # Crouched (Left Ctrl, plan item 27): Mixamo's sneaking crouch and crouched walk, stood flat on his feet and
+    # re-strided to ~0.7 m steps (characters_generator); the walk's stride 1.21 m/s, played at ~0.9x at his 1.1 m/s
+    entity["character_animation"].update({"crouch_idle_animation": "Crouch_Idle", "crouch_walk_animation": "Crouch_Walk",
+                                          "crouch_walk_animation_speed": 1.21})
     # (the user, 2026-12-04: since the walk was slowed to 1.55 and the turn to 720 degrees/s he "moves differently" -
     # back nearer to how it was: walk 1.9 (the clip at 1.4x, under the engine's 1.6x cap), run 5.0, turn 1000)
-    entity["character_controller"].update({"walk_speed": 1.9, "run_speed": 5.0, "turn_speed": 1000.0})
+    entity["character_controller"].update({"walk_speed": 1.9, "run_speed": 5.0, "turn_speed": 1000.0, "crouch_speed": 1.1})
     # The cape and the loincloth swing on their own bones (characters_generator: cloth_bones), kept off the legs
     entity.setdefault("animator", {}).update({
         "spring_bones": "Cape_,Loin_", "spring_stiffness": 0.6, "spring_stiffness_falloff": 0.71, "spring_damping": 0.35,
@@ -2802,6 +2817,7 @@ def main():
     add_eye_flames(builder)
     add_beacons(builder)
     add_readiness(builder)
+    stealth_layout.add_stealth(builder)
     stand_on_terrain(builder)
     # Foes notice the king over a moment, not at once (plan item 27, stealth): a "?" grows over an unaware one that
     # glimpses him, it turns to look, and fights only when sure; out of sight it forgets. Not the bosses (they wake

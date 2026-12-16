@@ -265,6 +265,13 @@
       "damage_multiplier": 1.0
      },
      {
+      "animation": "Attack_Stealth",
+      "hit_from": 0.19,
+      "hit_to": 0.24,
+      "damage_multiplier": 1.0,
+      "cancel_from": 0.82
+     },
+     {
       "animation": "Ride_Attack_R",
       "hit_from": 0.34,
       "hit_to": 0.54,
@@ -371,6 +378,8 @@
     "riposte_damage_multiplier": 3.0,
     "deflect_seconds": 0.22,
     "riposte_animation": "Riposte",
+    "stealth_attack_animation": "Attack_Stealth",
+    "stealth_stand_distance": 1.6,
     "swing_effect": "",
     "heavy_swing_effect": "",
     "dodge_cancel_from": 0.9,
@@ -386,7 +395,10 @@
     "walk_animation": "Walk",
     "walk_back_animation": "Walk_Back",
     "walk_animation_speed": 1.7,
-    "run_animation_speed": 4.2
+    "run_animation_speed": 4.2,
+    "crouch_idle_animation": "Crouch_Idle",
+    "crouch_walk_animation": "Crouch_Walk",
+    "crouch_walk_animation_speed": 1.21
    },
    "character_controller": {
     "acceleration": 55.0,
@@ -394,7 +406,8 @@
     "is_player_controlled": true,
     "run_speed": 5.0,
     "turn_speed": 1000.0,
-    "walk_speed": 1.9
+    "walk_speed": 1.9,
+    "crouch_speed": 1.1
    },
    "character_sounds": {
     "attack_sound": "@game/Sounds/Combat/Swing",
@@ -22075,7 +22088,7 @@
     "sight_angle_degrees": 75.0,
     "sight_distance": 12.0,
     "starts_resting": true,
-    "rest_sight_factor": 0.5,
+    "rest_sight_factor": 0.4,
     "notice_seconds": 1.6,
     "forget_seconds": 5.0
    },
@@ -22150,19 +22163,19 @@
    },
    "transform": {
     "position": [
-     17.0,
-     0.0,
-     -31.0
+     18.950000000000003,
+     0.05487987435852731,
+     -35.55
     ],
     "rotation": [
      0.0,
-     220.0,
+     112.16634582208233,
      0.0
     ],
     "rotation_quaternion": [
-     -0.3420201433256687,
+     0.5579888496585226,
      0.0,
-     0.9396926207859084,
+     0.8298484461977131,
      0.0
     ],
     "scale": [
@@ -24253,6 +24266,8 @@
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
     "sight_distance": 12.0,
+    "starts_resting": true,
+    "rest_sight_factor": 0.4,
     "notice_seconds": 1.6,
     "forget_seconds": 5.0
    },
@@ -24327,19 +24342,19 @@
    },
    "transform": {
     "position": [
-     24.0,
-     1.6872137446689024,
-     -80.0
+     20.950000000000003,
+     0.14638150757330307,
+     -103.6
     ],
     "rotation": [
      0.0,
-     300.0,
+     113.96248897457797,
      0.0
     ],
     "rotation_quaternion": [
-     -0.8660254037844387,
+     0.5449135408239346,
      0.0,
-     0.49999999999999994,
+     0.8384922379048729,
      0.0
     ],
     "scale": [
@@ -41999,6 +42014,24 @@
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
     "sight_distance": 12.0,
+    "patrol_points": [
+     [
+      -33.0,
+      0.0,
+      -14.4
+     ],
+     [
+      -37.2,
+      0.0,
+      -14.0
+     ],
+     [
+      -33.0,
+      0.0,
+      -14.4
+     ]
+    ],
+    "patrol_pause_seconds": 2.5,
     "notice_seconds": 1.6,
     "forget_seconds": 5.0
    },
@@ -42072,19 +42105,19 @@
    },
    "transform": {
     "position": [
-     -29.4,
+     -30.0,
      0.0,
-     -8.0
+     -13.8
     ],
     "rotation": [
      0.0,
-     -21.80140948635181,
+     78.69006752597979,
      0.0
     ],
     "rotation_quaternion": [
-     0.9819563867314218,
+     0.7733421413379022,
      0.0,
-     -0.18910752115495127,
+     0.6339889056055382,
      0.0
     ],
     "scale": [
@@ -42573,6 +42606,14 @@
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
     "sight_distance": 12.0,
+    "patrol_points": [
+     [
+      -32.0,
+      0.0,
+      -26.1
+     ]
+    ],
+    "patrol_pause_seconds": 4.0,
     "notice_seconds": 1.6,
     "forget_seconds": 5.0
    },
@@ -42646,19 +42687,19 @@
    },
    "transform": {
     "position": [
-     -38.3,
+     -37.4,
      0.0,
-     -25.9
+     -26.1
     ],
     "rotation": [
      0.0,
-     -101.30993247402021,
+     -90.0,
      0.0
     ],
     "rotation_quaternion": [
-     0.6339889056055381,
+     0.7071067811865476,
      0.0,
-     -0.7733421413379022,
+     -0.7071067811865476,
      0.0
     ],
     "scale": [

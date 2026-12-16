@@ -49,7 +49,7 @@ WEAPON_BONE = "Weapon_R"
 TRUNK = ("Spine_Low", "Spine", "Chest")
 LEGS = (("Shin_L", "Foot_L"), ("Shin_R", "Foot_R"))
 CHANNELS = ("grip", "pitch", "tilt", "lean", "twist", "drop", "ahead", "travel", "front", "back", "lift_front", "lift_back",
-            "turn", "spin", "spin_front", "spin_back")
+            "turn", "spin", "spin_front", "spin_back", "yaw")
 # the channels a flowing blow passes through on a spline
 SPLINED = ("grip", "pitch", "tilt", "lean", "twist", "turn", "spin")
 
@@ -111,6 +111,7 @@ def keyed_blow(armature, action, keys, flowing=False):
     front_foot = feet["Foot_L"].translation
     pivot = Vector((front_foot.x * pivot_share, front_foot.y * pivot_share, 0.0))
     spins = any("spin" in values for _, values in keys)
+    yawed = any("yaw" in values for _, values in keys)
 
     def spun(degrees):
         """The body turned 'degrees' about the pivot (+ to the right)"""
@@ -182,8 +183,11 @@ def keyed_blow(armature, action, keys, flowing=False):
         grip = sample_channel("grip", progress)
         tilt = math.radians(sample_channel("tilt", progress))
         pitch = math.radians(sample_channel("pitch", progress))
-        # (the vertical swing turned about the forward axis: + tips the raised blade over the right shoulder)
+        # (the vertical swing turned about the forward axis: + tips the raised blade over the right shoulder; a keyed
+        # 'yaw' turns the whole about the up axis, + the point out to the right)
         turn = Quaternion(forward, tilt) @ Quaternion(right, pitch) @ upright
+        if yawed:
+            turn = Quaternion(up, -math.radians(sample_channel("yaw", progress))) @ turn
         weapon = Matrix.Translation(grip) @ turn.to_matrix().to_4x4()
         if spins:
             weapon = spun(sample_channel("spin", progress)) @ weapon
@@ -319,6 +323,38 @@ def thrust(step=0.3):
         (0.72, dict(grip=(0.18, 0.36, 1.15), pitch=-50.0, twist=-4.0, lean=4.0, drop=0.05, lift_back=0.05)),
         (0.85, dict(back=step, lift_back=0.0)),
         (1.0, dict(grip=IDLE_GRIP, pitch=0.0, twist=0.0, lean=0.0, drop=0.0, travel=step, front=step, back=step)),
+    ]
+
+
+def stealth_thrust(step=0.4, back_off=0.3):
+    """A deathblow from stealth, a lunging thrust into an unaware foe's back from 1.6 m behind (1.9 s; the game draws
+    the king to that spacing as it starts - Character Actions' stealthStandDistance - as a riposte's): out of the
+    crouch's low guard (the point out past the right knee), rising with a short silent step in as the blade is drawn
+    back at the right hip, its point raised short of his back, then one two-handed drive through it, the weight
+    following it in - the blade there ~0.45 s after the press; borne down with him as he sinks in his death, then
+    drawn straight back out along its line (the pitch held) with a step back, held until he is down, and raised over
+    him into guard"""
+    return [
+        (0.0, dict(grip=(0.33, 0.14, 0.86), pitch=-108.0, yaw=26.0, twist=-14.0, lean=6.0, drop=0.24, travel=0.0,
+                   front=0.0, back=0.0, lift_front=0.0, lift_back=0.0)),
+        (0.10, dict(grip=(0.25, 0.10, 1.04), pitch=-72.0, yaw=10.0, twist=-26.0, lean=1.0, drop=0.09, lift_front=0.06,
+                    travel=step * 0.4, front=step * 0.6)),
+        (0.15, dict(grip=(0.26, 0.02, 1.08), pitch=-60.0, yaw=13.0, twist=-32.0, lean=-2.0, drop=0.05,
+                    travel=step * 0.7, front=step, lift_front=0.0)),
+        (0.18, dict(grip=(0.27, 0.0, 1.08), pitch=-61.0, yaw=13.0, twist=-34.0, lean=-2.0, drop=0.05)),
+        (0.23, dict(grip=(0.04, 0.74, 1.24), pitch=-74.0, yaw=0.0, twist=12.0, lean=16.0, drop=0.17, travel=step)),
+        (0.27, dict(grip=(0.03, 0.80, 1.20), pitch=-77.0, twist=14.0, lean=19.0, drop=0.19)),
+        (0.30, dict(grip=(0.04, 0.80, 1.17), pitch=-82.0, twist=16.0, lean=20.0, drop=0.20)),
+        (0.62, dict(grip=(0.06, 0.74, 1.02), pitch=-102.0, twist=22.0, lean=25.0, drop=0.27, travel=step, front=step,
+                    back=0.0, lift_front=0.0, lift_back=0.0)),
+        (0.67, dict(lift_front=0.06)),
+        (0.73, dict(grip=(0.16, 0.10, 1.10), pitch=-102.0, twist=-6.0, lean=6.0, drop=0.14, travel=step - back_off,
+                    front=step - back_off, lift_front=0.0)),
+        (0.80, dict(grip=(0.17, 0.08, 1.11), pitch=-100.0, twist=-6.0, lean=5.0, drop=0.13, back=0.0)),
+        (0.87, dict(lift_back=0.05)),
+        (0.94, dict(back=step - back_off, lift_back=0.0)),
+        (1.0, dict(grip=IDLE_GRIP, pitch=0.0, yaw=0.0, twist=0.0, lean=0.0, drop=0.0, travel=step - back_off,
+                   front=step - back_off, back=step - back_off)),
     ]
 
 
@@ -720,7 +756,7 @@ def chain_lash(step=0.4):
     ]
 
 
-BLOWS = {"overhead_chop": overhead_chop, "diagonal_cut": diagonal_cut, "thrust": thrust,
+BLOWS = {"overhead_chop": overhead_chop, "diagonal_cut": diagonal_cut, "thrust": thrust, "stealth_thrust": stealth_thrust,
          "running_thrust": running_thrust, "thrown_back": thrown_back, "arc_rising": arc_rising,
          "arc_cleave": arc_cleave, "arc_finisher": arc_finisher, "weapon_whirl": weapon_whirl,
          "grave_whirl": grave_whirl, "crownfall": crownfall, "chain_sweep": chain_sweep,
@@ -1071,6 +1107,101 @@ def stand_on_feet(armature, action, hips_most=0.06, keys=((0.0, 0.0), (0.3, 0.0)
             key_pose_bones(armature, {"Hips": hips}, frame)
     keep_feet(armature, action, lambda foot, progress: stance[foot], share)
     return {"hips_before": round(highest, 3), "hips_most": round(top, 3)}
+
+
+def crouch_feet(armature, action, hips_to=None, reference="Idle", planted_below=0.22, swing_above=0.34):
+    """A crouch made for another skeleton (Mixamo's unarmed crouch idle and sneaking walk on the king) stood on
+    tiptoe - its ankles 0.15-0.2 m up, the balls of the feet off the ground - and so floated its hips over the
+    stance: each foot near the ground ('planted_below'..'swing_above' m: its ball's height) laid flat as the
+    stance ('reference', its first frame) holds it, turned the way it points, its ball kept where it is on the
+    ground; a foot swinging higher left as it is. 'hips_to': the hips (their mean over the clip) brought to this
+    height (m), the knees bending under them; None: kept"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    up = Vector((0.0, 0.0, 1.0))
+    armature.animation_data.action = bpy.data.actions[reference]
+    scene.frame_set(int(bpy.data.actions[reference].frame_range[0]))
+    stance = {}
+    for side in ("_L", "_R"):
+        foot = (world @ bones["Foot" + side].matrix).normalized()
+        toe = world @ bones["Toe" + side].head
+        heading = toe - foot.translation
+        stance[side] = (foot.to_quaternion(), foot.to_quaternion().inverted() @ (toe - foot.translation),
+                        toe.z, math.atan2(heading.y, heading.x))
+
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    span = max(last - first, 1)
+    targets, heights = {}, []
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        heights.append((world @ bones["Hips"].head).z)
+        for side in ("_L", "_R"):
+            foot = (world @ bones["Foot" + side].matrix).normalized()
+            toe = world @ bones["Toe" + side].head
+            rest_turn, toe_in_foot, toe_height, rest_heading = stance[side]
+            heading = toe - foot.translation
+            yaw = math.atan2(heading.y, heading.x) - rest_heading
+            flat = Quaternion(up, yaw) @ rest_turn
+            ball = Vector((toe.x, toe.y, toe_height))
+            share = smooth(max(0.0, min(1.0, (swing_above - toe.z) / (swing_above - planted_below))))
+            turn = foot.to_quaternion().slerp(flat, share)
+            place = foot.translation.lerp(ball - flat @ toe_in_foot, share)
+            targets[(frame, side)] = Matrix.Translation(place) @ turn.to_matrix().to_4x4()
+    mean = sum(heights) / len(heights)
+    if hips_to is not None:
+        lower = world.to_3x3().inverted() @ Vector((0.0, 0.0, hips_to - mean))
+        for frame in range(first, last + 1):
+            scene.frame_set(frame)
+            hips = bones["Hips"].matrix.copy()
+            hips.translation += lower
+            key_pose_bones(armature, {"Hips": hips}, frame)
+    keep_feet(armature, action, lambda foot, progress: targets[(first + round(progress * span), foot[-2:])])
+    return {"hips_mean_before": round(mean, 3), "hips_to": hips_to}
+
+
+def low_guard(armature, action, grip=(0.30, 0.16, -0.04), pitch=-114.0, tilt=0.0, yaw=0.0, reference="Idle"):
+    """A low guard for a crouch, kept through the clip: the weapon's grip 'grip' (m: right, forward, up) from the hips,
+    the weapon turned 'pitch' degrees from how the reference ('Idle', its first frame) holds it (as the blows' pitch:
+    - tips the blade forward and down; -95 holds it level), its swing axis tipped 'tilt' degrees about the forward
+    axis, and the whole turned 'yaw' degrees about the up axis (+ points it out to the right, clear of the right knee
+    as it steps) - the hilt at the
+    right hip and the point forward and low, out of the face and the silhouette (a crouch carrying the blade upright
+    before the face stood as tall as standing)"""
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    right, forward = Vector((1, 0, 0)), Vector((0, 1, 0))
+    armature.animation_data.action = bpy.data.actions[reference]
+    scene.frame_set(int(bpy.data.actions[reference].frame_range[0]))
+    weapon0 = world @ bones[WEAPON_BONE].matrix
+    hand_in_weapon = weapon0.inverted() @ (world @ bones["Hand_R"].matrix)
+    blade0 = weapon0.to_quaternion() @ Vector((0, 1, 0))
+    level = Vector((0.0, blade0.y, blade0.z)).normalized()
+    upright = blade0.rotation_difference(level) @ weapon0.to_quaternion()
+    turn = (Quaternion(Vector((0, 0, 1)), -math.radians(yaw)) @ Quaternion(forward, math.radians(tilt))
+            @ Quaternion(right, math.radians(pitch)) @ upright).to_matrix().to_4x4()
+    armature.animation_data.action = action
+
+    def target(armature, progress):
+        hips = (armature.matrix_world @ armature.pose.bones["Hips"].matrix).translation
+        return Matrix.Translation(hips + Vector(grip)) @ turn @ hand_in_weapon
+    hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin("_R", target)])
+    return {"grip": grip, "pitch": pitch, "yaw": yaw}
+
+
+def crouch(armature, action, hips_to=0.75, stride=None, guard=None, reference="Idle"):
+    """A crouch made for another skeleton, for a two-handed weapon: a walk re-strided first ('stride': restride's,
+    shorter careful steps), then stood flat on its feet with the hips at 'hips_to' (crouch_feet), and the weapon in
+    a low guard ('guard': low_guard's settings)"""
+    report = {}
+    if stride is not None:
+        report["restride"] = restride(armature, action, stride=stride, crouch=1.0)
+    report["feet"] = crouch_feet(armature, action, hips_to=hips_to, reference=reference)
+    if guard is not None:
+        report["guard"] = low_guard(armature, action, reference=reference, **guard)
+    return report
 
 
 def slow_start(armature, action, until=0.12, seconds=0.18):
@@ -2432,7 +2563,8 @@ def tether_cast(armature, action, part="throw", spacing=0.10, reference="Idle"):
 
 PASSES = {"grounded": grounded, "keyed_roll": keyed_roll, "stand_upright": stand_upright, "defeat_kneel": defeat_kneel,
           "restride": restride, "arm_turn": arm_turn, "stand_on_feet": stand_on_feet,
-          "slow_start": slow_start, "free_arm": free_arm, "lunge_limit": lunge_limit,
+          "slow_start": slow_start, "crouch_feet": crouch_feet, "low_guard": low_guard, "crouch": crouch,
+          "free_arm": free_arm, "lunge_limit": lunge_limit,
           "mirror_blade": mirror_blade, "saddle_cut": saddle_cut, "saddle_fall": saddle_fall,
           "tether_cast": tether_cast}
 

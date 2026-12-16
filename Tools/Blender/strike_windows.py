@@ -56,7 +56,7 @@ def print_strike_windows(armature, item_bone, item_rest_matrix, reach, actions):
 
 # ========== How fast the walking clips move ==========
 
-LOCOMOTION = ("Walk", "Run", "Walk_Back", "Strafe_Left", "Strafe_Right")
+LOCOMOTION = ("Walk", "Run", "Walk_Back", "Strafe_Left", "Strafe_Right", "Crouch_Walk")
 
 
 def print_stride_speeds(armature, actions):
