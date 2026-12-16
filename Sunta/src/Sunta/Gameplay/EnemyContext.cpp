@@ -179,6 +179,17 @@ bool EnemyContext::CanSeeTarget() const
 	return distance <= enemy->sightDistance && IsTargetInFront() && !IsTargetBehindWall();
 }
 
+bool EnemyContext::IsTargetInSight() const
+{
+	return hasTarget && GetDistanceToTarget() <= enemy->sightDistance && IsTargetInFront() && !IsTargetBehindWall();
+}
+
+void EnemyContext::SetTurnSpeedLimit(float degreesPerSecond)
+{
+	if (controller)
+		controller->turnSpeedLimit = degreesPerSecond;
+}
+
 bool EnemyContext::IsBusy() const
 {
 	return actions && actions->IsBusy();

@@ -288,9 +288,11 @@ constexpr float NoticeNearFactor    = 1.6f;
 constexpr float NoticeFarFactor     = 0.3f;
 constexpr float AlertMarkSeconds    = 1.2f;
 constexpr float ForgetDelaySeconds  = 1.0f;
-// A crouched player is noticed this much slower, and heard only this much as far
+// A crouched player is noticed this much slower (and not heard at all, see IsSneakingBehind)
 constexpr float CrouchedNoticeFactor  = 0.4f;
-constexpr float CrouchedHearingFactor = 0.5f;
+// Suspicious it turns to look only after a beat, and slowly (degrees a second) - a sudden snap gave away a king behind it
+constexpr float LookAfterSuspiciousSeconds = 0.4f;
+constexpr float UnawareTurnSpeed           = 150.0f;
 // A patrolling enemy has reached its point this near
 constexpr float PatrolArrivedDistance = 0.7f;
 
@@ -304,7 +306,14 @@ public:
 		hasTriedRest = false;
 		isLooking = false;
 		unseenSeconds = 0.0f;
+		suspiciousSeconds = 0.0f;
 		context.GetEnemy().awareness = 0.0f;
+		context.SetTurnSpeedLimit(UnawareTurnSpeed);
+	}
+
+	void Exit(EnemyContext& context) override
+	{
+		context.SetTurnSpeedLimit(0.0f);
 	}
 
 	std::string Update(EnemyContext& context) override
@@ -331,7 +340,8 @@ public:
 			return ReturnHome;
 		// Kneeling it notices less: the player must come nearer
 		const bool isSeen = context.CanSeeTarget() && !(enemy.isResting
-			&& context.GetDistanceToTarget() > glm::max(enemy.sightDistance * enemy.restSightFactor, enemy.hearingDistance));
+			&& context.GetDistanceToTarget() > glm::max(enemy.sightDistance * enemy.restSightFactor, enemy.hearingDistance))
+			&& !IsSneakingBehind(context, enemy);
 		if (!isSeen)
 		{
 			Forget(context, enemy);
@@ -380,6 +390,16 @@ private:
 		}
 	}
 
+	// A crouched player out of its sight makes no noise: it does not know he is there, however near (the review of the
+	// stealth deathblow: heard from behind, the victim snapped round to face the king before the blow)
+	bool IsSneakingBehind(EnemyContext& context, const EnemyComponent& enemy) const
+	{
+		if (enemy.noticeSeconds <= 0.0f || enemy.isAlly || context.IsTargetInSight())
+			return false;
+		const CharacterControllerComponent* target = context.GetEntityManager().GetComponent<CharacterControllerComponent>(context.GetTargetID());
+		return target && target->isCrouching;
+	}
+
 	// Seen this frame: true once the awareness is full (at once for an enemy without a 'noticeSeconds' or an ally)
 	bool IsAwareEnough(EnemyContext& context, EnemyComponent& enemy)
 	{
@@ -389,14 +409,16 @@ private:
 		const float distance = context.GetDistanceToTarget();
 		const CharacterControllerComponent* target = context.GetEntityManager().GetComponent<CharacterControllerComponent>(context.GetTargetID());
 		const bool isCrouched = target && target->isCrouching;
-		if (distance <= enemy.hearingDistance * (isCrouched ? CrouchedHearingFactor : 1.0f))
+		// Heard at once when near - a crouched one is only seen, and slower (see IsSneakingBehind)
+		if (!isCrouched && distance <= enemy.hearingDistance)
 			return true;
 		float nearness = glm::clamp(NoticeNearFactor - distance / glm::max(enemy.sightDistance, 0.1f), NoticeFarFactor, NoticeNearFactor);
 		if (isCrouched)
 			nearness *= CrouchedNoticeFactor;
 		enemy.awareness = glm::min(enemy.awareness + context.GetDeltaTime() * nearness / enemy.noticeSeconds, 1.0f);
 		// Suspicious: it turns to look where it saw something (a kneeling one stays down until it is sure)
-		if (enemy.awareness >= SuspiciousAwareness && !isLooking && !enemy.isResting)
+		suspiciousSeconds = enemy.awareness >= SuspiciousAwareness ? suspiciousSeconds + context.GetDeltaTime() : 0.0f;
+		if (suspiciousSeconds >= LookAfterSuspiciousSeconds && !isLooking && !enemy.isResting)
 		{
 			isLooking = true;
 			context.LookAtTarget(true);
@@ -422,6 +444,7 @@ private:
 	bool  isLooking = false;
 	float unseenSeconds = 0.0f;
 	float pausedSeconds = 0.0f;
+	float suspiciousSeconds = 0.0f;
 };
 
 // One dodge: a roll to a side (it passes through what was coming) or a backstep, then straight back to the fight

@@ -46,6 +46,10 @@ public:
 
 	// In front within the sight distance and not behind a wall, or closer than the hearing distance
 	bool CanSeeTarget() const;
+	// In front within the sight distance and not behind a wall (seen with the eyes, not only heard)
+	bool IsTargetInSight() const;
+	// The fastest it may turn now (see CharacterControllerComponent::turnSpeedLimit; 0 = no limit)
+	void SetTurnSpeedLimit(float degreesPerSecond);
 
 	// True while a roll, an attack or a hit reaction plays (the enemy can't walk then)
 	bool IsBusy() const;

@@ -251,7 +251,8 @@ void TurnTowards(TransformComponent& transform, const CharacterControllerCompone
 	// The last degrees are turned more slowly, so a turn settles instead of stopping dead at full speed (the review of
 	// the king turning back to his foe after a roll: 23 degrees in the last frame, then none)
 	const float settleSpeed   = glm::max(std::abs(yawLeftToTurn) * TurnSettleRate, SlowestSettleSpeed);
-	const float maxTurn       = glm::min(controller.turnSpeed, settleSpeed) * deltaTime;
+	const float topSpeed      = controller.turnSpeedLimit > 0.0f ? glm::min(controller.turnSpeed, controller.turnSpeedLimit) : controller.turnSpeed;
+	const float maxTurn       = glm::min(topSpeed, settleSpeed) * deltaTime;
 	const float turn          = glm::clamp(yawLeftToTurn, -maxTurn, maxTurn);
 
 	transform.rotation = glm::vec3(0.0f, WrapDegrees(currentYaw + turn), 0.0f);

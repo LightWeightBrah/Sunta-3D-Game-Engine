@@ -67,6 +67,9 @@ struct CharacterControllerComponent
 
 	// Crouched now (see 'crouchSpeed'). Not saved with the scene
 	bool isCrouching = false;
+	// The fastest it may turn now, degrees a second (an unaware enemy turning to look is slow); 0 = 'turnSpeed'.
+	// Not saved with the scene
+	float turnSpeedLimit = 0.0f;
 	// The crouch key is held now, and an attack was pressed with it (then it was the heavy attack's key, not a crouch).
 	// Not saved with the scene
 	bool isCrouchKeyHeld      = false;
