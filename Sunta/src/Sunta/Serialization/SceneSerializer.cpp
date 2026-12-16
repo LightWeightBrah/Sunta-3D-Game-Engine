@@ -292,6 +292,7 @@ namespace SceneKeys
 	constexpr const char* LightShafts               = "light_shafts";
 	constexpr const char* Sharpen                   = "sharpen";
 	constexpr const char* FilmGrain                 = "film_grain";
+	constexpr const char* ScreenShader              = "screen_shader";
 	constexpr const char* ParticleDrag              = "drag";
 	constexpr const char* ParticleStretch           = "stretch";
 	constexpr const char* HasMiddleColor            = "has_middle_color";
@@ -1524,7 +1525,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::OcclusionRadius,         environment->occlusionRadius         },
 			{ SceneKeys::LightShafts,             environment->lightShafts             },
 			{ SceneKeys::Sharpen,                 environment->sharpen                 },
-			{ SceneKeys::FilmGrain,               environment->filmGrain               }
+			{ SceneKeys::FilmGrain,               environment->filmGrain               },
+			{ SceneKeys::ScreenShader,            environment->screenShader            }
 		};
 	}
 
@@ -2914,6 +2916,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		environment.lightShafts             = environmentData.value(SceneKeys::LightShafts,             environment.lightShafts);
 		environment.sharpen                 = environmentData.value(SceneKeys::Sharpen,                 environment.sharpen);
 		environment.filmGrain               = environmentData.value(SceneKeys::FilmGrain,               environment.filmGrain);
+		environment.screenShader            = environmentData.value(SceneKeys::ScreenShader,            environment.screenShader);
 		if (environmentData.contains(SceneKeys::ColorTint))
 			environment.colorTint = DeserializeVec3(environmentData[SceneKeys::ColorTint], environment.colorTint);
 

@@ -19,13 +19,14 @@ constexpr const char* ResourcesFolderName = "res";
 constexpr const char* ConfigFileName      = "game.config";
 // Every folder a game usually needs, made with a new project so its files have a place from the start (the same layout
 // as the sample games): models and their animations, scenes, Lua scripts, shaders, textures and materials, sounds with
-// music, combat, ambience and voice (read-aloud books, narration), skyboxes, the HUD and menus, fonts, videos (cutscenes)
+// music, combat, footsteps and ambience and voice (read-aloud books, narration), skyboxes, terrain height maps, the HUD
+// and menus with their fonts, videos (cutscenes)
 // and the game's icon ("App"). Next to "res" a "Tools" folder is made for the project's own scripts (model generators,
 // scene builders) that are not part of the game
 const std::vector<const char*> NewProjectFolders = {
 	"App", "Fonts", "Materials", "Models", "Models/Characters", "Models/Enemies", "Models/Props", "Models/Weapons",
-	"Scenes", "Scripts", "Shaders", "Skyboxes", "Sounds", "Sounds/Ambience", "Sounds/Combat", "Sounds/Music",
-	"Sounds/Voice", "Textures", "UI", "UI/HUD", "Videos"
+	"Scenes", "Scripts", "Shaders", "Skyboxes", "Sounds", "Sounds/Ambience", "Sounds/Combat", "Sounds/Movement",
+	"Sounds/Music", "Sounds/Voice", "Terrain", "Textures", "UI", "UI/Fonts", "UI/HUD", "Videos"
 };
 
 bool isSwitchProjectRequested = false;

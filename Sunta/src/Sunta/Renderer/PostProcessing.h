@@ -68,6 +68,9 @@ struct PostProcessSettings
 	glm::vec3 lightShaftColor  = glm::vec3(1.0f);
 	float     sharpen          = 0.0f;
 	float     filmGrain        = 0.0f;
+
+	// The game's own screen shader in place of Composite.shader (see EnvironmentComponent::screenShader), or none
+	std::shared_ptr<Shader> screenShader;
 };
 
 // HDR and bloom (see learnopengl.com: HDR, Bloom)

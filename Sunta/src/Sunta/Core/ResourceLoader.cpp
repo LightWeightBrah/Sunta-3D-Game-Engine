@@ -12,6 +12,7 @@
 #include "Utilities/FileSystemUtilities.h"
 #include "Renderer/Renderer.h"
 #include "LoadingScreen.h"
+#include "Log.h"
 
 namespace Sunta
 {
@@ -65,6 +66,43 @@ void ResourceLoader::LoadShaders()
 	ResourceManager::LoadShader(Shaders::Lit,		"@engine/Shaders/Lit.shader");
 	ResourceManager::LoadShader(Shaders::Unlit,		"@engine/Shaders/Unlit.shader");
 	ResourceManager::LoadShader(Shaders::Error,		"@engine/Shaders/Error.shader");
+
+	// The game's own shaders (any .shader file under its "res", e.g. res/Shaders): a material picks one by its file name
+	LoadShadersFromDirectory(VirtualFileSystem::Resolve("@game"));
+}
+
+// Every .shader of a game is registered by its file name without the extension ("Res/Shaders/Toon.shader" is "Toon").
+// What the renderer gives it is read from what it declares: 'bones[' gets the skinning matrices of animated models,
+// 'directionalLights' gets the lights of the scene (as the engine's Lit shader); any other uniform is set by its
+// material. A name the engine already uses (Lit, Unlit, Error) is left out, with a warning
+void ResourceLoader::LoadShadersFromDirectory(const std::filesystem::path& directoryPath)
+{
+	using namespace Sunta::EngineAssets;
+	if (!std::filesystem::exists(directoryPath))
+		return;
+
+	for (const auto& entry : std::filesystem::recursive_directory_iterator(directoryPath))
+	{
+		if (!entry.is_regular_file() || entry.path().extension() != ".shader")
+			continue;
+		const std::string name = entry.path().stem().string();
+		if (name == Shaders::Lit || name == Shaders::Unlit || name == Shaders::Error)
+		{
+			SUNTA_ENGINE_LOG_WARNING("ResourceLoader: the game's shader '{0}' has the name of an engine shader, it is not loaded (rename it)",
+				entry.path().string());
+			continue;
+		}
+		ResourceManager::LoadShader(name, entry.path().string());
+		std::shared_ptr<Shader> shader = ResourceManager::GetShaderData(name);
+		if (!shader)
+			continue;
+		std::ifstream file(entry.path());
+		const std::string source((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		if (source.find("bones[") != std::string::npos)
+			shader->AddFeature(ShaderFeature::Skinning);
+		if (source.find("directionalLights") != std::string::npos)
+			shader->AddFeature(ShaderFeature::Lighting);
+	}
 }
 
 void ResourceLoader::LoadTextures()

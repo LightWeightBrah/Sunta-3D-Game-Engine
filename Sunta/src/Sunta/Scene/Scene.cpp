@@ -816,6 +816,15 @@ void Scene::Render(Renderer& renderer)
 		postProcessSettings.lightShafts      = environment->lightShafts;
 		postProcessSettings.sharpen          = environment->sharpen;
 		postProcessSettings.filmGrain        = environment->filmGrain;
+		// (looked up only when the name changes: a missing one is reported once, not every frame)
+		static std::string screenShaderName;
+		static std::shared_ptr<Shader> screenShader;
+		if (environment->screenShader != screenShaderName)
+		{
+			screenShaderName = environment->screenShader;
+			screenShader = screenShaderName.empty() ? nullptr : ResourceManager::GetShaderData(screenShaderName);
+		}
+		postProcessSettings.screenShader = screenShader;
 		if (shadowLight && environment->lightShafts > 0.0f)
 		{
 			// Where the light comes from, far out along it, on the screen

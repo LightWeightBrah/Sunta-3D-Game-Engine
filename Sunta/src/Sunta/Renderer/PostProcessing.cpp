@@ -278,7 +278,8 @@ void PostProcessing::End(const PostProcessSettings& settings)
 		return;
 	}
 
-	// 3. On the screen: the scene with the glow, tone mapped
+	// 3. On the screen: the scene with the glow, tone mapped (by the game's own screen shader, if it has one)
+	std::shared_ptr<Shader> compositeShader = settings.screenShader ? settings.screenShader : PostProcessing::compositeShader;
 	compositeShader->Bind();
 	sceneTarget->BindColorTexture(0, SceneSlot);
 	compositeShader->SetUniform1i("scene", SceneSlot);
@@ -318,7 +319,10 @@ void PostProcessing::End(const PostProcessSettings& settings)
 	static float grainClock = 0.0f;
 	grainClock = std::fmod(grainClock + 0.6180339f, 97.0f);
 	compositeShader->TrySetUniform1f("grainSeed", grainClock);
-	if (settings.outlineStrength > 0.0f || settings.ambientOcclusion > 0.0f || settings.lightShafts > 0.0f)
+	static float screenClock = 0.0f;
+	screenClock = std::fmod(screenClock + 1.0f / 60.0f, 3600.0f);
+	compositeShader->TrySetUniform1f("time", screenClock);
+	if (settings.screenShader || settings.outlineStrength > 0.0f || settings.ambientOcclusion > 0.0f || settings.lightShafts > 0.0f)
 	{
 		sceneTarget->BindDepthTexture(DepthSlot);
 		compositeShader->TrySetUniform1i("sceneDepth", DepthSlot);

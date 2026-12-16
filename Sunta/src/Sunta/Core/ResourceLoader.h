@@ -26,6 +26,7 @@ private:
 	static void LoadUIAssets();
 
 	static void LoadMaterialsFromDirectory(const std::filesystem::path& directoryPath);
+	static void LoadShadersFromDirectory(const std::filesystem::path& directoryPath);
 	static void LoadModelsFromDirectory(const std::filesystem::path& directoryPath);
 };
 

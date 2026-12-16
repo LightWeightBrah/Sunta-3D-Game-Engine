@@ -132,6 +132,12 @@ struct EnvironmentComponent
 	float     sharpen          = 0.0f;
 	float     filmGrain        = 0.0f;
 
+	// The game's own screen shader (a .shader of the game, by its name; see ResourceLoader::LoadShadersFromDirectory):
+	// it draws the finished picture on the screen in place of the engine's Composite.shader (start from a copy of it).
+	// It is given 'scene' (the HDR picture), 'bloom' and 'hasBloom', 'sceneDepth', 'exposure', 'time' (seconds) and
+	// every number above by the same names. Empty: the engine's own. Not used with the pixel art look
+	std::string screenShader;
+
 	static void RegisterToInspector()
 	{
 		InspectorComponentRegistry::RegisterComponent<EnvironmentComponent>("Environment", EngineAssets::Icons::Bonfire,
@@ -182,7 +188,8 @@ struct EnvironmentComponent
 				ADD_PROPERTY_RANGED(EnvironmentComponent, occlusionRadius, PropertyDataType::Float, 0.05f, 4.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, lightShafts, PropertyDataType::Float, 0.0f, 2.0f),
 				ADD_PROPERTY_RANGED(EnvironmentComponent, sharpen, PropertyDataType::Float, 0.0f, 1.0f),
-				ADD_PROPERTY_RANGED(EnvironmentComponent, filmGrain, PropertyDataType::Float, 0.0f, 1.0f)
+				ADD_PROPERTY_RANGED(EnvironmentComponent, filmGrain, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY(EnvironmentComponent, screenShader, PropertyDataType::String)
 			});
 	}
 };
