@@ -559,6 +559,13 @@ KING = {
     # one two-handed slam into the ground ahead and a long planted beat before he rises
     "Skill_GraveWhirl": king("GS_Idle", 0, 78),
     "Skill_Crownfall":  king("GS_Idle", 0, 69),
+    # The Chain Blade's own blows (plan item 25; keyed_moves.chain_sweep, chain_backhand, chain_crack, chain_lash): lashes
+    # of a 4 m whip - quicker than the great sword's cuts - a flat sweep to the left, a backhand to the right, an
+    # overhead crack down in front, and the heavy: a long wind-up over the shoulder and a lash straight ahead
+    "Chain_Light_1": king("GS_Idle", 0, 30),
+    "Chain_Light_2": king("GS_Idle", 0, 30),
+    "Chain_Light_3": king("GS_Idle", 0, 36),
+    "Chain_Heavy":   king("GS_Idle", 0, 54),
     # In the saddle (Mesh2Motion's riding clips, CC0; baked by bake_mount_clips.py): the sword in the right fist, the
     # left hand on the reins
     "Ride_Idle":      MotionClip("Mesh2Motion/human/Mount_Idle.glb", rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
@@ -1267,7 +1274,9 @@ KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhe
               "Tether_Throw": ("tether_cast", {"part": "throw"}), "Tether_Zip": ("tether_cast", {"part": "zip"}),
               "Skill_Arc_1": ("arc_rising", {}), "Skill_Arc_2": ("arc_cleave", {}), "Skill_Arc_3": ("arc_finisher", {}),
               "Weapon_Transform": ("weapon_whirl", {}), "Skill_GraveWhirl": ("grave_whirl", {}),
-              "Skill_Crownfall": ("crownfall", {})}
+              "Skill_Crownfall": ("crownfall", {}), "Chain_Light_1": ("chain_sweep", {}),
+              "Chain_Light_2": ("chain_backhand", {}), "Chain_Light_3": ("chain_crack", {}),
+              "Chain_Heavy": ("chain_lash", {})}
 # (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
 # the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
 # every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)

@@ -600,12 +600,134 @@ def crownfall(travel=1.0, frames=69):
     return sorted(keys, key=lambda key: key[0])
 
 
+def _idle_key(step=0.0, **more):
+    return dict(grip=IDLE_GRIP, pitch=0.0, tilt=0.0, twist=0.0, turn=0.0, lean=0.0, drop=0.0, ahead=0.0, travel=step,
+                front=step, back=step, lift_front=0.0, lift_back=0.0, **more)
+
+
+def chain_sweep(step=0.15):
+    """The Chain Blade's first lash: the hilt drawn back low past the right hip (the whip dragged back along the ground
+    on the right; the weight sits back on the rear foot), held a beat, then one flat sweep through the front to the
+    left at the waist, the weight thrown onto the front foot as it slides in; the hand stops hard past the left side,
+    out wide of the legs and a little high (held), so the whip cracks on round after it clear of his own knees, and
+    comes back to guard. The hilt's line - what hurts - crosses the front at 0.37-0.48 (tilt -86: the swing plane
+    level, pitch -150 back right, -62 ahead, +15 left). (Wound round behind his back instead, the left fist had to bend
+    117 degrees on the haft and the forearm stayed wound a turn)"""
+    return [
+        (0.0, _idle_key()),
+        (0.22, dict(grip=(0.40, 0.22, 1.10), pitch=-150.0, tilt=-84.0, twist=40.0, turn=18.0, lean=2.0, drop=0.10,
+                    ahead=-0.06, held=True)),
+        (0.30, dict(grip=(0.41, 0.20, 1.10), pitch=-156.0, tilt=-84.0, twist=42.0, turn=19.0, lean=2.0, drop=0.11,
+                    ahead=-0.07, travel=0.0, front=0.0, back=0.0, lift_front=0.0, held=True)),
+        (0.36, dict(lift_front=0.05)),
+        (0.42, dict(grip=(0.12, 0.62, 1.14), pitch=-62.0, tilt=-86.0, twist=0.0, turn=0.0, lean=9.0, drop=0.12,
+                    ahead=0.08, travel=step, front=step * 1.6, lift_front=0.0)),
+        (0.52, dict(grip=(-0.30, 0.52, 1.16), pitch=15.0, tilt=-86.0, twist=-34.0, turn=-16.0, lean=10.0, drop=0.13,
+                    ahead=0.09, held=True)),
+        (0.64, dict(grip=(-0.30, 0.51, 1.15), pitch=17.0, tilt=-90.0, twist=-34.0, turn=-16.0, lean=10.0, drop=0.13,
+                    ahead=0.07, back=step * 0.4, lift_back=0.0)),
+        (0.76, dict(lift_back=0.04)),
+        (0.88, dict(back=step, lift_back=0.0, front=step, ahead=0.02)),
+        (1.0, _idle_key(step)),
+    ]
+
+
+def chain_backhand(step=0.15):
+    """The second lash: from where the sweep left it, the hilt drawn on back low past the left hip, tipped a little
+    down (the whip trailing behind on the left along the ground), the hips
+    turned away and sat down onto the back foot, then a backhand sweep through the front out to the right at the
+    waist, the hips rising and driving forward over the front foot (its own weight shift, not the sweep's); the hand
+    stops past the right hip (held) and the whip cracks round after it. The hilt's line crosses the front at
+    0.36-0.48"""
+    return [
+        # (it only follows the sweep: it starts where the sweep's hand stopped, the hilt out level to the left - from
+        # the guard the hilt stood up and the springs snapped the whip up through his head - review round 2)
+        (0.0, dict(grip=(-0.30, 0.51, 1.15), pitch=17.0, tilt=-90.0, twist=-34.0, turn=-16.0, lean=10.0, drop=0.13,
+                   ahead=0.07, travel=0.0, front=0.0, back=0.0, lift_front=0.0, lift_back=0.0)),
+        (0.22, dict(grip=(-0.16, 0.44, 1.08), pitch=26.0, tilt=-96.0, twist=-34.0, turn=-16.0, lean=1.0, drop=0.16,
+                    ahead=-0.09, held=True)),
+        (0.30, dict(grip=(-0.17, 0.43, 1.08), pitch=30.0, tilt=-96.0, twist=-35.0, turn=-17.0, lean=1.0, drop=0.17,
+                    ahead=-0.10, travel=0.0, front=0.0, back=0.0, lift_front=0.0, held=True)),
+        (0.36, dict(lift_front=0.05)),
+        (0.42, dict(grip=(0.10, 0.62, 1.12), pitch=-62.0, tilt=-86.0, twist=0.0, turn=0.0, lean=7.0, drop=0.08,
+                    ahead=0.10, travel=step, front=step * 1.6, lift_front=0.0)),
+        (0.52, dict(grip=(0.40, 0.40, 1.08), pitch=-145.0, tilt=-86.0, twist=34.0, turn=15.0, lean=6.0, drop=0.07,
+                    ahead=0.11, held=True)),
+        (0.64, dict(grip=(0.40, 0.39, 1.07), pitch=-147.0, tilt=-90.0, twist=34.0, turn=15.0, lean=6.0, drop=0.07,
+                    ahead=0.08, back=step * 0.4, lift_back=0.0)),
+        (0.76, dict(lift_back=0.04)),
+        (0.88, dict(back=step, lift_back=0.0, front=step, ahead=0.02)),
+        (1.0, _idle_key(step)),
+    ]
+
+
+def chain_crack(step=0.3):
+    """The third lash: the hilt raised back over the right shoulder (the whip falling behind him, held a beat, the
+    weight back), then brought down in front with a step in and the weight thrown forward - the hand comes down to the
+    waist with the hilt's line ahead at the foe's chest (contact 0.45-0.50), then on down till the line points at the
+    ground a pace or two ahead (held, 0.56-0.70), so the whip comes over the head, cracks across the foe and lies
+    along the ground in front of him, reeled in from there. (Stopped with the line still level, the chain stood up
+    over the foe for 0.4 s - the review of round 5)"""
+    return [
+        (0.0, _idle_key()),
+        (0.22, dict(grip=(0.18, 0.24, 1.70), pitch=98.0, tilt=12.0, twist=16.0, turn=6.0, lean=-4.0, drop=0.04,
+                    ahead=-0.06, held=True)),
+        (0.32, dict(grip=(0.17, 0.22, 1.74), pitch=104.0, tilt=10.0, twist=18.0, turn=6.0, lean=-5.0, drop=0.05,
+                    ahead=-0.07, travel=0.0, front=0.0, back=0.0, lift_front=0.0, held=True)),
+        (0.39, dict(grip=(0.14, 0.44, 1.64), pitch=20.0, tilt=6.0, twist=8.0, turn=3.0, lean=6.0, drop=0.10,
+                    ahead=0.03, lift_front=0.06)),
+        (0.45, dict(grip=(0.09, 0.68, 1.24), pitch=-64.0, tilt=0.0, twist=-4.0, turn=-2.0, lean=16.0, drop=0.16,
+                    ahead=0.10, travel=step, front=step * 1.5, lift_front=0.0)),
+        (0.50, dict(grip=(0.08, 0.68, 1.14), pitch=-76.0, tilt=0.0, twist=-4.0, turn=-2.0, lean=19.0, drop=0.18,
+                    ahead=0.12)),
+        (0.56, dict(grip=(0.07, 0.68, 1.04), pitch=-82.0, tilt=0.0, twist=-4.0, turn=-2.0, lean=22.0, drop=0.20,
+                    ahead=0.12, held=True)),
+        (0.70, dict(grip=(0.07, 0.67, 1.03), pitch=-82.0, tilt=0.0, twist=-4.0, turn=-2.0, lean=21.0, drop=0.20,
+                    ahead=0.10, back=step * 0.5, lift_back=0.0)),
+        (0.80, dict(lift_back=0.05)),
+        (0.90, dict(back=step, lift_back=0.0, front=step, ahead=0.03)),
+        (1.0, _idle_key(step)),
+    ]
+
+
+def chain_lash(step=0.4):
+    """The heavy lash: a long wind-up - the knees deep, the trunk wound back to the right and the weight back on the
+    rear foot, the hilt drawn high back over the right shoulder so the whip lies out behind him (held, you can read it
+    coming) - then the whole body thrown forward, the hips driven a hand's breadth ahead over the striding front foot,
+    the hilt whipped down past level (0.50) and stopped pointing straight ahead at the chest (held): the whip, lagging
+    the hand, comes over and lies level at its full 4 m at contact. A heavy, slow recovery"""
+    return [
+        (0.0, _idle_key()),
+        (0.16, dict(grip=(0.26, 0.18, 1.50), pitch=110.0, tilt=20.0, twist=34.0, turn=14.0, lean=-2.0, drop=0.12,
+                    ahead=-0.02)),
+        (0.30, dict(grip=(0.30, 0.06, 1.56), pitch=128.0, tilt=24.0, twist=46.0, turn=20.0, lean=-6.0, drop=0.18,
+                    ahead=-0.03, travel=0.0, front=0.0, back=0.0, lift_front=0.0, held=True)),
+        (0.38, dict(grip=(0.30, 0.05, 1.56), pitch=132.0, tilt=24.0, twist=48.0, turn=21.0, lean=-7.0, drop=0.19,
+                    ahead=-0.03, held=True)),
+        # (over the top: the hilt carried up and forward past the head, so the throw takes five frames, not one - it
+        # flipped from behind to ahead in a frame and the whip could not follow)
+        (0.44, dict(grip=(0.20, 0.44, 1.62), pitch=20.0, tilt=6.0, twist=6.0, turn=4.0, lean=8.0, drop=0.20,
+                    ahead=0.06, lift_front=0.07)),
+        (0.50, dict(grip=(0.10, 0.80, 1.24), pitch=-70.0, tilt=0.0, twist=-10.0, turn=-4.0, lean=22.0, drop=0.22,
+                    ahead=0.16, travel=step, front=step * 1.4, lift_front=0.0)),
+        (0.56, dict(grip=(0.09, 0.76, 1.26), pitch=-64.0, tilt=0.0, twist=-8.0, turn=-3.0, lean=21.0, drop=0.23,
+                    ahead=0.17, held=True)),
+        (0.72, dict(grip=(0.09, 0.74, 1.24), pitch=-68.0, tilt=0.0, twist=-8.0, turn=-3.0, lean=20.0, drop=0.23,
+                    ahead=0.15, back=step * 0.6, lift_back=0.0)),
+        (0.82, dict(lift_back=0.06)),
+        (0.92, dict(back=step, lift_back=0.0, front=step, ahead=0.04)),
+        (1.0, _idle_key(step)),
+    ]
+
+
 BLOWS = {"overhead_chop": overhead_chop, "diagonal_cut": diagonal_cut, "thrust": thrust,
          "running_thrust": running_thrust, "thrown_back": thrown_back, "arc_rising": arc_rising,
          "arc_cleave": arc_cleave, "arc_finisher": arc_finisher, "weapon_whirl": weapon_whirl,
-         "grave_whirl": grave_whirl, "crownfall": crownfall}
+         "grave_whirl": grave_whirl, "crownfall": crownfall, "chain_sweep": chain_sweep,
+         "chain_backhand": chain_backhand, "chain_crack": chain_crack, "chain_lash": chain_lash}
 # blows keyed through at speed (keyed_blow's 'flowing')
-FLOWING = ("arc_rising", "arc_cleave", "arc_finisher", "weapon_whirl", "grave_whirl", "crownfall")
+FLOWING = ("arc_rising", "arc_cleave", "arc_finisher", "weapon_whirl", "grave_whirl", "crownfall", "chain_sweep",
+           "chain_backhand", "chain_crack", "chain_lash")
 
 
 # ========== Passes over a clip made otherwise ==========

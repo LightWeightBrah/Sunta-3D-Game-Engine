@@ -318,6 +318,42 @@
       "step_stops_short_of": 3.0
      },
      {
+      "animation": "Chain_Light_1",
+      "hit_from": 0.36,
+      "hit_to": 0.5,
+      "damage_multiplier": 1.0,
+      "cancel_from": 0.7,
+      "strike_height": 1.1,
+      "step_stops_short_of": 1.5
+     },
+     {
+      "animation": "Chain_Light_2",
+      "hit_from": 0.35,
+      "hit_to": 0.5,
+      "damage_multiplier": 1.0,
+      "cancel_from": 0.7,
+      "strike_height": 1.1,
+      "step_stops_short_of": 1.5
+     },
+     {
+      "animation": "Chain_Light_3",
+      "hit_from": 0.53,
+      "hit_to": 0.64,
+      "damage_multiplier": 1.1,
+      "cancel_from": 0.74,
+      "strike_height": 0.9,
+      "step_stops_short_of": 1.5
+     },
+     {
+      "animation": "Chain_Heavy",
+      "hit_from": 0.5,
+      "hit_to": 0.62,
+      "damage_multiplier": 1.0,
+      "cancel_from": 0.78,
+      "strike_height": 1.1,
+      "step_stops_short_of": 1.0
+     },
+     {
       "animation": "Skill_Crownfall",
       "hit_from": 0.45,
       "hit_to": 0.52,
@@ -598,6 +634,10 @@
       "display_name": "Chain Blade",
       "weapon_entity": "Grave Chain Blade",
       "unlock_item": "rider_bone_shard",
+      "light_attack_1_animation": "Chain_Light_1",
+      "light_attack_2_animation": "Chain_Light_2",
+      "light_attack_3_animation": "Chain_Light_3",
+      "heavy_attack_animation": "Chain_Heavy",
       "description": "Fed the rider's bone, the greatsword breaks into burning shards on a chain that lash four paces wide."
      }
     ],
@@ -44773,9 +44813,10 @@
     "spring_most_turn": 60.0,
     "spring_swing": 35.0,
     "spring_swing_step": 10.0,
-    "spring_max_speed": 30.0,
+    "spring_max_speed": 70.0,
     "spring_owner_colliders": "Head>Neck,Neck>Chest,Chest>Hips,Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Thigh_R>Shin_R",
-    "spring_collider_radius": 0.2
+    "spring_collider_radius": 0.2,
+    "spring_collider_width": 0.02
    },
    "hitbox": {
     "local_offset": [

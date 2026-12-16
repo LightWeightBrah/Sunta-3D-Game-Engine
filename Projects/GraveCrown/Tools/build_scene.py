@@ -130,6 +130,20 @@ KING_MOVES = [
     # (the whirl's clip grew to 2.6 s for a slow reel at the end: its windows the same times as before, 66/78 of them)
     {"animation": "Skill_GraveWhirl", "hit_from": 0.27, "hit_to": 0.63, "damage_multiplier": 1.5, "cancel_from": 0.93, "strike_height": 1.1,
      "step_stops_short_of": 3.0},
+    # The Chain Blade's own lashes (plan item 25; keyed_moves.chain_sweep, chain_backhand, chain_crack, chain_lash): the
+    # chain's hitbox lies along the hilt's line out to 3.75 m, so each hurts while that line crosses the front at the
+    # waist (the flat sweeps 0.37-0.48, the crack and the heavy lash from where the line comes down level ahead until
+    # the hand has stopped); the chain hits for 26 against the sword's 34 (0.76 of it). Its whip reaches 4 m: the step
+    # stops well short of a foe (any travel left shrinks to fit, ad07855)
+    {"animation": "Chain_Light_1", "hit_from": 0.36, "hit_to": 0.50, "damage_multiplier": 1.0, "cancel_from": 0.70, "strike_height": 1.1,
+     "step_stops_short_of": 1.5},
+    {"animation": "Chain_Light_2", "hit_from": 0.35, "hit_to": 0.50, "damage_multiplier": 1.0, "cancel_from": 0.70, "strike_height": 1.1,
+     "step_stops_short_of": 1.5},
+    # (the crack reaches the foe about 0.13 s after the hand comes down - the second review of the chain blows)
+    {"animation": "Chain_Light_3", "hit_from": 0.53, "hit_to": 0.64, "damage_multiplier": 1.1, "cancel_from": 0.74, "strike_height": 0.9,
+     "step_stops_short_of": 1.5},
+    {"animation": "Chain_Heavy", "hit_from": 0.50, "hit_to": 0.62, "damage_multiplier": 1.0, "cancel_from": 0.78, "strike_height": 1.1,
+     "step_stops_short_of": 1.0},
     # (Crownfall hurts on the frame the blade meets the ground: the hit-stop then holds that frame, the burst in it)
     {"animation": "Skill_Crownfall", "hit_from": 0.45, "hit_to": 0.52, "damage_multiplier": 2.2, "cancel_from": 0.90, "strike_height": 0.6,
      "step_stops_short_of": 0.8,
@@ -642,10 +656,15 @@ def add_weapon_forms(builder):
     chain["animator"] = {"current_animation_name": "Chain_Rest", "spring_bones": "Whip_", "spring_stiffness": 0.12,
                          "spring_stiffness_falloff": 0.9, "spring_damping": 0.08, "spring_gravity": 9.0,
                          "spring_most_turn": 60.0, "spring_swing": 35.0, "spring_swing_step": 10.0,
-                         "spring_max_speed": 30.0,
+                         # (a bone's end moves at most this fast: at 30 m/s the 4 m whip's tip could not keep up with a
+                         # throw and still pointed at the sky as the hilt came level - the review of the chain's lashes)
+                         "spring_max_speed": 70.0,
                          # (it never goes through the king who swings it: his head, chest, hips and legs)
                          "spring_owner_colliders": "Head>Neck,Neck>Chest,Chest>Hips,Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Thigh_R>Shin_R",
-                         "spring_collider_radius": 0.2}
+                         "spring_collider_radius": 0.2,
+                         # (tested along each link, not only at its end: with the ends alone a link lay through his
+                         # thigh in the sweep's follow-through - the review of the chain's lashes)
+                         "spring_collider_width": 0.02}
     chain["hitbox"] = {"local_offset": [0.0, 1.9, 0.0], "half_extents": [0.2, 1.85, 0.2], "damage": 26.0,
                        "poise_damage": 20.0, "layer": PLAYER_HITBOX_LAYER, "show_gizmos": False, "is_enabled": False,
                        "hit_stop_seconds": 0.07, "camera_shake": 0.2}
@@ -655,6 +674,9 @@ def add_weapon_forms(builder):
             {"display_name": "Grave Greatsword", "weapon_entity": "Grave Greatsword",
              "description": "The blade he was buried with, heavy as the crown that bound him to the grave."},
             {"display_name": "Chain Blade", "weapon_entity": "Grave Chain Blade", "unlock_item": "rider_bone_shard",
+             # its own lashes (keyed_moves.chain_sweep, chain_backhand, chain_crack, chain_lash)
+             "light_attack_1_animation": "Chain_Light_1", "light_attack_2_animation": "Chain_Light_2",
+             "light_attack_3_animation": "Chain_Light_3", "heavy_attack_animation": "Chain_Heavy",
              "description": "Fed the rider's bone, the greatsword breaks into burning shards on a chain that lash four "
                             "paces wide."}],
         "skills": [
