@@ -38,7 +38,7 @@ struct ClimbableComponent
 	// Pushing up past the top edge: climbs over it and stands this far from the edge (meters, surface axes: z < 0 is
 	// over the top, behind the face) - false: the top edge is only the end of the holds
 	bool      canClimbOver = true;
-	glm::vec3 overStandOffset = glm::vec3(0.0f, 0.0f, -0.08f);
+	glm::vec3 overStandOffset = glm::vec3(0.0f, 0.0f, -0.5f);
 
 	// The climbables reached by a hop over this one's edge (or with Space toward them): their entity names
 	std::string linkUp;

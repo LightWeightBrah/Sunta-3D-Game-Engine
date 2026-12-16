@@ -41,6 +41,10 @@ constexpr int AttackButton = SUNTA_MOUSE_BUTTON_LEFT;
 constexpr float SmallestIntent = 0.1f;
 // Facing the surface at least this much (cosine): he grabs what is before him, not behind his back
 constexpr float LeastFacing = 0.2f;
+// The climb over carries him up over the first OverRiseShare of it and in over the top from OverStepFrom on
+// (smoothstep each; the climb-over clip is keyed against this carry)
+constexpr float OverRiseShare = 0.6f;
+constexpr float OverStepFrom  = 0.4f;
 
 enum class Phase
 {
@@ -558,9 +562,12 @@ void ClimbSystem::PlaceClimbers(EntityManager& entityManager)
 			if (climbable && TryGetFrame(entityManager, state.climbableID, frame))
 			{
 				const glm::vec3 top = PointOn(frame, state.u, climbable->halfHeight, climbable->overStandOffset);
-				// At an even rate: the climb-over clip is keyed against a root carried evenly to where he stands
-				const float t = glm::clamp(state.timer / std::max(climber->overSeconds, 1e-3f), 0.0f, 1.0f);
-				feet = glm::mix(feet, top, t);
+				const float t    = glm::clamp(state.timer / std::max(climber->overSeconds, 1e-3f), 0.0f, 1.0f);
+				const float rise = glm::smoothstep(0.0f, OverRiseShare, t);
+				const float step = glm::smoothstep(OverStepFrom, 1.0f, t);
+				const glm::vec3 apart = top - feet;
+				const float upward = glm::dot(apart, frame.up);
+				feet += frame.up * (upward * rise) + (apart - frame.up * upward) * step;
 			}
 		}
 
