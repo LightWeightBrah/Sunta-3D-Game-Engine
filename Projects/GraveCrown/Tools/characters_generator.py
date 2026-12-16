@@ -13,6 +13,7 @@ Tools/Blender/Mixamo (not in the repository: their license allows only the chara
 """
 
 import dataclasses
+import math
 import os
 import sys
 
@@ -743,6 +744,328 @@ GOD_OF_CHAINS = {
 GOD_CHAIN_LENGTH = 1.9
 GOD_CHAIN_GRIP = 0.36
 
+
+# The God of Chains' own passes (the review of his clips, 2026-12-16: the robe tore off the legs in the strides, the
+# feet skated through the recoveries, the lunge began mid-run, a forearm popped in the combo, the slam did not read)
+
+def _god_smooth01(value, low, high):
+    t = min(max((value - low) / max(high - low, 1e-6), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _god_vertex_brightness(mesh, hues=(0.05, 0.2), saturation=0.2, value=0.18):
+    """Each vertex's share of its corners whose texel is the robe's pale gold (its hues, saturated and bright enough
+    - the boots and the leg wraps are near-black or grey), or None without a texture"""
+    import colorsys
+    material = mesh.data.materials[0] if mesh.data.materials else None
+    image = character_from_mesh.find_texture(material, "Base Color") if material and material.use_nodes else None
+    uv_layer = mesh.data.uv_layers.active
+    if image is None or uv_layer is None:
+        return None
+    pixels = character_from_mesh.image_pixels(image)
+    height, width = pixels.shape[:2]
+    total = [0.0] * len(mesh.data.vertices)
+    count = [0] * len(mesh.data.vertices)
+    for loop in mesh.data.loops:
+        u, v = uv_layer.data[loop.index].uv
+        r, g, b = pixels[min(max(int((v % 1.0) * height), 0), height - 1), min(max(int((u % 1.0) * width), 0), width - 1), :3]
+        hue, sat, val = colorsys.rgb_to_hsv(float(r), float(g), float(b))
+        total[loop.vertex_index] += 1.0 if _in_hues(hue, hues) and sat > saturation and val > value else 0.0
+        count[loop.vertex_index] += 1
+    return [t / c if c else 0.0 for t, c in zip(total, count)]
+
+
+def god_robe_weights(armature, action, most=0.4, cloth_from=(0.06, 0.09), pale=(0.2, 0.6), blur=6):
+    """Not a motion - his robe's skin (run once, as a pass on his Idle; every clip shares the weights): below the knee
+    the robe's panels hung on the legs (Meshy's weights, blurred) and swung out with the trailing shin, the shin
+    through them. A vertex there that is robe - its texels the robe's pale gold, and further from the shin's bone
+    than the leg itself reaches (the leg lies within ~6 cm of it, the robe from ~8 cm out: measured) - keeps at most
+    'most' of its weight on that leg (thigh, shin, foot), the rest goes to the hips. The share is blurred over the
+    mesh ('blur' rounds over the neighbours) and eased in over the knee and over the gap, so no seam or spike"""
+    import bpy
+    from mathutils.geometry import intersect_point_line
+    body = next(o for o in bpy.data.objects
+                if o.type == "MESH" and o.find_armature() == armature and "Shin_L" in o.vertex_groups)
+    # (the robe is pale gold cloth, the boots and the leg wraps near-black: by distance alone the boots' insteps and
+    # the wraps' straps went with the hips and smeared; the texels' colour is noisy vertex to vertex, so blurred)
+    pale_share = _god_vertex_brightness(body)
+    same, links = _neighbours(body)
+
+    def blurred(values, rounds):
+        values = list(values)
+        for _ in range(rounds):
+            values = [values[i] if same[i] != i else
+                      (values[i] + sum(values[j] for j in links[i])) / (1 + len(links[i])) for i in range(len(values))]
+            values = [values[same[i]] for i in range(len(values))]
+        return values
+    vertices = body.data.vertices
+    robe = blurred([_god_smooth01(v, *pale) for v in pale_share], blur) if pale_share else [1.0] * len(vertices)
+    world = armature.matrix_world
+    groups = body.vertex_groups
+    hips = groups["Hips"]
+    eased = 0
+    for side, toe in (("_L", "LeftToeBase"), ("_R", "RightToeBase")):
+        shin = armature.data.bones["Shin" + side]
+        knee, ankle = world @ shin.head_local, world @ shin.tail_local
+        leg = [groups[name].index for name in ("Thigh" + side, "Shin" + side, "Foot" + side, toe) if name in groups]
+        shares = []
+        for vertex in vertices:
+            point = body.matrix_world @ vertex.co
+            _, along = intersect_point_line(point, knee, ankle)
+            nearest = knee.lerp(ankle, min(max(along, 0.0), 1.0))
+            shares.append(_god_smooth01((point - nearest).length, *cloth_from)
+                          * _god_smooth01(knee.z + 0.10 - point.z, 0.0, 0.15) * robe[vertex.index])
+        shares = blurred(shares, blur)
+        for vertex, share in zip(vertices, shares):
+            weights = {g.group: g.weight for g in vertex.groups}
+            on_leg = sum(weights.get(index, 0.0) for index in leg)
+            if on_leg <= most or share <= 0.01:
+                continue
+            keep = on_leg + (most - on_leg) * share
+            for index in leg:
+                if index in weights:
+                    groups[index].add([vertex.index], weights[index] * keep / on_leg, "REPLACE")
+            hips.add([vertex.index], weights.get(hips.index, 0.0) + on_leg - keep, "REPLACE")
+            eased += 1
+    return {"robe_vertices_eased_off_the_legs": eased}
+
+
+def god_lead_in(armature, action, frames=10, reference="Idle"):
+    """The clip played 'frames' later, its new first frames eased out of the reference's first pose into the clip's
+    own first (the lunge began mid-run, 0.9 m from the Idle, a foot 0.34 m up); the root curves wait at their start"""
+    import clip_finish
+    first, last = (int(f) for f in action.frame_range)
+    for curve in clip_finish.channel_curves(action):
+        values = [curve.evaluate(frame) for frame in range(first, last + 1)]
+        values = [values[0]] * frames + values
+        curve.keyframe_points.clear()
+        curve.keyframe_points.add(len(values))
+        for i, value in enumerate(values):
+            curve.keyframe_points[i].co = (first + i, value)
+            curve.keyframe_points[i].interpolation = "LINEAR"
+        curve.update()
+    action.frame_range = (first, last + frames)
+    clip_finish.settle_into(armature, action, reference=reference, share=frames / (last + frames - first), at_start=True)
+    return {"frames_added": frames}
+
+
+def god_ease_span(armature, action, bones=("UpperArm_L", "LowerArm_L", "Hand_L"), span=(0.5, 0.55)):
+    """The bones' turns inside 'span' (parts of the clip) re-keyed as an eased blend between the poses at its two
+    ends: a turn the capture made in one frame spread over the span"""
+    import bpy
+    scene = bpy.context.scene
+    first, last = (int(f) for f in action.frame_range)
+    start, end = (first + int(round(part * (last - first))) for part in span)
+    armature.animation_data.action = action
+    poses = {}
+    for frame in (start, end):
+        scene.frame_set(frame)
+        poses[frame] = {name: armature.pose.bones[name].rotation_quaternion.copy() for name in bones}
+    for frame in range(start + 1, end):
+        t = _god_smooth01(frame, start, end)
+        for name in bones:
+            begin, finish = poses[start][name], poses[end][name]
+            if begin.dot(finish) < 0.0:
+                finish = -finish
+            bone = armature.pose.bones[name]
+            bone.rotation_quaternion = begin.slerp(finish, t)
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+    return {"frames": [start, end]}
+
+
+def god_planted_steps(armature, action, most=0.04, lift=0.06, within=(0.0, 1.0), reference="Idle"):
+    """No foot skates while it carries him: each stretch where a foot is down (its ankle and ball as low as the
+    reference stands them, within 3 cm) and the capture slid it further than 'most' (measured on the ground, the
+    clip's root travel added) becomes a planted foot and a short step - the ball held where it came down, lifted
+    'lift' and set down where the capture's foot ends the stretch (eased, over its middle third), held again. The
+    knees and hips follow by IK; the root curves are untouched"""
+    import bpy
+    import keyed_moves
+    from mathutils import Matrix, Vector
+    scene = bpy.context.scene
+    bones = armature.pose.bones
+    world = armature.matrix_world
+    forward, side = root_motion.character_frame(armature)
+    curves = root_motion.curves_of(action)
+
+    def travel(frame):
+        shift = Vector((0.0, 0.0, 0.0))
+        if "root_forward" in curves:
+            shift += forward * curves["root_forward"].evaluate(frame)
+        if "root_right" in curves:
+            shift += side * curves["root_right"].evaluate(frame)
+        return shift
+    toes = {"Foot_L": "LeftToeBase", "Foot_R": "RightToeBase"}
+    standing = bpy.data.actions[reference]
+    armature.animation_data.action = standing
+    scene.frame_set(int(standing.frame_range[0]))
+    rest = {foot: ((world @ bones[foot].head).z, (world @ bones[toe].head).z) for foot, toe in toes.items()}
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    count = last - first + 1
+    tracks = {foot: [] for foot in toes}
+    balls = {foot: [] for foot in toes}
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        shift = travel(frame)
+        for foot, toe in toes.items():
+            tracks[foot].append(Matrix.Translation(shift) @ (world @ bones[foot].matrix))
+            balls[foot].append(world @ bones[toe].head + shift)
+    targets = {foot: list(tracks[foot]) for foot in toes}
+    stepped = []
+    for foot in toes:
+        down = [tracks[foot][i].translation.z < rest[foot][0] + 0.03 and balls[foot][i].z < rest[foot][1] + 0.03
+                and within[0] <= i / max(count - 1, 1) <= within[1] for i in range(count)]
+        stretches, run = [], []
+        for i, is_down in enumerate(down):
+            if is_down:
+                run.append(i)
+            elif run:
+                stretches.append(run)
+                run = []
+        if run:
+            stretches.append(run)
+        for run in stretches:
+            begin, end = run[0], run[-1]
+
+            def flat(vector):
+                return Vector((vector.x, vector.y, 0.0)).length
+            slid = max(flat(balls[foot][i] - balls[foot][begin]) for i in run)
+            if slid <= most:
+                continue
+            length = max(4, min(12, (end - begin) // 2))
+            middle = (begin + end) / 2.0
+            a, b = middle - length / 2.0, middle + length / 2.0
+            for i in run:
+                t = min(max((i - a) / (b - a), 0.0), 1.0)
+                ball = balls[foot][begin].lerp(balls[foot][end], t * t * (3.0 - 2.0 * t))
+                ball.z = balls[foot][i].z + lift * math.sin(math.pi * t)
+                targets[foot][i] = Matrix.Translation(ball - balls[foot][i]) @ tracks[foot][i]
+            stepped.append("{} f{}-{} {:.0f}cm".format(foot, first + begin, first + end, slid * 100))
+
+    def foot_at(foot, progress):
+        i = int(round(progress * (count - 1)))
+        return Matrix.Translation(-travel(first + i)) @ targets[foot][i]
+    if stepped:
+        keyed_moves.keep_feet(armature, action, foot_at)
+    return {"stepped": stepped}
+
+
+def god_cap_wrists(armature, action, most=55.0, sides=("_R", "_L")):
+    """Each hand turned no further than 'most' degrees from its forearm: first its twist (around its own length) is
+    handed to the forearm - the hand and what it holds stay where they are, the forearm turns over (later passes
+    share it with the upper arm) - then what is left, the bend of the wrist, is scaled back where it goes past 'most'"""
+    import bpy
+    import hand_pinning
+    from mathutils import Quaternion
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    first, last = (int(f) for f in action.frame_range)
+    worst = 0.0
+    for side in sides:
+        upper, lower, hand_name = hand_pinning.arm_bones(side)
+        hand = armature.pose.bones[hand_name]
+        previous = None
+        for frame in range(first, last + 1):
+            scene.frame_set(frame)
+            twist = hand_pinning.unwrapped(hand_pinning.signed_twist(armature, hand_name), previous)
+            previous = twist
+            lower_rotation = hand_pinning.world_matrix(armature, lower).to_quaternion()
+            hand_rotation = hand_pinning.world_matrix(armature, hand_name).to_quaternion()
+            axis = (lower_rotation @ hand_pinning.toward_child(armature, lower, hand_name)).normalized()
+            hand_pinning.key_rotations(armature, {lower: Quaternion(axis, twist) @ lower_rotation,
+                                                  hand_name: hand_rotation}, frame)
+            scene.frame_set(frame)
+            rotation = hand.rotation_quaternion.normalized()
+            if rotation.w < 0.0:
+                rotation.negate()
+            angle = math.degrees(rotation.angle)
+            worst = max(worst, angle)
+            if angle > most:
+                hand.rotation_quaternion = Quaternion().slerp(rotation, most / angle)
+                hand.keyframe_insert("rotation_quaternion", frame=frame)
+    return {"bend_before": round(worst, 1)}
+
+
+def god_slam(armature, action, top=0.28, hold_seconds=0.47, drop=0.22, bend=12.0, arm=0.0, twist=-30.0, rest=0.4,
+             keys=((0.0, 0.0), (0.38, 0.0), (0.47, 1.0), (0.68, 1.0), (0.9, 0.0), (1.0, 0.0))):
+    """The overhead slam made to read: held at the top of its wind-up ('top', a part of the clip: the capture
+    slows to a stop there and starts again, 'hold_seconds' longer), then driven down - the hips sinking 'drop' m into
+    it (the feet kept where they stand: the knees bend), the trunk bowing 'bend' degrees over it, turned 'twist' and
+    the arm brought down 'arm' more, so the blade ends on the ground before him ('keys': the share of these through the
+    clip, after the hold); everything back up into the recovery"""
+    import bpy
+    import clip_finish
+    import hand_pinning
+    import keyed_moves
+    scene = bpy.context.scene
+    first, last = (int(f) for f in action.frame_range)
+    extra = int(round(hold_seconds * scene.render.fps))
+    middle = first + top * (last - first)
+    window = 2 * extra
+    start = middle - extra / 2.0
+
+    def old_time(frame):
+        if frame <= start:
+            return frame
+        if frame >= start + window:
+            return frame - extra
+        u = (frame - start) / window
+        # (its speed cos^2: full at the window's ends, nil at its middle)
+        return start + window * (u / 2.0 + math.sin(2.0 * math.pi * u) / (4.0 * math.pi))
+    for curve in clip_finish.channel_curves(action):
+        values = [curve.evaluate(old_time(frame)) for frame in range(first, last + extra + 1)]
+        curve.keyframe_points.clear()
+        curve.keyframe_points.add(len(values))
+        for i, value in enumerate(values):
+            curve.keyframe_points[i].co = (first + i, value)
+            curve.keyframe_points[i].interpolation = "LINEAR"
+        curve.update()
+    action.frame_range = (first, last + extra)
+    # the feet where the capture has them, before the hips go down
+    armature.animation_data.action = action
+    tracks = {foot: [] for _, foot in keyed_moves.LEGS}
+    for frame in range(first, last + extra + 1):
+        scene.frame_set(frame)
+        for foot in tracks:
+            tracks[foot].append((armature.matrix_world @ armature.pose.bones[foot].matrix).copy())
+    share = hand_pinning.curve(list(keys))
+    hand_pinning.add_hips_drop(armature, action, lambda p: drop * share(p))
+    right, forward, up = keyed_moves.body_axes(armature)
+    axis = tuple((armature.matrix_world.to_3x3().inverted() @ right).normalized())
+    for bone, part in (("Spine02", 0.4), ("Spine", 0.35), ("Chest", 0.25)):
+        hand_pinning.add_turn(armature, action, bone, axis, lambda p, part=part: -bend * part * share(p))
+    hand_pinning.add_turn(armature, action, "UpperArm_R", axis, lambda p: arm * share(p))
+    # (the capture's blow came down at his left front, 50 degrees off: the trunk turned 'twist' to his right through
+    # it - about up, + turns to the left - so it lands before him)
+    upward = tuple((armature.matrix_world.to_3x3().inverted() @ up).normalized())
+    for bone, part in (("Spine02", 0.5), ("Spine", 0.3), ("Chest", 0.2)):
+        hand_pinning.add_turn(armature, action, bone, upward, lambda p, part=part: twist * part * share(p))
+    keyed_moves.keep_feet(armature, action,
+                          lambda foot, p: tracks[foot][int(round(p * (len(tracks[foot]) - 1)))])
+    # the blade left in the ground before him a beat: the trunk and the right arm held as the capture has them where the blow lands
+    # ('keys'[2]: the hook ahead of him, the hips and the trunk taking it the rest of the way down) for 'rest' seconds,
+    # then eased back into the capture's recovery (it swung on through to his left, the hook rising past his hip)
+    span = last + extra - first
+    landing = first + int(round(keys[2][0] * span))
+    arm_bones = ("Spine02", "Spine", "Chest", "Neck", "Shoulder_R", "UpperArm_R", "LowerArm_R", "Hand_R")
+    bones = armature.pose.bones
+    scene.frame_set(landing)
+    pose = {name: bones[name].rotation_quaternion.copy() for name in arm_bones}
+    hold_end = landing + rest * scene.render.fps
+    out_end = hold_end + 0.14 * span
+    for frame in range(landing + 1, min(int(math.ceil(out_end)), last + extra) + 1):
+        scene.frame_set(frame)
+        share_held = 1.0 - _god_smooth01(frame, hold_end, out_end)
+        for name in arm_bones:
+            now, goal = bones[name].rotation_quaternion.copy(), pose[name]
+            if now.dot(goal) < 0.0:
+                goal = -goal
+            bones[name].rotation_quaternion = now.slerp(goal, share_held)
+        for name in arm_bones:
+            bones[name].keyframe_insert("rotation_quaternion", frame=frame)
+    return {"hold_frames": extra, "top_frame": round(middle, 1), "blade_down_frame": landing}
+
 def weighted_backstep(armature, action, travel=0.51, dip=0.1, back_step=(0.08, 0.48), front_step=(0.55, 0.85),
                       lift=(0.1, 0.07), body=(0.06, 0.7), dip_span=(0.25, 0.8), reference="Idle"):
     """A heavy step back keyed by hand over the stance ('reference', its first frame): the reviews of the enemies'
@@ -1321,6 +1644,24 @@ for _character in CHARACTERS:
         _arms = ({"UpperArm_R": (55.0, 30.0)} if _character.name == "gods_cultist"
                  else {"UpperArm_L": (55.0, 30.0), "UpperArm_R": (25.0, 25.0)})
         _character.passes["Tether_Pulled"] = ("yanked_by_chain", {"arms": _arms})
+keyed_moves.PASSES.update(god_robe_weights=god_robe_weights, god_lead_in=god_lead_in, god_ease_span=god_ease_span,
+                          god_planted_steps=god_planted_steps, god_cap_wrists=god_cap_wrists, god_slam=god_slam)
+for _character in CHARACTERS:
+    if _character.name == "god_of_chains":
+        # (the review of his clips, 2026-12-16: see the god_ passes above; the wrists capped at 55 degrees)
+        _steps = ("god_planted_steps", {})
+        _wrists = ("god_cap_wrists", {"most": 55.0})
+        _character.passes = {
+            "Idle": ("god_robe_weights", {}),
+            "Attack_Light_1": [_steps, _wrists],
+            "Attack_Light_2": [_steps, _wrists],
+            "Attack_Light_3": [("god_lead_in", {"frames": 10}), _steps, _wrists],
+            "Attack_Heavy": [("god_slam", {}), _steps, _wrists],
+            # (the left arm swung in one frame at 0.59)
+            "Attack_Heavy_2": [("god_ease_span", {"span": (0.568, 0.624)}), _steps, _wrists],
+            "Death": ("god_planted_steps", {"within": (0.0, 0.5)}),
+            # (the battle cry's flick of the left hand: over a quarter of a second)
+            "Taunt": [("god_ease_span", {"span": (0.12, 0.23)}), _wrists]}
 for _character in CHARACTERS:
     _character.straight_spine = True
     # (brighter textures went pink and pale under the game's violet light and painted grade)

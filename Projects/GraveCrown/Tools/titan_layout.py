@@ -585,10 +585,10 @@ def add_climber(builder):
 GOD_MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "res", "Models", "Characters", "GodOfChains",
                          "god_of_chains.gltf")
 GOD_HIT_FRAMES = {
-    "Attack_Light_1": (22, 30),   # the reaping sweep
-    "Attack_Light_2": (24, 33),   # the backhand
-    "Attack_Light_3": (46, 52),   # the run and leap into a reap
-    "Attack_Heavy": (28, 33),     # the overhead chain slam (perilous)
+    "Attack_Light_1": (23, 32),   # the reaping sweep
+    "Attack_Light_2": (24, 40),   # the backhand
+    "Attack_Light_3": (58, 68),   # the run and leap into a reap (after a 10-frame lead-in from Idle)
+    "Attack_Heavy": (43, 50),     # the overhead chain slam (perilous): held overhead, then down to the ground
     # (phase two's three-blow string: f22-34, f45-53, f74-81 - a move has one window, the first blow's)
     "Attack_Heavy_2": (22, 34),
 }

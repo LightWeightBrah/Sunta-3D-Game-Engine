@@ -16,10 +16,12 @@ titan_meshy.py with the titan's own glow map, are left as they are).
 Clips (30 fps; the names titan_fight.lua plays):
   Idle        loop   Mixamo Mutant Breathing Idle, slowed
   Walk        loop   Mixamo Mutant Walking, slowed, its hips lowered to the Idle's (in place: the script moves it)
-  Stomp              hand keys: the right foot raised high and slammed down beside the left (impact at STOMP_HIT)
+  Stomp              hand keys: the weight onto the left leg, the right foot raised high, held, and driven down
+                     beside the left (impact at STOMP_HIT)
   Sweep              hand keys: a low sweep of the right arm across its front, the trunk bowing into it
   Stagger            hand keys: the seal's blow rocks it back a step, it lurches forward and settles
-  Kneel              Mixamo Kneeling Down (its way down only), slowed: onto the right knee, the trunk upright
+  Kneel              hand keys: the right foot steps back (toes first), the hips lowered onto the right knee by IK,
+                     the left foot flat where it stood, the trunk kept nearly upright
   Kneel_Hold  loop   Kneel's last pose held, breathing
   Get_Up             Kneel played backwards (it rises from Kneel_Hold's pose into Idle's)
   Brace       loop   hand keys over the Idle: knees bent, the trunk hunched forward a little and held still
@@ -61,21 +63,33 @@ MUTANT = "Mixamo/Brawl/Mutant "
 TITAN = {
     "Idle":     MotionClip(MUTANT + "Breathing Idle.fbx", speed=0.6),
     "Walk":     MotionClip(MUTANT + "Walking.fbx", speed=0.45),
-    # (the take first stands up tall from a crouch, then goes down onto the right knee: only its way down, from where
-    # its hips pass the Idle's height - eased out of the Idle - so the titan never rises before it sinks)
-    "Kneel":    MotionClip("Mixamo/Kneeling Down.fbx", 44, None, speed=0.4),
     "Collapse": MotionClip(MUTANT + "Dying.fbx", speed=0.6),
 }
 # Clips whose travel along the ground stays in the hips (no root motion: the titan's entity never moves by itself, so
 # a fall forward must be in the body; taken out, the feet slid by it - 15 times over in the scene)
-KEEP_TRAVEL = ("Kneel", "Collapse")
+KEEP_TRAVEL = ("Collapse",)
 # The walk stands the hips 0.25 m (3.7 m in the scene) taller than the crouched Idle: lowered to the Idle's height,
 # the feet kept on their own tracks (the knees bend more) - no pop of the whole body going from standing to walking
 WALK_LOWER = 0.22
 
 # The hand-keyed clips: their lengths (seconds) and the moments the scene needs (parts of the clip)
-STOMP_SECONDS = 3.2
-STOMP_HIT = 0.47          # the foot lands
+# (x15 in the scene: the body's accelerations are kept under ~1.3 m/s^2 here, ~20 m/s^2 there - every shift of the
+# weight takes a second or more, a raised foot falls for most of a second)
+STOMP_SECONDS = 4.4
+STOMP_WEIGHT = (0.0, 0.27)   # the weight goes onto the left leg (1.2 s)
+STOMP_RAISE = (0.16, 0.42)   # the right foot rises (from the ball of the foot) to its top
+STOMP_HIT = 0.62             # the foot lands (2.73 s): it falls from 0.45 (0.75 s), faster and faster
+STOMP_FALL = 0.45
+KNEEL_SECONDS = 3.33         # titan_fight.lua's KNEEL_SECONDS
+KNEEL_STEP = (0.10, 0.45)    # the right foot's step back (lifted, toes landing first)
+KNEEL_DOWN = (0.06, 0.92)    # the hips' way down onto the right knee
+KNEEL_DROP = 0.63            # how far the hips go down (m of the 3 m model)
+KNEEL_BACK = 0.12            # and back (over the knee that comes down)
+KNEEL_STEP_BACK = 1.00       # the ball of the right foot's way back
+KNEEL_STEP_LIFT = 0.10
+KNEEL_OVER_KNEE = 0.10       # the hips end over the right knee (to their right)
+KNEEL_PELVIS_TIP = 8.0       # degrees, the right hip lower
+KNEEL_FOOT_PITCH = 20.0      # the right heel raised (degrees; the toes stay flat, bent under)
 SWEEP_SECONDS = 4.0
 SWEEP_STRIKE = (0.47, 0.64)  # the trunk twists and bows through these parts of the clip
 SWEEP_HIT = (0.50, 0.66)     # the hand sweeps low across its front (from its right to its left)
@@ -87,6 +101,7 @@ SWEEP_PATH = ((0.30, (1.30, -0.15, 1.62), False), (0.44, (1.36, -0.25, 1.70), Tr
 STAGGER_SECONDS = 2.2     # titan_fight.lua's STAGGER_SECONDS
 SHAKE_SECONDS = 2.6       # titan_fight.lua's SHAKE_SECONDS
 KNEEL_HOLD_SECONDS = 4.0
+SHAKE_HZ = 0.85           # the shake's swings a second
 FPS = 30
 
 
@@ -157,54 +172,75 @@ def envelope(progress, rise=0.15, fall=0.2):
     return eased(progress, 0.0, rise) * (1.0 - eased(progress, 1.0 - fall, 1.0))
 
 
+def cosine(progress, start, end):
+    """0 to 1 between start and end, a half cosine (its greatest acceleration ~4.9 x distance / time^2)"""
+    t = min(max((progress - start) / max(end - start, 1e-6), 0.0), 1.0)
+    return 0.5 - 0.5 * math.cos(math.pi * t)
+
+
+def falling(progress, start, end):
+    """1 down to 0 between start and end, faster and faster (a weight let go: 1 - t^2)"""
+    t = min(max((progress - start) / max(end - start, 1e-6), 0.0), 1.0)
+    return 1.0 - t * t
+
+
 # ---------- the hand-keyed clips ----------
 
 def stomp(armature, idle):
-    """The right foot raised high (the knee up to the hips' height), held a beat over the ground, then driven down
-    beside the left foot - the impact at STOMP_HIT; the weight goes onto the left leg first (the hips over it), the
-    trunk leans back and the arms rise out for balance in the wind-up, then everything comes down with the foot: the
-    hips sink into the blow, the trunk pitches forward, the arms swing down. It recovers into the Idle"""
+    """The right foot raised high and driven down beside the left - the impact at STOMP_HIT. Slow and heavy: the
+    weight goes onto the left leg first (the hips over it, 1.2 s), the trunk leans back and the arms rise out for
+    balance as the foot comes up from its ball; held a beat; then the foot falls (0.75 s, faster and faster) to land
+    where it stood, the hips sinking with it and the trunk pitching forward into the blow, the arms swinging down. It
+    recovers into the Idle; the landed foot never moves again"""
     frames = int(STOMP_SECONDS * FPS)
     first, last = clip_frames(idle)
     action = new_from(idle, "Stomp", frames, lambda frame: first + frame % max(last - first, 1))
     right, forward, up = keyed_moves.body_axes(armature)
     feet = stance_feet(armature, action, 0)
-    hit = STOMP_HIT
-    # the weight onto the left leg and back; the sink into the blow (meters of the 3 m model)
-    weight = hand_pinning.curve([(0.0, 0.0), (0.18, 1.0), (hit, 0.9), (hit + 0.12, 0.3), (0.85, 0.0), (1.0, 0.0)])
-    sink = hand_pinning.curve([(0.0, 0.0), (0.12, 0.03), (0.36, -0.02), (hit - 0.02, 0.0), (hit + 0.05, 0.13),
-                               (hit + 0.18, 0.10), (0.85, 0.02), (1.0, 0.0)])
-    left_x = (feet["Foot_L"].translation - feet["Foot_R"].translation).dot(right) * 0.3
+    hit, fall = STOMP_HIT, STOMP_FALL
+    w0, w1 = STOMP_WEIGHT
+    r0, r1 = STOMP_RAISE
+    # the weight onto the left leg and back (a quarter of the way to the left foot); the body rising a little on the
+    # left leg as the foot goes up, then sinking with the falling foot and into the blow (meters of the 3 m model)
+    left_x = (feet["Foot_L"].translation - feet["Foot_R"].translation).dot(right) * 0.25
+
+    def weight(p):
+        return cosine(p, w0, w1) * (1.0 - cosine(p, hit + 0.04, 0.95))
+
+    def sink(p):
+        return (-0.03 * cosine(p, r0, r1) * (1.0 - cosine(p, fall, hit))
+                + 0.10 * cosine(p, fall - 0.04, hit + 0.08) * (1.0 - cosine(p, hit + 0.12, 0.97)))
     move_hips(armature, action, lambda p: right * (left_x * weight(p)) - up * sink(p))
     # the trunk: back in the wind-up, forward into the blow
-    lean = hand_pinning.curve([(0.0, 0.0), (0.18, -2.0), (0.38, -7.0), (hit - 0.03, -5.0), (hit + 0.06, 9.0),
-                               (hit + 0.2, 7.0), (0.88, 0.0), (1.0, 0.0)])
+    lean = hand_pinning.curve([(0.0, 0.0), (w1, -2.0), (r1, -7.0), (fall, -7.0), (hit + 0.08, 8.0),
+                               (hit + 0.2, 7.0), (0.95, 0.0), (1.0, 0.0)])
     # the shoulders follow the weight over the left leg (a roll to the left side)
-    roll = hand_pinning.curve([(0.0, 0.0), (0.2, 5.0), (hit, 4.0), (hit + 0.15, 0.0), (1.0, 0.0)])
+    roll = hand_pinning.curve([(0.0, 0.0), (w1, 4.0), (hit + 0.04, 4.0), (0.95, 0.0), (1.0, 0.0)])
     for bone, share in (("Spine02", 0.4), ("Spine", 0.35), ("Chest", 0.25)):
         turn(armature, action, bone, "right", lambda p, s=share: -lean(p) * s)
         turn(armature, action, bone, "forward", lambda p, s=share: -roll(p) * s)
     # the arms rise out for balance, then swing down with the foot
-    arms = hand_pinning.curve([(0.0, 0.0), (0.22, 18.0), (0.4, 26.0), (hit - 0.03, 22.0), (hit + 0.05, -6.0),
-                               (hit + 0.2, -3.0), (0.85, 0.0), (1.0, 0.0)])
+    arms = hand_pinning.curve([(0.0, 0.0), (r1, 22.0), (fall, 24.0), (hit + 0.06, -5.0), (hit + 0.2, -3.0),
+                               (0.95, 0.0), (1.0, 0.0)])
     turn(armature, action, "UpperArm_L", "forward", lambda p: arms(p))
     turn(armature, action, "UpperArm_R", "forward", lambda p: -arms(p))
     # the head pitched down towards the foot as it lands
-    look = hand_pinning.curve([(0.0, 0.0), (0.4, -4.0), (hit + 0.05, 10.0), (0.8, 3.0), (1.0, 0.0)])
+    look = hand_pinning.curve([(0.0, 0.0), (r1, -4.0), (fall, -3.0), (hit + 0.08, 10.0), (0.85, 3.0), (1.0, 0.0)])
     turn(armature, action, "Neck", "right", lambda p: -look(p))
-    # the feet: the left planted; the right lifted high and a little forward, slammed down where it stood
-    lift = hand_pinning.curve([(0.0, 0.0), (0.1, 0.0), (0.3, 0.55), (0.4, 0.62), (hit - 0.045, 0.45), (hit, 0.0),
-                               (1.0, 0.0)])
-    ahead = hand_pinning.curve([(0.0, 0.0), (0.1, 0.0), (0.3, 0.22), (0.4, 0.26), (hit, 0.05), (1.0, 0.05)])
-    toes = hand_pinning.curve([(0.0, 0.0), (0.12, 0.0), (0.3, 18.0), (hit - 0.05, 10.0), (hit, 0.0), (1.0, 0.0)])
+    # the feet: the left planted; the right raised high and a little forward (its toes up), held, let fall to land
+    # where it stood
+
+    def raised(p):
+        return cosine(p, r0, r1) * (falling(p, fall, hit) if p < hit else 0.0)
     from mathutils import Matrix, Quaternion
 
     def foot_at(foot, progress):
         if foot == "Foot_L":
             return feet[foot]
+        up_by = raised(progress)
         ankle = feet[foot].translation
-        place = ankle + up * lift(progress) + forward * ahead(progress)
-        return (Matrix.Translation(place) @ Quaternion(right, math.radians(toes(progress))).to_matrix().to_4x4()
+        place = ankle + up * (0.60 * up_by) + forward * (0.24 * up_by)
+        return (Matrix.Translation(place) @ Quaternion(right, math.radians(16.0 * up_by)).to_matrix().to_4x4()
                 @ Matrix.Translation(-ankle) @ feet[foot])
     keyed_moves.keep_feet(armature, action, foot_at)
     return action
@@ -231,29 +267,30 @@ def brace(armature, idle):
 
 
 def shake(armature, base, name, seconds=SHAKE_SECONDS, strength=1.0, legs=True):
-    """The upper body thrashed: the trunk rolled side to side (~1.6 a second, dying out), twisted against it, the
-    shoulders and arms flung out of phase, the head lagging - every bone from Spine02 up; the hips and the legs stay
-    as 'base' has them (planted), so the climbable plates on the lower back ride a smaller arc than the shoulders.
-    Eased in and out of the base's pose"""
+    """The upper body thrashed: the trunk rolled side to side in big slow swings (SHAKE_HZ, a colossus's heave),
+    twisted against it, the shoulders and arms flung behind it, the head lagging - every bone from Spine02 up; the
+    hips and the legs stay as 'base' has them (planted), so the climbable plates on the lower back ride a smaller arc
+    than the shoulders. Eased in and out of the base's pose; it ends on the base's first frame (Kneel_Hold's or the
+    Idle's), so the base takes over where it begins"""
     frames = int(seconds * FPS)
     first, last = clip_frames(base)
     span = max(last - first, 1)
-    action = new_from(base, name, frames, lambda frame: first + frame % span)
-    cycles = 1.6 * seconds
+    action = new_from(base, name, frames, lambda frame: first + (frame - frames) % span)
+    cycles = SHAKE_HZ * seconds
 
-    def wave(p, amplitude, phase=0.0, cycles_=cycles):
-        return amplitude * strength * envelope(p, 0.12, 0.22) * math.sin(2.0 * math.pi * (cycles_ * p + phase))
+    def wave(p, amplitude, phase=0.0):
+        return amplitude * strength * envelope(p, 0.15, 0.25) * math.sin(2.0 * math.pi * (cycles * p + phase))
 
     for bone, share in (("Spine02", 0.35), ("Spine", 0.35), ("Chest", 0.3)):
-        turn(armature, action, bone, "forward", lambda p, s=share: wave(p, 9.0) * s)
-        turn(armature, action, bone, "up", lambda p, s=share: wave(p, 6.0, 0.25) * s)
-        turn(armature, action, bone, "right", lambda p, s=share: wave(p, 3.0, 0.1, cycles * 2.0) * s - 3.0 * s * envelope(p))
-    turn(armature, action, "Neck", "forward", lambda p: -wave(p, 7.0, 0.15))
+        turn(armature, action, bone, "forward", lambda p, s=share: wave(p, 13.0) * s)
+        turn(armature, action, bone, "up", lambda p, s=share: wave(p, 8.0, 0.25) * s)
+        turn(armature, action, bone, "right", lambda p, s=share: wave(p, 4.0, 0.1) * s - 3.0 * s * envelope(p))
+    turn(armature, action, "Neck", "forward", lambda p: -wave(p, 9.0, 0.15))
     for side, sign in (("_L", 1.0), ("_R", -1.0)):
         # (the arms swing together like pendulums behind the trunk's roll, spread out a little)
-        turn(armature, action, "Shoulder" + side, "forward", lambda p: wave(p, 5.0, 0.3))
-        turn(armature, action, "UpperArm" + side, "forward", lambda p, s=sign: wave(p, 16.0, 0.35) + 12.0 * s * envelope(p))
-        turn(armature, action, "LowerArm" + side, "up", lambda p: wave(p, 10.0, 0.45))
+        turn(armature, action, "Shoulder" + side, "forward", lambda p: wave(p, 6.0, 0.3))
+        turn(armature, action, "UpperArm" + side, "forward", lambda p, s=sign: wave(p, 20.0, 0.35) + 12.0 * s * envelope(p))
+        turn(armature, action, "LowerArm" + side, "up", lambda p: wave(p, 12.0, 0.45))
     return action
 
 
@@ -270,11 +307,52 @@ def feet_tracks(armature, action):
     return lambda foot, progress: tracks[foot][int(round(progress * (len(tracks[foot]) - 1)))]
 
 
-def lower_walk(armature, walk, drop=WALK_LOWER):
+def lowest_soles(armature, body, indices):
+    """The lowest point of the skin under each foot now (its left side, its right side): over 'indices', the vertices
+    of the feet"""
+    dg = bpy.context.evaluated_depsgraph_get()
+    evaluated = body.evaluated_get(dg)
+    mesh = evaluated.to_mesh()
     right, forward, up = keyed_moves.body_axes(armature)
-    feet = feet_tracks(armature, walk)
-    move_hips(armature, walk, lambda p: -up * drop)
-    keyed_moves.keep_feet(armature, walk, feet)
+    sides = [[], []]
+    for index in indices:
+        point = body.matrix_world @ mesh.vertices[index].co
+        sides[0 if point.dot(right) < 0.0 else 1].append(point.dot(up))
+    evaluated.to_mesh_clear()
+    return [min(side) for side in sides]
+
+
+def lower_walk(armature, body, walk, idle, drop=WALK_LOWER):
+    """The walk lowered by 'drop', and each frame by as much again as the lower of its feet stands above (or below)
+    where the feet stand in the Idle, measured on the skin (the take floats at its ends and its rolling feet dip in:
+    the whole body comes down or up, the foot that carries it on the ground; averaged over 5 frames around the loop,
+    so nothing pops)"""
+    right, forward, up = keyed_moves.body_axes(armature)
+    scene = bpy.context.scene
+    indices = [v.index for v in body.data.vertices if (body.matrix_world @ v.co).dot(up) < 0.6]
+    armature.animation_data.action = idle
+    scene.frame_set(clip_frames(idle)[0])
+    standing = lowest_soles(armature, body, indices)
+    armature.animation_data.action = walk
+    first, last = clip_frames(walk)
+    tracks = {foot: [] for _, foot in keyed_moves.LEGS}
+    above = []
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        for foot in tracks:
+            tracks[foot].append((armature.matrix_world @ armature.pose.bones[foot].matrix).copy())
+        above.append(min(low - rest for low, rest in zip(lowest_soles(armature, body, indices), standing)))
+    count = last - first + 1
+    loop = count - 1      # (the last frame repeats the first)
+    ground = [sum(above[(i + k) % loop] for k in range(-2, 3)) / 5.0 for i in range(loop)] + [0.0]
+    ground[-1] = ground[0]
+
+    def at(p):
+        return ground[int(round(p * (count - 1)))]
+    move_hips(armature, walk, lambda p: -up * (drop + at(p)))
+    from mathutils import Matrix
+    keyed_moves.keep_feet(armature, walk, lambda foot, p: Matrix.Translation(-up * at(p)) @
+                          tracks[foot][int(round(p * (count - 1)))])
     return walk
 
 
@@ -287,25 +365,25 @@ def stagger(armature, idle):
     action = new_from(idle, "Stagger", frames, lambda frame: first + frame % max(last - first, 1))
     right, forward, up = keyed_moves.body_axes(armature)
     feet = stance_feet(armature, action, 0)
-    back = hand_pinning.curve([(0.0, 0.0), (0.12, 0.10), (0.38, 0.22), (0.55, 0.16), (0.8, 0.02), (1.0, 0.0)])
-    sink = hand_pinning.curve([(0.0, 0.0), (0.1, -0.03), (0.3, 0.02), (0.42, 0.09), (0.6, 0.06), (0.85, 0.01), (1.0, 0.0)])
+    # (no key closer than ~0.4 s to the next where the body moves: a 45 m body is rocked, not snapped)
+    back = hand_pinning.curve([(0.0, 0.0), (0.24, 0.08), (0.42, 0.15), (0.62, 0.11), (0.86, 0.02), (1.0, 0.0)])
+    sink = hand_pinning.curve([(0.0, 0.0), (0.2, -0.015), (0.42, 0.06), (0.64, 0.045), (0.88, 0.0), (1.0, 0.0)])
     move_hips(armature, action, lambda p: -forward * back(p) - up * sink(p))
-    pitch = hand_pinning.curve([(0.0, 0.0), (0.1, -16.0), (0.25, -12.0), (0.42, -4.0), (0.58, 8.0), (0.75, 3.0),
-                                (1.0, 0.0)])
-    twist = hand_pinning.curve([(0.0, 0.0), (0.1, 8.0), (0.3, 6.0), (0.55, -3.0), (0.8, 0.0), (1.0, 0.0)])
+    pitch = hand_pinning.curve([(0.0, 0.0), (0.22, -11.0), (0.4, -6.0), (0.62, 6.0), (0.82, 2.0), (1.0, 0.0)])
+    twist = hand_pinning.curve([(0.0, 0.0), (0.22, 6.0), (0.4, 4.0), (0.62, -2.0), (0.85, 0.0), (1.0, 0.0)])
     for bone, share in (("Spine02", 0.4), ("Spine", 0.35), ("Chest", 0.25)):
         turn(armature, action, bone, "right", lambda p, s=share: -pitch(p) * s)
         turn(armature, action, bone, "up", lambda p, s=share: twist(p) * s)
-    head = hand_pinning.curve([(0.0, 0.0), (0.08, -14.0), (0.22, -8.0), (0.45, 4.0), (0.7, 2.0), (1.0, 0.0)])
+    head = hand_pinning.curve([(0.0, 0.0), (0.2, -9.0), (0.38, -5.0), (0.58, 3.0), (0.8, 1.0), (1.0, 0.0)])
     turn(armature, action, "Neck", "right", lambda p: -head(p))
-    fling = hand_pinning.curve([(0.0, 0.0), (0.1, 28.0), (0.3, 20.0), (0.55, 4.0), (0.8, 0.0), (1.0, 0.0)])
+    fling = hand_pinning.curve([(0.0, 0.0), (0.18, 24.0), (0.4, 16.0), (0.62, 4.0), (0.85, 0.0), (1.0, 0.0)])
     turn(armature, action, "UpperArm_L", "forward", lambda p: fling(p))
     turn(armature, action, "UpperArm_R", "forward", lambda p: -fling(p))
     turn(armature, action, "UpperArm_L", "right", lambda p: 0.5 * fling(p))
     turn(armature, action, "UpperArm_R", "right", lambda p: 0.5 * fling(p))
-    step = hand_pinning.curve([(0.0, 0.0), (0.1, 0.0), (0.34, 0.34), (0.55, 0.34), (0.8, 0.0), (1.0, 0.0)])
-    lift = hand_pinning.curve([(0.0, 0.0), (0.1, 0.0), (0.22, 0.14), (0.34, 0.0), (0.55, 0.0), (0.67, 0.09),
-                               (0.8, 0.0), (1.0, 0.0)])
+    step = hand_pinning.curve([(0.0, 0.0), (0.14, 0.0), (0.4, 0.30), (0.58, 0.30), (0.84, 0.0), (1.0, 0.0)])
+    lift = hand_pinning.curve([(0.0, 0.0), (0.14, 0.0), (0.27, 0.12), (0.4, 0.0), (0.58, 0.0), (0.71, 0.08),
+                               (0.84, 0.0), (1.0, 0.0)])
     from mathutils import Matrix
 
     def foot_at(foot, progress):
@@ -314,6 +392,29 @@ def stagger(armature, idle):
         return Matrix.Translation(-forward * step(progress) + up * lift(progress)) @ feet[foot]
     keyed_moves.keep_feet(armature, action, foot_at)
     return action
+
+
+def cap_wrist(armature, action, side, most):
+    """The hand turned no further than 'most' degrees from its forearm (bend and twist together): its own rotation
+    against its rest is scaled back where it goes past it"""
+    scene = bpy.context.scene
+    armature.animation_data.action = action
+    hand = armature.pose.bones["Hand" + side]
+    first, last = clip_frames(action)
+    from mathutils import Quaternion
+    capped = {}
+    for frame in range(first, last + 1):
+        scene.frame_set(frame)
+        rotation = hand.rotation_quaternion.copy()
+        angle = math.degrees(rotation.angle)
+        if angle > 180.0:
+            rotation.negate()
+            angle = math.degrees(rotation.angle)
+        if angle > most:
+            capped[frame] = Quaternion().slerp(rotation, most / angle)
+    for frame, rotation in capped.items():
+        hand.rotation_quaternion = rotation
+        hand.keyframe_insert("rotation_quaternion", frame=frame)
 
 
 def sweep(armature, idle):
@@ -349,10 +450,68 @@ def sweep(armature, idle):
         return matrix
     hand_pinning.pin_hands(armature, action, [hand_pinning.HandPin(
         "_R", hand_target, lambda p: eased(p, 0.0, 0.1) * (1.0 - eased(p, 0.88, 1.0)))])
+    cap_wrist(armature, action, "_R", 50.0)
     # the left arm out for balance, then braced towards the ground
     left = hand_pinning.curve([(0.0, 0.0), (0.32, 15.0), (a, 15.0), (b, 5.0), (0.95, 0.0), (1.0, 0.0)])
     turn(armature, action, "UpperArm_L", "forward", lambda p: left(p))
     keyed_moves.keep_feet(armature, action, lambda foot, progress: feet[foot])
+    return action
+
+
+def kneel(armature, idle):
+    """Down onto the right knee, slowly (the hips never fall faster than they would be lowered): the weight goes onto
+    the left leg, the right foot steps back - lifted, its toes landing first - and the hips sink and go back over it
+    while the right heel rises (the toes bent under, flat on the ground) until the right knee rests on the ground; the
+    left foot stays flat where it stood, its knee folding forward. The trunk leans in a little on the way down and
+    comes back nearly upright (the plates on the back stay walkable), the head bowed"""
+    frames = int(round(KNEEL_SECONDS * FPS))
+    first, last = clip_frames(idle)
+    action = new_from(idle, "Kneel", frames, lambda frame: first + frame % max(last - first, 1))
+    right, forward, up = keyed_moves.body_axes(armature)
+    feet = stance_feet(armature, action, 0)
+    ball = (armature.matrix_world @ armature.pose.bones["RightToeBase"].head).copy()
+    s0, s1 = KNEEL_STEP
+    d0, d1 = KNEEL_DOWN
+
+    def hips(p):
+        # onto the left leg while the right foot steps, then over the right knee as it goes down
+        side = (-0.06 * cosine(p, 0.0, s0 + 0.05) * (1.0 - cosine(p, s1, d1))
+                + KNEEL_OVER_KNEE * cosine(p, s1, d1))
+        return -up * (KNEEL_DROP * cosine(p, d0, d1)) - forward * (KNEEL_BACK * cosine(p, d0 + 0.1, d1)) + right * side
+    move_hips(armature, action, hips)
+    # the pelvis tipped down on the kneeling side (+ about forward lowers its right), the trunk kept level over it
+    tip = lambda p: KNEEL_PELVIS_TIP * cosine(p, s1, d1)
+    turn(armature, action, "Hips", "forward", tip)
+    turn(armature, action, "Spine02", "forward", lambda p: -tip(p))
+    lean = hand_pinning.curve([(0.0, 0.0), (0.3, 4.0), (0.6, 9.0), (d1, 4.0), (1.0, 4.0)])
+    for bone, share in (("Spine02", 0.4), ("Spine", 0.35), ("Chest", 0.25)):
+        turn(armature, action, bone, "right", lambda p, s=share: -lean(p) * s)
+    look = hand_pinning.curve([(0.0, 0.0), (0.5, 4.0), (d1, 10.0), (1.0, 10.0)])
+    turn(armature, action, "Neck", "right", lambda p: -look(p))
+    # the long arms brought forward and the elbows bent a little, the fists kept just off the ground (about right, +
+    # swings a hanging arm forward)
+    arms = hand_pinning.curve([(0.0, 0.0), (0.5, 12.0), (d1, 10.0), (1.0, 10.0)])
+    elbows = hand_pinning.curve([(0.0, 0.0), (0.4, 0.0), (d1, 18.0), (1.0, 18.0)])
+    for side in ("_L", "_R"):
+        turn(armature, action, "UpperArm" + side, "right", lambda p: arms(p))
+        turn(armature, action, "LowerArm" + side, "right", lambda p: elbows(p))
+
+    def heel(p):
+        """the right heel raised (degrees about the ball of the foot): a little for the toes to land first, then more
+        as the knee comes down"""
+        return KNEEL_FOOT_PITCH * (0.35 * cosine(p, s0, s1) + 0.65 * cosine(p, s1, d1))
+    from mathutils import Matrix, Quaternion
+
+    def foot_at(foot, progress):
+        if foot == "Foot_L":
+            return feet[foot]
+        t = min(max((progress - s0) / (s1 - s0), 0.0), 1.0)
+        place = ball - forward * (KNEEL_STEP_BACK * cosine(progress, s0, s1)) + up * (KNEEL_STEP_LIFT * math.sin(math.pi * t))
+        return (Matrix.Translation(place) @ Quaternion(right, -math.radians(heel(progress))).to_matrix().to_4x4()
+                @ Matrix.Translation(-ball) @ feet[foot])
+    keyed_moves.keep_feet(armature, action, foot_at)
+    # the toes kept flat (bent under the raised heel)
+    turn(armature, action, "RightToeBase", "right", lambda p: heel(p))
     return action
 
 
@@ -408,13 +567,13 @@ def make(out, install):
     by_name = {a.name: a for a in actions}
     idle = by_name["Idle"]
 
-    lower_walk(armature, by_name["Walk"])
-    clip_finish.settle_into(armature, by_name["Kneel"], share=0.3, at_start=True)
+    lower_walk(armature, body, by_name["Walk"], idle)
     clip_finish.settle_into(armature, by_name["Collapse"], share=0.1, at_start=True)
 
     made = [stomp(armature, idle), brace(armature, idle), stagger(armature, idle), sweep(armature, idle)]
-    held = kneel_hold(armature, by_name["Kneel"])
-    made += [held, get_up(by_name["Kneel"]), shake(armature, idle, "Shake"),
+    down = kneel(armature, idle)
+    held = kneel_hold(armature, down)
+    made += [down, held, get_up(down), shake(armature, idle, "Shake"),
              shake(armature, held, "Shake_Kneel", strength=0.8)]
     clip_finish.settle_into(armature, made[0], share=0.15)
     for action in made:

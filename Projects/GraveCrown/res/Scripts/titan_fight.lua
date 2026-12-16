@@ -29,7 +29,7 @@ local BLEND_SECONDS = 1.2
 -- The clips' timing in one place (Tools/titan_clips.py: the animator re-times them - change these with them)
 local KNEEL_SECONDS = 3.33       -- the Kneel clip, then Kneel_Hold
 local COLLAPSE_SECONDS = 7.67
-local STOMP_LANDS = 1.5          -- s into Stomp: the foot comes down
+local STOMP_LANDS = 2.73         -- s into Stomp: the foot comes down
 local SWEEP_FROM, SWEEP_TO, SWEEP_SECONDS = 2.0, 2.64, 4.0   -- Sweep: its right hand passes low across its front
 local STAGGER_SECONDS = 2.2      -- Stagger, then Kneel
 local SHAKE_SECONDS = 2.6        -- Shake_Kneel
