@@ -11,6 +11,7 @@
 #include "SpellSystem.h"
 #include "MountSystem.h"
 #include "SightBlockers.h"
+#include "LineOfSight.h"
 #include "EntityName.h"
 #include "Physics/Raycast.h"
 #include "CharacterActionsComponent.h"
@@ -300,8 +301,13 @@ constexpr float CreepingSpeed       = 0.3f;
 // Seen crouching this near in front it notices him within about this many seconds anyway
 constexpr float CloseCrouchDistance = 2.5f;
 constexpr float CloseCrouchSeconds  = 0.6f;
-// Noticing the player it calls out: unaware neighbours this near join the fight
-constexpr float AlarmDistance = 9.0f;
+// Noticing the player it calls out: unaware neighbours this near, in its sight and on its floor, grow suspicious
+// (this aware) and turn to look - they fight once they see him themselves (the QA of the call: woken through a wall,
+// a cultist chased into it for 20 s, and the nave's separate fights merged into one)
+constexpr float AlarmDistance     = 9.0f;
+constexpr float AlarmFloorHeight  = 2.0f;
+constexpr float AlarmedAwareness  = 0.6f;
+constexpr float AlarmEyeHeight    = 1.5f;
 // A patrolling enemy has reached its point this near
 constexpr float PatrolArrivedDistance = 0.7f;
 
@@ -332,19 +338,27 @@ public:
 		const CharacterActionsComponent* striker = context.GetEntityManager().GetComponent<CharacterActionsComponent>(context.GetTargetID());
 		if (striker && striker->isStealthAttack && striker->riposteTargetID == context.GetEntityID())
 		{
-			// ... and one too strong to die of it turns on him once the blow has landed
+			// ... and one too strong to die of it staggers, then turns on him (the QA: a golem that lived through it
+			// snapped round in one frame and struck the king still in his blow)
 			if (striker->actionProgress < striker->GetHitWindowMiddle())
 			{
 				context.Stop();
 				return "";
 			}
+			CharacterActionsSystem::PlayHitReaction(context.GetEntityManager(), context.GetEntityID(), true);
 			return Notice(context, enemy, true);
 		}
-		// A neighbour called out
+		// A neighbour called out: suspicious at once, it turns to look (one kneeling stays down, but wakes sooner)
 		if (enemy.isAlarmed)
 		{
 			enemy.isAlarmed = false;
-			return Notice(context, enemy, false);
+			enemy.awareness = glm::max(enemy.awareness, AlarmedAwareness);
+			if (!enemy.isResting && !isLooking)
+			{
+				isLooking = true;
+				suspiciousSeconds = LookAfterSuspiciousSeconds;
+				context.LookAtTarget(true);
+			}
 		}
 		Patrol(context, enemy);
 		// Busy at its home: down to its rest once it stands there (a moment in, when the animations are ready)
@@ -418,7 +432,11 @@ private:
 			if (!transform || (health && health->isDead))
 				continue;
 			const glm::vec3 apart = transform->position - context.GetPosition();
-			if (glm::length(glm::vec2(apart.x, apart.z)) <= AlarmDistance)
+			if (glm::length(glm::vec2(apart.x, apart.z)) > AlarmDistance || std::abs(apart.y) > AlarmFloorHeight)
+				continue;
+			const glm::vec3 up(0.0f, AlarmEyeHeight, 0.0f);
+			RaycastHit hit;
+			if (!IsLineOfSightBlocked(entityManager, context.GetPosition() + up, transform->position + up, context.GetEntityID(), otherID, hit))
 				other.isAlarmed = true;
 		}
 	}

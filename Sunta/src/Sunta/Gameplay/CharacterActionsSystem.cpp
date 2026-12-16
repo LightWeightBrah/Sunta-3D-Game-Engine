@@ -1024,6 +1024,8 @@ const std::string& GetStealthAnimation(const CharacterActionsComponent& actions)
 
 // How fast the attacker is drawn behind its victim before a deathblow lands, meters and degrees a second
 constexpr float StealthAlignSpeed     = 4.0f;
+// ... and back (the feet stay planted, so a step back is slower - the review: 0.37 m in 3 frames read as a slide)
+constexpr float StealthAlignBackSpeed = 2.0f;
 constexpr float StealthAlignTurnSpeed = 720.0f;
 
 // Before the deathblow lands: the attacker slides to its place right behind the victim and turns to its back
@@ -1049,7 +1051,9 @@ void AlignBehindVictim(EntityManager& entityManager, Character& character, float
 	const glm::vec3 spot   = victim->position + behind * actions.stealthStandDistance;
 	const glm::vec3 toSpot = KeepOnlyHorizontalPart(spot - position);
 	const float     apart  = glm::length(toSpot);
-	const glm::vec3 velocity = apart > 0.01f ? toSpot / apart * glm::min(apart / deltaTime, StealthAlignSpeed) : glm::vec3(0.0f);
+	const bool      isBack   = glm::dot(toSpot, KeepOnlyHorizontalPart(victim->position - position)) < 0.0f;
+	const float     topSpeed = isBack ? StealthAlignBackSpeed : StealthAlignSpeed;
+	const glm::vec3 velocity = apart > 0.01f ? toSpot / apart * glm::min(apart / deltaTime, topSpeed) : glm::vec3(0.0f);
 	character.body->velocity.x = velocity.x;
 	character.body->velocity.z = velocity.z;
 
