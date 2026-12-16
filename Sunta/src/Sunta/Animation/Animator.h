@@ -179,6 +179,8 @@ namespace Sunta
 	    // Bones that swing on their own (an empty prefix: none). The model's place in the world is given every frame
 	    // before UpdateAnimation (the ends of the bones swing when the character moves or turns)
 	    void SetSpringBones(const SpringBoneSettings& settings);
+	    // The pull, damping and hang changed while the springs move (a whip reeled in calmly), keeping where they are
+	    void TuneSprings(float stiffness, float damping, float hang) { springs.stiffness = stiffness; springs.damping = damping; springs.hang = hang; }
 	    void SetWorldTransform(const glm::mat4& transform) { worldTransform = transform; }
 	    // The wind where the model is (m/s), given every frame like its place
 	    void SetWind(const glm::vec3& wind) { springWind = wind; }

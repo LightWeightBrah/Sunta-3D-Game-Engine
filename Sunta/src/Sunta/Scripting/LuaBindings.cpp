@@ -1390,12 +1390,34 @@ void LuaBindings::RegisterLookComponents(sol::state& lua)
 	// of its model faded in over 'fadeSeconds' (0.3 when left out), looping or once (then it stays on the last frame).
 	// Usage in Lua: knight.animator:play("Stand_Up", false), knight.animator:play("Stand_Guard", true, 0.5),
 	// if knight.animator.animation == "Rest" then ... end (a character with Character Actions: characterActions:play)
+	// Its spring bones' pull, damping and hang, changed while they move (they keep where they are): a whip reeled in
+	// calmly, a chain that hangs at rest. chain.animator.springDamping = 0.35, chain.animator.springHang = 0.7
+	auto springProperty = [](float SpringBoneSettings::* field)
+	{
+		return sol::property(
+			[field](const AnimatorHandle& handle)
+			{
+				const AnimatorComponent* animator = handle.TryGetComponent();
+				return animator ? animator->springBones.*field : 0.0f;
+			},
+			[field](const AnimatorHandle& handle, float value)
+			{
+				AnimatorComponent* animator = handle.TryGetComponent();
+				if (!animator)
+					return;
+				animator->springBones.*field = value;
+				animator->animator.TuneSprings(animator->springBones.stiffness, animator->springBones.damping, animator->springBones.hang);
+			});
+	};
 	lua.new_usertype<AnimatorHandle>("Animator", sol::no_constructor,
 		"animation", sol::readonly_property([](const AnimatorHandle& handle)
 			{
 				const AnimatorComponent* animator = handle.TryGetComponent();
 				return animator ? animator->currentAnimationName : std::string();
 			}),
+		"springStiffness", springProperty(&SpringBoneSettings::stiffness),
+		"springDamping",   springProperty(&SpringBoneSettings::damping),
+		"springHang",      springProperty(&SpringBoneSettings::hang),
 
 		"play", [](const AnimatorHandle& handle, const std::string& name, sol::optional<bool> isLooping, sol::optional<float> fadeSeconds)
 			{
