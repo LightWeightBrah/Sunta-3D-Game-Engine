@@ -59,6 +59,8 @@ ENVIRONMENT = {
     # (the user, 2026-12-16: the look of 2026-12-15 evening is clearly better - look E of
     # AIContext/pickers/look_compare_2026-12-16 - so no cloud shadows, full texture detail and no palette memory)
     "cloud_shadow": 0.0, "cloud_size": 45.0, "cloud_speed": 2.5, "cloud_angle": 35.0,
+    # the one wind (the grass's waves, the clouds, capes and smoke all blow towards 35 degrees)
+    "wind_angle": 35.0, "wind_strength": 3.0, "wind_gusts": 0.65,
     # (calm surfaces for the pixel look: the review of 2026-12-15 measured 7-8% of pixels crawling as the camera turns)
     "texture_blur": 0.0, "texture_detail": 1.0,
     # (the art grid follows the window: 360 lines - 3 screen pixels at 1080p, 2 at 720p - review 2026-12-15 #9)
@@ -115,6 +117,23 @@ KING_MOVES = [
     {"animation": "Skill_Arc_2", "hit_from": 0.33, "hit_to": 0.48, "damage_multiplier": 1.4, "cancel_from": 0.62, "strike_height": 1.2},
     {"animation": "Skill_Arc_3", "hit_from": 0.33, "hit_to": 0.46, "damage_multiplier": 2.0, "cancel_from": 0.80, "strike_height": 1.1},
     {"animation": "Weapon_Transform", "hit_from": 0.30, "hit_to": 0.47, "damage_multiplier": 1.0, "cancel_from": 0.75, "strike_height": 1.3},
+    # The skills the weapon drinks from the bosses (keyed_moves.grave_whirl, crownfall; 2026-12-16): the chain blade's
+    # whirl hurts all through its one turn (the whip out level from the unwinding through the front to the hard stop),
+    # the great sword's leap and slam as the blade comes down to the ground and the shockwave bursts round him
+    # (Crownfall Shockwave; from 0.39 it hurt still in the air),
+    # its leap not snapped back to the ground by a blow (armor)
+    # (the whirl turns on the spot: any foe within 3 m of his front stops its step - the clip's 0.15 m and the lunge
+    # alike; stepped round, the spin ended inside a knight 2 m away. The leap (1 m) lands short of a foe: it stops
+    # 0.8 m before his body, about 1.4 m from him, where the blade comes down on him (min_distance, to back off a foe
+    # closer than that, made the root shake 0.1 m to and fro each frame against a knight 1.4 m away). The blade drops from its
+    # hang over the head at 0.415, fastest 0.42-0.45, on the ground at 0.45)
+    # (the whirl's clip grew to 2.6 s for a slow reel at the end: its windows the same times as before, 66/78 of them)
+    {"animation": "Skill_GraveWhirl", "hit_from": 0.27, "hit_to": 0.63, "damage_multiplier": 1.5, "cancel_from": 0.93, "strike_height": 1.1,
+     "step_stops_short_of": 3.0},
+    # (Crownfall hurts on the frame the blade meets the ground: the hit-stop then holds that frame, the burst in it)
+    {"animation": "Skill_Crownfall", "hit_from": 0.45, "hit_to": 0.52, "damage_multiplier": 2.2, "cancel_from": 0.90, "strike_height": 0.6,
+     "step_stops_short_of": 0.8,
+     "armor_from": 0.22, "armor_to": 0.46},
 ]
 # (from the fist to the tip, WEAPON_HITBOX lines of characters_generator: the fists hold the grip's middle now)
 KING_SWORD_HITBOX = {"local_offset": [0.0, 0.72, 0.0], "half_extents": [0.17, 0.72, 0.07]}
@@ -365,7 +384,7 @@ def add_player(builder):
     # The cape and the loincloth swing on their own bones (characters_generator: cloth_bones), kept off the legs
     entity.setdefault("animator", {}).update({
         "spring_bones": "Cape_,Loin_", "spring_stiffness": 0.6, "spring_stiffness_falloff": 0.71, "spring_damping": 0.35,
-        "spring_gravity": 6.0,
+        "spring_gravity": 6.0, "spring_wind_response": 2.0,
         "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
         "spring_collider_radius": 0.17, "spring_most_turn": 80.0,
         # (the second review of his clips, 2026-12-05: at stiffness 0.2 the cape lay flat out behind him through the
@@ -491,6 +510,125 @@ def add_crows(builder):
             "circle_radius": 8.0, "return_seconds": 14.0, "seed": seed}))
 
 
+def add_rats(builder):
+    """Rats along the crypt's walls and in the monastery that dart for their holes when the king comes near and creep
+    back out once it is quiet (VISUAL_ALIVE_STUDY #17; rat_generator.py; Flock as a creature of the ground)"""
+    for name, position, count, seed in (("Crypt Rats East", (6.0, FLOOR_LIFT, 30.0), 4, 21),
+                                        ("Crypt Rats West", (-9.0, FLOOR_LIFT, 8.0), 3, 22),
+                                        ("Monastery Rats", mon_at(6.0, 4.0, 0.0), 4, 23)):
+        builder.add(named(name, position, flock={
+            "model_name": "rat", "count": count, "area_radius": 1.2, "size": 1.3, "tint": [1.0, 1.0, 1.0],
+            "wing_root": 5.0, "flee_distance": 3.5, "alarm_distance": 7.0, "fly_speed": 3.4, "circle_height": 0.0,
+            "circle_radius": 0.0, "return_seconds": 9.0, "seed": seed, "is_ground": True, "hide_seconds": 1.0}))
+
+
+def add_banner_sway(builder):
+    """The standards on the roads wave in the wind (their cloth hangs from the crossbar at 3.75 m down to 1.1 m)"""
+    for entity in builder.entities:
+        model = entity.get("model")
+        if model and model.get("model_name") == "gc_banner":
+            model.update({"wind_sway": 0.08, "sway_top": 3.75, "sway_length": 2.7})
+        # The sound of the wind swells with its gusts and is muffled in the crypt (VISUAL_ALIVE_STUDY #23)
+        sound = entity.get("audio_source", {}).get("sound", "")
+        if sound.endswith("wind.ogg"):
+            entity["audio_source"]["wind_volume"] = 0.6
+
+
+def add_resting_knights(builder):
+    """Some of the hollow knights are busy before the fight (VISUAL_ALIVE_STUDY #11): kneeling in a long vigil until
+    the king comes near (half their sight), then up on their feet and at him"""
+    for entity in builder.entities:
+        if entity["tag"]["name"] in ("Hollow Knight 2", "Hollow Knight 3", "Monastery Knight"):
+            entity["enemy"].update({"starts_resting": True, "rest_sight_factor": 0.5})
+
+
+def add_blood_and_water(builder):
+    """What the fights leave behind (VISUAL_ALIVE_STUDY #3, #4) and the flooded rooms splashing (#13): the blood of the
+    bleeding enemies (Hit Blood) on the ground - a splash along each blow, a pool where they fall - and on the king, who
+    bleeds embers himself (his Hit Embers) but is splashed by what he cuts down close; washed off at a grave. Each step
+    in the monastery's water throws up drops and leaves a ring"""
+    builder.add(named("Blood Marks", (0.0, -100.0, 0.0), ground_marks={
+        "color": [0.17, 0.025, 0.03], "inner_color": [0.09, 0.012, 0.018], "size": 0.8, "size_randomness": 0.35,
+        "stretch": 1.6, "throw_distance": 0.9, "pool_size": 1.8, "lifetime_seconds": 90.0, "fade_seconds": 10.0,
+        "max_marks": 128}))
+    for entity in builder.entities:
+        health = entity.get("health")
+        if health and health.get("hit_effect") == "Hit Blood":
+            health["hit_mark"] = "Blood Marks"
+        if health and entity["tag"]["name"] == "Player":
+            health.update({"stain_color": [0.2, 0.025, 0.03], "stain_per_blow": 0.03, "stain_per_kill": 0.1, "stain_max": 0.8})
+    # Footprints of everyone walking the soft ground (the terrain: not the crypt's or the monastery's floors): dark
+    # pressed earth, gone in half a minute
+    builder.add(named("Footprints", (0.0, -100.0, 0.0), ground_marks={
+        "color": [0.2, 0.19, 0.17], "inner_color": [0.13, 0.125, 0.115], "footprint_size": 0.34,
+        "lifetime_seconds": 30.0, "fade_seconds": 8.0, "max_marks": 400}))
+    for entity in builder.entities:
+        sounds = entity.get("character_sounds")
+        if sounds and entity["tag"]["name"] in ("Player", "Court Knight Ally") or (sounds and "Knight" in entity["tag"]["name"]):
+            sounds["footprint_mark"] = "Footprints"
+    # The king's blade mows the grass it sweeps low through: straw bits flung up, the stubble grows back in a minute
+    builder.add(named("Grass Cuttings", (0.0, -100.0, 0.0), particle_emitter={
+        "is_emitting": False, "particles_per_second": 0.0, "lifetime_seconds": 0.9, "spawn_half_extents": [0.35, 0.1, 0.35],
+        "velocity": [0.0, 1.8, 0.0], "velocity_randomness": 1.6, "gravity": [0.0, -3.5, 0.0], "start_size": 0.09,
+        "end_size": 0.06, "start_color": [0.66, 0.58, 0.38], "end_color": [0.38, 0.32, 0.2], "intensity": 0.6,
+        "max_particles": 400, "burst_amount": 26}))
+    for entity in builder.entities:
+        if "foliage" in entity:
+            entity["foliage"].update({"cut_effect": "Grass Cuttings", "cut_height": 0.3, "regrow_seconds": 60.0})
+    # Dust kicked up by heavy movement (a roll, a landing, a giant's step): a low ring of grey-brown smoke that hangs and
+    # settles slowly
+    builder.add(named("Kicked Dust", (0.0, -100.0, 0.0), particle_emitter={
+        "is_emitting": False, "particles_per_second": 0.0, "lifetime_seconds": 1.6, "spawn_half_extents": [0.3, 0.05, 0.3],
+        "velocity": [0.0, 0.35, 0.0], "velocity_randomness": 0.9, "gravity": [0.0, -0.15, 0.0], "start_size": 0.22,
+        "end_size": 0.7, "start_color": [0.66, 0.6, 0.52], "end_color": [0.4, 0.37, 0.33], "intensity": 0.9,
+        "max_particles": 300, "style": 2, "burst_amount": 14}))
+    # The wind carries the smoke, the embers and the flames of every fire burning on its own (not the bursts of blows)
+    for entity in builder.entities:
+        emitter = entity.get("particle_emitter")
+        if emitter and emitter.get("is_emitting"):
+            emitter["wind_response"] = {1: 0.35, 2: 0.8}.get(emitter.get("style", 0), 0.55)
+    for entity in builder.entities:
+        if entity.get("character_sounds") and "Wolf" not in entity["tag"]["name"]:
+            entity["character_sounds"]["dust_effect"] = "Kicked Dust"
+    # The horses' hooves on the soft ground (their front legs' feet: the hind ones step near them)
+    builder.add(named("Hoof Prints", (0.0, -100.0, 0.0), ground_marks={
+        "color": [0.2, 0.19, 0.17], "inner_color": [0.12, 0.115, 0.105], "footprint_size": 0.2, "is_hoof": True,
+        "lifetime_seconds": 30.0, "fade_seconds": 8.0, "max_marks": 300}))
+    for entity in builder.entities:
+        if entity["tag"]["name"] in ("Black Horse", "Skeleton Steed"):
+            entity.setdefault("character_sounds", {}).update({
+                "left_foot_bone": "front_leg_foot_l", "right_foot_bone": "front_leg_foot_r", "footstep_meters": 1.6,
+                "footprint_mark": "Hoof Prints", "dust_effect": "Kicked Dust"})
+    # The air itself, around the camera (VISUAL_ALIVE_STUDY #10): seeds and pollen drifting with the wind in the open,
+    # slow motes of dust under the hills in the crypt - single pale pixels in the near field, never still
+    camera = next(i for i, e in enumerate(builder.entities) if e["tag"]["name"] == "Camera")
+    builder.add(named("Air Seeds", (0.0, 0.0, -5.0), particle_emitter={
+        "is_emitting": True, "particles_per_second": 34.0, "lifetime_seconds": 4.5, "spawn_half_extents": [7.0, 3.0, 5.0],
+        "velocity": [0.0, 0.05, 0.0], "velocity_randomness": 0.25, "gravity": [0.0, -0.02, 0.0], "start_size": 0.075,
+        "end_size": 0.06, "start_color": [0.86, 0.8, 0.62], "end_color": [0.6, 0.55, 0.42], "intensity": 0.8,
+        "max_particles": 160, "wind_response": 0.9, "shelter": 1}), parent=camera)
+    builder.add(named("Air Dust", (0.0, 0.0, -4.0), particle_emitter={
+        "is_emitting": True, "particles_per_second": 16.0, "lifetime_seconds": 6.0, "spawn_half_extents": [6.0, 2.5, 4.5],
+        "velocity": [0.0, 0.0, 0.0], "velocity_randomness": 0.08, "gravity": [0.0, -0.01, 0.0], "start_size": 0.065,
+        "end_size": 0.06, "start_color": [0.75, 0.68, 0.55], "end_color": [0.45, 0.4, 0.34], "intensity": 0.6,
+        "max_particles": 140, "shelter": 2}), parent=camera)
+    # A step in the water: dark drops thrown up, and a pale ring spreading on the surface
+    step = builder.add(named("Water Step", (0.0, -100.0, 0.0), particle_emitter={
+        "is_emitting": False, "particles_per_second": 0.0, "lifetime_seconds": 0.45, "spawn_half_extents": [0.12, 0.02, 0.12],
+        "velocity": [0.0, 1.6, 0.0], "velocity_randomness": 1.1, "gravity": [0.0, -9.0, 0.0], "start_size": 0.06,
+        "end_size": 0.03, "start_color": [0.45, 0.62, 0.6], "end_color": [0.12, 0.2, 0.2], "intensity": 0.9,
+        "max_particles": 300, "burst_amount": 12}))
+    # (an Effect Shape ring lies flat on the water; a particle ring faces the camera and stood up like a hoop)
+    builder.add(named("Water Step Ring", (0.0, 0.0, 0.0), effect_shape={
+        "kind": 0, "lifetime_seconds": 0.9, "start_radius": 0.12, "end_radius": 0.75, "thickness": 0.12,
+        "core_color": [0.55, 0.72, 0.7], "edge_color": [0.12, 0.25, 0.25], "intensity": 0.6, "noise_scale": 2.0,
+        "scroll_speed": 0.4, "dissolve": 0.5}), parent=step)
+    for entity in builder.entities:
+        if entity["tag"]["name"] == "Monastery Water":
+            entity["water_area"] = {"half_width": 2.05, "half_length": 2.05, "depth": 1.2, "step_effect": "Water Step",
+                                    "step_effect_count": 12, "step_sound": "", "step_volume": 0.8}
+
+
 def add_weapon_forms(builder):
     """Plan item 25 (AIContext/autonomy/DESIGN_WEAPON_FORMS.md): the king's great sword changes into the Chain Blade
     (T, unlocked by the Rider's Bone Shard the Skeleton Steed drops) and swings its skill Sovereign's Arc (Z, wrath)"""
@@ -504,20 +642,38 @@ def add_weapon_forms(builder):
     chain["animator"] = {"current_animation_name": "Chain_Rest", "spring_bones": "Whip_", "spring_stiffness": 0.12,
                          "spring_stiffness_falloff": 0.9, "spring_damping": 0.08, "spring_gravity": 9.0,
                          "spring_most_turn": 60.0, "spring_swing": 35.0, "spring_swing_step": 10.0,
-                         "spring_max_speed": 30.0}
+                         "spring_max_speed": 30.0,
+                         # (it never goes through the king who swings it: his head, chest, hips and legs)
+                         "spring_owner_colliders": "Head>Neck,Neck>Chest,Chest>Hips,Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Thigh_R>Shin_R",
+                         "spring_collider_radius": 0.2}
     chain["hitbox"] = {"local_offset": [0.0, 1.9, 0.0], "half_extents": [0.2, 1.85, 0.2], "damage": 26.0,
                        "poise_damage": 20.0, "layer": PLAYER_HITBOX_LAYER, "show_gizmos": False, "is_enabled": False,
                        "hit_stop_seconds": 0.07, "camera_shake": 0.2}
     builder.add(chain, parent=player, bone="Weapon_R")
     builder.get(player)["weapon_forms"] = {
         "forms": [
-            {"display_name": "Grave Greatsword", "weapon_entity": "Grave Greatsword"},
-            {"display_name": "Chain Blade", "weapon_entity": "Grave Chain Blade", "unlock_item": "rider_bone_shard"}],
+            {"display_name": "Grave Greatsword", "weapon_entity": "Grave Greatsword",
+             "description": "The blade he was buried with, heavy as the crown that bound him to the grave."},
+            {"display_name": "Chain Blade", "weapon_entity": "Grave Chain Blade", "unlock_item": "rider_bone_shard",
+             "description": "Fed the rider's bone, the greatsword breaks into burning shards on a chain that lash four "
+                            "paces wide."}],
         "skills": [
             {"display_name": "Sovereign's Arc", "form": 0, "animations": ["Skill_Arc_1", "Skill_Arc_2", "Skill_Arc_3"],
+             "description": "Three cuts no throne could stand against: rising, cleaving and falling like a sentence.",
              "wrath_cost": 30.0, "stamina_cost": 0.0, "trail_color": [1.0, 0.8, 0.45], "trail_intensity": 1.0,
              # (a thin gold edge: at 2.2 / 0.25 s it left an opaque sheet over half the screen)
-             "trail_lifetime": 0.12}],
+             "trail_lifetime": 0.12},
+            # (the chain has no trail: its shards glow brighter while it spins - weapon_skills.lua)
+            {"display_name": "Grave Whirl", "form": 1, "animations": ["Skill_GraveWhirl"],
+             "description": "The abbot's censer chain taught the shards to circle: one turn, and all around him falls.",
+             "wrath_cost": 35.0, "stamina_cost": 0.0, "trail_color": [1.0, 0.72, 0.5], "trail_intensity": 1.0,
+             "trail_lifetime": 0.12, "unlock_item": "drowned_censer_chain"},
+            # (a violet edge with gold in it, a little longer: the slam's one stroke down)
+            {"display_name": "Crownfall", "form": 0, "animations": ["Skill_Crownfall"],
+             "description": "The warden's broken link remembers the weight of chains: he leaps, and brings the crown "
+                            "down on the earth.",
+             "wrath_cost": 45.0, "stamina_cost": 0.0, "trail_color": [0.85, 0.55, 1.0], "trail_intensity": 1.1,
+             "trail_lifetime": 0.14, "unlock_item": "wardens_broken_link"}],
         "transform_animation": "Weapon_Transform", "transform_switch_at": 0.45,
         "not_enough_text": "Not enough wrath", "unlocked_form_text": "New weapon form [T]",
         "unlocked_skill_text": "New sword skill [Z]", "transform_effect": "Wrath Burst"}
@@ -527,6 +683,23 @@ def add_weapon_forms(builder):
         "interact_distance": 1.8, "read_text": "", "voice_sound": "", "read_seconds": 0.0, "pickup_sound": ""}))
     steed = next(e for e in builder.entities if e["tag"]["name"] == "Skeleton Steed" and "health" in e)
     steed["loot_drop"] = {"pickup_template": "Loot Rider's Bone Shard", "chance": 1.0, "only_once": True}
+    # Crownfall's shockwave: a wide hitbox round the king (3.2 m each way), on only while the skill plays and hurting
+    # only in its hit window - it throws foes back (weapon_skills.lua turns it on, bursts the wave as the blade meets the
+    # ground, and makes the Chain Blade's shards glow in the Grave Whirl)
+    builder.add(named("Crownfall Shockwave", hitbox={
+        "local_offset": [0.0, 0.8, 0.0], "half_extents": [3.2, 0.8, 3.2], "damage": 34.0, "poise_damage": 60.0,
+        "knockback": 1.4, "layer": PLAYER_HITBOX_LAYER, "show_gizmos": False, "is_enabled": False,
+        "hit_stop_seconds": 0.12, "camera_shake": 0.45},
+        script=[{"script_path": "@game/Scripts/weapon_skills.lua"}]), parent=player)
+    # The materials of the two skills, left by the bosses who guard them (a template far below the world each, copied
+    # where the boss falls by weapon_material_drop.lua: the engine's Loot Drop of each already leaves its book)
+    for name, item, boss in (("Drowned Censer Chain", "drowned_censer_chain", "Drowned Abbot"),
+                             ("Warden's Broken Link", "wardens_broken_link", "Chain Warden")):
+        builder.add(named("Loot " + name, (0.0, -100.0, 0.0), particle_emitter=wisp((0.0, -100.0, 0.0)), pickup={
+            "item_id": item, "display_name": name, "prompt": "Pick up   [E]", "interact_distance": 1.8, "read_text": "",
+            "voice_sound": "", "read_seconds": 0.0, "pickup_sound": ""}))
+        holder = next(e for e in builder.entities if e["tag"]["name"] == boss and "health" in e)
+        holder["script"] = holder.get("script", []) + [{"script_path": "@game/Scripts/weapon_material_drop.lua"}]
 
 
 # ========== Enemies ==========
@@ -560,7 +733,7 @@ def unseen_guard(builder, index, name):
 # (the user, 2026-12-05: the capes mixed with the armor - mostly the weights, see knight_cloth_bones; a little stiffer
 # and heavier too, so the cape hangs behind the legs and does not fly out wide in a cut; stiff at the top, 0.3 at the hem)
 KNIGHT_CAPE = {"spring_bones": "Cape_,Loin_", "spring_stiffness": 0.6, "spring_stiffness_falloff": 0.71,
-               "spring_damping": 0.35, "spring_gravity": 6.0,
+               "spring_damping": 0.35, "spring_gravity": 6.0, "spring_wind_response": 2.0,
                "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
                "spring_collider_radius": 0.16, "spring_most_turn": 80.0,
                # (the second review: in the light cut the hips turn 90-180 degrees in 0.2 s and the cape lagged without
@@ -2430,6 +2603,10 @@ def main():
     add_court_npcs(builder)
     add_books(builder)
     add_weapon_forms(builder)
+    add_blood_and_water(builder)
+    add_rats(builder)
+    add_resting_knights(builder)
+    add_banner_sway(builder)
     add_crows(builder)
     add_eye_flames(builder)
     add_beacons(builder)

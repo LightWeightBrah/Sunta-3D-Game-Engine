@@ -8,7 +8,8 @@
     "play_on_start": true,
     "is_spatial": false,
     "min_distance": 2.0,
-    "max_distance": 30.0
+    "max_distance": 30.0,
+    "wind_volume": 0.6
    },
    "directional_light": {
     "ambient": [
@@ -72,6 +73,9 @@
     "cloud_size": 45.0,
     "cloud_speed": 2.5,
     "cloud_angle": 35.0,
+    "wind_angle": 35.0,
+    "wind_strength": 3.0,
+    "wind_gusts": 0.65,
     "texture_blur": 0.0,
     "texture_detail": 1.0,
     "pixel_lines": 360,
@@ -161,6 +165,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.17,
     "spring_most_turn": 80.0,
@@ -302,6 +307,26 @@
       "damage_multiplier": 1.0,
       "cancel_from": 0.75,
       "strike_height": 1.3
+     },
+     {
+      "animation": "Skill_GraveWhirl",
+      "hit_from": 0.27,
+      "hit_to": 0.63,
+      "damage_multiplier": 1.5,
+      "cancel_from": 0.93,
+      "strike_height": 1.1,
+      "step_stops_short_of": 3.0
+     },
+     {
+      "animation": "Skill_Crownfall",
+      "hit_from": 0.45,
+      "hit_to": 0.52,
+      "damage_multiplier": 2.2,
+      "cancel_from": 0.9,
+      "strike_height": 0.6,
+      "step_stops_short_of": 0.8,
+      "armor_from": 0.22,
+      "armor_to": 0.46
      }
     ],
     "running_attack_animation": "Attack_Running",
@@ -345,7 +370,9 @@
     "footstep_sound": "@game/Sounds/Movement/Footsteps",
     "shockwave_sound": "",
     "footstep_meters": 1.4,
-    "volume": 0.8
+    "volume": 0.8,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "currency": {
     "display_name": "Ash",
@@ -394,7 +421,15 @@
     "death_slow_motion_seconds": 1.5,
     "death_slow_motion_scale": 0.35,
     "rally_window_seconds": 3.0,
-    "rally_per_damage": 0.5
+    "rally_per_damage": 0.5,
+    "stain_color": [
+     0.2,
+     0.025,
+     0.03
+    ],
+    "stain_per_blow": 0.03,
+    "stain_per_kill": 0.1,
+    "stain_max": 0.8
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -556,12 +591,14 @@
     "forms": [
      {
       "display_name": "Grave Greatsword",
-      "weapon_entity": "Grave Greatsword"
+      "weapon_entity": "Grave Greatsword",
+      "description": "The blade he was buried with, heavy as the crown that bound him to the grave."
      },
      {
       "display_name": "Chain Blade",
       "weapon_entity": "Grave Chain Blade",
-      "unlock_item": "rider_bone_shard"
+      "unlock_item": "rider_bone_shard",
+      "description": "Fed the rider's bone, the greatsword breaks into burning shards on a chain that lash four paces wide."
      }
     ],
     "skills": [
@@ -573,6 +610,7 @@
        "Skill_Arc_2",
        "Skill_Arc_3"
       ],
+      "description": "Three cuts no throne could stand against: rising, cleaving and falling like a sentence.",
       "wrath_cost": 30.0,
       "stamina_cost": 0.0,
       "trail_color": [
@@ -582,6 +620,42 @@
       ],
       "trail_intensity": 1.0,
       "trail_lifetime": 0.12
+     },
+     {
+      "display_name": "Grave Whirl",
+      "form": 1,
+      "animations": [
+       "Skill_GraveWhirl"
+      ],
+      "description": "The abbot's censer chain taught the shards to circle: one turn, and all around him falls.",
+      "wrath_cost": 35.0,
+      "stamina_cost": 0.0,
+      "trail_color": [
+       1.0,
+       0.72,
+       0.5
+      ],
+      "trail_intensity": 1.0,
+      "trail_lifetime": 0.12,
+      "unlock_item": "drowned_censer_chain"
+     },
+     {
+      "display_name": "Crownfall",
+      "form": 0,
+      "animations": [
+       "Skill_Crownfall"
+      ],
+      "description": "The warden's broken link remembers the weight of chains: he leaps, and brings the crown down on the earth.",
+      "wrath_cost": 45.0,
+      "stamina_cost": 0.0,
+      "trail_color": [
+       0.85,
+       0.55,
+       1.0
+      ],
+      "trail_intensity": 1.1,
+      "trail_lifetime": 0.14,
+      "unlock_item": "wardens_broken_link"
      }
     ],
     "transform_animation": "Weapon_Transform",
@@ -1964,7 +2038,8 @@
      0.2
     ],
     "intensity": 0.8,
-    "max_particles": 900
+    "max_particles": 900,
+    "wind_response": 0.55
    }
   },
   {
@@ -3686,7 +3761,8 @@
      0.4
     ],
     "intensity": 1.6,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -4053,7 +4129,8 @@
      0.3
     ],
     "intensity": 1.8,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -4218,7 +4295,8 @@
      0.3
     ],
     "intensity": 1.8,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -7143,7 +7221,8 @@
      0.3
     ],
     "intensity": 1.8,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -7387,7 +7466,8 @@
      0.3
     ],
     "intensity": 1.8,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -7552,7 +7632,8 @@
      0.3
     ],
     "intensity": 1.8,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -7796,7 +7877,8 @@
      0.3
     ],
     "intensity": 1.8,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -8442,7 +8524,8 @@
      0.32
     ],
     "intensity": 1.9,
-    "max_particles": 150
+    "max_particles": 150,
+    "wind_response": 0.55
    }
   },
   {
@@ -9487,6 +9570,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -9575,6 +9659,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -9663,6 +9748,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -9751,6 +9837,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -9809,6 +9896,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -9928,7 +10016,9 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "enemy": {
     "eye_height": 1.5,
@@ -14142,7 +14232,10 @@
      0.58,
      0.42
     ],
-    "blade_height": 0.5
+    "blade_height": 0.5,
+    "cut_effect": "Grass Cuttings",
+    "cut_height": 0.3,
+    "regrow_seconds": 60.0
    }
   },
   {
@@ -14220,7 +14313,10 @@
      0.64,
      0.46
     ],
-    "blade_height": 0.75
+    "blade_height": 0.75,
+    "cut_effect": "Grass Cuttings",
+    "cut_height": 0.3,
+    "regrow_seconds": 60.0
    }
   },
   {
@@ -14267,7 +14363,10 @@
      0.6
     ],
     "tint_variation": 0.25,
-    "seed": 5
+    "seed": 5,
+    "cut_effect": "Grass Cuttings",
+    "cut_height": 0.3,
+    "regrow_seconds": 60.0
    }
   },
   {
@@ -14314,7 +14413,10 @@
      0.58
     ],
     "tint_variation": 0.25,
-    "seed": 6
+    "seed": 6,
+    "cut_effect": "Grass Cuttings",
+    "cut_height": 0.3,
+    "regrow_seconds": 60.0
    }
   },
   {
@@ -14361,7 +14463,10 @@
      0.68
     ],
     "tint_variation": 0.25,
-    "seed": 7
+    "seed": 7,
+    "cut_effect": "Grass Cuttings",
+    "cut_height": 0.3,
+    "regrow_seconds": 60.0
    }
   },
   {
@@ -14408,7 +14513,10 @@
      1.0
     ],
     "tint_variation": 0.25,
-    "seed": 3
+    "seed": 3,
+    "cut_effect": "Grass Cuttings",
+    "cut_height": 0.3,
+    "regrow_seconds": 60.0
    }
   },
   {
@@ -14455,7 +14563,10 @@
      1.0
     ],
     "tint_variation": 0.25,
-    "seed": 4
+    "seed": 4,
+    "cut_effect": "Grass Cuttings",
+    "cut_height": 0.3,
+    "regrow_seconds": 60.0
    }
   },
   {
@@ -14582,6 +14693,9 @@
    "model": {
     "is_visible": true,
     "model_name": "gc_banner",
+    "wind_sway": 0.08,
+    "sway_top": 3.75,
+    "sway_length": 2.7,
     "fade_before_camera_radius": 0.75
    },
    "box_collider": {
@@ -14631,6 +14745,9 @@
    "model": {
     "is_visible": true,
     "model_name": "gc_banner",
+    "wind_sway": 0.08,
+    "sway_top": 3.75,
+    "sway_length": 2.7,
     "fade_before_camera_radius": 0.75
    },
    "box_collider": {
@@ -14745,7 +14862,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -14866,7 +14984,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -15690,6 +15809,9 @@
    "model": {
     "is_visible": true,
     "model_name": "gc_banner",
+    "wind_sway": 0.08,
+    "sway_top": 3.75,
+    "sway_length": 2.7,
     "fade_before_camera_radius": 0.75
    },
    "box_collider": {
@@ -15739,6 +15861,9 @@
    "model": {
     "is_visible": true,
     "model_name": "gc_banner",
+    "wind_sway": 0.08,
+    "sway_top": 3.75,
+    "sway_length": 2.7,
     "fade_before_camera_radius": 0.75
    },
    "box_collider": {
@@ -15853,7 +15978,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -15974,7 +16100,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -16749,6 +16876,9 @@
    "model": {
     "is_visible": true,
     "model_name": "gc_banner",
+    "wind_sway": 0.08,
+    "sway_top": 3.75,
+    "sway_length": 2.7,
     "fade_before_camera_radius": 0.75
    },
    "box_collider": {
@@ -16798,6 +16928,9 @@
    "model": {
     "is_visible": true,
     "model_name": "gc_banner",
+    "wind_sway": 0.08,
+    "sway_top": 3.75,
+    "sway_length": 2.7,
     "fade_before_camera_radius": 0.75
    },
    "box_collider": {
@@ -16912,7 +17045,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -17033,7 +17167,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -21359,7 +21494,8 @@
      0.32
     ],
     "intensity": 1.9,
-    "max_particles": 150
+    "max_particles": 150,
+    "wind_response": 0.55
    }
   },
   {
@@ -21427,6 +21563,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -21546,7 +21683,9 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -21761,6 +21900,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -21880,7 +22020,9 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -21889,7 +22031,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "starts_resting": true,
+    "rest_sight_factor": 0.5
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -22212,7 +22356,8 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -22233,7 +22378,8 @@
     "max_health": 100,
     "hit_effect": "Hit Blood",
     "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
+    "death_slow_motion_scale": 0.3,
+    "hit_mark": "Blood Marks"
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -22670,6 +22816,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -22789,7 +22936,9 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -22798,7 +22947,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "starts_resting": true,
+    "rest_sight_factor": 0.5
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -23121,7 +23272,8 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -23142,7 +23294,8 @@
     "max_health": 100,
     "hit_effect": "Hit Blood",
     "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
+    "death_slow_motion_scale": 0.3,
+    "hit_mark": "Blood Marks"
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -23574,6 +23727,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -23693,7 +23847,9 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -23913,6 +24069,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -24032,7 +24189,9 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -24364,7 +24523,8 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -24385,7 +24545,8 @@
     "max_health": 100,
     "hit_effect": "Hit Blood",
     "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
+    "death_slow_motion_scale": 0.3,
+    "hit_mark": "Blood Marks"
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -24932,7 +25093,8 @@
     "max_health": 70.0,
     "hit_effect": "Hit Blood",
     "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
+    "death_slow_motion_scale": 0.3,
+    "hit_mark": "Blood Marks"
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -25195,7 +25357,8 @@
     "max_health": 70.0,
     "hit_effect": "Hit Blood",
     "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
+    "death_slow_motion_scale": 0.3,
+    "hit_mark": "Blood Marks"
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -25458,7 +25621,8 @@
     "max_health": 70.0,
     "hit_effect": "Hit Blood",
     "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
+    "death_slow_motion_scale": 0.3,
+    "hit_mark": "Blood Marks"
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -25717,7 +25881,8 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 1800
@@ -27897,7 +28062,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -28018,7 +28184,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -28331,7 +28498,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -28452,7 +28620,8 @@
      0.0
     ],
     "intensity": 1.4,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    },
    "transform": {
     "position": [
@@ -29126,7 +29295,8 @@
      0.0
     ],
     "intensity": 0.16,
-    "max_particles": 220
+    "max_particles": 220,
+    "wind_response": 0.55
    }
   },
   {
@@ -29281,7 +29451,8 @@
     "footstep_meters": 2.2,
     "volume": 1.5,
     "footstep_camera_shake": 0.12,
-    "footstep_shake_radius": 9.0
+    "footstep_shake_radius": 9.0,
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 6000
@@ -29408,7 +29579,12 @@
     "pickup_template": "Loot Seal of the Chain Warden",
     "chance": 1.0,
     "only_once": true
-   }
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/weapon_material_drop.lua"
+    }
+   ]
   },
   {
    "tag": {
@@ -30632,7 +30808,8 @@
      0.3
     ],
     "intensity": 1.8,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -30797,7 +30974,8 @@
      0.3
     ],
     "intensity": 1.8,
-    "max_particles": 120
+    "max_particles": 120,
+    "wind_response": 0.55
    }
   },
   {
@@ -36063,7 +36241,8 @@
      0.32
     ],
     "intensity": 1.9,
-    "max_particles": 150
+    "max_particles": 150,
+    "wind_response": 0.55
    }
   },
   {
@@ -36423,7 +36602,8 @@
      0.36
     ],
     "intensity": 1.6,
-    "max_particles": 80
+    "max_particles": 80,
+    "wind_response": 0.55
    }
   },
   {
@@ -36540,7 +36720,8 @@
      0.14
     ],
     "intensity": 0.55,
-    "max_particles": 140
+    "max_particles": 140,
+    "wind_response": 0.55
    }
   },
   {
@@ -36744,6 +36925,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -36777,6 +36967,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -36810,6 +37009,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -36843,6 +37051,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -36876,6 +37093,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -36909,6 +37135,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -36942,6 +37177,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -36975,6 +37219,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37008,6 +37261,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37041,6 +37303,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37074,6 +37345,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37107,6 +37387,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37140,6 +37429,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37173,6 +37471,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37206,6 +37513,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37239,6 +37555,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37272,6 +37597,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37305,6 +37639,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37338,6 +37681,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37371,6 +37723,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37404,6 +37765,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37437,6 +37807,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37470,6 +37849,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37503,6 +37891,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37536,6 +37933,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37569,6 +37975,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37602,6 +38017,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37635,6 +38059,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37668,6 +38101,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37701,6 +38143,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37734,6 +38185,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37767,6 +38227,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37800,6 +38269,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37833,6 +38311,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37866,6 +38353,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37899,6 +38395,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37932,6 +38437,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37965,6 +38479,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -37998,6 +38521,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -38031,6 +38563,15 @@
     "is_visible": true,
     "model_name": "mon_water",
     "emissive_strength": 0.6
+   },
+   "water_area": {
+    "half_width": 2.05,
+    "half_length": 2.05,
+    "depth": 1.2,
+    "step_effect": "Water Step",
+    "step_effect_count": 12,
+    "step_sound": "",
+    "step_volume": 0.8
    }
   },
   {
@@ -38093,7 +38634,8 @@
      0.11
     ],
     "intensity": 0.35,
-    "max_particles": 80
+    "max_particles": 80,
+    "wind_response": 0.55
    }
   },
   {
@@ -38156,7 +38698,8 @@
      0.11
     ],
     "intensity": 0.35,
-    "max_particles": 80
+    "max_particles": 80,
+    "wind_response": 0.55
    }
   },
   {
@@ -38465,7 +39008,8 @@
      0.26
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "parent": {
     "index": 820,
@@ -38532,7 +39076,8 @@
      0.12
     ],
     "intensity": 0.7,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "parent": {
     "index": 820,
@@ -38761,7 +39306,8 @@
      0.26
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "parent": {
     "index": 826,
@@ -38828,7 +39374,8 @@
      0.12
     ],
     "intensity": 0.7,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "parent": {
     "index": 826,
@@ -39266,7 +39813,8 @@
      0.3
     ],
     "intensity": 1.6,
-    "max_particles": 40
+    "max_particles": 40,
+    "wind_response": 0.55
    }
   },
   {
@@ -39451,7 +39999,8 @@
      0.3
     ],
     "intensity": 1.6,
-    "max_particles": 40
+    "max_particles": 40,
+    "wind_response": 0.55
    }
   },
   {
@@ -39636,7 +40185,8 @@
      0.3
     ],
     "intensity": 1.6,
-    "max_particles": 40
+    "max_particles": 40,
+    "wind_response": 0.55
    }
   },
   {
@@ -40045,7 +40595,8 @@
      0.12
     ],
     "intensity": 0.7,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "parent": {
     "index": 851,
@@ -40359,7 +40910,8 @@
      0.12
     ],
     "intensity": 0.7,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "parent": {
     "index": 858,
@@ -40544,6 +41096,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -40663,7 +41216,9 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 170
@@ -40672,7 +41227,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 9.0
+    "sight_distance": 9.0,
+    "starts_resting": true,
+    "rest_sight_factor": 0.5
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -40879,6 +41436,7 @@
     "spring_stiffness_falloff": 0.71,
     "spring_damping": 0.35,
     "spring_gravity": 6.0,
+    "spring_wind_response": 2.0,
     "spring_colliders": "Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Shin_L>Foot_L,Thigh_R>Shin_R,Shin_R>Foot_R",
     "spring_collider_radius": 0.16,
     "spring_most_turn": 80.0,
@@ -40998,7 +41556,9 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "footprint_mark": "Footprints",
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 170
@@ -41331,7 +41891,8 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -41352,7 +41913,8 @@
     "max_health": 100,
     "hit_effect": "Hit Blood",
     "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
+    "death_slow_motion_scale": 0.3,
+    "hit_mark": "Blood Marks"
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -41901,7 +42463,8 @@
     "footstep_meters": 1.4,
     "volume": 1.0,
     "footstep_camera_shake": 0.0,
-    "footstep_shake_radius": 10.0
+    "footstep_shake_radius": 10.0,
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 120
@@ -41922,7 +42485,8 @@
     "max_health": 100,
     "hit_effect": "Hit Blood",
     "death_slow_motion_seconds": 0.0,
-    "death_slow_motion_scale": 0.3
+    "death_slow_motion_scale": 0.3,
+    "hit_mark": "Blood Marks"
    },
    "lock_on": {
     "eye_height": 1.5,
@@ -42470,7 +43034,8 @@
      0.0
     ],
     "intensity": 0.3,
-    "max_particles": 220
+    "max_particles": 220,
+    "wind_response": 0.55
    }
   },
   {
@@ -42640,7 +43205,8 @@
     "footstep_meters": 2.2,
     "volume": 1.5,
     "footstep_camera_shake": 0.12,
-    "footstep_shake_radius": 9.0
+    "footstep_shake_radius": 9.0,
+    "dust_effect": "Kicked Dust"
    },
    "currency_reward": {
     "amount": 2500
@@ -42767,6 +43333,9 @@
    "script": [
     {
      "script_path": "@game/Scripts/drowned_abbot.lua"
+    },
+    {
+     "script_path": "@game/Scripts/weapon_material_drop.lua"
     }
    ],
    "loot_drop": {
@@ -43087,7 +43656,8 @@
      0.18
     ],
     "intensity": 0.9,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "parent": {
     "index": 892,
@@ -43212,6 +43782,13 @@
     "trample_reach": 1.9,
     "trample_half_width": 0.75,
     "trample_cooldown": 1.5
+   },
+   "character_sounds": {
+    "left_foot_bone": "front_leg_foot_l",
+    "right_foot_bone": "front_leg_foot_r",
+    "footstep_meters": 1.6,
+    "footprint_mark": "Hoof Prints",
+    "dust_effect": "Kicked Dust"
    }
   },
   {
@@ -43437,6 +44014,13 @@
     "pickup_template": "Loot Rider's Bone Shard",
     "chance": 1.0,
     "only_once": true
+   },
+   "character_sounds": {
+    "left_foot_bone": "front_leg_foot_l",
+    "right_foot_bone": "front_leg_foot_r",
+    "footstep_meters": 1.6,
+    "footprint_mark": "Hoof Prints",
+    "dust_effect": "Kicked Dust"
    }
   },
   {
@@ -43763,7 +44347,8 @@
      0.5
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "pickup": {
     "item_id": "testament_of_the_king",
@@ -43836,7 +44421,8 @@
      0.5
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "pickup": {
     "item_id": "page_of_the_chain_codex",
@@ -43909,7 +44495,8 @@
      0.5
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "pickup": {
     "item_id": "letter_of_a_cultist",
@@ -43982,7 +44569,8 @@
      0.5
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "pickup": {
     "item_id": "seal_of_the_warden",
@@ -44055,7 +44643,8 @@
      0.5
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "pickup": {
     "item_id": "psalm_of_the_flood",
@@ -44128,7 +44717,8 @@
      0.5
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "pickup": {
     "item_id": "rite_of_the_drowned_abbot",
@@ -44183,7 +44773,9 @@
     "spring_most_turn": 60.0,
     "spring_swing": 35.0,
     "spring_swing_step": 10.0,
-    "spring_max_speed": 30.0
+    "spring_max_speed": 30.0,
+    "spring_owner_colliders": "Head>Neck,Neck>Chest,Chest>Hips,Hips>Thigh_L,Hips>Thigh_R,Thigh_L>Shin_L,Thigh_R>Shin_R",
+    "spring_collider_radius": 0.2
    },
    "hitbox": {
     "local_offset": [
@@ -44269,7 +44861,8 @@
      0.5
     ],
     "intensity": 2.4,
-    "max_particles": 60
+    "max_particles": 60,
+    "wind_response": 0.55
    },
    "pickup": {
     "item_id": "rider_bone_shard",
@@ -44280,6 +44873,878 @@
     "voice_sound": "",
     "read_seconds": 0.0,
     "pickup_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Crownfall Shockwave"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "hitbox": {
+    "local_offset": [
+     0.0,
+     0.8,
+     0.0
+    ],
+    "half_extents": [
+     3.2,
+     0.8,
+     3.2
+    ],
+    "damage": 34.0,
+    "poise_damage": 60.0,
+    "knockback": 1.4,
+    "layer": 8,
+    "show_gizmos": false,
+    "is_enabled": false,
+    "hit_stop_seconds": 0.12,
+    "camera_shake": 0.45
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/weapon_skills.lua"
+    }
+   ],
+   "parent": {
+    "index": 2,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Loot Drowned Censer Chain"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 28.0,
+    "lifetime_seconds": 1.1,
+    "spawn_half_extents": [
+     0.08,
+     0.05,
+     0.08
+    ],
+    "velocity": [
+     0.0,
+     0.55,
+     0.0
+    ],
+    "velocity_randomness": 0.25,
+    "gravity": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "start_size": 0.12,
+    "end_size": 0.02,
+    "start_color": [
+     1.0,
+     0.92,
+     0.7
+    ],
+    "end_color": [
+     0.3,
+     0.2,
+     0.5
+    ],
+    "intensity": 2.4,
+    "max_particles": 60,
+    "wind_response": 0.55
+   },
+   "pickup": {
+    "item_id": "drowned_censer_chain",
+    "display_name": "Drowned Censer Chain",
+    "prompt": "Pick up   [E]",
+    "interact_distance": 1.8,
+    "read_text": "",
+    "voice_sound": "",
+    "read_seconds": 0.0,
+    "pickup_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Loot Warden's Broken Link"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 28.0,
+    "lifetime_seconds": 1.1,
+    "spawn_half_extents": [
+     0.08,
+     0.05,
+     0.08
+    ],
+    "velocity": [
+     0.0,
+     0.55,
+     0.0
+    ],
+    "velocity_randomness": 0.25,
+    "gravity": [
+     0.0,
+     0.3,
+     0.0
+    ],
+    "start_size": 0.12,
+    "end_size": 0.02,
+    "start_color": [
+     1.0,
+     0.92,
+     0.7
+    ],
+    "end_color": [
+     0.3,
+     0.2,
+     0.5
+    ],
+    "intensity": 2.4,
+    "max_particles": 60,
+    "wind_response": 0.55
+   },
+   "pickup": {
+    "item_id": "wardens_broken_link",
+    "display_name": "Warden's Broken Link",
+    "prompt": "Pick up   [E]",
+    "interact_distance": 1.8,
+    "read_text": "",
+    "voice_sound": "",
+    "read_seconds": 0.0,
+    "pickup_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Blood Marks"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "ground_marks": {
+    "color": [
+     0.17,
+     0.025,
+     0.03
+    ],
+    "inner_color": [
+     0.09,
+     0.012,
+     0.018
+    ],
+    "size": 0.8,
+    "size_randomness": 0.35,
+    "stretch": 1.6,
+    "throw_distance": 0.9,
+    "pool_size": 1.8,
+    "lifetime_seconds": 90.0,
+    "fade_seconds": 10.0,
+    "max_marks": 128
+   }
+  },
+  {
+   "tag": {
+    "name": "Footprints"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "ground_marks": {
+    "color": [
+     0.2,
+     0.19,
+     0.17
+    ],
+    "inner_color": [
+     0.13,
+     0.125,
+     0.115
+    ],
+    "footprint_size": 0.34,
+    "lifetime_seconds": 30.0,
+    "fade_seconds": 8.0,
+    "max_marks": 400
+   }
+  },
+  {
+   "tag": {
+    "name": "Grass Cuttings"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 0.9,
+    "spawn_half_extents": [
+     0.35,
+     0.1,
+     0.35
+    ],
+    "velocity": [
+     0.0,
+     1.8,
+     0.0
+    ],
+    "velocity_randomness": 1.6,
+    "gravity": [
+     0.0,
+     -3.5,
+     0.0
+    ],
+    "start_size": 0.09,
+    "end_size": 0.06,
+    "start_color": [
+     0.66,
+     0.58,
+     0.38
+    ],
+    "end_color": [
+     0.38,
+     0.32,
+     0.2
+    ],
+    "intensity": 0.6,
+    "max_particles": 400,
+    "burst_amount": 26
+   }
+  },
+  {
+   "tag": {
+    "name": "Kicked Dust"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 1.6,
+    "spawn_half_extents": [
+     0.3,
+     0.05,
+     0.3
+    ],
+    "velocity": [
+     0.0,
+     0.35,
+     0.0
+    ],
+    "velocity_randomness": 0.9,
+    "gravity": [
+     0.0,
+     -0.15,
+     0.0
+    ],
+    "start_size": 0.22,
+    "end_size": 0.7,
+    "start_color": [
+     0.66,
+     0.6,
+     0.52
+    ],
+    "end_color": [
+     0.4,
+     0.37,
+     0.33
+    ],
+    "intensity": 0.9,
+    "max_particles": 300,
+    "style": 2,
+    "burst_amount": 14
+   }
+  },
+  {
+   "tag": {
+    "name": "Hoof Prints"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "ground_marks": {
+    "color": [
+     0.2,
+     0.19,
+     0.17
+    ],
+    "inner_color": [
+     0.12,
+     0.115,
+     0.105
+    ],
+    "footprint_size": 0.2,
+    "is_hoof": true,
+    "lifetime_seconds": 30.0,
+    "fade_seconds": 8.0,
+    "max_marks": 300
+   }
+  },
+  {
+   "tag": {
+    "name": "Air Seeds"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     -5.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 34.0,
+    "lifetime_seconds": 4.5,
+    "spawn_half_extents": [
+     7.0,
+     3.0,
+     5.0
+    ],
+    "velocity": [
+     0.0,
+     0.05,
+     0.0
+    ],
+    "velocity_randomness": 0.25,
+    "gravity": [
+     0.0,
+     -0.02,
+     0.0
+    ],
+    "start_size": 0.075,
+    "end_size": 0.06,
+    "start_color": [
+     0.86,
+     0.8,
+     0.62
+    ],
+    "end_color": [
+     0.6,
+     0.55,
+     0.42
+    ],
+    "intensity": 0.8,
+    "max_particles": 160,
+    "wind_response": 0.9,
+    "shelter": 1
+   },
+   "parent": {
+    "index": 1,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Air Dust"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     -4.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 16.0,
+    "lifetime_seconds": 6.0,
+    "spawn_half_extents": [
+     6.0,
+     2.5,
+     4.5
+    ],
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "velocity_randomness": 0.08,
+    "gravity": [
+     0.0,
+     -0.01,
+     0.0
+    ],
+    "start_size": 0.065,
+    "end_size": 0.06,
+    "start_color": [
+     0.75,
+     0.68,
+     0.55
+    ],
+    "end_color": [
+     0.45,
+     0.4,
+     0.34
+    ],
+    "intensity": 0.6,
+    "max_particles": 140,
+    "shelter": 2
+   },
+   "parent": {
+    "index": 1,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Water Step"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -100.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": false,
+    "particles_per_second": 0.0,
+    "lifetime_seconds": 0.45,
+    "spawn_half_extents": [
+     0.12,
+     0.02,
+     0.12
+    ],
+    "velocity": [
+     0.0,
+     1.6,
+     0.0
+    ],
+    "velocity_randomness": 1.1,
+    "gravity": [
+     0.0,
+     -9.0,
+     0.0
+    ],
+    "start_size": 0.06,
+    "end_size": 0.03,
+    "start_color": [
+     0.45,
+     0.62,
+     0.6
+    ],
+    "end_color": [
+     0.12,
+     0.2,
+     0.2
+    ],
+    "intensity": 0.9,
+    "max_particles": 300,
+    "burst_amount": 12
+   }
+  },
+  {
+   "tag": {
+    "name": "Water Step Ring"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "effect_shape": {
+    "kind": 0,
+    "lifetime_seconds": 0.9,
+    "start_radius": 0.12,
+    "end_radius": 0.75,
+    "thickness": 0.12,
+    "core_color": [
+     0.55,
+     0.72,
+     0.7
+    ],
+    "edge_color": [
+     0.12,
+     0.25,
+     0.25
+    ],
+    "intensity": 0.6,
+    "noise_scale": 2.0,
+    "scroll_speed": 0.4,
+    "dissolve": 0.5
+   },
+   "parent": {
+    "index": 920,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Crypt Rats East"
+   },
+   "transform": {
+    "position": [
+     6.0,
+     0.06,
+     30.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "flock": {
+    "model_name": "rat",
+    "count": 4,
+    "area_radius": 1.2,
+    "size": 1.3,
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "wing_root": 5.0,
+    "flee_distance": 3.5,
+    "alarm_distance": 7.0,
+    "fly_speed": 3.4,
+    "circle_height": 0.0,
+    "circle_radius": 0.0,
+    "return_seconds": 9.0,
+    "seed": 21,
+    "is_ground": true,
+    "hide_seconds": 1.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Crypt Rats West"
+   },
+   "transform": {
+    "position": [
+     -9.0,
+     0.06,
+     8.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "flock": {
+    "model_name": "rat",
+    "count": 3,
+    "area_radius": 1.2,
+    "size": 1.3,
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "wing_root": 5.0,
+    "flee_distance": 3.5,
+    "alarm_distance": 7.0,
+    "fly_speed": 3.4,
+    "circle_height": 0.0,
+    "circle_radius": 0.0,
+    "return_seconds": 9.0,
+    "seed": 22,
+    "is_ground": true,
+    "hide_seconds": 1.0
+   }
+  },
+  {
+   "tag": {
+    "name": "Monastery Rats"
+   },
+   "transform": {
+    "position": [
+     -24.0,
+     0.0,
+     -14.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "flock": {
+    "model_name": "rat",
+    "count": 4,
+    "area_radius": 1.2,
+    "size": 1.3,
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "wing_root": 5.0,
+    "flee_distance": 3.5,
+    "alarm_distance": 7.0,
+    "fly_speed": 3.4,
+    "circle_height": 0.0,
+    "circle_radius": 0.0,
+    "return_seconds": 9.0,
+    "seed": 23,
+    "is_ground": true,
+    "hide_seconds": 1.0
    }
   },
   {

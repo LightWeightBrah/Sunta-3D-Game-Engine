@@ -551,6 +551,14 @@ KING = {
     "Skill_Arc_2":    king("GS_Idle", 0, 33),
     "Skill_Arc_3":    king("GS_Idle", 0, 45),
     "Weapon_Transform": king("GS_Idle", 0, 36),
+    # The skills the weapon drinks from the bosses (plan item 25), keyed by hand over his guard and passing through
+    # their keys at speed: the chain blade's Grave Whirl (keyed_moves.grave_whirl, 2.2 s) - a low wind-up wound round to
+    # the right, one whole turn to the left over the front foot with the whip flown out level (the back foot
+    # stepping round in four steps), a hard stop and a heavy heave back over the head into guard; and the great sword's
+    # Crownfall (keyed_moves.crownfall, 2.3 s) - a coiled crouch, a leap 1.5 m forward with the blade high over the head,
+    # one two-handed slam into the ground ahead and a long planted beat before he rises
+    "Skill_GraveWhirl": king("GS_Idle", 0, 78),
+    "Skill_Crownfall":  king("GS_Idle", 0, 69),
     # In the saddle (Mesh2Motion's riding clips, CC0; baked by bake_mount_clips.py): the sword in the right fist, the
     # left hand on the reins
     "Ride_Idle":      MotionClip("Mesh2Motion/human/Mount_Idle.glb", rig=motion_retarget.QUATERNIUS, action="Mount_Idle"),
@@ -1258,7 +1266,8 @@ KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhe
               "Ride_Attack_R": ("saddle_cut", {"side": "right", "carry": RIDE_CARRY}),
               "Tether_Throw": ("tether_cast", {"part": "throw"}), "Tether_Zip": ("tether_cast", {"part": "zip"}),
               "Skill_Arc_1": ("arc_rising", {}), "Skill_Arc_2": ("arc_cleave", {}), "Skill_Arc_3": ("arc_finisher", {}),
-              "Weapon_Transform": ("weapon_whirl", {})}
+              "Weapon_Transform": ("weapon_whirl", {}), "Skill_GraveWhirl": ("grave_whirl", {}),
+              "Skill_Crownfall": ("crownfall", {})}
 # (the coordinator's notes, 2026-12-12: his walk read as a skip - the great sword walk limps, one step 19 frames and
 # the other 14, the standing foot up as the other lands, and played 1.4 times as fast to keep up with his 1.9 m/s:
 # every walk re-strided, longer and even steps with the standing foot on the ground, played at about its own pace)
