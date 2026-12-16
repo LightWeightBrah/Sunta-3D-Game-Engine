@@ -3,6 +3,16 @@
 -- is open - he sees the king only once it has closed behind him (and again after a death of the king opens it).
 
 local SIGHT = 30.0
+-- Phase two's roar (the boss's Taunt, 2.83 s): he can't be hurt while he roars, and at its height it throws back a king
+-- close to him (QA I4: the roar was 107 free damage) - a shockwave of chains and embers round him
+local ROAR_SECONDS = 2.6
+local ROAR_PEAK = 1.4            -- s into the roar: Taunt's height (as in his intro's beat)
+local ROAR_RADIUS = 3.5
+local ROAR_PUSH = 3.0            -- meters
+local ROAR_DAMAGE = 15.0
+
+local phase = 1
+local roarTime = -1.0            -- seconds into the roar (below 0: none)
 
 local fog = nil
 local seeing = nil
@@ -12,8 +22,50 @@ function OnStart()
     fog = this.world:find("Arena Shrine of Chains Fog")
 end
 
+local function Roar(deltaTime)
+    local now = this.boss and this.boss.phase or 1
+    if now ~= phase then
+        phase = now
+        if now == 2 and this.health and not this.health.isDead then
+            roarTime = 0.0
+            this.health.isInvulnerable = true
+            this.world:burst("Hit Embers", this.transform.position + vec3(0.0, 1.6, 0.0), 60)
+            print("GOD: phase two - he roars, unhurt")
+        end
+    end
+    if roarTime < 0.0 then return end
+    local before = roarTime
+    roarTime = roarTime + deltaTime
+    if before < ROAR_PEAK and roarTime >= ROAR_PEAK then
+        local at = this.transform.position
+        this.world:burst("Hit Embers", at + vec3(0.0, 1.0, 0.0), 160)
+        this.world:shakeCamera(0.6)
+        local king = this.world:find("Player")
+        if king and king.health and not king.health.isDead and not king.health.isInvulnerable then
+            local away = king.transform.position - at
+            away = vec3(away.x, 0.0, away.z)
+            if away:length() < ROAR_RADIUS then
+                if away:length() < 0.01 then away = vec3(0.0, 0.0, 1.0) end
+                if king.characterActions then king.characterActions:knockBack(away:normalized(), ROAR_PUSH) end
+                king.health:damage(ROAR_DAMAGE)
+                print("GOD: the roar throws the king back")
+            end
+        end
+    end
+    if roarTime >= ROAR_SECONDS then
+        roarTime = -1.0
+        if this.health then this.health.isInvulnerable = false end
+    end
+end
+
 function OnUpdate(deltaTime)
-    if not this.enemy or this.enemy.isDormant then return end
+    if not this.enemy or this.enemy.isDormant then
+        -- (sent home by a death of the king: phase one again, his roar spent)
+        phase = 1
+        roarTime = -1.0
+        return
+    end
+    Roar(deltaTime)
     local closed = fog ~= nil and fog.fogGate ~= nil and fog.fogGate.isClosed
     if closed ~= seeing then
         seeing = closed

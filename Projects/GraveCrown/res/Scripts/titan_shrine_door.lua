@@ -3,10 +3,24 @@
 -- 7.5 m in from the door, and wakes - blind until the fog in the door closes behind the king (god_of_chains.lua).
 -- (Lua has no world position of a bone's child: the king's own, in the doorway, places him; the door faces north,
 -- the room lies south of it - titan_layout.SHRINE)
+-- A death of the king sends the god back to his waiting place, dormant (RespawnSystem): the door is ready again then, so
+-- the next try brings him back into the shrine (QA B1: it stayed spent and the duel never came back).
 
-local INTO_ROOM = 7.5
+-- (the room is 16 m deep since the shrine's x2.3: he waits in its middle, ~8 m in from the door)
+local INTO_ROOM = 9.5
 
 local reached = false
+
+function OnUpdate(deltaTime)
+    if not reached then return end
+    local god = this.world:find("God of Chains")
+    if god and god.enemy and god.enemy.isDormant and not (god.health and god.health.isDead) then
+        reached = false
+        local glow = this.world:find("Titan Shrine Glow")
+        if glow and glow.glowSprite then glow.glowSprite.isVisible = true end
+        print("TITAN: the God of Chains is back at his waiting place: the shrine's door is ready again")
+    end
+end
 
 function OnTriggerEnter(other)
     if reached or not other or other.name ~= "Player" then return end

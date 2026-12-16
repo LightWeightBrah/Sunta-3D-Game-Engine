@@ -9,6 +9,11 @@
 --   the neck seal broken (from the plateau) - it braces, shakes no more, its upper back can be climbed to the shrine;
 --   thrown off - the king does not die of the fall: he is set down at the valley's floor, a quarter of his health gone.
 --   the God of Chains slain (in the shrine on its back) - it collapses; the king is set down on the valley floor.
+--   braced - a grave (a bonfire) is set on the shrine's slab: a death in the duel starts again before the door. The king
+--              on the valley floor while it is braced (risen at the gate, never knelt at that grave) - it kneels again,
+--              and braces again once he stands on its plateau (QA B1: braced, there was no way back up).
+--   the plateau's cultists - brought up from their waiting place as the king climbs to the plateau's lip; thrown off the
+--              titan they die of the fall.
 -- Its scenes (titan_layout.add_titan_scenes): the valley's reveal makes it stomp (it goes back to its idle after); in the
 -- god's defeat scene it collapses at the cut to the valley ("Titan Collapse"), where the king is set down unseen.
 -- Clips are played by name with fallbacks (Tools/titan_clips.py: Idle, Stomp, Sweep, Stagger, Kneel, Kneel_Hold, Shake,
@@ -90,6 +95,26 @@ local stompAt = -1.0             -- the stomp's foot lands this many seconds fro
 local sweepTime = -1.0           -- seconds into a sweep (below 0: none)
 local sweepHit = false
 local god = nil
+-- The grave on the shrine's slab (titan_layout.add_shrine_grave): under the valley until it braces, and again when it
+-- kneels or falls; set this long after the brace begins (its blend: the slab rising into the grave's box)
+local GRAVE = "Titan Shrine Grave"
+local GRAVE_SPOT = "Titan Shrine Grave Spot"
+local GRAVE_HIDDEN_Y = -40.0
+local graveAt = -1.0             -- stageTime at which the grave is set (below 0: not to be set)
+-- The king on the valley floor this long while it is braced: it kneels again
+local REKNEEL_AFTER = 2.0
+local REKNEEL_BLEND = 2.5
+local onFloorFor = 0.0
+local wasDead = false
+-- The plateau's cultists: where they are brought (its own frame, kneeling: the plateau's west end, the lip and the neck
+-- seal at its east end left clear) and the height under which, thrown off, they die of the fall
+local CULTISTS = { { name = "Titan Plateau Cultist", at = vec3(-2.3, 26.3, 8.1) },
+                   { name = "Titan Plateau Cultist 2", at = vec3(-2.1, 26.3, 9.7) } }
+local CULTIST_FALL_HEIGHT = 18.0
+-- The zip: thrown from behind the kneeling titan (titan_layout.ZIP_SPOT) at the belt chain's high length
+local ZIP_SPOT = "Titan Zip Spot"
+local toldZip = false
+local litLipOff = false
 local sinceShake = 100.0         -- seconds since the last shake began
 local thrown = false             -- this fall: thrown off by a shake
 local toldShake = false
@@ -337,6 +362,171 @@ local function UpdateShakes(deltaTime)
     end
 end
 
+-- ===== Braced: the grave on the slab, kneeling again, bracing again =====
+
+local function PlayNow(which, loops, blend)
+    if not this.animator then return false end
+    for _, name in ipairs(CLIPS[which]) do
+        if this.animator:play(name, loops, blend) then return true end
+    end
+    return false
+end
+
+local function HideGrave()
+    local grave = this.world:find(GRAVE)
+    if grave then
+        local p = grave.transform.position
+        grave.transform.position = vec3(p.x, GRAVE_HIDDEN_Y, p.z)
+    end
+    graveAt = -1.0
+end
+
+local function SetGrave()
+    local grave = this.world:find(GRAVE)
+    local spot = this.world:find(GRAVE_SPOT)
+    if grave and spot then
+        grave.transform.position = spot.transform.position
+        grave.transform.rotation = spot.transform.rotation
+        Log("the grave is set on the shrine's slab")
+    end
+    graveAt = -1.0
+end
+
+-- It braces: on its fists, its shrine level. Its clip played once and held (looped, its breathing heaved the shrine's
+-- floor 0.57 m every 3.3 s - the QA; held, it stands still). 'instant': at once (the king rises on the slab's grave)
+local function Brace(instant)
+    stage = "braced"
+    stageTime = 0.0
+    PlayNow("brace", false, instant and 0.0 or BLEND_SECONDS)
+    Open({ "TitanShrineClimb" }, true)
+    if instant then SetGrave() else graveAt = BLEND_SECONDS + 0.5 end
+end
+
+-- Braced, the king back on the valley floor: it kneels again - the chain, the plates and the plateau's lip open
+local function KneelAgain()
+    stage = "kneeled"
+    stageTime = 0.0
+    PlayNow("kneeled", true, REKNEEL_BLEND)
+    HideGrave()
+    Open({ "TitanShrineClimb" }, false)
+    Open({ "TitanBeltChain", "TitanBeltChainHigh", "TitanBackPlateLow", "TitanBackPlateHigh" }, true)
+    if seals["TitanSealFlank"] and seals["TitanSealFlank"].done then
+        Open({ "TitanPlateauEdge" }, true)
+        local lip = this.world:find("TitanPlateauEdge")
+        if lip and lip.glowSprite then lip.glowSprite.isVisible = true end
+        litLipOff = false
+    end
+    shakeTimer = SHAKE_EVERY
+    warned = false
+    this.world:notify("THE TITAN KNEELS")
+    this.world:hint("The titan kneels again: climb back to its shrine [E]")
+    Log("the king is on the valley floor while it is braced: it kneels again")
+end
+
+-- The king stands on the rib plateau (kneeling: its top 26 m up, x -3..3, z 7.4..10.4 of its frame)
+local function IsOnPlateau()
+    if this.world:climbHold(player) ~= "" then return false end
+    local p = player.transform.position
+    local middle = WorldPoint(vec3(0.0, 26.0, 8.9))
+    return p.y > middle.y - 1.0 and p.y < middle.y + 2.5 and Flat(p, middle) < 3.6
+end
+
+local function UpdateBraced(deltaTime)
+    if stage == "braced" then
+        if graveAt >= 0.0 and stageTime >= graveAt then SetGrave() end
+        local p = player.transform.position
+        local health = player.health
+        if health and not health.isDead and this.world:climbHold(player) == "" and p.y < base.y + 4.0
+            and Flat(p, this.transform.position) < 45.0 then
+            onFloorFor = onFloorFor + deltaTime
+            if onFloorFor >= REKNEEL_AFTER then
+                onFloorFor = 0.0
+                KneelAgain()
+            end
+        else
+            onFloorFor = 0.0
+        end
+    elseif stage == "kneeled" and seals["TitanSealNeck"] and seals["TitanSealNeck"].done and IsOnPlateau() then
+        -- (knelt again, the neck seal long broken: on its plateau it braces again, as when the seal broke)
+        Brace(false)
+        this.world:notify("THE TITAN BRACES")
+        Log("the king is on the plateau again: it braces")
+    end
+end
+
+-- The king rises after a death: on the slab's grave while it kneels (knelt again since he knelt there) - it braces at
+-- once under him; over its fallen body (the grave there before it fell) - set down by it instead
+local function Respawned()
+    local p = player.transform.position
+    if (stage == "kneeled" or stage == "kneeling") and p.y > base.y + 30.0 then
+        Brace(true)
+        Log("the king rises on the slab's grave: it braces at once")
+    elseif (stage == "collapsing" or stage == "fallen") and p.y > base.y + 10.0 then
+        local back = this.world:find(COLLAPSE_RETURN)
+        if back then
+            player.transform.position = back.transform.position
+            if player.physicsBody then player.physicsBody.velocity = vec3(0.0, 0.0, 0.0) end
+            Log("the king rises where the grave stood: set down by the fallen titan")
+        end
+    end
+end
+
+-- ===== The plateau's cultists =====
+
+local function UpdateCultists()
+    local hold = this.world:climbHold(player)
+    local onPlateau = IsOnPlateau()
+    -- (the lip's glow showed the way up; on the plateau it only washed out the picture - the QA)
+    if onPlateau and not litLipOff then
+        litLipOff = true
+        local lip = this.world:find("TitanPlateauEdge")
+        if lip and lip.glowSprite then lip.glowSprite.isVisible = false end
+    end
+    for _, c in ipairs(CULTISTS) do
+        local e = c.entity
+        if e and e.isValid and e.enemy and e.health then
+            local p = e.transform.position
+            -- (sent home by a death or a rest: dormant at its waiting place again, its senses back)
+            if c.state ~= "home" and e.enemy.isDormant and Flat(p, c.home) < 4.0 and math.abs(p.y - c.home.y) < 6.0 then
+                c.state = "home"
+                if c.sight then e.enemy.sightDistance = c.sight end
+                if c.hearing then e.enemy.hearingDistance = c.hearing end
+            end
+            if c.state == "home" then
+                -- (as the king hangs on the lip, not in a shake: he sees them above him; awake - a dormant enemy is
+                -- unseen - but blind and deaf until he stands on the plateau, so none walks off its edge to him)
+                if stage == "kneeled" and hold == "TitanPlateauEdge" and shakeBack <= 0.0 and not e.health.isDead then
+                    e.transform.position = WorldPoint(c.at)
+                    -- (turned to the lip, north: a character faces -Z turned by its yaw)
+                    e.transform.rotation = vec3(0.0, 180.0 + this.transform.rotation.y, 0.0)
+                    if e.physicsBody then e.physicsBody.velocity = vec3(0.0, 0.0, 0.0) end
+                    c.sight, c.hearing = e.enemy.sightDistance, e.enemy.hearingDistance
+                    e.enemy.sightDistance = 0.0
+                    e.enemy.hearingDistance = 0.0
+                    e.enemy:wake()
+                    c.state = "placed"
+                    Log("a cultist comes onto the plateau")
+                end
+            elseif c.state == "placed" then
+                if onPlateau then
+                    e.enemy.sightDistance = c.sight
+                    e.enemy.hearingDistance = c.hearing
+                    c.state = "awake"
+                end
+            end
+            if (c.state == "placed" or c.state == "awake") and not e.health.isDead and p.y < base.y + CULTIST_FALL_HEIGHT then
+                e.health:damage(e.health.current + 1.0)
+                if not e.health.isDead then
+                    e.enemy:sleep()
+                    e.transform.position = c.home
+                end
+                c.state = "fallen"
+                Log("a cultist falls off the titan")
+            end
+        end
+    end
+end
+
 -- ===== The collapse: the God of Chains slain =====
 
 -- The king, on its back, is set down on the valley floor, kneeling there towards its body (the cut of the scene hides it)
@@ -360,6 +550,7 @@ local function StartCollapse()
     stage = "collapsing"
     stageTime = 0.0
     Open(ALL_HOLDS, false)
+    HideGrave()
     SetKingDown()
     -- the chains it was bound with snap: the belt chain falls away in sparks
     local chain = this.world:find("Titan Belt Chain")
@@ -429,6 +620,11 @@ function OnStart()
         if entity then seals[name] = { entity = entity, done = false } end
     end
     god = this.world:find("God of Chains")
+    for _, c in ipairs(CULTISTS) do
+        c.entity = this.world:find(c.name)
+        c.state = "home"
+        if c.entity then c.home = c.entity.transform.position end
+    end
     -- (the climb is shut until the seals open it: the scene starts so too)
     Open(ALL_HOLDS, false)
     Play("idle", true)
@@ -437,6 +633,9 @@ end
 
 function OnUpdate(deltaTime)
     if not player or not base then return end
+    local dead = player.health ~= nil and player.health.isDead
+    if wasDead and not dead then Respawned() end
+    wasDead = dead
     UpdateCollapse(deltaTime)
     if stage == "slain" or stage == "collapsing" or stage == "fallen" then return end
     if this.world.isCutscenePlaying then
@@ -519,14 +718,22 @@ function OnUpdate(deltaTime)
             Log("the plateau's lip is open")
         end
         if SealBroken("TitanSealNeck") then
-            stage = "braced"
-            Play("brace", true)
-            Open({ "TitanShrineClimb" }, true)
+            Brace(false)
             this.world:notify("THE TITAN BRACES")
             Log("braced: the shrine climb is open")
         end
+        -- (the zip: shown once, standing where the throw is clear)
+        if not toldZip and this.world:climbHold(player) == "" then
+            local spot = this.world:find(ZIP_SPOT)
+            if spot and Flat(player.transform.position, spot.transform.position) < 4.0 then
+                toldZip = true
+                this.world:hint("Face the belt chain and throw your chain at it [C]: it pulls you up")
+            end
+        end
     end
 
+    UpdateBraced(deltaTime)
+    UpdateCultists()
     UpdateShakes(deltaTime)
     CatchFall()
 end

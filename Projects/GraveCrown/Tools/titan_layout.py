@@ -53,6 +53,19 @@ VALLEY_CENTER, VALLEY_HALF = (43.0, 8.0, -164.5), (21.0, 22.0, 27.5)
 # The God of Chains waits far over the valley (dormant, unseen, on a floor of his own) until the king reaches the
 # shrine's door: titan_shrine_door.lua brings him into the shrine
 GOD_WAITS = (43.0, 80.0, -176.0)
+# The grave on the shrine's slab (a bonfire): kept under the valley until the titan braces, then set there by
+# titan_fight.lua (a bonfire's place is a world point, and the slab is only level braced) - a death in the duel starts
+# again before the door, not at the gate (QA B1). In the titan's frame: on the slab's front, before the door wall's east
+# half, out of the way from the climb to the door; the king rises 1.5 m west of it
+SHRINE_GRAVE = (6.0, 0.65)
+GRAVE_HIDDEN_Y = -40.0
+# The plateau's cultists wait (dormant) high over the valley, as the god does (a body under the ground is lifted onto
+# it: TerrainSystem::KeepBodiesOnGround), until titan_fight.lua brings them onto the plateau
+CULTISTS_WAIT = (36.0, 80.0, -186.0)
+# Where the king throws his chain at the belt chain's high length (the zip): behind the kneeling titan, on the line of
+# its spine, nothing between him and the chain (its kneeling right foot 8 m to the side; under its body, where the first
+# test threw it, the camera went into its thigh). Titan frame (x, z); a broken chain staked beside it marks the place
+ZIP_SPOT = (0.5, 19.0)
 
 TITAN_MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "res", "Models", "Titan", "earth_titan",
                            "earth_titan.gltf")
@@ -302,6 +315,7 @@ CHAIN_HOLDS = (("TitanBeltChain", 3.1, 1.6), ("TitanBeltChainHigh", 9.0, 2.3))
 PLATE_LOW = (1.6, 15.0, 6.8)
 PLATE_HIGH = (1.4, 20.2, 7.9)
 PLATE_THICK = 0.94
+PLATE_HOLD_HALF = 2.15
 PLATEAU = (0.0, 26.0, 7.4)               # the ledge's back and walking top (titan_ledge_b: 6 x 3 m) under the rim
 PLATEAU_DEPTH = 3.0
 # the shrine braced: level on the top of the back, its door to the north over the plateau (its slab 0.9 m thick at
@@ -309,13 +323,29 @@ PLATEAU_DEPTH = 3.0
 # (z -6.3: with the hand-keyed Kneel the slab, at -4, hung 1.2 m over the plateau while it kneels and stopped the king
 # short of the neck seal - Chest's turn from Kneel_Hold to Brace is the clips'; scratchpad check: no part of the slab
 # over the plateau kneeling, the plateau ~1.3 m before the slab's front braced)
-SHRINE = (0.0, 36.6, -6.3)
-SHRINE_SIZE = 1.35
+# (x2.3, 2026-12-16 - the user: the duel was too cramped, 8 x 9.5 m: the room inside its walls is 14.3 x 16.1 m now.
+# Its slab's front edge and its underside stay where the climb was tested - 1.8 m from the titan's origin, 36.6 m up: the
+# slab grows back over the titan's head and out over its shoulders, its floor 0.85 m higher (with its floor's top kept
+# instead, the thicker slab's front came down over the neck seal while it kneels: geo check, its underside 27.2 m)
+SHRINE_SIZE = 2.3
 SHRINE_FLOOR = 0.9
+SHRINE_FRONT = 1.8
+SHRINE = (0.0, 36.6, SHRINE_FRONT - 6.0 * SHRINE_SIZE)
+SHRINE_FLOOR_TOP = SHRINE[1] + SHRINE_FLOOR * SHRINE_SIZE
+# The shrine's own frame (titan_shrine.gltf, x1; its mesh cut at walking height, 2026-12-16): the door wall from z -4.5
+# to -3.25, its doorway x -1.25..1.25 - the fog in the doorway's middle; the walls' inner faces at x +-3.1, the back
+# wall's at z 3.0, the slab's edge at +-6
+SHRINE_DOOR_Z, SHRINE_DOOR_HALF, SHRINE_ROOM_HALF_X, SHRINE_ROOM_BACK_Z = -3.875, 1.25, 3.1, 3.0
+# where the braced plateau lies below the slab's front (titan frame x; geo check: x -1.85 +- 3.0): the slab's front edge
+# is open only there - everywhere else an unseen wall at the slab's edges keeps the king off the titan's body (QA B2: off
+# a corner he fell into it and stuck there for 30 s)
+PLATEAU_BRACED_X = (-4.85, 1.15)
 SEALS = (
     # (name, model, bone, center of its back, yaw: its face out, pose)
     ("TitanSealAnkle", "titan_seal_a", "Foot_L", (-8.2, 1.9, 2.95), 180.0, STAND),
-    ("TitanSealFlank", "titan_seal_c", "Spine", (5.2, 20.8, 7.4), 180.0, KNEEL),   # (by his feet at the plate's end)
+    # (at the plate's right end, tucked 0.55 m under it: the hold ends 0.35 m short of the plate's mesh, his hands on
+    # stone - QA, 2026-12-16: at x 5.2 the hold ran 0.7 m past the plate and his hands gripped the air)
+    ("TitanSealFlank", "titan_seal_c", "Spine", (4.6, 20.8, 7.4), 180.0, KNEEL),
     ("TitanSealNeck", "titan_seal_b", "Chest", (2.0, 27.6, 6.4), 180.0, KNEEL),
 )
 SEAL_HEALTH = {"TitanSealAnkle": 300.0}   # (the QA: 3 blows in 2 s broke it - the ground phase was nothing)
@@ -380,8 +410,11 @@ def add_titan(builder, scene):
     # up the chain (W + Space) and climbs on)
     for name, center, half in CHAIN_HOLDS:
         links = {"up": "TitanBeltChainHigh"} if name == "TitanBeltChain" else {"up": "TitanBackPlateLow", "down": "TitanBeltChain"}
-        on_bone(builder, titan, "Hips", name, (CHAIN_TOP[0], center, CHAIN_TOP[2] + 0.15), pose=KNEEL,
-                climbable=climbable(0.0, half, False, rope=True, links=links))
+        hold = climbable(0.0, half, False, rope=True, links=links)
+        # (the high length is a tether anchor: thrown at from the ground behind the kneeling titan - ZIP_SPOT - the
+        # king is pulled up onto it, past the low length)
+        hold["is_tether_anchor"] = name == "TitanBeltChainHigh"
+        on_bone(builder, titan, "Hips", name, (CHAIN_TOP[0], center, CHAIN_TOP[2] + 0.15), pose=KNEEL, climbable=hold)
 
     # ---- the plates of the lower back: stone and iron to climb, one over the other up the spine ----
     for name, bone, back, links in (
@@ -390,8 +423,9 @@ def add_titan(builder, scene):
             ("TitanBackPlateHigh", "Spine", PLATE_HIGH, {"up": "TitanPlateauEdge", "down": "TitanBackPlateLow"})):
         on_bone(builder, titan, bone, name + " Armour", back, 180.0, pose=KNEEL,
                 model={"is_visible": True, "model_name": "titan_plate_a", "emissive_strength": 1.2})
+        # (half 2.15: the plate's mesh is 5 m wide, x -2.5..2.5 - at 3.2 his hands at either end gripped 0.7 m of air)
         on_bone(builder, titan, bone, name, (back[0], back[1], back[2] + PLATE_THICK), pose=KNEEL,
-                climbable=climbable(3.2, 1.6, False, links=links))
+                climbable=climbable(PLATE_HOLD_HALF, 1.6, False, links=links))
 
     # ---- the rib plateau: a stone ledge out from under the rim of the back, walked on as the titan moves ----
     plateau_box = solid((3.0, 0.48, PLATEAU_DEPTH * 0.5), (0.0, -0.48, -PLATEAU_DEPTH * 0.5))
@@ -403,12 +437,20 @@ def add_titan(builder, scene):
     # (waist high: 3.2 m tall, braced it stood up past the slab's front and the king was carried up onto it)
     on_bone(builder, titan, "Chest", "Titan Rib Plateau Back", (PLATEAU[0], PLATEAU[1] + 0.6, PLATEAU[2] - 0.2), 180.0,
             pose=KNEEL, box_collider=solid((3.2, 0.6, 0.25)))
-    # its lip: hopped to from the top of the high plate, climbed over onto the ledge
+    # and its sides, unseen walls: braced, off its ends the king fell into the titan's chest (QA B2); its front, the lip,
+    # stays open - the way up from the plates
+    for side in (-1.0, 1.0):
+        on_bone(builder, titan, "Chest", "Titan Rib Plateau Side", (PLATEAU[0] + side * 3.15, PLATEAU[1] + 1.0,
+                                                                   PLATEAU[2] + PLATEAU_DEPTH * 0.5), 180.0,
+                pose=KNEEL, box_collider=solid((0.15, 1.0, PLATEAU_DEPTH * 0.5 + 0.2)))    # its lip: hopped to from the top of the high plate, climbed over onto the ledge
     on_bone(builder, titan, "Chest", "TitanPlateauEdge",
             (PLATEAU[0], PLATEAU[1] - 0.45, PLATEAU[2] + PLATEAU_DEPTH), pose=KNEEL,
-            climbable=climbable(2.8, 0.45, False, links={"down": "TitanBackPlateHigh"}, over=(0.0, 0.0, -0.5)),
+            # (half 2.5: the ledge's rounded ends - at 2.8 his hands hung past them)
+            climbable=climbable(2.5, 0.45, False, links={"down": "TitanBackPlateHigh"}, over=(0.0, 0.0, -0.5)),
             # (lit when the flank seal opens it - the QA: the step was unreadable)
-            glow_sprite={"is_visible": False, "color": [1.0, 0.75, 0.35], "size": 3.2, "intensity": 1.1,
+            # (smaller and dimmer, and off once he stands on the plateau - the QA: hanging on the lip, the camera close,
+            # it washed out half the picture)
+            glow_sprite={"is_visible": False, "color": [1.0, 0.75, 0.35], "size": 2.2, "intensity": 0.7,
                          "fog_amount": 0.3})
 
     # ---- the shrine on its shoulders, level when it braces: its door to the back, over the plateau ----
@@ -426,21 +468,38 @@ def add_titan(builder, scene):
 
     # its walls (the shrine's own frame: the door wall at z -4.5, the door 2.4 m wide; low ruined side walls, the back
     # wall; titan_shrine.gltf's heights)
-    for name, center, half in (("Titan Shrine Wall Door L", (-3.1, 4.4, -4.5), (1.9, 3.5, 0.5)),
-                               ("Titan Shrine Wall Door R", (3.1, 4.4, -4.5), (1.9, 3.5, 0.5)),
+    # (the door wall as thick as its mesh, 1.25: at 1.0 thick round -4.5 the camera sat 1.8 m inside its stone in the duel
+    # - the QA's I5 "inside the door jamb" - and showed only the wall)
+    for name, center, half in (("Titan Shrine Wall Door L", (-3.1, 4.4, SHRINE_DOOR_Z), (1.85, 3.5, 0.625)),
+                               ("Titan Shrine Wall Door R", (3.1, 4.4, SHRINE_DOOR_Z), (1.85, 3.5, 0.625)),
                                ("Titan Shrine Wall Side W", (-3.6, 2.4, -0.5), (0.5, 1.5, 3.5)),
                                ("Titan Shrine Wall Side E", (3.5, 2.4, -0.5), (0.5, 1.5, 3.5)),
                                ("Titan Shrine Wall Back", (0.0, 3.0, 3.5), (5.0, 2.1, 0.5))):
         # (they stop the camera: in the duel it slid into the door wall and showed the inside of the stone)
         builder.add({"tag": {"name": name}, "transform": scene.transform(center),
                      "box_collider": dict(solid(half), blocks_camera=True)}, parent=shrine)
+    # the slab's edges, unseen (its own frame, x1): round the back and the sides, and along the front but where the
+    # plateau lies below it (the way up and down)
+    edge, top = 6.1, SHRINE_FLOOR + 2.0
+    gap = sorted(-x / SHRINE_SIZE for x in PLATEAU_BRACED_X)
+    for name, center, half in (("Titan Shrine Edge Back", (0.0, top, edge), (6.25, 2.0, 0.15)),
+                               ("Titan Shrine Edge W", (-edge, top, 0.0), (0.15, 2.0, 6.25)),
+                               ("Titan Shrine Edge E", (edge, top, 0.0), (0.15, 2.0, 6.25)),
+                               ("Titan Shrine Edge Front W", ((-6.25 + gap[0]) * 0.5, top, -edge),
+                                ((gap[0] + 6.25) * 0.5, 2.0, 0.15)),
+                               ("Titan Shrine Edge Front E", ((6.25 + gap[1]) * 0.5, top, -edge),
+                                ((6.25 - gap[1]) * 0.5, 2.0, 0.15))):
+        builder.add({"tag": {"name": name}, "transform": scene.transform(center), "box_collider": solid(half)},
+                    parent=shrine)
     # the door: the God of Chains waits inside (his duel comes later: the trigger only tells it)
-    builder.add({"tag": {"name": "TitanShrineDoor"}, "transform": scene.transform((0.0, SHRINE_FLOOR + 1.0, -4.5)),
+    builder.add({"tag": {"name": "TitanShrineDoor"}, "transform": scene.transform((0.0, SHRINE_FLOOR + 1.0, SHRINE_DOOR_Z)),
                  "box_collider": {"half_extents": [1.1, 1.0, 0.7], "is_trigger": True, "layer": 1,
                                   "local_offset": [0.0, 0.0, 0.0], "show_gizmos": False, "blocks_camera": False},
                  "script": [{"script_path": "@game/Scripts/titan_shrine_door.lua"}]}, parent=shrine)
     # its light: a cold violet-gold glow in the door, seen from the valley floor - where the climb ends
-    builder.add({"tag": {"name": "Titan Shrine Glow"}, "transform": scene.transform((0.0, 3.0, -1.0)),
+    # (2.8 m over the floor, 1.35 m in from the room's middle towards the door, as at the shrine's first size)
+    builder.add({"tag": {"name": "Titan Shrine Glow"},
+                 "transform": scene.transform((0.0, SHRINE_FLOOR + 2.8 / SHRINE_SIZE, -1.35 / SHRINE_SIZE)),
                  "point_light": {"attenuation": {"attenuation_constant": 1.0, "attenuation_linear": 0.07,
                                                  "attenuation_quadratic": 0.02},
                                  "color": {"ambient": [0.0, 0.0, 0.0], "diffuse": [0.95, 0.7, 0.4],
@@ -582,6 +641,52 @@ def add_valley(builder, scene):
     builder.add(scene.named("Titan Fall Return", (FALL_RETURN[0], 0.0, FALL_RETURN[1]), 180.0))
 
 
+def add_shrine_grave(builder, scene):
+    """The grave on the shrine's slab (see SHRINE_GRAVE): the gate's grave copied, its place a marker"""
+    x = TITAN_POSITION[0] + SHRINE_GRAVE[0]
+    z = TITAN_POSITION[1] + SHRINE_GRAVE[1]
+    # (stand_on_terrain lifts both by the ground's height under them: the marker is set that much lower)
+    builder.add(scene.named("Titan Shrine Grave Spot", (x, SHRINE_FLOOR_TOP - terrain_map.height(x, z), z), -90.0))
+    grave = builder.copy_named("Gate Bonfire")
+    builder.get(grave)["tag"]["name"] = "Titan Shrine Grave"
+    scene.grave_shrine(builder, grave)
+    builder.get(grave)["transform"] = scene.transform((x, GRAVE_HIDDEN_Y, z), -90.0)
+    builder.get(grave)["bonfire"]["respawn_offset"] = [0.0, 0.0, 1.5]
+
+
+def add_plateau_cultists(builder, scene):
+    """Two of the gods' cultists keep the rib plateau (the design's step 6): they wait under the valley, dormant, and
+    titan_fight.lua brings them onto the plateau's west end as the king climbs to its lip (the lip, the neck seal at its
+    east end and the way to the slab stay clear)"""
+    x, y, z = CULTISTS_WAIT
+    for i, name in enumerate(("Titan Plateau Cultist", "Titan Plateau Cultist 2")):
+        index = scene.gods_cultist(builder, (x + i * 2.0, y, z), 0.0)
+        entity = builder.get(index)
+        entity["tag"]["name"] = name
+        entity["enemy"]["starts_dormant"] = True
+        # (it never walks home - its waiting place - off the titan's back)
+        entity["script"] = entity.get("script", []) + [{"script_path": "@game/Scripts/titan_plateau_cultist.lua"}]
+        # (no volleys and far pillars on a 6 x 3 m ledge: the first test, two volleys at once took 120 of the king's
+        # 140 in a second as he climbed over its lip - its close spells and its palm only)
+        staffs = [i for i, e in enumerate(builder.entities) if e.get("parent", {}).get("index") == index]
+        for e in builder.entities:
+            if e.get("parent", {}).get("index") in staffs and e["tag"]["name"] in ("Fire Volley Spell", "Fire Pillar Spell"):
+                e["spell_caster"]["min_distance"] = 8.0
+    builder.add(scene.named("Floor Titan Cultists Wait", (x + 1.0, y - 0.5, z),
+                            box_collider={"half_extents": [3.0, 0.5, 3.0], "is_trigger": False, "layer": 1,
+                                          "local_offset": [0.0, 0.0, 0.0], "show_gizmos": False}))
+
+
+def add_zip_spot(builder, scene):
+    x, z = TITAN_POSITION[0] + ZIP_SPOT[0], TITAN_POSITION[1] + ZIP_SPOT[1]
+    builder.add(scene.named("Titan Zip Spot", (x, 0.0, z)))
+    # the gods' chain that bound it, broken, staked 2 m west of the place: it pulls towards the belt chain
+    sx = x - 2.0
+    yaw = math.degrees(math.atan2(TITAN_POSITION[0] + CHAIN_TOP[0] - sx, TITAN_POSITION[1] + CHAIN_TOP[2] - z)) + 90.0
+    scene.piece(builder, "Titan Zip Stake", "gc_chain_anchor", (sx, 0.0, z), yaw, (0.6, 1.0, 0.6), (0.0, 1.0, 0.0),
+                scale=1.8, blocks_camera=False)
+
+
 def add_climber(builder):
     """The king climbs (ClimbSystem): his sword rides on his back while his hands hold"""
     player = next(e for e in builder.entities if e["tag"]["name"] == "Player" and "character_controller" in e)
@@ -601,8 +706,12 @@ GOD_HIT_FRAMES = {
     "Attack_Light_2": (24, 40),   # the backhand
     "Attack_Light_3": (58, 68),   # the run and leap into a reap (after a 10-frame lead-in from Idle)
     "Attack_Heavy": (43, 50),     # the overhead chain slam (perilous): held overhead, then down to the ground
-    # (phase two's three-blow string: f22-34, f45-53, f74-81 - a move has one window, the first blow's)
+    # (phase two's three-blow string: the first blow here, the second and third in GOD_MORE_HIT_FRAMES)
     "Attack_Heavy_2": (22, 34),
+}
+# A move's later blows, each hurting once (the engine's more_hits; QA I3, 2026-12-16: only the first of the three hurt)
+GOD_MORE_HIT_FRAMES = {
+    "Attack_Heavy_2": ((45, 53), (74, 81)),
 }
 GOD_MOVE_EXTRAS = {
     "Attack_Light_1": {"damage_multiplier": 1.0},
@@ -610,7 +719,8 @@ GOD_MOVE_EXTRAS = {
     # (it carries him 5.75 m: only from afar - the shrine's room is ~9 x 10 m - and armoured in the air)
     "Attack_Light_3": {"damage_multiplier": 1.2, "min_distance": 4.5, "armor_from": 0.2},
     "Attack_Heavy": {"damage_multiplier": 1.3, "is_perilous": True, "armor_from": 0.1},
-    "Attack_Heavy_2": {"damage_multiplier": 1.2, "cancel_from": 0.85},   # (its three blows play out)
+    # (its three blows play out, each hurting now: 0.8 - at 1.2 the string took 168 of the king's 140 in phase two)
+    "Attack_Heavy_2": {"damage_multiplier": 0.8, "cancel_from": 0.85},
 }
 # His ground speeds from his in-place clips (the animation review): walk 1.38 m/s, run ~2.9
 GOD_WALK, GOD_RUN = 1.38, 2.9
@@ -627,6 +737,9 @@ def god_moves():
         hit_to = round(last / 30.0 / seconds[clip], 3)
         move = {"animation": clip, "hit_from": hit_from, "hit_to": hit_to,
                 "cancel_from": round(min(hit_to + 0.25, 0.9), 3)}
+        if clip in GOD_MORE_HIT_FRAMES:
+            move["more_hits"] = [[round(a / 30.0 / seconds[clip], 3), round(b / 30.0 / seconds[clip], 3)]
+                                 for a, b in GOD_MORE_HIT_FRAMES[clip]]
         move.update(GOD_MOVE_EXTRAS.get(clip, {}))
         if "armor_from" in move:
             move["armor_to"] = hit_to
@@ -711,17 +824,32 @@ def add_god_of_chains(builder, scene):
 
     # The shrine's fog, in its door as the titan braces (a root entity: the fog's wall and arena are fixed in the world,
     # the braced titan barely sways). Its arena: the room inside the shrine's walls
-    door = (TITAN_POSITION[0] + SHRINE[0], SHRINE[1] + SHRINE_FLOOR * SHRINE_SIZE,
-            TITAN_POSITION[1] + SHRINE[2] + 4.5 * SHRINE_SIZE)
+    # (the shrine's frame is turned 180 degrees: its -z, the door, is the world's +z)
+    door = (TITAN_POSITION[0] + SHRINE[0], SHRINE_FLOOR_TOP, TITAN_POSITION[1] + SHRINE[2] - SHRINE_DOOR_Z * SHRINE_SIZE)
     fog = builder.copy_named("Arena Fog")
     builder.get(fog)["tag"]["name"] = "Arena Shrine of Chains Fog"
     builder.get(fog)["transform"] = scene.transform(door)
+    # (across the whole doorway, 5.5 m wide now, from jamb to jamb)
+    door_half = SHRINE_DOOR_HALF * SHRINE_SIZE + 0.05
+    builder.get(fog)["box_collider"]["half_extents"][0] = door_half
     for child in builder.entities:
         if child.get("parent", {}).get("index") == fog and "particle_emitter" in child:
-            child["particle_emitter"].update({"start_color": [0.85, 0.7, 0.42], "intensity": 0.5})
-    room_center = (door[0], door[1] + 2.5, TITAN_POSITION[1] + SHRINE[2] + 0.5 * SHRINE_SIZE)
-    builder.get(fog)["fog_gate"].update({"arena_center": list(room_center),
-                                         "arena_half_extents": [4.4, 3.0, 4.6],
+            # (dim: at 0.5 the mist filled 25-40% of the picture in the duel - the QA's I5)
+            child["particle_emitter"].update({"start_color": [0.85, 0.7, 0.42], "intensity": 0.15})
+            child["particle_emitter"]["spawn_half_extents"][0] = door_half - 0.15
+    # Its arena: the room inside the walls, from the back wall's inner face to the fog's own plane - as the Chain Warden's
+    # court (its fog on its edge): the king is in it the moment he is through the fog's middle, so the fog never opens
+    # behind him in the doorway (QA B2: the box ended 0.56 m short of the fog's inner face, and a fight in the doorway
+    # opened and closed it every 4-7 s)
+    back = TITAN_POSITION[1] + SHRINE[2] - SHRINE_ROOM_BACK_Z * SHRINE_SIZE
+    half_z = (door[2] - back) * 0.5
+    room_center = (door[0], SHRINE_FLOOR_TOP + 3.5, back + half_z)
+    room_half = [SHRINE_ROOM_HALF_X * SHRINE_SIZE + 0.2, 4.0, half_z]
+    # (the build's check: the box reaches the fog's plane, and the room is the duel's 14 x 14 m at least)
+    assert abs(room_center[2] + half_z - door[2]) < 0.01, "the shrine's arena must reach its fog"
+    assert room_half[0] * 2.0 >= 14.0 and half_z * 2.0 >= 14.0, "the shrine's arena is too small for the duel"
+    builder.get(fog)["fog_gate"].update({"arena_center": [round(c, 3) for c in room_center],
+                                         "arena_half_extents": [round(c, 3) for c in room_half],
                                          "cutscene": "God of Chains Intro", "victory_message": "GOD SLAIN",
                                          # (walked through, not crossed with E: its E prompt reaches 2.5 m across
                                          # whatever the height, and showed on the plateau under the slab - where E
@@ -835,5 +963,8 @@ def add_titan_valley(builder, scene):
     add_valley(builder, scene)
     add_titan(builder, scene)
     add_god_of_chains(builder, scene)
+    add_shrine_grave(builder, scene)
+    add_plateau_cultists(builder, scene)
+    add_zip_spot(builder, scene)
     add_titan_scenes(builder, scene)
     add_climber(builder)

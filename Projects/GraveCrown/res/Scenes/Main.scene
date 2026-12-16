@@ -52017,7 +52017,8 @@
      -0.5
     ],
     "grab_prompt": "Grab [E]",
-    "link_up": "TitanBeltChainHigh"
+    "link_up": "TitanBeltChainHigh",
+    "is_tether_anchor": false
    },
    "parent": {
     "index": 1041,
@@ -52072,7 +52073,8 @@
     ],
     "grab_prompt": "Grab [E]",
     "link_up": "TitanBackPlateLow",
-    "link_down": "TitanBeltChain"
+    "link_down": "TitanBeltChain",
+    "is_tether_anchor": true
    },
    "parent": {
     "index": 1041,
@@ -52146,7 +52148,7 @@
    "climbable": {
     "is_enabled": false,
     "is_rope": false,
-    "half_width": 3.2,
+    "half_width": 2.15,
     "half_height": 1.6,
     "hang_offset": [
      0.0,
@@ -52238,7 +52240,7 @@
    "climbable": {
     "is_enabled": false,
     "is_rope": false,
-    "half_width": 3.2,
+    "half_width": 2.15,
     "half_height": 1.6,
     "hang_offset": [
      0.0,
@@ -52371,6 +52373,102 @@
   },
   {
    "tag": {
+    "name": "Titan Rib Plateau Side"
+   },
+   "transform": {
+    "position": [
+     0.32313,
+     -0.23863,
+     -0.73447
+    ],
+    "rotation": [
+     -46.6736,
+     -2.3064,
+     -0.7869
+    ],
+    "rotation_quaternion": [
+     0.9179297,
+     -0.3961728,
+     -0.0157595,
+     -0.0142764
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.15,
+     1.0,
+     1.7
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1041,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Rib Plateau Side"
+   },
+   "transform": {
+    "position": [
+     -0.09649,
+     -0.23287,
+     -0.75137
+    ],
+    "rotation": [
+     -46.6736,
+     -2.3064,
+     -0.7869
+    ],
+    "rotation_quaternion": [
+     0.9179297,
+     -0.3961728,
+     -0.0157595,
+     -0.0142764
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.15,
+     1.0,
+     1.7
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1041,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
     "name": "TitanPlateauEdge"
    },
    "transform": {
@@ -52399,7 +52497,7 @@
    "climbable": {
     "is_enabled": false,
     "is_rope": false,
-    "half_width": 2.8,
+    "half_width": 2.5,
     "half_height": 0.45,
     "hang_offset": [
      0.0,
@@ -52425,8 +52523,8 @@
      0.75,
      0.35
     ],
-    "size": 3.2,
-    "intensity": 1.1,
+    "size": 2.2,
+    "intensity": 0.7,
     "fog_amount": 0.3
    },
    "parent": {
@@ -52440,9 +52538,9 @@
    },
    "transform": {
     "position": [
-     -0.0067,
-     0.41757,
-     -0.48695
+     -0.00507,
+     0.76745,
+     -0.33869
     ],
     "rotation": [
      -67.0188,
@@ -52456,9 +52554,9 @@
      -0.0188762
     ],
     "scale": [
-     0.09000000000000001,
-     0.09000000000000001,
-     0.09000000000000001
+     0.15333333333333332,
+     0.15333333333333332,
+     0.15333333333333332
     ]
    },
    "model": {
@@ -52497,9 +52595,9 @@
    },
    "transform": {
     "position": [
-     0.09091,
-     -0.08436,
-     -0.69611
+     0.09333,
+     -0.06215,
+     -0.74855
     ],
     "rotation": [
      -112.9812,
@@ -52552,7 +52650,7 @@
     "position": [
      -3.1,
      4.4,
-     -4.5
+     -3.875
     ],
     "rotation": [
      0.0,
@@ -52573,9 +52671,9 @@
    },
    "box_collider": {
     "half_extents": [
-     1.9,
+     1.85,
      3.5,
-     0.5
+     0.625
     ],
     "is_trigger": false,
     "layer": 1,
@@ -52588,7 +52686,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1063,
+    "index": 1065,
     "bone_name": ""
    }
   },
@@ -52600,7 +52698,7 @@
     "position": [
      3.1,
      4.4,
-     -4.5
+     -3.875
     ],
     "rotation": [
      0.0,
@@ -52621,9 +52719,9 @@
    },
    "box_collider": {
     "half_extents": [
-     1.9,
+     1.85,
      3.5,
-     0.5
+     0.625
     ],
     "is_trigger": false,
     "layer": 1,
@@ -52636,7 +52734,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1063,
+    "index": 1065,
     "bone_name": ""
    }
   },
@@ -52684,7 +52782,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1063,
+    "index": 1065,
     "bone_name": ""
    }
   },
@@ -52732,7 +52830,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1063,
+    "index": 1065,
     "bone_name": ""
    }
   },
@@ -52780,7 +52878,247 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1063,
+    "index": 1065,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Edge Back"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     2.9,
+     6.1
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     6.25,
+     2.0,
+     0.15
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1065,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Edge W"
+   },
+   "transform": {
+    "position": [
+     -6.1,
+     2.9,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.15,
+     2.0,
+     6.25
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1065,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Edge E"
+   },
+   "transform": {
+    "position": [
+     6.1,
+     2.9,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     0.15,
+     2.0,
+     6.25
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1065,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Edge Front W"
+   },
+   "transform": {
+    "position": [
+     -3.375,
+     2.9,
+     -6.1
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     2.875,
+     2.0,
+     0.15
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1065,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Edge Front E"
+   },
+   "transform": {
+    "position": [
+     4.179347826086957,
+     2.9,
+     -6.1
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     2.0706521739130435,
+     2.0,
+     0.15
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   },
+   "parent": {
+    "index": 1065,
     "bone_name": ""
    }
   },
@@ -52792,7 +53130,7 @@
     "position": [
      0.0,
      1.9,
-     -4.5
+     -3.875
     ],
     "rotation": [
      0.0,
@@ -52833,7 +53171,7 @@
     }
    ],
    "parent": {
-    "index": 1063,
+    "index": 1065,
     "bone_name": ""
    }
   },
@@ -52844,8 +53182,8 @@
    "transform": {
     "position": [
      0.0,
-     3.0,
-     -1.0
+     2.117391304347826,
+     -0.5869565217391305
     ],
     "rotation": [
      0.0,
@@ -52900,7 +53238,7 @@
     "fog_amount": 0.3
    },
    "parent": {
-    "index": 1063,
+    "index": 1065,
     "bone_name": ""
    }
   },
@@ -52978,9 +53316,9 @@
    },
    "transform": {
     "position": [
-     -0.25116,
-     -0.12228,
-     -0.48785
+     -0.21117,
+     -0.12232,
+     -0.48708
     ],
     "rotation": [
      -31.1647,
@@ -53232,7 +53570,17 @@
       "hit_from": 0.176,
       "hit_to": 0.272,
       "cancel_from": 0.85,
-      "damage_multiplier": 1.2
+      "more_hits": [
+       [
+        0.36,
+        0.424
+       ],
+       [
+        0.592,
+        0.648
+       ]
+      ],
+      "damage_multiplier": 0.8
      }
     ],
     "heavy_attack_2_animation": "Attack_Heavy_2",
@@ -53433,7 +53781,7 @@
     ]
    },
    "parent": {
-    "index": 1075
+    "index": 1082
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -53522,7 +53870,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 1075,
+    "index": 1082,
     "bone_name": "Weapon_R"
    }
   },
@@ -53560,7 +53908,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 1075,
+    "index": 1082,
     "bone_name": "Hand_L"
    }
   },
@@ -53610,7 +53958,7 @@
   {
    "box_collider": {
     "half_extents": [
-     1.75,
+     2.925,
      2.3,
      0.25
     ],
@@ -53626,13 +53974,13 @@
    "fog_gate": {
     "arena_center": [
      43.0,
-     40.315000000000005,
-     -177.625
+     42.17,
+     -182.994
     ],
     "arena_half_extents": [
-     4.4,
-     3.0,
-     4.6
+     7.33,
+     4.0,
+     7.906
     ],
     "is_crossed_with_key": false,
     "cutscene": "God of Chains Intro",
@@ -53647,8 +53995,8 @@
    "transform": {
     "position": [
      43.0,
-     37.815000000000005,
-     -172.22500000000002
+     38.67,
+     -175.0875
     ],
     "rotation": [
      0.0,
@@ -53696,14 +54044,14 @@
     ]
    },
    "parent": {
-    "index": 1080
+    "index": 1087
    },
    "particle_emitter": {
     "is_emitting": true,
     "particles_per_second": 45.0,
     "lifetime_seconds": 3.0,
     "spawn_half_extents": [
-     1.7,
+     2.775,
      2.1,
      0.12
     ],
@@ -53730,8 +54078,1477 @@
      0.0,
      0.0
     ],
-    "intensity": 0.5,
+    "intensity": 0.15,
     "max_particles": 220
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Shrine Grave Spot"
+   },
+   "transform": {
+    "position": [
+     49.0,
+     38.67,
+     -171.35
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "audio_source": {
+    "sound": "@game/Sounds/Ambience/fire.ogg",
+    "volume": 1.0,
+    "is_looping": true,
+    "play_on_start": true,
+    "is_spatial": true,
+    "min_distance": 1.5,
+    "max_distance": 15.0
+   },
+   "bonfire": {
+    "interact_distance": 2.2,
+    "respawn_offset": [
+     0.0,
+     0.0,
+     1.5
+    ],
+    "rest_prompt": "Kneel at the grave",
+    "leave_prompt": "Rise",
+    "lit_message": "GRAVE KINDLED"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     0.35,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0,
+     0.35,
+     0
+    ],
+    "show_gizmos": false
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_grave_shrine",
+    "emissive_strength": 1.5
+   },
+   "tag": {
+    "name": "Titan Shrine Grave"
+   },
+   "transform": {
+    "position": [
+     49.0,
+     -40.0,
+     -171.35
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "particle_emitter": {
+    "is_emitting": true,
+    "particles_per_second": 80.0,
+    "lifetime_seconds": 0.8,
+    "spawn_half_extents": [
+     0.18,
+     0.05,
+     0.18
+    ],
+    "velocity": [
+     0.0,
+     1.3,
+     0.0
+    ],
+    "velocity_randomness": 0.3,
+    "gravity": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "start_size": 0.32,
+    "end_size": 0.04,
+    "start_color": [
+     0.78,
+     0.42,
+     1.0
+    ],
+    "end_color": [
+     0.18,
+     0.02,
+     0.32
+    ],
+    "intensity": 1.9,
+    "max_particles": 150
+   }
+  },
+  {
+   "parent": {
+    "bone_name": "",
+    "index": 1090
+   },
+   "point_light": {
+    "attenuation": {
+     "attenuation_constant": 1.0,
+     "attenuation_linear": 0.14,
+     "attenuation_quadratic": 0.07
+    },
+    "color": {
+     "ambient": [
+      0.03,
+      0.015,
+      0.05
+     ],
+     "diffuse": [
+      0.68,
+      0.38,
+      1.0
+     ],
+     "specular": [
+      0.5,
+      0.3,
+      0.8
+     ]
+    },
+    "flicker": 0.45
+   },
+   "tag": {
+    "name": "Bonfire Light"
+   },
+   "transform": {
+    "position": [
+     0,
+     0.7,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "animator": {
+    "current_animation_name": "Idle"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.32,
+     0.95,
+     0.32
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     0.95,
+     0.0
+    ],
+    "show_gizmos": false
+   },
+   "character_actions": {
+    "attack_step_speed": 1.5,
+    "backstep_animation": "",
+    "backstep_speed": 4.0,
+    "blend_seconds": 0.13,
+    "block_animation": "",
+    "block_impact_animation": "",
+    "cancel_from": 0.75,
+    "death_animation": "Death",
+    "heavy_attack_animation": "Attack_Heavy",
+    "heavy_damage_multiplier": 1.8,
+    "heavy_hit_from": 0.24,
+    "heavy_hit_to": 0.46,
+    "hit_reaction_animation": "Hit",
+    "input_buffer_from": 0.3,
+    "invulnerable_from": 0.1,
+    "invulnerable_to": 0.55,
+    "leap_attack_animation": "",
+    "leap_hit_from": 0.33,
+    "leap_hit_to": 0.5,
+    "leap_speed": 14.0,
+    "light_attack_1_animation": "Attack_Light_1",
+    "light_attack_2_animation": "Attack_Light_2",
+    "light_attack_3_animation": "Attack_Light_3",
+    "light_hit_from": 0.5,
+    "light_hit_to": 0.72,
+    "parried_animation": "Parried",
+    "parry_animation": "",
+    "rest_animation": "",
+    "roll_animation": "",
+    "roll_speed": 5.5,
+    "stand_up_animation": "",
+    "attack_turn_degrees_per_second": 110.0,
+    "shockwave_radius": 2.2,
+    "shockwave_damage": 22.0,
+    "shockwave_distance": 0.9,
+    "shockwave_effect": "Staff Fire Burst",
+    "shockwave_camera_shake": 0.35,
+    "attack_lunge_speed": 3.0,
+    "attack_reach": 1.15,
+    "attack_delay_chance": 0.0,
+    "attack_delay_seconds": 0.5,
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.38,
+      "hit_to": 0.58,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.22,
+      "hit_to": 0.46,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.1,
+      "hit_to": 0.24,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.48,
+      "hit_to": 0.63,
+      "damage_multiplier": 1.0
+     }
+    ],
+    "swing_effect": "Fireball Burst",
+    "heavy_swing_effect": "Fireball Burst",
+    "swing_effect_height": 1.2,
+    "swing_effect_distance": 0.8,
+    "swing_effect_at": 0.3,
+    "step_gap": 0.55,
+    "running_step_gap": 0.75
+   },
+   "character_animation": {
+    "blend_seconds": 0.2,
+    "idle_animation": "Idle",
+    "run_animation": "Run",
+    "strafe_left_animation": "Strafe_Left",
+    "strafe_right_animation": "Strafe_Right",
+    "walk_animation": "Walk",
+    "walk_back_animation": "Walk_Back",
+    "walk_animation_speed": 0.67,
+    "run_animation_speed": 1.55
+   },
+   "character_controller": {
+    "acceleration": 30.0,
+    "facing_offset_degrees": 0.0,
+    "is_player_controlled": false,
+    "run_speed": 1.75,
+    "turn_speed": 720.0,
+    "walk_speed": 0.75,
+    "release_turn_seconds": 0.6
+   },
+   "character_sounds": {
+    "attack_sound": "@game/Sounds/Combat/Swing",
+    "hurt_sound": "@game/Sounds/Combat/Hit",
+    "block_sound": "@game/Sounds/Combat/Block",
+    "parry_sound": "@game/Sounds/Combat/Parry",
+    "death_sound": "@game/Sounds/Combat/BodyFall",
+    "roll_sound": "@game/Sounds/Movement/Roll",
+    "footstep_sound": "@game/Sounds/Movement/Footsteps",
+    "shockwave_sound": "",
+    "footstep_meters": 1.4,
+    "volume": 1.0,
+    "footstep_camera_shake": 0.0,
+    "footstep_shake_radius": 10.0
+   },
+   "currency_reward": {
+    "amount": 120
+   },
+   "enemy": {
+    "eye_height": 1.5,
+    "hearing_distance": 3.0,
+    "sight_angle_degrees": 75.0,
+    "sight_distance": 12.0,
+    "starts_dormant": true,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
+   },
+   "enemy_health_bar": {
+    "display_name": "Masked Cultist",
+    "height_above_feet": 2.1999999999999997,
+    "is_boss": false,
+    "show_seconds_after_hit": 5.0
+   },
+   "health": {
+    "max_health": 100,
+    "hit_effect": "Hit Blood",
+    "death_slow_motion_seconds": 0.0,
+    "death_slow_motion_scale": 0.3
+   },
+   "lock_on": {
+    "eye_height": 1.5,
+    "is_player_controlled": false,
+    "max_distance": 18.0,
+    "require_line_of_sight": true,
+    "search_angle_degrees": 60.0,
+    "switch_mouse_distance": 120.0
+   },
+   "lock_on_target": {
+    "aim_height": 1.2349999999999999,
+    "is_lockable": true
+   },
+   "melee_enemy": {
+    "attack_cooldown_seconds": 1.6,
+    "attack_distance": 1.6,
+    "give_up_distance": 18.0,
+    "heavy_attack_chance": 0.0,
+    "max_light_combo": 2,
+    "recover_seconds": 1.0,
+    "run_distance": 6.0,
+    "finisher_chance": 0.0
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gods_cultist"
+   },
+   "physics_body": {
+    "angular_damping": 0.05000000074505806,
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "freeze_rotation_x": true,
+    "freeze_rotation_y": true,
+    "freeze_rotation_z": true,
+    "friction": 0.0,
+    "is_kinematic": false,
+    "linear_damping": 0.05000000074505806,
+    "mass": 80.0,
+    "restitution": 0.0,
+    "use_gravity": true,
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "poise": {
+    "max_poise": 25,
+    "recover_after_seconds": 4.0
+   },
+   "tag": {
+    "name": "Titan Plateau Cultist"
+   },
+   "transform": {
+    "position": [
+     36.0,
+     81.07796265743168,
+     -186.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "posture": {
+    "max_posture": 45.0,
+    "from_hits": 0.5,
+    "recover_per_second": 8.0,
+    "broken_seconds": 2.5,
+    "finisher_damage": 1.0,
+    "break_effect": "Posture Break",
+    "finisher_effect": "Finisher Burst"
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/titan_plateau_cultist.lua"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "name": "Cultist Staff"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gods_cultist_staff"
+   },
+   "hitbox": {
+    "local_offset": [
+     0.0,
+     0.54,
+     0.0
+    ],
+    "half_extents": [
+     0.16,
+     0.54,
+     0.09
+    ],
+    "damage": 18.0,
+    "poise_damage": 15.0,
+    "layer": 16,
+    "show_gizmos": false,
+    "hit_stop_seconds": 0.06,
+    "camera_shake": 0.2
+   },
+   "parent": {
+    "index": 1092,
+    "bone_name": "Weapon_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Fire Volley Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1093,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Cast_Spell",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 3,
+    "spread_degrees": 12.0,
+    "release_at": 0.42,
+    "at_targets_feet": false,
+    "min_distance": 8.0,
+    "max_distance": 15.0,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 90.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Fire Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1093,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 3,
+    "spread_degrees": 0.0,
+    "release_at": 0.36,
+    "at_targets_feet": true,
+    "min_distance": 8.0,
+    "max_distance": 16.0,
+    "cooldown_seconds": 11.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Close Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1093,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.4,
+    "at_targets_feet": true,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Palm Flame Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1093,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_1",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.42,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 3.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Flame Sweep Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1093,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_2",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 2,
+    "spread_degrees": 18.0,
+    "release_at": 0.3,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 5.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Cultist Palm"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "hitbox": {
+    "damage": 16.0,
+    "poise_damage": 14.0,
+    "local_offset": [
+     0.0,
+     0.26,
+     0.0
+    ],
+    "half_extents": [
+     0.16,
+     0.26,
+     0.16
+    ],
+    "layer": 16,
+    "show_gizmos": false,
+    "hit_stop_seconds": 0.06,
+    "camera_shake": 0.2
+   },
+   "parent": {
+    "index": 1092,
+    "bone_name": "Hand_R"
+   }
+  },
+  {
+   "animator": {
+    "current_animation_name": "Idle"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.32,
+     0.95,
+     0.32
+    ],
+    "is_trigger": false,
+    "layer": 4,
+    "local_offset": [
+     0.0,
+     0.95,
+     0.0
+    ],
+    "show_gizmos": false
+   },
+   "character_actions": {
+    "attack_step_speed": 1.5,
+    "backstep_animation": "",
+    "backstep_speed": 4.0,
+    "blend_seconds": 0.13,
+    "block_animation": "",
+    "block_impact_animation": "",
+    "cancel_from": 0.75,
+    "death_animation": "Death",
+    "heavy_attack_animation": "Attack_Heavy",
+    "heavy_damage_multiplier": 1.8,
+    "heavy_hit_from": 0.24,
+    "heavy_hit_to": 0.46,
+    "hit_reaction_animation": "Hit",
+    "input_buffer_from": 0.3,
+    "invulnerable_from": 0.1,
+    "invulnerable_to": 0.55,
+    "leap_attack_animation": "",
+    "leap_hit_from": 0.33,
+    "leap_hit_to": 0.5,
+    "leap_speed": 14.0,
+    "light_attack_1_animation": "Attack_Light_1",
+    "light_attack_2_animation": "Attack_Light_2",
+    "light_attack_3_animation": "Attack_Light_3",
+    "light_hit_from": 0.5,
+    "light_hit_to": 0.72,
+    "parried_animation": "Parried",
+    "parry_animation": "",
+    "rest_animation": "",
+    "roll_animation": "",
+    "roll_speed": 5.5,
+    "stand_up_animation": "",
+    "attack_turn_degrees_per_second": 110.0,
+    "shockwave_radius": 2.2,
+    "shockwave_damage": 22.0,
+    "shockwave_distance": 0.9,
+    "shockwave_effect": "Staff Fire Burst",
+    "shockwave_camera_shake": 0.35,
+    "attack_lunge_speed": 3.0,
+    "attack_reach": 1.15,
+    "attack_delay_chance": 0.0,
+    "attack_delay_seconds": 0.5,
+    "attack_delay_at": 0.7,
+    "attack_moves": [
+     {
+      "animation": "Attack_Light_1",
+      "hit_from": 0.38,
+      "hit_to": 0.58,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_2",
+      "hit_from": 0.22,
+      "hit_to": 0.46,
+      "damage_multiplier": 1.0
+     },
+     {
+      "animation": "Attack_Light_3",
+      "hit_from": 0.1,
+      "hit_to": 0.24,
+      "damage_multiplier": 1.1
+     },
+     {
+      "animation": "Attack_Heavy",
+      "hit_from": 0.48,
+      "hit_to": 0.63,
+      "damage_multiplier": 1.0
+     }
+    ],
+    "swing_effect": "Fireball Burst",
+    "heavy_swing_effect": "Fireball Burst",
+    "swing_effect_height": 1.2,
+    "swing_effect_distance": 0.8,
+    "swing_effect_at": 0.3,
+    "step_gap": 0.55,
+    "running_step_gap": 0.75
+   },
+   "character_animation": {
+    "blend_seconds": 0.2,
+    "idle_animation": "Idle",
+    "run_animation": "Run",
+    "strafe_left_animation": "Strafe_Left",
+    "strafe_right_animation": "Strafe_Right",
+    "walk_animation": "Walk",
+    "walk_back_animation": "Walk_Back",
+    "walk_animation_speed": 0.67,
+    "run_animation_speed": 1.55
+   },
+   "character_controller": {
+    "acceleration": 30.0,
+    "facing_offset_degrees": 0.0,
+    "is_player_controlled": false,
+    "run_speed": 1.75,
+    "turn_speed": 720.0,
+    "walk_speed": 0.75,
+    "release_turn_seconds": 0.6
+   },
+   "character_sounds": {
+    "attack_sound": "@game/Sounds/Combat/Swing",
+    "hurt_sound": "@game/Sounds/Combat/Hit",
+    "block_sound": "@game/Sounds/Combat/Block",
+    "parry_sound": "@game/Sounds/Combat/Parry",
+    "death_sound": "@game/Sounds/Combat/BodyFall",
+    "roll_sound": "@game/Sounds/Movement/Roll",
+    "footstep_sound": "@game/Sounds/Movement/Footsteps",
+    "shockwave_sound": "",
+    "footstep_meters": 1.4,
+    "volume": 1.0,
+    "footstep_camera_shake": 0.0,
+    "footstep_shake_radius": 10.0
+   },
+   "currency_reward": {
+    "amount": 120
+   },
+   "enemy": {
+    "eye_height": 1.5,
+    "hearing_distance": 3.0,
+    "sight_angle_degrees": 75.0,
+    "sight_distance": 12.0,
+    "starts_dormant": true,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
+   },
+   "enemy_health_bar": {
+    "display_name": "Masked Cultist",
+    "height_above_feet": 2.1999999999999997,
+    "is_boss": false,
+    "show_seconds_after_hit": 5.0
+   },
+   "health": {
+    "max_health": 100,
+    "hit_effect": "Hit Blood",
+    "death_slow_motion_seconds": 0.0,
+    "death_slow_motion_scale": 0.3
+   },
+   "lock_on": {
+    "eye_height": 1.5,
+    "is_player_controlled": false,
+    "max_distance": 18.0,
+    "require_line_of_sight": true,
+    "search_angle_degrees": 60.0,
+    "switch_mouse_distance": 120.0
+   },
+   "lock_on_target": {
+    "aim_height": 1.2349999999999999,
+    "is_lockable": true
+   },
+   "melee_enemy": {
+    "attack_cooldown_seconds": 1.6,
+    "attack_distance": 1.6,
+    "give_up_distance": 18.0,
+    "heavy_attack_chance": 0.0,
+    "max_light_combo": 2,
+    "recover_seconds": 1.0,
+    "run_distance": 6.0,
+    "finisher_chance": 0.0
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gods_cultist"
+   },
+   "physics_body": {
+    "angular_damping": 0.05000000074505806,
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "freeze_rotation_x": true,
+    "freeze_rotation_y": true,
+    "freeze_rotation_z": true,
+    "friction": 0.0,
+    "is_kinematic": false,
+    "linear_damping": 0.05000000074505806,
+    "mass": 80.0,
+    "restitution": 0.0,
+    "use_gravity": true,
+    "velocity": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "poise": {
+    "max_poise": 25,
+    "recover_after_seconds": 4.0
+   },
+   "tag": {
+    "name": "Titan Plateau Cultist 2"
+   },
+   "transform": {
+    "position": [
+     38.0,
+     80.84145063407571,
+     -186.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "posture": {
+    "max_posture": 45.0,
+    "from_hits": 0.5,
+    "recover_per_second": 8.0,
+    "broken_seconds": 2.5,
+    "finisher_damage": 1.0,
+    "break_effect": "Posture Break",
+    "finisher_effect": "Finisher Burst"
+   },
+   "script": [
+    {
+     "script_path": "@game/Scripts/titan_plateau_cultist.lua"
+    }
+   ]
+  },
+  {
+   "tag": {
+    "name": "Cultist Staff"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gods_cultist_staff"
+   },
+   "hitbox": {
+    "local_offset": [
+     0.0,
+     0.54,
+     0.0
+    ],
+    "half_extents": [
+     0.16,
+     0.54,
+     0.09
+    ],
+    "damage": 18.0,
+    "poise_damage": 15.0,
+    "layer": 16,
+    "show_gizmos": false,
+    "hit_stop_seconds": 0.06,
+    "camera_shake": 0.2
+   },
+   "parent": {
+    "index": 1100,
+    "bone_name": "Weapon_L"
+   }
+  },
+  {
+   "tag": {
+    "name": "Fire Volley Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1101,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Cast_Spell",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 3,
+    "spread_degrees": 12.0,
+    "release_at": 0.42,
+    "at_targets_feet": false,
+    "min_distance": 8.0,
+    "max_distance": 15.0,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 90.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Fire Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1101,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 3,
+    "spread_degrees": 0.0,
+    "release_at": 0.36,
+    "at_targets_feet": true,
+    "min_distance": 8.0,
+    "max_distance": 16.0,
+    "cooldown_seconds": 11.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Close Pillar Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1101,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Heavy",
+    "projectile": "Cultist Fire Pillar",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.4,
+    "at_targets_feet": true,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 6.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Palm Flame Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1101,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_1",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 1,
+    "spread_degrees": 0.0,
+    "release_at": 0.42,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 3.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Flame Sweep Spell"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     1.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 1101,
+    "bone_name": ""
+   },
+   "spell_caster": {
+    "cast_animation": "Attack_Light_2",
+    "projectile": "Cultist Fireball",
+    "projectile_count": 2,
+    "spread_degrees": 18.0,
+    "release_at": 0.3,
+    "at_targets_feet": false,
+    "min_distance": 0.0,
+    "max_distance": 4.5,
+    "cooldown_seconds": 5.0,
+    "charge_effect": "Spell Charge",
+    "charge_particles_per_second": 140.0,
+    "cast_sound": "@game/Sounds/Combat/Swing"
+   }
+  },
+  {
+   "tag": {
+    "name": "Cultist Palm"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "hitbox": {
+    "damage": 16.0,
+    "poise_damage": 14.0,
+    "local_offset": [
+     0.0,
+     0.26,
+     0.0
+    ],
+    "half_extents": [
+     0.16,
+     0.26,
+     0.16
+    ],
+    "layer": 16,
+    "show_gizmos": false,
+    "hit_stop_seconds": 0.06,
+    "camera_shake": 0.2
+   },
+   "parent": {
+    "index": 1100,
+    "bone_name": "Hand_R"
+   }
+  },
+  {
+   "tag": {
+    "name": "Floor Titan Cultists Wait"
+   },
+   "transform": {
+    "position": [
+     37.0,
+     79.5,
+     -186.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "box_collider": {
+    "half_extents": [
+     3.0,
+     0.5,
+     3.0
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Zip Spot"
+   },
+   "transform": {
+    "position": [
+     43.5,
+     1.0528828065275444,
+     -153.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Titan Zip Stake"
+   },
+   "transform": {
+    "position": [
+     41.5,
+     0.5259730326252445,
+     -153.0
+    ],
+    "rotation": [
+     0.0,
+     253.1561914482726,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.5959179128896632,
+     0.0,
+     0.803045354321428,
+     0.0
+    ],
+    "scale": [
+     1.8,
+     1.8,
+     1.8
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_chain_anchor"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.6,
+     1.0,
+     0.6
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
    }
   },
   {
@@ -53802,7 +55619,7 @@
     ]
    },
    "parent": {
-    "index": 1082,
+    "index": 1111,
     "bone_name": ""
    }
   },
@@ -53834,7 +55651,7 @@
     ]
    },
    "parent": {
-    "index": 1082,
+    "index": 1111,
     "bone_name": ""
    }
   },
@@ -53910,7 +55727,7 @@
     ]
    },
    "parent": {
-    "index": 1085,
+    "index": 1114,
     "bone_name": ""
    }
   },
@@ -53942,7 +55759,7 @@
     ]
    },
    "parent": {
-    "index": 1085,
+    "index": 1114,
     "bone_name": ""
    }
   },
@@ -54011,7 +55828,7 @@
     ]
    },
    "parent": {
-    "index": 1088,
+    "index": 1117,
     "bone_name": ""
    }
   },
@@ -54043,7 +55860,7 @@
     ]
    },
    "parent": {
-    "index": 1088,
+    "index": 1117,
     "bone_name": ""
    }
   },
@@ -54201,7 +56018,7 @@
     ]
    },
    "parent": {
-    "index": 1093,
+    "index": 1122,
     "bone_name": ""
    }
   },
@@ -54233,7 +56050,7 @@
     ]
    },
    "parent": {
-    "index": 1093,
+    "index": 1122,
     "bone_name": ""
    }
   },
@@ -54265,7 +56082,7 @@
     ]
    },
    "parent": {
-    "index": 1093,
+    "index": 1122,
     "bone_name": ""
    }
   },
@@ -54335,7 +56152,7 @@
     ]
    },
    "parent": {
-    "index": 1097,
+    "index": 1126,
     "bone_name": ""
    }
   },
@@ -54367,7 +56184,7 @@
     ]
    },
    "parent": {
-    "index": 1097,
+    "index": 1126,
     "bone_name": ""
    }
   },
@@ -54495,7 +56312,7 @@
     ]
    },
    "parent": {
-    "index": 1102,
+    "index": 1131,
     "bone_name": ""
    }
   },
@@ -54527,7 +56344,7 @@
     ]
    },
    "parent": {
-    "index": 1102,
+    "index": 1131,
     "bone_name": ""
    }
   },
@@ -54603,7 +56420,7 @@
     ]
    },
    "parent": {
-    "index": 1105,
+    "index": 1134,
     "bone_name": ""
    }
   },
@@ -54635,7 +56452,7 @@
     ]
    },
    "parent": {
-    "index": 1105,
+    "index": 1134,
     "bone_name": ""
    }
   },
@@ -54711,7 +56528,7 @@
     ]
    },
    "parent": {
-    "index": 1108,
+    "index": 1137,
     "bone_name": ""
    }
   },
@@ -54743,7 +56560,7 @@
     ]
    },
    "parent": {
-    "index": 1108,
+    "index": 1137,
     "bone_name": ""
    }
   },
@@ -54817,7 +56634,7 @@
     ]
    },
    "parent": {
-    "index": 1111,
+    "index": 1140,
     "bone_name": ""
    }
   },
@@ -54849,7 +56666,7 @@
     ]
    },
    "parent": {
-    "index": 1111,
+    "index": 1140,
     "bone_name": ""
    }
   }
