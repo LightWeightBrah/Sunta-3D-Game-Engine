@@ -1,13 +1,14 @@
 -- The door of the shrine on the Earth Titan's shoulders (titan_layout.py, "TitanShrineDoor": a trigger in the doorway).
 -- The king reaches it: the God of Chains, waiting unseen far over the valley (dormant), is brought into the shrine,
--- 7.5 m in from the door, and wakes - blind until the fog in the door closes behind the king (god_of_chains.lua).
+-- 12.8 m in from the door, and wakes - blind until the fog in the door closes behind the king (god_of_chains.lua).
 -- (Lua has no world position of a bone's child: the king's own, in the doorway, places him; the door faces north,
 -- the room lies south of it - titan_layout.SHRINE)
 -- A death of the king sends the god back to his waiting place, dormant (RespawnSystem): the door is ready again then, so
 -- the next try brings him back into the shrine (QA B1: it stayed spent and the duel never came back).
 
--- (the room is 16 m deep since the shrine's x2.3: he waits in its middle, ~8 m in from the door)
-local INTO_ROOM = 9.5
+-- (the room is 16 m deep since the shrine's x2.3: he waits 3 m before its back wall, and the king, brought in as the
+-- fog closes, stands in its middle 5.5 m before him - god_of_chains.lua; the duel is fought away from the door)
+local INTO_ROOM = 12.8
 
 local reached = false
 

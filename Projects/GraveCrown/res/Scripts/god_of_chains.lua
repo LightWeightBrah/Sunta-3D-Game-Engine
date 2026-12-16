@@ -11,12 +11,35 @@ local ROAR_RADIUS = 3.5
 local ROAR_PUSH = 3.0            -- meters
 local ROAR_DAMAGE = 15.0
 
+-- As the fog closes the king is brought into the room's middle, this far before the god (under the intro's first shot,
+-- which shows only the god; on a later try under "God of Chains Intro End", replayed): left in the doorway, the duel
+-- was fought with the door wall right behind him - the lock-on camera, 6.7 m behind him, pinned against it and showed
+-- only stone or looked down on his head (the QA, 2026-12-16)
+local KING_FROM_GOD = 5.5
+local RETRY_SHOT = "God of Chains Intro End"
+
 local phase = 1
 local roarTime = -1.0            -- seconds into the roar (below 0: none)
 
 local fog = nil
 local seeing = nil
 local faced = false
+
+-- The king from the doorway into the room, KING_FROM_GOD before the god (along the line between them)
+local function BringKingIn(king, isRetry)
+    local g = this.transform.position
+    local p = king.transform.position
+    local away = vec3(p.x - g.x, 0.0, p.z - g.z)
+    if away:length() <= KING_FROM_GOD then return end
+    away = away:normalized()
+    king.transform.position = vec3(g.x + away.x * KING_FROM_GOD, p.y + 0.05, g.z + away.z * KING_FROM_GOD)
+    if king.physicsBody then king.physicsBody.velocity = vec3(0.0, 0.0, 0.0) end
+    if isRetry then
+        local shot = this.world:find(RETRY_SHOT)
+        if shot and shot.cutscene then shot.cutscene:replay() end
+    end
+    print("GOD: the king is brought into the room's middle")
+end
 
 function OnStart()
     fog = this.world:find("Arena Shrine of Chains Fog")
@@ -72,6 +95,10 @@ function OnUpdate(deltaTime)
         this.enemy.sightDistance = closed and SIGHT or 0.0
         -- (the first time: he turns to the king for his intro - "God of Chains Intro" starts as the fog closes; waiting
         -- he stood turned aside, and roared at the wall)
+        if closed then
+            local king = this.world:find("Player")
+            if king then BringKingIn(king, faced) end
+        end
         if closed and not faced then
             faced = true
             local king = this.world:find("Player")
