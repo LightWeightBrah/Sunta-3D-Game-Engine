@@ -25,6 +25,7 @@
 #include "Gameplay/LevelUpSystem.h"
 #include "Gameplay/CombatSystem.h"
 #include "Gameplay/MountSystem.h"
+#include "Gameplay/ClimbSystem.h"
 #include "Gameplay/PickupSystem.h"
 #include "Gameplay/EnemySystem.h"
 #include "Gameplay/EnemyContext.h"
@@ -1154,6 +1155,24 @@ void LuaBindings::RegisterWorld(sol::state& lua)
 			{
 				if (world.entityManager)
 					FollowCameraSystem::Shake(*world.entityManager, strength);
+			},
+
+		// Climbing (Climbable, Climber): this.world:climbHold(player) -> the name of the hold he is on ("" when not
+		// climbing); this.world:shakeClimbers(titan, 3.0) - everyone holding on to it (or to anything under it) has
+		// his grip drain his stamina for 3 s, and falls with none left; this.world:letGo(player)
+		"climbHold", [](const WorldHandle& world, const Entity& climber)
+			{
+				return world.entityManager ? ClimbSystem::GetClimbable(*world.entityManager, climber.GetID()) : std::string();
+			},
+		"shakeClimbers", [](const WorldHandle& world, const Entity& holder, float seconds)
+			{
+				if (world.entityManager)
+					ClimbSystem::Shake(*world.entityManager, holder.GetID(), seconds);
+			},
+		"letGo", [](const WorldHandle& world, const Entity& climber)
+			{
+				if (world.entityManager)
+					ClimbSystem::LetGo(*world.entityManager, climber.GetID());
 			},
 
 		"burst", [](const WorldHandle& world, const std::string& emitterName, const glm::vec3& position, int count)
