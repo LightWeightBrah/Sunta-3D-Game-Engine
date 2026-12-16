@@ -133,6 +133,9 @@ void SitDown(EntityManager& entityManager, FlockComponent& flock, const glm::vec
 		const float reach  = std::sqrt(unit(random)) * flock.areaRadius;
 		bird.home     = center + glm::vec3(std::cos(angle) * reach, 0.0f, std::sin(angle) * reach);
 		bird.home.y   = GroundAt(entityManager, bird.home.x, bird.home.z, center.y);
+		// (a creature of the ground keeps to the floor it lives on: the terrain may be the hill over its crypt)
+		if (flock.isGround && std::abs(bird.home.y - center.y) > 0.6f)
+			bird.home.y = center.y;
 		bird.position = bird.home;
 		bird.yaw      = unit(random) * 6.2831853f;
 		bird.delay    = unit(random) * MostDelay;
@@ -211,6 +214,65 @@ float TurnTowards(float yaw, const glm::vec3& direction, float most)
 	return yaw + glm::clamp(turn, -most, most);
 }
 
+// The floor under a creature of the ground: the terrain only near its home's height (a crypt lies under the hills)
+float FloorAt(EntityManager& entityManager, float x, float z, float homeHeight)
+{
+	const float ground = GroundAt(entityManager, x, z, homeHeight);
+	return std::abs(ground - homeHeight) < 0.6f ? ground : homeHeight;
+}
+
+// A creature of the ground while startled (running for its hole, then hidden) or coming back home
+void UpdateGroundCreature(EntityManager& entityManager, FlockComponent& flock, FlockComponent::Bird& bird, float deltaTime)
+{
+	bird.flight = 0.0f;
+	bird.hop    = 0.0f;
+	if (flock.state == FlockComponent::State::Fleeing)
+	{
+		if (bird.isHidden || flock.stateTime < bird.delay * 0.4f)
+			return;
+		if (flock.stateTime > bird.delay * 0.4f + flock.hideSeconds)
+		{
+			bird.isHidden = true;
+			return;
+		}
+		// Away from the fright, zigzagging (each at its own beat)
+		glm::vec3 away = bird.position - flock.fleeFrom;
+		away.y = 0.0f;
+		away = glm::length(away) > 0.01f ? glm::normalize(away) : glm::vec3(0.0f, 0.0f, 1.0f);
+		const float zig = std::sin(flock.stateTime * 11.0f + bird.phase * 6.2831853f) * 0.7f;
+		const glm::vec3 direction = glm::normalize(away + glm::vec3(-away.z, 0.0f, away.x) * zig);
+		bird.position += direction * flock.flySpeed * deltaTime;
+		bird.position.y = FloorAt(entityManager, bird.position.x, bird.position.z, bird.home.y);
+		bird.yaw = std::atan2(direction.x, direction.z);
+		return;
+	}
+	// Coming back: out of a hole at the edge of the place, then a scurry home in short dashes
+	if (bird.isHidden)
+	{
+		bird.isHidden = false;
+		const float side = bird.phase * 6.2831853f;
+		bird.position = bird.home + glm::vec3(std::sin(side), 0.0f, std::cos(side)) * glm::max(flock.areaRadius * 1.6f, 1.5f);
+		bird.position.y = FloorAt(entityManager, bird.position.x, bird.position.z, bird.home.y);
+		bird.delay = flock.stateTime + std::fmod(bird.phase, 1.0f) * 3.0f;
+	}
+	if (flock.stateTime < bird.delay)
+		return;
+	glm::vec3 toHome = bird.home - bird.position;
+	toHome.y = 0.0f;
+	const float distance = glm::length(toHome);
+	if (distance < 0.05f)
+	{
+		bird.position = bird.home;
+		return;
+	}
+	const bool dashing = std::fmod(flock.stateTime * 1.3f + bird.phase, 1.0f) < 0.55f;
+	if (!dashing)
+		return;
+	bird.position += toHome / distance * glm::min(flock.flySpeed * 0.6f * deltaTime, distance);
+	bird.position.y = FloorAt(entityManager, bird.position.x, bird.position.z, bird.home.y);
+	bird.yaw = std::atan2(toHome.x, toHome.z);
+}
+
 void UpdateFlock(EntityManager& entityManager, FlockComponent& flock, const glm::vec3& center, float deltaTime)
 {
 	flock.stateTime += deltaTime;
@@ -235,6 +297,11 @@ void UpdateFlock(EntityManager& entityManager, FlockComponent& flock, const glm:
 	const glm::vec3 skyCenter = center + glm::vec3(0.0f, flock.circleHeight, 0.0f);
 	for (FlockComponent::Bird& bird : flock.birds)
 	{
+		if (flock.isGround && flock.state != FlockComponent::State::Sitting)
+		{
+			UpdateGroundCreature(entityManager, flock, bird, deltaTime);
+			continue;
+		}
 		if (flock.state == FlockComponent::State::Fleeing)
 		{
 			if (flock.stateTime < bird.delay)
@@ -307,13 +374,15 @@ void UpdateFlock(EntityManager& entityManager, FlockComponent& flock, const glm:
 			else
 				bird.yaw += (pick - 0.65f) * 2.0f;
 		}
-		bird.position.y = GroundAt(entityManager, bird.position.x, bird.position.z, bird.home.y);
+		bird.position.y = flock.isGround ? FloorAt(entityManager, bird.position.x, bird.position.z, bird.home.y)
+		                                 : GroundAt(entityManager, bird.position.x, bird.position.z, bird.home.y);
 	}
 	if (flock.state == FlockComponent::State::Landing)
 	{
 		bool allDown = true;
 		for (const FlockComponent::Bird& bird : flock.birds)
-			allDown = allDown && bird.flight <= 0.0f;
+			allDown = allDown && bird.flight <= 0.0f && !bird.isHidden
+				&& (!flock.isGround || glm::length(bird.position - bird.home) < 0.06f);
 		if (allDown)
 		{
 			flock.state     = FlockComponent::State::Sitting;
@@ -399,6 +468,8 @@ void FlockSystem::Draw(EntityManager& entityManager, const SceneData& sceneData,
 		instances.clear();
 		for (const FlockComponent::Bird& bird : flock.birds)
 		{
+			if (bird.isHidden)
+				continue;
 			// The body pitches up as it climbs, down in a peck
 			float pitch = 0.0f;
 			if (bird.flight > 0.0f)

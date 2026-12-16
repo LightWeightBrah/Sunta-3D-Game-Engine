@@ -1645,7 +1645,9 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ "circle_height", flock->circleHeight },
 			{ "circle_radius", flock->circleRadius },
 			{ "return_seconds", flock->returnSeconds },
-			{ "seed", flock->seed }
+			{ "seed", flock->seed },
+			{ "is_ground", flock->isGround },
+			{ "hide_seconds", flock->hideSeconds }
 		};
 	}
 
@@ -2995,6 +2997,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		flock.circleHeight = data.value("circle_height", flock.circleHeight);
 		flock.circleRadius = data.value("circle_radius", flock.circleRadius);
 		flock.returnSeconds = data.value("return_seconds", flock.returnSeconds);
+		flock.isGround      = data.value("is_ground", flock.isGround);
+		flock.hideSeconds   = data.value("hide_seconds", flock.hideSeconds);
 		flock.seed = data.value("seed", flock.seed);
 	}
 

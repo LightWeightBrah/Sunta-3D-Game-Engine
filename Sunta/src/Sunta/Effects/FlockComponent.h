@@ -38,6 +38,11 @@ struct FlockComponent
 	float       circleRadius  = 9.0f;
 	float       returnSeconds = 14.0f;
 	int         seed          = 1;
+	// Creatures of the ground instead (rats in a crypt, frogs at a pool, lizards on a wall's foot): startled, they run
+	// 'flySpeed' m/s along the floor away from the fright, zigzagging, and vanish into their holes after
+	// 'hideSeconds'; once it is quiet they come back out at the edge of 'areaRadius' and scurry home
+	bool        isGround      = false;
+	float       hideSeconds   = 1.2f;
 
 	// ========== Filled while the game plays, not saved with the scene ==========
 
@@ -53,6 +58,7 @@ struct FlockComponent
 		float     peck      = 0.0f;  // seconds to the next hop or peck
 		float     hop       = 0.0f;  // the hop or peck now playing (seconds left)
 		float     phase     = 0.0f;
+		bool      isHidden  = false; // a creature of the ground gone into its hole
 	};
 	enum class State { Sitting, Fleeing, Landing };
 
@@ -78,7 +84,9 @@ struct FlockComponent
 				ADD_PROPERTY_RANGED(FlockComponent, circleHeight, PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(FlockComponent, circleRadius, PropertyDataType::Float, 0.0f, MaxDistance),
 				ADD_PROPERTY_RANGED(FlockComponent, returnSeconds, PropertyDataType::Float, 0.0f, 600.0f),
-				ADD_PROPERTY(FlockComponent, seed, PropertyDataType::Int)
+				ADD_PROPERTY(FlockComponent, seed, PropertyDataType::Int),
+				ADD_PROPERTY(FlockComponent, isGround, PropertyDataType::Bool),
+				ADD_PROPERTY_RANGED(FlockComponent, hideSeconds, PropertyDataType::Float, 0.0f, 30.0f)
 			});
 	}
 };
