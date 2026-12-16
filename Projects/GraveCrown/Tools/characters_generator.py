@@ -709,6 +709,40 @@ GOLEM = {
     "Death":          MotionClip(MUTANT + "Dying.fbx"),
 }
 
+# The God of Chains (plan item 28: the duel in the shrine on the Earth Titan's back): a gaunt masked god, 2.6 m, in a
+# long torn robe bound with chains, a chain-wrapped sickle on a long haft in his right hand (god_of_chains_meshy.py).
+# One weapon in one hand: Mixamo's Pro Melee Axe Pack (the executioner's) - its one-handed cuts swing a long-hafted
+# blade as a sickle is swung, its stance and steps stand square to the foe. The long reaping sweep, the backhand
+# return, a lunge across the gap, the overhead slam with the chain behind it (his perilous blow), and a three-blow
+# combo for his second phase; a battle cry for the phase change; a one-handed death (the sword and shield pack's)
+AXE = enemies_generator.AXE
+GOD_OF_CHAINS = {
+    "Idle":           MotionClip(AXE + "standing idle.fbx"),
+    "Walk":           MotionClip(AXE + "standing walk forward.fbx"),
+    "Run":            MotionClip(AXE + "standing run forward.fbx"),
+    "Walk_Back":      MotionClip(AXE + "standing walk back.fbx"),
+    "Strafe_Left":    MotionClip(AXE + "standing walk left.fbx"),
+    "Strafe_Right":   MotionClip(AXE + "standing walk right.fbx"),
+    "Attack_Light_1": MotionClip(AXE + "standing melee attack horizontal.fbx"),
+    "Attack_Light_2": MotionClip(AXE + "standing melee attack backhand.fbx"),
+    # (the lunge: a run and a leap across the gap, the sickle reaping down at the end - its leap a quarter as high,
+    # ~0.45 m: the whole take threw the hips 1.7 m up; its travel is root motion, ~3.7 m)
+    "Attack_Light_3": MotionClip(AXE + "standing melee run jump attack.fbx", hips_rise_scale=0.25),
+    "Attack_Heavy":   MotionClip(AXE + "standing melee attack downward.fbx", speed=0.8),
+    "Attack_Heavy_2": MotionClip(AXE + "standing melee combo attack ver. 2.fbx"),
+    "Block":          MotionClip(AXE + "standing block idle.fbx"),
+    "Block_Impact":   MotionClip(AXE + "standing block react large.fbx"),
+    "Hit":            MotionClip(AXE + "standing react large gut.fbx"),
+    "Parried":        MotionClip(AXE + "standing react large from left.fbx", speed=0.7),
+    "Taunt":          MotionClip(AXE + "standing taunt battlecry.fbx"),
+    "Death":          MotionClip("Mixamo/ProSwordShield/sword and shield death.fbx"),
+}
+# The sickle (weapon_god_chain.glb, made upright, 1.9 m: the chain's loose end at the bottom, the wrapped grip at
+# 0.25-0.48 of its length, the haft at x -0.058 of the model's middle, the hook curling over the top with its point
+# to +X): the fist on the middle of the wrap, the hook turned so its point leads the swing
+GOD_CHAIN_LENGTH = 1.9
+GOD_CHAIN_GRIP = 0.36
+
 def weighted_backstep(armature, action, travel=0.51, dip=0.1, back_step=(0.08, 0.48), front_step=(0.55, 0.85),
                       lift=(0.1, 0.07), body=(0.06, 0.7), dip_span=(0.25, 0.8), reference="Idle"):
     """A heavy step back keyed by hand over the stance ('reference', its first frame): the reviews of the enemies'
@@ -1095,6 +1129,12 @@ CHARACTERS = [
     Enemy("undead_rider_rigged.glb", "UndeadRider", "undead_rider", 1.95, RIDER,
           Weapon("weapon_rider_glaive.glb", "undead_rider_glaive", GLAIVE_LENGTH, GLAIVE_GRIP),
           is_left_fist=True, is_two_handed=True, one_hand_actions=SADDLE + ("Ride_Death", "Ride_Death_R"), brightness=1.35),
+    # The God of Chains. His torn robe is split into panels to the ankles: Meshy's own weights, blurred twice, part the
+    # panels round each stepping leg as the drowned abbot's split vestments do (compared on the walk, a step aside,
+    # the sweep and the lunge from three sides: skirt_between_legs bared the back leg through the front panels' gap)
+    Enemy("god_of_chains_rigged.glb", "GodOfChains", "god_of_chains", 2.6, GOD_OF_CHAINS,
+          Weapon("weapon_god_chain.glb", "god_chain_sickle", GOD_CHAIN_LENGTH, GOD_CHAIN_GRIP, shaft=(-0.058, 0.0),
+                 turn_degrees=180.0), smooth_weights=2, brightness=1.2),
 ]
 
 
@@ -1387,7 +1427,7 @@ KING_FINISHED = finish_character.FinishedCharacter(
     # (the audit, 2026-12-05: clips ended off his stance and the game blended into it in a few frames - the roll and
     # the dodge back end on it too)
     # (climbing over the top ends in his stance: eased into the Idle's own pose, its hands back on the grip)
-    settle={"Stand_Up": 0.5, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3, "Backstep": 0.3, "Climb_Over": 0.25,
+    settle={"Stand_Up": 0.5, "Attack_Light_2": 0.3, "Attack_Light_3": 0.3, "Backstep": 0.3, "Climb_Over": 0.1,
             },
     lean=("Attack_Heavy",),
     across=("Block", "Block_Impact", "Parry", "Rest", "Stand_Up"),

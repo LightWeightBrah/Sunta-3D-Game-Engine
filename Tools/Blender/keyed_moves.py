@@ -2576,12 +2576,12 @@ def tether_cast(armature, action, part="throw", spacing=0.10, reference="Idle"):
 CLIMB_WALL = 0.42           # the wall's face ahead of the root (m)
 CLIMB_HOLD = 1.74           # the hold the hands hang from, above the root (m; the root at the hang's soles)
 CLIMB_HANDS_APART = 0.27    # each wrist this far from the middle on a hold
-CLIMB_FIST = 0.075          # the wrist this far back from the wall's face (the fist between: its fingers on the face)
+CLIMB_FIST = 0.105          # the wrist this far back from the wall's face (the fist between: its knuckles on the face)
 CLIMB_ROPE = 0.30           # a rope's line ahead of the root (m)
 CLIMB_ROPE_SIDE = 0.13      # ... and to the right of it: the head beside the rope, not through it
 CLIMB_ROPE_HOLD = 1.46      # the upper fist's place on the rope above the root (the root at the clamping feet's soles)
-CLIMB_OVER = (0.0, 0.50, 1.74)   # where Climb_Over ends: the root carried up the hold's height and in past the edge (his
-                                  # right foot, planted on the top 0.16 m past the edge, stays where the Idle stands it)
+CLIMB_OVER = (0.0, 0.92, 1.74)   # where Climb_Over ends: the root carried up the hold's height and in over the top, 0.5 m
+                                  # past the edge (the engine's carry: climb_over_carry)
 CLIMB_FOOT_TOE = 0.17       # the foot's head this far back from the wall when its toes touch it
 
 
@@ -2695,6 +2695,43 @@ def climb_feet(armature, action, foot_at, knee_at):
         key_pose_bones(armature, solved[frame], frame)
 
 
+def close_loop(armature, action, tail):
+    """A looping clip's last frame made its first again: what each bone (but the fingers) misses at the seam is spread
+    over the last 'tail' frames - the arm IK keeps the elbow from turning fast, so by the loop's end it lags where it was
+    at its start and the hand jumped back at every seam"""
+    bones = armature.pose.bones
+    first, last = (int(f) for f in action.frame_range)
+    tail = max(1, min(tail, last - first))
+    scene = bpy.context.scene
+    names = [b.name for b in bones if not b.name.startswith(("Finger", "Weapon"))]
+    scene.frame_set(first)
+    start = {n: (bones[n].location.copy(), bones[n].rotation_quaternion.copy()) for n in names}
+    scene.frame_set(last)
+    end = {n: (bones[n].location.copy(), bones[n].rotation_quaternion.copy()) for n in names}
+    keyed = {}
+    for frame in range(last - tail, last + 1):
+        weight = (frame - (last - tail)) / tail
+        weight = weight * weight * (3.0 - 2.0 * weight)
+        scene.frame_set(frame)
+        keyed[frame] = {}
+        for n in names:
+            location, rotation = start[n]
+            location_end, rotation_end = end[n]
+            if rotation.dot(rotation_end) < 0.0:
+                rotation = -rotation
+            offset = rotation @ rotation_end.inverted()
+            now = bones[n].rotation_quaternion.copy()
+            keyed[frame][n] = (bones[n].location + (location - location_end) * weight,
+                               Quaternion().slerp(offset, weight) @ now)
+    for frame, values in keyed.items():
+        for n, (location, rotation) in values.items():
+            bones[n].location = location
+            bones[n].rotation_quaternion = rotation
+            bones[n].keyframe_insert("location", frame=frame)
+            bones[n].keyframe_insert("rotation_quaternion", frame=frame)
+    continuous_quaternions(action)
+
+
 def key_climb(armature, action, pose_at, frames, reference="Idle"):
     """Keys 'frames'+1 frames of the action (0..frames) from pose_at(progress) - see the section's note. Returns the
     pose's measures"""
@@ -2708,6 +2745,10 @@ def key_climb(armature, action, pose_at, frames, reference="Idle"):
     rest = {name: (world @ armature.data.bones[name].matrix_local) for name in
             ("Hips", "Foot_L", "Foot_R", "Hand_L", "Hand_R")}
     body = [b.name for b in armature.data.bones if not b.name.startswith(("Finger", "Weapon", "Cape", "Loin"))]
+    # (a scale another clip left on a bone that this clip never keys stays on it while the arms are solved here - and is
+    # gone in the export: every bone's scale back to one first)
+    for bone in bones:
+        bone.scale = Vector((1.0, 1.0, 1.0))
 
     def turned(name, quaternion, frame):
         bone = bones[name]
@@ -2716,6 +2757,12 @@ def key_climb(armature, action, pose_at, frames, reference="Idle"):
         key_pose_bones(armature, {name: matrix}, frame)
 
     poses = {frame: pose_at(frame / frames) for frame in range(frames + 1)}
+    for pose in poses.values():
+        if pose.get("wall_feet"):
+            # (the boots measured against the wall's face, in the hang: the left boot's tip 3 cm into it, the right one -
+            # turned out by its bones - 3-6 cm short of it: both put with the tip on the face, 0.41-0.42 ahead)
+            pose["foot_L"] = pose["foot_L"] + Vector((0.0, -0.03, 0.0))
+            pose["foot_R"] = pose["foot_R"] + Vector((0.0, 0.04, 0.0))
     # 1. the hips and the trunk over the rest pose
     for frame in range(frames + 1):
         pose = poses[frame]
@@ -2766,7 +2813,9 @@ def key_climb(armature, action, pose_at, frames, reference="Idle"):
         splay = math.radians(pose.get("splay", 0.0) + 10.0)
         hip = (world @ bones["Thigh" + side].matrix).translation
         middle = (hip + pose["foot" + side]) / 2.0
-        return middle + (forward * math.cos(splay) + right * sign * math.sin(splay)) * 0.6
+        # ('knee_L'/'knee_R': the knee ahead (1), out to the side (0) or back (-1) - a leg hanging under a ledge)
+        ahead = pose.get("knee" + side, 1.0)
+        return middle + (forward * math.cos(splay) * ahead + right * sign * math.sin(splay)) * 0.6
     climb_feet(armature, action, foot_at, knee_at)
 
     # 3. the hands on theirs (arm IK)
@@ -2805,7 +2854,8 @@ def hang_pose(breath=0.0, sway=0.0):
     pose = {"hips": Vector((sway * 0.03, W - 0.40 - breath * 0.006, H - 0.77 + breath * 0.008)),
             "lean": 6.0 + breath * 1.0, "roll": -sway * 1.5, "yaw": 0.0, "look": 8.0, "look_side": sway * 6.0,
             "splay": 30.0, "toes": 12.0, "shrug_L": 35.0, "shrug_R": 35.0, "grip_L": 1.0, "grip_R": 1.0,
-            "foot_L": Vector((-0.21, W - CLIMB_FOOT_TOE, 0.10)), "foot_R": Vector((0.21, W - CLIMB_FOOT_TOE, 0.10))}
+            "foot_L": Vector((-0.21, W - CLIMB_FOOT_TOE, 0.10)), "foot_R": Vector((0.21, W - CLIMB_FOOT_TOE, 0.10)),
+            "wall_feet": True}
     for side, sign in (("_L", -1.0), ("_R", 1.0)):
         turn = climb_wall_hand(side)
         pose["turn" + side] = turn
@@ -2855,7 +2905,7 @@ def climb_limb(progress, start, end, step, centred=True):
     return offset
 
 
-def climb_up(progress, ctx, step=0.55):
+def climb_up(progress, ctx, step=0.52):
     """Climbing up the wall hand over hand (a loop): the right hand reaches up as the left foot steps up after it,
     then the left hand and the right foot; the hips shift under the holding hand and bob as the legs push"""
     base = hang_pose()
@@ -2868,16 +2918,18 @@ def climb_up(progress, ctx, step=0.55):
         place.z += climb_limb(progress, start, end, step)
         if limb.startswith("hand"):
             place.y -= 0.08 * lift
-            place.z += 0.03 * lift + 0.06
+            place.z += 0.03 * lift
         else:
             place.y -= 0.12 * lift
             place.z += 0.12
+            # (a foot drawn up turns its knee out, not into the wall)
+            pose["knee" + limb[-2:]] = 0.6 - 0.6 * climb_arc(progress, start - 0.04, end + 0.04)
         pose[limb] = place
     reach = math.cos(2 * math.pi * (progress - 0.14))
     pose["hips"] = base["hips"] + Vector((-0.045 * reach, 0.04 + 0.015 * math.cos(4 * math.pi * (progress - 0.3)),
-                                          0.08 + 0.05 * math.cos(4 * math.pi * (progress - 0.28))))
+                                          0.12 + 0.02 * math.cos(4 * math.pi * (progress - 0.28))))
     pose["lean"] = 10.0
-    pose["splay"] = 40.0
+    pose["splay"] = 46.0
     pose["roll"] = 5.0 * reach
     pose["look"] = 14.0
     pose["look_side"] = 10.0 * reach
@@ -2886,7 +2938,7 @@ def climb_up(progress, ctx, step=0.55):
     return pose
 
 
-def climb_shimmy(progress, ctx, direction=1.0, step=0.36):
+def climb_shimmy(progress, ctx, direction=1.0, step=0.352):
     """Shimmying along a ledge (a loop): the leading hand reaches out along it, the trailing hand closes up, the feet
     shuffle after them on the wall; the hips hang toward the holding hand and the trunk tips after the reach"""
     base = hang_pose()
@@ -2961,7 +3013,10 @@ def climb_drop(progress, ctx):
             "foot_L": Vector((-0.24, W - 0.42, 0.22)), "foot_R": Vector((0.22, W - 0.30, 0.12))}
     keys = [(0.0, {}, True),
             (0.14, {"hips": hips + Vector((0, -0.02, 0.0)), "lean": -2.0}, False),
-            (0.28, {"hips": hips + Vector((0, -0.12, 0.0)), "lean": -8.0, "grip_L": 0.0, "grip_R": 0.0,
+            (0.22, {"hips": hips + Vector((0, -0.06, 0.0)), "lean": -4.0, "grip_L": 0.6, "grip_R": 0.6,
+                    "hand_L": base["hand_L"] + Vector((-0.03, -0.06, 0.01)),
+                    "hand_R": base["hand_R"] + Vector((0.03, -0.05, 0.01))}, False),
+            (0.34, {"hips": hips + Vector((0, -0.12, 0.0)), "lean": -8.0, "grip_L": 0.0, "grip_R": 0.0,
                     "hand_L": base["hand_L"] + Vector((-0.12, -0.22, -0.02)),
                     "hand_R": base["hand_R"] + Vector((0.12, -0.20, 0.0)),
                     "foot_L": base["foot_L"] + Vector((0, -0.12, 0.08)), "foot_R": base["foot_R"] + Vector((0, -0.08, 0.04))},
@@ -2971,58 +3026,83 @@ def climb_drop(progress, ctx):
     return climb_keys(base, keys, progress)
 
 
+def climb_over_carry(progress):
+    """Where the engine has carried the root by 'progress' of Climb_Over (from the hang's place): up the hold's height
+    first (smoothstep over the first 60%), in over the top last (smoothstep over the last 60%)"""
+    def ease(start, end):
+        t = min(max((progress - start) / (end - start), 0.0), 1.0)
+        return t * t * (3.0 - 2.0 * t)
+    return Vector((0.0, CLIMB_OVER[1] * ease(0.4, 1.0), CLIMB_OVER[2] * ease(0.0, 0.6)))
+
+
 def climb_over(progress, ctx):
-    """From the hang up over the top onto his feet (one-shot): a pull-up with the feet walking up the wall, the chest
-    over the edge, a press on the hands flat on the top, the right knee up onto it, standing up over the right foot
-    as the left steps up beside it, into the Idle's stance. Keyed against a root that the engine carries evenly from
-    the hang's place to the top (CLIMB_OVER: up the hold's height, in past the edge), the body's own path minus it"""
+    """From the hang up over the top onto his feet (one-shot): a pull-up with the feet walking up the wall (the knees
+    out, off the face), the chest over the edge and the hands planted flat on the top, a press as the right foot comes
+    up out from the wall and over the edge onto the top, the hands off as he rises over it, the left foot stepping
+    through into the Idle's stance 0.5 m in from the edge. Keyed in the hang's place (the top's face at CLIMB_WALL, its
+    surface at CLIMB_HOLD), minus the engine's carry (climb_over_carry)"""
     base = hang_pose()
     W, H, A = CLIMB_WALL, CLIMB_HOLD, CLIMB_HANDS_APART
-    top = Vector(CLIMB_OVER)
+    end = Vector(CLIMB_OVER)
     idle = ctx["idle"]
+    ankle = idle["Foot_R"].z                      # the ankle's height over the ground he stands on
     flat = {side: climb_free_hand(side, (0.12, 0.99, 0.0), (0.0, 0.0, -1.0)) for side in ("_L", "_R")}
-    stand = {"hips": idle["Hips"] + top, "lean": 0.0, "look": 0.0, "splay": 0.0, "toes": 0.0, "shrug_L": 0.0,
-             "shrug_R": 0.0, "foot_L": idle["Foot_L"] + top, "foot_R": idle["Foot_R"] + top,
-             "hand_L": idle["Hand_L"] + top, "hand_R": idle["Hand_R"] + top, "grip_L": 0.0, "grip_R": 0.0}
-    hips = base["hips"]
+    planted = {"turn_L": flat["_L"], "turn_R": flat["_R"],
+               "hand_L": Vector((-A + 0.03, W + 0.28, H + 0.11)), "hand_R": Vector((A - 0.03, W + 0.28, H + 0.11))}
+    stand = {"hips": idle["Hips"] + end, "lean": 0.0, "look": 0.0, "splay": 0.0, "toes": 0.0, "shrug_L": 0.0,
+             "shrug_R": 0.0, "foot_L": idle["Foot_L"] + end, "foot_R": idle["Foot_R"] + end,
+             "hand_L": idle["Hand_L"] + end, "hand_R": idle["Hand_R"] + end, "grip_L": 0.0, "grip_R": 0.0}
+    right_foot = Vector((idle["Foot_R"].x, idle["Foot_R"].y + end.y, H + ankle))
+    hold = {"hand_L": base["hand_L"], "turn_L": base["turn_L"], "hand_R": base["hand_R"], "turn_R": base["turn_R"]}
+    lifted = {side: Vector((sign * (A - 0.03), W + 0.10, H + 0.18)) for side, sign in (("_L", -1.0), ("_R", 1.0))}
+    on_wall = W - CLIMB_FOOT_TOE
     keys = [(0.0, {}, True),
-            (0.22, {"hips": hips + Vector((0, 0.06, 0.36)), "lean": 10.0, "look": 2.0, "shrug_L": 20.0, "shrug_R": 20.0,
-                    "foot_L": base["foot_L"] + Vector((-0.04, -0.04, 0.34)),
-                    "foot_R": base["foot_R"] + Vector((0.04, -0.06, 0.40)), "splay": 46.0}, False),
-            (0.42, {"hips": Vector((0, W - 0.18, H - 0.18)), "lean": 36.0, "look": -10.0, "shrug_L": 0.0, "shrug_R": 0.0,
+            (0.18, dict(hold, **{"hips": Vector((0.0, W - 0.37, H - 0.50)), "lean": 12.0, "look": 6.0,
+                    "shrug_L": 24.0, "shrug_R": 24.0, "splay": 55.0,
+                    "foot_L": Vector((-0.26, on_wall - 0.02, 0.40)), "foot_R": Vector((0.26, on_wall - 0.02, 0.52))}), False),
+            (0.28, dict(hold, **{"hips": Vector((0.0, W - 0.32, H - 0.30)), "lean": 22.0, "look": 0.0,
+                    "shrug_L": 14.0, "shrug_R": 4.0, "splay": 58.0, "hand_R": lifted["_R"], "turn_R": flat["_R"],
+                    "foot_L": Vector((-0.28, on_wall - 0.03, 0.62)), "foot_R": Vector((0.28, on_wall - 0.03, 0.72))}), False),
+            (0.34, dict(hold, **{"hips": Vector((0.0, W - 0.28, H - 0.18)), "lean": 30.0, "look": -4.0,
+                    "shrug_L": 8.0, "shrug_R": 0.0, "splay": 60.0, "hand_R": planted["hand_R"], "turn_R": flat["_R"],
+                    "foot_L": Vector((-0.30, on_wall - 0.03, H - 0.92)), "foot_R": Vector((0.30, on_wall - 0.03, H - 0.84))}), False),
+            (0.40, dict(planted, **{"hips": Vector((0.0, W - 0.24, H - 0.08)), "lean": 36.0, "look": -8.0,
+                    "shrug_L": 0.0, "shrug_R": 0.0, "splay": 60.0, "hand_L": lifted["_L"],
+                    "foot_L": Vector((-0.30, on_wall - 0.04, H - 0.84)), "foot_R": Vector((0.30, on_wall - 0.04, H - 0.76))}), False),
+            (0.46, dict(planted, **{"hips": Vector((0.0, W - 0.18, H + 0.02)), "lean": 48.0, "look": -12.0,
+                    "splay": 60.0, "knee_R": 0.3,
+                    "foot_L": Vector((-0.30, on_wall - 0.04, H - 0.74)), "foot_R": Vector((0.32, on_wall - 0.10, H - 0.62))}), False),
+            (0.54, dict(planted, **{"hips": Vector((0.0, W - 0.11, H + 0.08)), "lean": 64.0, "look": -18.0,
+                    "splay": 55.0, "foot_L": Vector((-0.28, W - 0.34, H - 0.70)), "knee_L": -0.3, "knee_R": 0.0,
+                    "foot_R": Vector((0.30, W - 0.42, H - 0.06))}), False),
+            (0.62, dict(planted, **{"hips": Vector((0.02, W - 0.05, H + 0.12)), "lean": 68.0, "look": -18.0,
+                    "splay": 40.0, "toes": 0.0, "foot_L": Vector((-0.26, W - 0.42, H - 0.66)), "knee_L": -1.0,
+                    "knee_R": 0.6, "foot_R": Vector((0.26, W + 0.04, H + 0.32))}), False),
+            (0.70, dict(planted, **{"hips": Vector((0.03, W + 0.00, H + 0.18)), "lean": 66.0, "look": -16.0,
+                    "splay": 30.0, "toes": 0.0, "foot_L": Vector((-0.26, W - 0.50, H - 0.58)), "knee_L": -1.0,
+                    "foot_R": right_foot}), False),
+            (0.75, dict(planted, **{"hips": Vector((0.03, W + 0.07, H + 0.26)), "lean": 58.0, "look": -12.0,
+                    "splay": 25.0, "toes": 0.0, "foot_L": Vector((-0.28, W - 0.42, H - 0.42)), "knee_L": -0.4,
+                    "foot_R": right_foot}), False),
+            (0.80, {"hips": Vector((0.03, W + 0.16, H + 0.42)), "lean": 42.0, "look": -8.0, "grip_L": 0.4, "grip_R": 0.4,
+                    "hand_L": Vector((-A - 0.04, W + 0.34, H + 0.36)), "hand_R": Vector((A + 0.04, W + 0.34, H + 0.36)),
                     "turn_L": flat["_L"], "turn_R": flat["_R"],
-                    "hand_L": Vector((-A, W + 0.06, H + 0.09)), "hand_R": Vector((A, W + 0.06, H + 0.09)),
-                    "foot_L": base["foot_L"] + Vector((-0.04, -0.10, 0.46)),
-                    "foot_R": base["foot_R"] + Vector((0.08, -0.26, 1.30)), "splay": 46.0}, False),
-            (0.52, {"hips": Vector((0, W - 0.12, H - 0.02)), "lean": 34.0, "look": -12.0,
-                    "turn_L": flat["_L"], "turn_R": flat["_R"],
-                    "hand_L": Vector((-A, W + 0.10, H + 0.09)), "hand_R": Vector((A, W + 0.10, H + 0.09)),
-                    "foot_L": base["foot_L"] + Vector((-0.02, -0.22, 0.62)),
-                    "foot_R": Vector((0.20, W - 0.10, H + 0.06)), "splay": 30.0, "toes": 0.0}, False),
-            (0.62, {"hips": Vector((0.03, W - 0.03, H + 0.30)), "lean": 30.0, "look": -14.0,
-                    "turn_L": flat["_L"], "turn_R": flat["_R"],
-                    "hand_L": Vector((-A, W + 0.16, H + 0.09)), "hand_R": Vector((A, W + 0.16, H + 0.09)),
-                    "foot_R": Vector((0.16, W + 0.16, H + 0.11)), "foot_L": Vector((-0.24, W - 0.16, H - 0.62)),
-                    "splay": 40.0, "toes": 0.0}, True),
-            (0.68, {"hips": Vector((0.03, W + 0.02, H + 0.30)), "lean": 26.0, "look": -10.0,
-                    "turn_L": flat["_L"], "turn_R": flat["_R"],
-                    "hand_L": Vector((-A, W + 0.14, H + 0.12)), "hand_R": Vector((A, W + 0.14, H + 0.12)),
-                    "foot_R": Vector((0.16, W + 0.16, H + 0.11)), "foot_L": Vector((-0.28, W - 0.14, H - 0.30)),
-                    "splay": 44.0, "toes": 0.0}, False),
-            (0.74, {"hips": Vector((0.03, W + 0.10, H + 0.48)), "lean": 22.0, "look": -8.0, "grip_L": 0.5, "grip_R": 0.5,
-                    "turn_L": flat["_L"], "turn_R": flat["_R"],
-                    "hand_L": Vector((-A - 0.04, W + 0.10, H + 0.40)), "hand_R": Vector((A + 0.04, W + 0.10, H + 0.40)),
-                    "foot_R": Vector((0.16, W + 0.16, H + 0.11)), "foot_L": Vector((-0.20, W - 0.14, H + 0.04)),
-                    "splay": 20.0, "toes": 0.0}, False),
-            (0.86, {"hips": Vector((0.03, W + 0.24, H + 0.84)), "lean": 10.0, "look": -4.0, "grip_L": 0.0, "grip_R": 0.0,
-                    "hand_L": idle["Hand_L"] + top + Vector((-0.08, -0.05, 0.05)),
-                    "hand_R": idle["Hand_R"] + top + Vector((0.04, -0.05, 0.05)),
-                    "foot_R": Vector((0.16, W + 0.16, H + 0.11)),
-                    "foot_L": idle["Foot_L"] + top + Vector((0, -0.06, 0.06)), "splay": 4.0, "toes": 0.0}, False),
+                    "foot_R": right_foot, "foot_L": Vector((-0.28, W - 0.28, H - 0.08)), "knee_L": 0.3, "splay": 22.0,
+                    "toes": 0.0}, False),
+            (0.86, {"hips": Vector((0.03, W + 0.28, H + 0.70)), "lean": 24.0, "look": -4.0, "grip_L": 0.0, "grip_R": 0.0,
+                    "hand_L": idle["Hand_L"] + end + Vector((-0.10, -0.24, -0.16)),
+                    "hand_R": idle["Hand_R"] + end + Vector((0.08, -0.24, -0.16)),
+                    "foot_R": right_foot, "foot_L": Vector((-0.27, W - 0.04, H + 0.30)), "splay": 14.0, "toes": 0.0},
+             False),
+            (0.92, {"hips": Vector((0.02, W + 0.44, H + 0.94)), "lean": 10.0, "look": -2.0, "grip_L": 0.0, "grip_R": 0.0,
+                    "hand_L": idle["Hand_L"] + end + Vector((-0.06, -0.10, 0.0)),
+                    "hand_R": idle["Hand_R"] + end + Vector((0.04, -0.10, 0.0)),
+                    "foot_R": right_foot, "foot_L": Vector((-0.25, W + 0.44, H + ankle + 0.14)), "splay": 6.0,
+                    "toes": 0.0}, False),
             (1.0, stand, True)]
-    pose = climb_keys(dict(base, free_L=idle["turn_L"], free_R=idle["turn_R"]), keys, progress)
-    # the even root: the body's path against it
-    shift = top * progress
+    pose = climb_keys(dict(base, free_L=idle["turn_L"], free_R=idle["turn_R"], knee_L=1.0, knee_R=1.0, wall_feet=False),
+                      keys, progress)
+    shift = climb_over_carry(progress)
     for name in ("hips", "hand_L", "hand_R", "foot_L", "foot_R"):
         pose[name] = pose[name] - shift
     return pose
@@ -3030,9 +3110,10 @@ def climb_over(progress, ctx):
 
 def climb_stab(progress, ctx):
     """Hanging by the left hand, the great sword in the right fist stabbed down into the surface ahead (one-shot,
-    the blade in at ~0.41 of the clip): the right hand lets go, the blade cocked up over the right shoulder with the
-    trunk turned after it, then driven down and forward into the wall with the chest turning back into it, held there,
-    pulled straight out along its line and the hand back onto the hold"""
+    1.1 s): the right hand reaches back over the shoulder and draws the sword from his back (in the fist by 0.12),
+    swings it out and up over the right shoulder, the point raised just off the wall, then driven down and in (the
+    point in at ~0.41, the hit 0.45), held there to 0.62, pulled out and put back over the shoulder (0.88), the hand
+    back on the hold"""
     base = hang_pose()
     W, H, A = CLIMB_WALL, CLIMB_HOLD, CLIMB_HANDS_APART
     hips = base["hips"]
@@ -3042,29 +3123,50 @@ def climb_stab(progress, ctx):
         turn = ctx["blade0"].rotation_difference(Vector(blade).normalized()) @ ctx["held0"]
         matrix = Matrix.Translation(Vector(grip)) @ turn.to_matrix().to_4x4() @ ctx["hand_in_weapon"]
         return matrix.translation, matrix.to_quaternion()
-    # (a 1.4 m blade 0.4 m from the wall: any blade pointing at it is already deep in it, and a blade swung over into it
-    # cuts down through it - the stab is a plunge: raised point down beside the wall, driven down and in along its
-    # own line, the point into the surface by his feet)
-    cocked = weapon((0.40, W - 0.38, H - 0.02), (0.20, 0.17, -0.965))
-    low = weapon((0.42, W - 0.30, H - 0.45), (0.38, -0.08, -0.92))
-    struck = weapon((0.37, W - 0.20, H - 0.55), (0.22, 0.33, -0.92))
-    pressed = weapon((0.36, W - 0.17, H - 0.58), (0.22, 0.33, -0.92))
-    pulled = weapon((0.40, W - 0.34, H - 0.25), (0.22, 0.25, -0.94))
+    # (a 1.44 m blade from a fist 0.46 m from the shoulder, hanging 0.4 m off the wall: the point can't reach the wall
+    # higher than ~0.6 m without the blade through his own shoulder - the stab is an overhead plunge, the fist high over
+    # the right shoulder, the point driven down and in, into the face low in front of him)
+    behind = weapon((0.22, W - 0.62, H - 0.08), (-0.30, -0.25, -0.92))       # drawn from his back (the engine's stowed sword)
+    drawn = weapon((0.40, W - 0.60, H + 0.12), (0.70, -0.40, 0.59))         # out over the right shoulder, the point up and out
+    aside = weapon((0.45, W - 0.58, H + 0.20), (0.85, -0.05, -0.52))       # the point swung down out at his right side
+    stowing = weapon((0.38, W - 0.62, H + 0.04), (0.45, -0.55, -0.70))     # ... and round behind him, back to its place
+    swing = weapon((0.46, W - 0.58, H + 0.22), (0.40, 0.12, -0.91))        # ... coming round in front, still off the wall
+    cocked = weapon((0.46, W - 0.58, H + 0.22), (-0.18, 0.37, -0.91))       # raised, the point just off the wall
+    struck = weapon((0.44, W - 0.48, H + 0.06), (-0.23, 0.45, -0.86))       # driven down and in: the point in the face
+    pressed = weapon((0.43, W - 0.46, H + 0.02), (-0.23, 0.46, -0.86))
+    pulled = weapon((0.46, W - 0.58, H + 0.20), (-0.17, 0.35, -0.92))
+    back = {"roll": -4.0, "yaw": 10.0, "lean": -4.0, "look": 4.0, "look_side": 12.0}
     keys = [(0.0, {}, True),
-            (0.12, {"hand_R": low[0], "free_R": low[1], "grip_R": 0.0, "hips": hips + Vector((-0.05, 0, -0.01)),
-                    "roll": -5.0, "yaw": 6.0}, False),
-            (0.32, {"hand_R": cocked[0], "free_R": cocked[1], "grip_R": 0.0, "hips": hips + Vector((-0.07, -0.02, 0.0)),
-                    "roll": -7.0, "yaw": 16.0, "lean": 2.0, "look": 0.0, "look_side": 10.0}, False),
-            (0.44, {"hand_R": struck[0], "free_R": struck[1], "grip_R": 0.0, "hips": hips + Vector((-0.05, 0.02, 0.02)),
-                    "roll": -3.0, "yaw": -6.0, "lean": 14.0, "look": -14.0, "look_side": 6.0}, False),
-            (0.60, {"hand_R": pressed[0], "free_R": pressed[1], "grip_R": 0.0, "hips": hips + Vector((-0.05, 0.02, 0.02)),
-                    "roll": -3.0, "yaw": -5.0, "lean": 12.0, "look": -12.0, "look_side": 6.0}, True),
-            (0.78, {"hand_R": pulled[0], "free_R": pulled[1], "grip_R": 0.0, "hips": hips + Vector((-0.05, -0.02, 0.0)),
-                    "roll": -5.0, "yaw": 8.0, "lean": 4.0, "look": 2.0}, False),
-            (0.88, {"hand_R": low[0], "free_R": low[1], "grip_R": 0.0, "hips": hips + Vector((-0.04, 0, 0)), "roll": -4.0,
-                    "yaw": 4.0}, False),
+            (0.07, dict(back, hand_R=behind[0] + Vector((0.03, 0.30, 0.06)), free_R=behind[1], grip_R=0.0,
+                        hips=hips + Vector((-0.04, -0.03, 0.0))), False),
+            (0.15, dict(back, hand_R=behind[0], free_R=behind[1], grip_R=0.0, hips=hips + Vector((-0.05, -0.04, 0.0))),
+             False),
+            (0.22, {"hand_R": drawn[0], "free_R": drawn[1], "grip_R": 0.0, "hips": hips + Vector((-0.06, -0.05, 0.01)),
+                    "roll": -6.0, "yaw": 12.0, "lean": -6.0, "look": 6.0, "look_side": 8.0}, False),
+            (0.27, {"hand_R": aside[0], "free_R": aside[1], "grip_R": 0.0, "hips": hips + Vector((-0.06, -0.05, 0.01)),
+                    "roll": -6.0, "yaw": 10.0, "lean": -6.0, "look": 4.0, "look_side": 6.0}, False),
+            (0.30, {"hand_R": swing[0], "free_R": swing[1], "grip_R": 0.0, "hips": hips + Vector((-0.06, -0.05, 0.02)),
+                    "roll": -6.0, "yaw": 9.0, "lean": -7.0, "look": 3.0, "look_side": 5.0}, False),
+            (0.34, {"hand_R": cocked[0], "free_R": cocked[1], "grip_R": 0.0, "hips": hips + Vector((-0.06, -0.05, 0.02)),
+                    "roll": -6.0, "yaw": 8.0, "lean": -8.0, "look": 2.0, "look_side": 4.0}, False),
+            (0.45, {"hand_R": struck[0], "free_R": struck[1], "grip_R": 0.0, "hips": hips + Vector((-0.05, -0.04, 0.0)),
+                    "roll": -3.0, "yaw": -4.0, "lean": 8.0, "look": -16.0, "look_side": 2.0}, False),
+            (0.60, {"hand_R": pressed[0], "free_R": pressed[1], "grip_R": 0.0, "hips": hips + Vector((-0.05, -0.04, -0.01)),
+                    "roll": -3.0, "yaw": -4.0, "lean": 8.0, "look": -14.0, "look_side": 2.0}, True),
+            (0.68, {"hand_R": pulled[0], "free_R": pulled[1], "grip_R": 0.0, "hips": hips + Vector((-0.06, -0.05, 0.01)),
+                    "roll": -5.0, "yaw": 8.0, "lean": -4.0, "look": 2.0}, False),
+            (0.72, {"hand_R": swing[0], "free_R": swing[1], "grip_R": 0.0, "hips": hips + Vector((-0.06, -0.05, 0.01)),
+                    "roll": -5.0, "yaw": 9.0, "lean": -4.0, "look": 2.0}, False),
+            (0.76, {"hand_R": aside[0], "free_R": aside[1], "grip_R": 0.0, "hips": hips + Vector((-0.06, -0.05, 0.01)),
+                    "roll": -5.0, "yaw": 10.0, "lean": -4.0, "look": 2.0}, False),
+            (0.795, {"hand_R": stowing[0], "free_R": stowing[1], "grip_R": 0.0, "hips": hips + Vector((-0.05, -0.05, 0.0)),
+                     "roll": -5.0, "yaw": 10.0, "lean": -4.0, "look": 4.0}, False),
+            (0.83, dict(back, hand_R=behind[0], free_R=behind[1], grip_R=0.0, hips=hips + Vector((-0.04, -0.04, 0.0))),
+             False),
+            (0.92, dict(back, hand_R=behind[0] + Vector((0.03, 0.30, 0.06)), free_R=behind[1], grip_R=0.0,
+                        hips=hips + Vector((-0.03, -0.02, 0.0))), False),
             (1.0, {}, True)]
-    pose = climb_keys(dict(base, free_R=low[1]), keys, progress)
+    pose = climb_keys(dict(base, free_R=behind[1]), keys, progress)
     return pose
 
 
@@ -3088,7 +3190,7 @@ def rope_hang(progress, ctx):
     return rope_pose(breath=math.sin(2 * math.pi * progress), sway=math.sin(2 * math.pi * progress + 0.8))
 
 
-def rope_climb(progress, ctx, step=0.46):
+def rope_climb(progress, ctx, step=0.434):
     """Climbing a rope or a chain (a loop): hanging on the hands, the knees are drawn up and the feet clamp the rope
     higher; standing up on the clamp lifts the body as the left hand passes the right one up the rope, then the right
     goes over it - each hand once, the feet once, the body 'step' up the rope"""
@@ -3103,7 +3205,7 @@ def rope_climb(progress, ctx, step=0.46):
         pose[limb] = place
     # (the left hand is passed over the right: it starts the loop 0.30 under it and ends 0.16 over it, then the right
     # goes over it again - the order kept by the right hand starting the loop over it)
-    rise = 0.18 * climb_wave(progress, 0.0, 0.40) + 0.82 * climb_wave(progress, 0.40, 1.0)
+    rise = 0.18 * climb_wave(progress, 0.0, 0.36) + 0.82 * climb_wave(progress, 0.36, 0.86)
     hips_offset = step * (rise - progress) + step * 0.12
     for limb in ("foot_L", "foot_R"):
         place = base[limb].copy()
@@ -3116,6 +3218,7 @@ def rope_climb(progress, ctx, step=0.46):
     return pose
 
 
+CLIMB_LOOPS = ("hang", "up", "shimmy", "rope_hang", "rope_climb")
 CLIMB_MOVES = {"hang": climb_hang, "up": climb_up, "shimmy": climb_shimmy, "hop": climb_hop, "drop": climb_drop,
                "over": climb_over, "stab": climb_stab, "rope_hang": rope_hang, "rope_climb": rope_climb}
 
@@ -3152,6 +3255,8 @@ def climb(armature, action, move="hang", seconds=2.0, reverse=False, **settings)
     def pose_at(progress):
         return make(1.0 - progress if reverse else progress, context, **settings)
     report = key_climb(armature, action, pose_at, frames)
+    if move in CLIMB_LOOPS:
+        close_loop(armature, action, min(10, frames // 4))
     report["move"] = move
     return report
 
