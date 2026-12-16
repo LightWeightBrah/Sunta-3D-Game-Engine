@@ -41,6 +41,10 @@ public:
 	// Fills the world matrix of every entity from its Transform, parents before their children
 	// Call after the animators, so children on bones follow the pose of this frame
 	static void UpdateWorldMatrices(EntityManager& entityManager);
+
+	// The world matrices of one entity and everything under it again (it was moved after UpdateWorldMatrices: carried
+	// by a moving surface), its parent's taken as they are
+	static void UpdateWorldMatricesOf(EntityManager& entityManager, unsigned int entityID);
 };
 
 }

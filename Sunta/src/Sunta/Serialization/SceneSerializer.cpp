@@ -167,6 +167,7 @@ namespace SceneKeys
 	constexpr const char* FlockComponent            = "flock";
 	constexpr const char* GroundMarksComponent      = "ground_marks";
 	constexpr const char* WaterAreaComponent        = "water_area";
+	constexpr const char* MovingSurfaceComponent     = "moving_surface";
 	constexpr const char* HitMark                   = "hit_mark";
 	constexpr const char* BreakableComponent        = "breakable";
 	constexpr const char* FoliageComponent          = "foliage";
@@ -1690,6 +1691,15 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 		};
 	}
 
+	if (auto* surface = entityManager.GetComponent<MovingSurfaceComponent>(i))
+	{
+		entityJson[SceneKeys::MovingSurfaceComponent] =
+		{
+			{ "carries_turn", surface->carriesTurn }, { "walkable_slope", surface->walkableSlope },
+			{ "stick_meters", surface->stickMeters }
+		};
+	}
+
 	if (auto* marks = entityManager.GetComponent<GroundMarksComponent>(i))
 	{
 		entityJson[SceneKeys::GroundMarksComponent] =
@@ -3080,6 +3090,15 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		water.stepEffectCount = data.value("step_effect_count", water.stepEffectCount);
 		water.stepSound       = data.value("step_sound", water.stepSound);
 		water.stepVolume      = data.value("step_volume", water.stepVolume);
+	}
+
+	if (entityJson.contains(SceneKeys::MovingSurfaceComponent))
+	{
+		const auto& data = entityJson[SceneKeys::MovingSurfaceComponent];
+		auto& surface = entityManager.AddComponent<MovingSurfaceComponent>(entity);
+		surface.carriesTurn   = data.value("carries_turn", surface.carriesTurn);
+		surface.walkableSlope = data.value("walkable_slope", surface.walkableSlope);
+		surface.stickMeters   = data.value("stick_meters", surface.stickMeters);
 	}
 
 	if (entityJson.contains(SceneKeys::GroundMarksComponent))

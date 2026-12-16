@@ -207,4 +207,19 @@ void EntityHierarchy::UpdateWorldMatrices(EntityManager& entityManager)
 		UpdateWorldMatrix(entityManager, entityManager.GetEntityIDForComponent(transform), states);
 }
 
+void EntityHierarchy::UpdateWorldMatricesOf(EntityManager& entityManager, unsigned int entityID)
+{
+	// (parents before their children: GetWithDescendants lists them so)
+	for (unsigned int id : GetWithDescendants(entityManager, entityID))
+	{
+		TransformComponent*   transform   = entityManager.GetComponent<TransformComponent>(id);
+		WorldMatrixComponent* worldMatrix = entityManager.GetComponent<WorldMatrixComponent>(id);
+		if (transform && worldMatrix)
+		{
+			worldMatrix->matrix = GetParentSpace(entityManager, id) * transform->GetLocalMatrix();
+			transform->isDirty  = false;
+		}
+	}
+}
+
 }

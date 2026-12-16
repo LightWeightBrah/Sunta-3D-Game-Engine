@@ -33,6 +33,7 @@
 #include "Physics/PhysicsSystem.h"
 #include "Gameplay/BonfireSystem.h"
 #include "Gameplay/MountSystem.h"
+#include "Gameplay/MovingSurfaceSystem.h"
 #include "Gameplay/TetherSystem.h"
 #include "Gameplay/WeaponFormsSystem.h"
 #include "Gameplay/PreparationSystem.h"
@@ -412,6 +413,10 @@ void Scene::Update()
 
 	// After the animators: a child on a bone (a sword in the hand) follows the pose of this frame
 	Systems::UpdateTransform(entityManager);
+
+	// After the transforms: who stands on a moving surface (a box on a bone of a walking giant) goes where it went
+	if (isPlaying)
+		MovingSurfaceSystem::Carry(entityManager, gameDeltaTime);
 
 	// After the transforms: the sword hurts where the hand holds it in this frame
 	if (isPlaying)
@@ -1081,6 +1086,7 @@ void Scene::BeginPlay()
 	BonfireSystem::PrepareForPlay(entityManager);
 	MountSystem::PrepareForPlay(entityManager);
 	TetherSystem::PrepareForPlay(entityManager);
+	MovingSurfaceSystem::PrepareForPlay(entityManager);
 	WeaponFormsSystem::PrepareForPlay(entityManager);
 	PreparationSystem::PrepareForPlay(entityManager);
 	PickupSystem::PrepareForPlay(entityManager);
