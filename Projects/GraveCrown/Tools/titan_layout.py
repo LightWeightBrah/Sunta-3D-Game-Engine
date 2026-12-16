@@ -298,7 +298,10 @@ PLATEAU = (0.0, 26.0, 7.4)               # the ledge's back and walking top (tit
 PLATEAU_DEPTH = 3.0
 # the shrine braced: level on the top of the back, its door to the north over the plateau (its slab 0.9 m thick at
 # scale 1, here x1.35: the God of Chains' room inside its walls ~9.5 x 11 m)
-SHRINE = (0.0, 36.6, -4.0)
+# (z -6.3: with the hand-keyed Kneel the slab, at -4, hung 1.2 m over the plateau while it kneels and stopped the king
+# short of the neck seal - Chest's turn from Kneel_Hold to Brace is the clips'; scratchpad check: no part of the slab
+# over the plateau kneeling, the plateau ~1.3 m before the slab's front braced)
+SHRINE = (0.0, 36.6, -6.3)
 SHRINE_SIZE = 1.35
 SHRINE_FLOOR = 0.9
 SEALS = (
@@ -389,8 +392,9 @@ def add_titan(builder, scene):
             box_collider=plateau_box, moving_surface={"carries_turn": True, "walkable_slope": 50.0, "stick_meters": 0.35})
     # the skin behind it, unseen: the body's boxes are fitted to the bind pose, and kneeling the king walked off the
     # ledge's back into the titan (the neck seal's box stands out through it, for the blade)
-    on_bone(builder, titan, "Chest", "Titan Rib Plateau Back", (PLATEAU[0], PLATEAU[1] + 1.6, PLATEAU[2] - 0.2), 180.0,
-            pose=KNEEL, box_collider=solid((3.2, 1.6, 0.25)))
+    # (waist high: 3.2 m tall, braced it stood up past the slab's front and the king was carried up onto it)
+    on_bone(builder, titan, "Chest", "Titan Rib Plateau Back", (PLATEAU[0], PLATEAU[1] + 0.6, PLATEAU[2] - 0.2), 180.0,
+            pose=KNEEL, box_collider=solid((3.2, 0.6, 0.25)))
     # its lip: hopped to from the top of the high plate, climbed over onto the ledge
     on_bone(builder, titan, "Chest", "TitanPlateauEdge",
             (PLATEAU[0], PLATEAU[1] - 0.45, PLATEAU[2] + PLATEAU_DEPTH), pose=KNEEL,
