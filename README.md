@@ -18,6 +18,9 @@
 3. In the launcher click **Open Sample Project**, or create a project of your own.
 4. Press the play button in the toolbar to run the scene, or choose `Project > Project Settings > Save and Build Game` to make a game you can send to players.
 
+**Just want to play?** The same Releases page has the sample games ready to run: `ScrapSouls-*` (Windows, Linux,
+macOS) and `GraveCrown-Windows.zip`. Unpack the whole folder and start the game's executable.
+
 Do you want to compile the engine yourself? See [Building the Engine](#building-the-engine).
 
 **Documentation** (in [`docs/`](docs/index.md), ready for GitHub Pages): [Getting started](docs/getting-started.md),

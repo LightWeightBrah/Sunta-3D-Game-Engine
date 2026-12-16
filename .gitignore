@@ -91,3 +91,7 @@ Tools/Video/models/
 Tools/Video/Recordings/
 # Assimp's own test models are not part of the engine build (ASSIMP_BUILD_TESTS is off)
 Dependencies/Assimp/test/
+
+# Local leftovers of Blender and Kimodo runs
+waveletNoiseTile.bin
+Tools/Blender/Kimodo/slash1/
