@@ -131,10 +131,10 @@ OBB GetWorldBox(EntityManager& entityManager, unsigned int weaponEntityID, const
 // A new swing may hit the same enemies again
 void StartNewSwingIfNeeded(HitboxComponent& hitbox, const CharacterActionsComponent& owner)
 {
-	if (hitbox.swingNumber == owner.attackNumber)
+	if (hitbox.swingNumber == owner.GetSwingKey())
 		return;
 
-	hitbox.swingNumber = owner.attackNumber;
+	hitbox.swingNumber = owner.GetSwingKey();
 	hitbox.entitiesHitThisSwing.clear();
 }
 
@@ -247,7 +247,7 @@ void StrikeTarget(EntityManager& entityManager, HitboxComponent& hitbox, unsigne
 
 	hitbox.entitiesHitThisSwing.push_back(targetID);
 
-	if (!TryClaimHit(ownerID, owner.attackNumber, targetID))
+	if (!TryClaimHit(ownerID, owner.GetSwingKey(), targetID))
 		return;
 
 	const HitResult result = HitWithWeapon(entityManager, targetID, damage, poiseDamage, ownerID, DamageKind::Weapon, hitbox.knockback);

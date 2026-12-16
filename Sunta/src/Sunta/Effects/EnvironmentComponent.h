@@ -125,7 +125,7 @@ struct EnvironmentComponent
 	// (FXAA), 'ambientOcclusion' 0..2 darkens creases and the ground under things (from the depth, within
 	// 'occlusionRadius' meters), 'lightShafts' 0..2 the rays of the shadow light (the sun, the moon) through gaps in
 	// what stands before the sky, 'sharpen' 0..1 crisper textures, 'filmGrain' 0..1 a fine moving grain
-	bool      antiAliasing     = true;
+	bool      antiAliasing     = false;
 	float     ambientOcclusion = 0.0f;
 	float     occlusionRadius  = 0.6f;
 	float     lightShafts      = 0.0f;

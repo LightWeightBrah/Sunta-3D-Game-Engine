@@ -410,14 +410,13 @@ float GetMoveSeconds(const Animation& animation, const MoveWindow& window);
 float FrameSeconds = 1.0f / 60.0f;
 EntityManager* FrameEntities = nullptr;
 
-// A blow's step stops this far from another fighter's box (meters): a body in a lunge reaches well past its box - at
+// A blow's step stops this far from another fighter's box (meters, CharacterActionsComponent::stepGap; Grave Crown's
+// numbers below): a body in a lunge reaches well past its box - at
 // 0.15 the king's torso and cape sank into the hollow knight and the warden (the second review in a fight)
 // (0.55: at 0.45 the third cut of the king's combo still ended with the bodies 1.10-1.19 m apart, heads clashing -
 // the third review of his blows)
-constexpr float StepStopsShortOf = 0.55f;
-// A running blow comes in with the run's speed and a longer reach: at 0.45 the king's running thrust ended with the
-// bodies overlapping, 1.02 m between centres (the second review of his blows)
-constexpr float RunningStepStopsShortOf = 0.75f;
+// (0.55; a running blow comes in with the run's speed and a longer reach, 0.75: at 0.45 the king's running thrust ended
+// with the bodies overlapping, 1.02 m between centres - the second review of his blows)
 // How far before that a roll at a fighter starts to bend round his side (meters)
 constexpr float RollSlideBeginsAt = 0.9f;
 // How fast a roll bent round a fighter turns the body after its path (degrees a second)
@@ -574,7 +573,7 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 	// push into it)
 	const AttackMove* move = actions.FindCurrentMove();
 	const float stopsShortOf = (move && move->stepStopsShortOf >= 0.0f) ? move->stepStopsShortOf
-		: (actions.isRunningAttack ? RunningStepStopsShortOf : StepStopsShortOf);
+		: (actions.isRunningAttack ? actions.runningStepGap : actions.stepGap);
 	// (a roll too: rolled at a foe 3.5 m away the king ended inside him - the reviews of his roll)
 	glm::vec3 toBlocker(0.0f);
 	const float roomAhead = GetRoomAhead(character, forward, &toBlocker);

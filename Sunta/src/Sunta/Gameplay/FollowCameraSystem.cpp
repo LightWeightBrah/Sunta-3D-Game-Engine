@@ -62,7 +62,8 @@ constexpr float PunchInSharpness        = 9.0f; // how quickly the camera glides
 // quickly and comes down slowly
 // (high heaps of rubble: 2.4 m left it at the neck; above 2.4 m it looked down from above at the player by a throne or a
 // wall, the user, 2026-12-04: "it shouldn't change like that, just stay as it normally is" - the camera comes in instead)
-constexpr float RiseSteps[]          = { 0.6f, 1.2f, 1.8f, 2.4f };
+// (the heights tried; 'maxRise' limits them: 4 m for the high heaps of rubble of one game, 2.4 m in another)
+constexpr float RiseSteps[]          = { 0.6f, 1.2f, 1.8f, 2.4f, 3.2f, 4.0f };
 constexpr float RiseIsWorthFrom      = 0.75f; // pushed in to less than this part of the distance: try rising
 constexpr float RiseClearsFrom       = 0.9f;  // rising helps when the view is then this free
 constexpr float RiseBetterBy         = 1.5f;  // ...or, when nothing clears it, when it frees this much more of it
@@ -75,7 +76,7 @@ constexpr float RiseDownSharpness    = 2.5f;
 constexpr float CloseFromDistance   = 1.2f;  // nearer than this (meters from the pivot) it starts to rise
 constexpr float CloseRise           = 0.55f; // how high over the pivot at the nearest
 constexpr float CloseRiseSharpness  = 10.0f;
-constexpr float HidePlayerBelow     = 1.0f;  // nearer than this the player isn't drawn (0.8: his cape filled the view)
+// (nearer than FollowCameraComponent::hidePlayerWithin the player isn't drawn: 1 m in Grave Crown, 0.8 m: his cape filled the view)
 // ...and pushed in to less than a part of its distance (a wall or a column behind him: 2.7 m along a wall it showed
 // half a screen of smeared stone, the review 2026-12-07) it swings round him to more room: the turns it tries
 // (degrees, the nearest first), how much more room makes one worth it, how quickly it turns
@@ -131,7 +132,8 @@ void StartFromCurrentView(const FrameInfo& frame, FollowCameraComponent& follow,
 	const glm::vec3 forward = glm::normalize(cameraTransform.rotationQuaternion) * DefaultForward;
 
 	float facingYaw = GetYawToFace(forward);
-	if (const TransformComponent* player = frame.entityManager.GetComponent<TransformComponent>(frame.playerEntityID))
+	const TransformComponent* player = follow.startBehindPlayer ? frame.entityManager.GetComponent<TransformComponent>(frame.playerEntityID) : nullptr;
+	if (player)
 	{
 		const CharacterControllerComponent* controller = frame.entityManager.GetComponent<CharacterControllerComponent>(frame.playerEntityID);
 		facingYaw = player->rotation.y - (controller ? controller->facingOffsetDegrees : 0.0f);
@@ -216,7 +218,7 @@ float GetFreeDistanceAlong(const FrameInfo& frame, const FollowCameraComponent& 
 	// The player is ignored: the pivot is inside its collider. So is the fog of a boss arena: it is a wall for the
 	// player, not for the camera (fighting just inside the gate, the camera would come up behind the player's head),
 	// and so are colliders that don't block the camera (unseen walls at the edge of an arena): up to two of them
-	auto isSeeThrough = [&frame](unsigned int entityID)
+	auto isSeeThrough = [&frame, &follow](unsigned int entityID)
 	{
 		const BoxColliderComponent* collider = frame.entityManager.GetComponent<BoxColliderComponent>(entityID);
 		// (and a trigger is nothing to see past)
@@ -227,8 +229,9 @@ float GetFreeDistanceAlong(const FrameInfo& frame, const FollowCameraComponent& 
 		const FogGateComponent* fog = frame.entityManager.GetComponent<FogGateComponent>(entityID);
 		if (fog)
 			return !(fog->isClosed && fog->crossingSeconds < 0.0f);
-		return (collider && (!collider->blocksCamera || collider->isTrigger))
-			|| frame.entityManager.GetComponent<CharacterControllerComponent>(entityID) || frame.entityManager.GetComponent<CharacterActionsComponent>(entityID);
+		const bool isCharacter = frame.entityManager.GetComponent<CharacterControllerComponent>(entityID)
+		                      || frame.entityManager.GetComponent<CharacterActionsComponent>(entityID);
+		return (collider && (!collider->blocksCamera || collider->isTrigger)) || (isCharacter && !follow.charactersBlockView);
 	};
 	const float reach = wantedLength + WallMargin;
 	// (and so is what the pivot itself is inside: the player standing on a heap of rubble has its collider around his
@@ -286,6 +289,8 @@ float ChooseRise(const FrameInfo& frame, const FollowCameraComponent& follow, co
 	float bestFree = freeDistance;
 	for (float rise : RiseSteps)
 	{
+		if (rise > follow.maxRise + 0.01f)
+			break;
 		// (nothing above the player's head either: a ceiling or an arch)
 		Ray up;
 		up.origin    = follow.pivot;
@@ -582,7 +587,8 @@ void UpdateCamera(const FrameInfo& frame, FollowCameraComponent& follow, Transfo
 			TurnTowardsClimbedWall(frame, follow);
 		// (pinned against a column or a wall it swings round to where there is room, unless the mouse turns it)
 		if (glm::length(frame.lookDelta) < 0.5f)
-			SwingTowardsRoom(frame, follow);
+			if (follow.avoidWalls)
+				SwingTowardsRoom(frame, follow);
 	}
 
 	const glm::vec3 orbitDirection = GetDirectionFromYawAndPitch(follow.yawDegrees, follow.pitchDegrees);
@@ -599,10 +605,14 @@ void UpdateCamera(const FrameInfo& frame, FollowCameraComponent& follow, Transfo
 		UpdateDistance(follow, glm::min(freeDistance, GetFreeDistance(frame, follow, cameraOffset + WorldUp * follow.currentRise)), frame.deltaTime);
 	follow.pitchDistance = follow.pitchDistance > 0.0f
 		? SmoothValue(follow.pitchDistance, follow.currentDistance, PitchDistanceSharpness, frame.deltaTime) : follow.currentDistance;
-	UpdateCloseRise(frame, follow);
-	ShowPlayer(frame, follow, follow.currentDistance >= HidePlayerBelow);
+	if (follow.avoidWalls)
+		UpdateCloseRise(frame, follow);
+	else
+		follow.closeRise = 0.0f;
+	ShowPlayer(frame, follow, follow.currentDistance >= follow.hidePlayerWithin);
 	PlaceCamera(cameraTransform, follow, cameraOffset, UpdateShake(follow, frame.deltaTime));
-	KeepOffSideWalls(frame, follow, cameraTransform);
+	if (follow.avoidWalls)
+		KeepOffSideWalls(frame, follow, cameraTransform);
 
 	// Just after a cutscene: flying on from its last view (eased), instead of a jump
 	if (follow.handOffLeft > 0.0f && follow.handOffSeconds > 0.0f)
@@ -823,7 +833,7 @@ void FollowCameraSystem::Update(EntityManager& entityManager, float deltaTime, c
 
 		// A tall foe locked on to is framed whole: the camera draws back and up by how much taller than a man it is (the
 		// QA of the monastery: at sword range the king's back hid most of the 2.4 m abbot)
-		follow.tallPull = glm::mix(follow.tallPull, frame.lockedTargetAimPoint ? GetTallPull(entityManager, lockOn->targetEntityID) : 0.0f,
+		follow.tallPull = glm::mix(follow.tallPull, frame.lockedTargetAimPoint && follow.frameTallTargets ? GetTallPull(entityManager, lockOn->targetEntityID) : 0.0f,
 		                           1.0f - std::exp(-TallPullSharpness * deltaTime));
 		// Climbing: drawn back (eased in and out), so the wall around him is seen, not only his back
 		follow.climbBlend = glm::mix(follow.climbBlend, frame.isClimbing ? 1.0f : 0.0f, 1.0f - std::exp(-ClimbBlendSharpness * deltaTime));
@@ -833,7 +843,8 @@ void FollowCameraSystem::Update(EntityManager& entityManager, float deltaTime, c
 		UpdateCamera(frame, follow, *cameraTransform);
 		follow.distance    -= follow.tallPull + climbPull;
 		follow.pivotHeight -= follow.tallPull * TallPullRise;
-		UpdateSeeThroughBodies(frame, follow, cameraTransform->position);
+		if (follow.fadeBodiesBeforeLens || !follow.seeThroughBodies.empty())
+			UpdateSeeThroughBodies(frame, follow, cameraTransform->position);
 	}
 }
 
@@ -872,6 +883,8 @@ void FollowCameraSystem::TakeOverFrom(EntityManager& entityManager, const glm::v
 
 	for (FollowCameraComponent& follow : entityManager.GetAllComponents<FollowCameraComponent>())
 	{
+		if (!follow.glideFromCutscenes)
+			continue;
 		// (looking the same way: the offsets of the view are taken off, as when it starts)
 		follow.yawDegrees      = WrapDegrees(yaw - follow.viewYawOffsetDegrees);
 		// (only a gentle tilt is taken over: a low shot looking up at a hero left the game looking at the ceiling)

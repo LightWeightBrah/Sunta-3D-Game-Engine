@@ -74,6 +74,9 @@ struct CutsceneComponent
 	float       titleSeconds = 3.0f;
 
 	bool        canBeSkipped = true;
+	// How long the skip key (E) must be held to skip it, a ring filling beside the hint (0: a press skips it). A hold
+	// keeps a key mashed just before the scene (crossing a fog gate) from skipping a boss's intro
+	float       skipHoldSeconds = 0.0f;
 	std::string videoFile;
 	std::string sound;
 
@@ -156,6 +159,7 @@ struct CutsceneComponent
 				ADD_PROPERTY(CutsceneComponent, title, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(CutsceneComponent, titleSeconds, PropertyDataType::Float, 0.0f, MaxSeconds),
 				ADD_PROPERTY(CutsceneComponent, canBeSkipped, PropertyDataType::Bool),
+				ADD_PROPERTY_RANGED(CutsceneComponent, skipHoldSeconds, PropertyDataType::Float, 0.0f, 3.0f),
 				ADD_PROPERTY(CutsceneComponent, videoFile, PropertyDataType::String),
 				ADD_PROPERTY(CutsceneComponent, sound, PropertyDataType::String),
 				ADD_PROPERTY(CutsceneComponent, waitForKey, PropertyDataType::String),

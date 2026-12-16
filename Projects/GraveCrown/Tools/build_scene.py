@@ -2794,6 +2794,29 @@ ENEMY_NOTICE_SECONDS = 1.6
 ENEMY_FORGET_SECONDS = 5.0
 
 
+# The engine's plain defaults are the older games' feel; Grave Crown turns on the newer camera, cutscene and combat
+# options for itself (the engine serves many souls-likes: Scrap Souls and the second game keep theirs)
+GAME_FEEL_CAMERA = {"max_rise": 2.4, "characters_block_view": False, "fade_bodies_before_lens": True,
+                    "hide_player_within": 1.0, "frame_tall_targets": True, "avoid_walls": True,
+                    "start_behind_player": True, "glide_from_cutscenes": True}
+
+
+def apply_game_feel(builder):
+    for entity in builder.entities:
+        if "follow_camera" in entity:
+            entity["follow_camera"].update(GAME_FEEL_CAMERA)
+        if "cutscene" in entity:
+            # a hold skips a scene (a key mashed through a fog gate skipped the boss's intro)
+            entity["cutscene"].setdefault("skip_hold_seconds", 0.6)
+        if "environment" in entity:
+            entity["environment"].setdefault("anti_aliasing", True)
+        if "character_controller" in entity:
+            entity["character_controller"].setdefault("release_turn_seconds", 0.6)
+        if "character_actions" in entity:
+            entity["character_actions"].setdefault("step_gap", 0.55)
+            entity["character_actions"].setdefault("running_step_gap", 0.75)
+
+
 def main():
     copy_shared_assets()
     source = json.loads(SOURCE_SCENE.read_text(encoding="utf-8"))["entities"]
@@ -2888,6 +2911,7 @@ def main():
         if "point_light" in entity and not any(w in name for w in ("window", "waking", "glow", "spell", "rune")):
             if any(w in name for w in ("brazier", "candle", "lantern", "torch", "fire", "flame", "censer", "chandelier")):
                 entity["point_light"]["flicker"] = 0.3 if "candle" in name else 0.45
+    apply_game_feel(builder)
     TARGET_SCENE.write_text(json.dumps({"entities": builder.entities, "scene_name": "Main"}, indent=1), encoding="utf-8")
     print(f"{len(builder.entities)} entities -> {TARGET_SCENE}")
 

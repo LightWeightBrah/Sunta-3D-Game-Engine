@@ -37,9 +37,10 @@ constexpr int         SkipKey          = SUNTA_KEY_E;
 // A scene is skipped by holding E this long, a ring filling beside the hint (a tap skipped it: the E that crossed a fog
 // gate, mashed in the walk through it, skipped the boss's intro - the reviews of 2026-12-11/12). A key already down
 // when the scene starts counts only once it was let go; the shots of a chain share the hold
-constexpr float       SkipHoldSeconds  = 0.6f;
+// (how long: CutsceneComponent::skipHoldSeconds; 0 = a press skips, as it did at first)
 constexpr float       MaxStepSeconds   = 0.1f;   // a long frame doesn't jump the scene (or the hold) on
 constexpr const char* SkipHint         = "Hold [E] to skip";
+constexpr const char* SkipPressHint    = "[E] skip";
 constexpr float       SkipRingRadius   = 7.0f;
 constexpr float       SkipHintMargin   = 18.0f;  // from the right edge of the screen
 
@@ -47,6 +48,7 @@ constexpr float       SkipHintMargin   = 18.0f;  // from the right edge of the s
 struct SkipHold
 {
 	float heldSeconds = 0.0f;
+	float holdSeconds = 0.0f;    // how long this scene wants it held (0: a press)
 	bool  isArmed     = false;   // the key was seen up since the scene started
 	bool  isSkipping  = false;
 };
@@ -761,15 +763,17 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 			cutscene.seconds = glm::min(cutscene.seconds, cutscene.durationSeconds - 0.001f);
 		}
 
-		// The skip key held (see SkipHoldSeconds): let go, the hold starts again
-		if (!InputManager::IsKeyPressed(SkipKey))
+		// The skip key held (see CutsceneComponent::skipHoldSeconds): let go, the hold starts again
+		skipHold.holdSeconds = cutscene.skipHoldSeconds;
+		const bool isKeyDown = InputManager::IsKeyPressed(SkipKey);
+		if (!isKeyDown)
 		{
 			skipHold.isArmed     = true;
 			skipHold.heldSeconds = 0.0f;
 		}
 		else if (skipHold.isArmed && cutscene.canBeSkipped)
 			skipHold.heldSeconds += glm::min(deltaTime, MaxStepSeconds);
-		const bool isSkipped = cutscene.canBeSkipped && skipHold.heldSeconds >= SkipHoldSeconds;
+		const bool isSkipped = cutscene.canBeSkipped && isKeyDown && skipHold.isArmed && skipHold.heldSeconds >= cutscene.skipHoldSeconds;
 
 		if (cutscene.isVideo)
 		{
@@ -841,9 +845,15 @@ namespace
 // The skip hint at the right of the lower bar (its top right here), a ring beside it filling while the key is held
 void DrawSkipHint(const glm::vec2& topRight)
 {
+	const SkipHold& hold = GetSkipHold();
+	if (hold.holdSeconds <= 0.0f)
+	{
+		UIRenderer::DrawTextAt(SkipPressHint, topRight - glm::vec2(UIRenderer::MeasureText(SkipPressHint, HintHeight), 0.0f), HintHeight, HintColor);
+		return;
+	}
 	const float     width    = UIRenderer::MeasureText(SkipHint, HintHeight);
 	const glm::vec2 textLeft = topRight - glm::vec2(width, 0.0f);
-	const float     held     = glm::clamp(GetSkipHold().heldSeconds / SkipHoldSeconds, 0.0f, 1.0f);
+	const float     held     = glm::clamp(hold.heldSeconds / hold.holdSeconds, 0.0f, 1.0f);
 
 	UIRenderer::DrawTextAt(SkipHint, textLeft, HintHeight, glm::mix(HintColor, TitleColor, held));
 	const glm::vec2 center = textLeft + glm::vec2(-SkipRingRadius - 8.0f, HintHeight * 0.5f);

@@ -68,6 +68,9 @@ struct AttackMove
 	// An enemy chooses this blow only from at least this far (meters between the centres; 0: from anywhere) - closer it
 	// picks another. A giant's leap started 1.76 m from the king came down with its shoulders in his legs
 	float minDistance      = 0.0f;
+	// More blows in the same animation (a chain of three cuts): their own hurting parts, (from, to) 0..1 of it, after
+	// 'hitFrom'-'hitTo'. Each may hurt the same target once more
+	std::vector<glm::vec2> moreHits;
 };
 
 // Rolls and attacks of a character, no script needed (the Dark Souls style of combat)
@@ -178,6 +181,11 @@ struct CharacterActionsComponent
 	// Killed on the move, the body slides on over this long, slowing to a stop, the 'knockbackDust' at its feet (a horse
 	// killed at a gallop stopped dead in a frame - the review of the horseman). 0: it dies where it stands
 	float       deathSlideSeconds = 0.0f;
+	// A blow's step (the clip's and the lunge at a locked-on foe alike) stops this far from a fighter's box in its way
+	// (meters; a running blow 'runningStepGap'), where the bodies would sink into each other. 0: it stops only where the
+	// boxes meet. An attack move's own stepStopsShortOf goes first
+	float       stepGap        = 0.0f;
+	float       runningStepGap = 0.0f;
 	// Blows of this character that always throw the one they hit back (meters; 0 = only a blow that breaks the
 	// target's poise and has a knockback of its own): the last blow of its light combo, and its heavy attacks.
 	// A target with hyper armor or a guard isn't thrown. Fights that fly apart, as in an anime
@@ -538,11 +546,30 @@ struct CharacterActionsComponent
 		}
 	}
 
+	// Which of a move's hurting parts the attack is in now: 0 its 'hitFrom'-'hitTo', 1.. its 'moreHits' (-1: none)
+	int GetHitWindowIndexOf(const AttackMove& move) const
+	{
+		if (actionProgress >= move.hitFrom && actionProgress <= move.hitTo)
+			return 0;
+		for (size_t i = 0; i < move.moreHits.size(); ++i)
+			if (actionProgress >= move.moreHits[i].x && actionProgress <= move.moreHits[i].y)
+				return (int)i + 1;
+		return -1;
+	}
+
+	// One number for each blow of an attack (its hurting part among a move's several), so each may hurt once
+	unsigned int GetSwingKey() const
+	{
+		const AttackMove* move = FindCurrentMove();
+		const int window = move ? glm::max(GetHitWindowIndexOf(*move), 0) : 0;
+		return attackNumber * 16u + (unsigned int)window;
+	}
+
 	// True during the part of the current attack that hurts
 	bool IsInHitWindow() const
 	{
 		if (const AttackMove* move = FindCurrentMove())
-			return actionProgress >= move->hitFrom && actionProgress <= move->hitTo;
+			return GetHitWindowIndexOf(*move) >= 0;
 
 		if (currentAction == CharacterAction::LightAttack)
 			return actionProgress >= lightHitFrom && actionProgress <= lightHitTo;

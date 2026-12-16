@@ -92,7 +92,11 @@ bool CanOpen(EntityManager& entityManager)
 	if (!CharacterControllerSystem::TryFindPlayer(entityManager, playerID))
 		return false;
 	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(playerID);
-	return !(health && health->isDead) && !CutsceneSystem::IsPlaying(entityManager) && !BonfireSystem::IsPlayerResting(entityManager);
+	// (only a game that has one: something carried, weapon forms or a boss to prepare for - in a game without any, I
+	// opened an empty screen and stopped the game)
+	const bool hasPages = entityManager.GetComponent<InventoryComponent>(playerID) || entityManager.GetComponent<WeaponFormsComponent>(playerID)
+	                   || !entityManager.GetAllComponents<PreparationComponent>().empty();
+	return hasPages && !(health && health->isDead) && !CutsceneSystem::IsPlaying(entityManager) && !BonfireSystem::IsPlayerResting(entityManager);
 }
 
 // A row of the weapon page: a form, or a skill (under its form)

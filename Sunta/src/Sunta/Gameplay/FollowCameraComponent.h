@@ -93,6 +93,27 @@ struct FollowCameraComponent
 	float climbRecenterSeconds = 1.2f;
 	float climbSharpness       = 2.5f;
 
+	// How the camera deals with what stands around the player. The defaults are the plain camera; a game turns on what
+	// it wants (Grave Crown turns on all of them):
+	// 'maxRise': meters it may rise over something low behind the player (a heap of rubble) instead of coming in
+	// 'charactersBlockView': a character between the lens and the player pushes the camera in like a wall (off: it
+	//   is looked past, see 'fadeBodiesBeforeLens')
+	// 'fadeBodiesBeforeLens': a character or a swinging thing in front of the lens is drawn see-through, fading in and out
+	// 'hidePlayerWithin': pushed nearer than this to the player (meters) the player isn't drawn (0: always drawn)
+	// 'frameTallTargets': a locked-on foe taller than a man draws the camera back and up, to frame it whole
+	// 'avoidWalls': pinned by a wall or a column it swings round the player to more room, rises over his head when
+	//   very close, and keeps off a wall beside it
+	// 'startBehindPlayer': the first frame it is behind the player, the way he faces (off: turned as the camera entity is)
+	// 'glideFromCutscenes': after a cutscene it flies on from the cutscene camera's last view (off: it goes on as it was)
+	float maxRise             = 4.0f;
+	bool  charactersBlockView = true;
+	bool  fadeBodiesBeforeLens = false;
+	float hidePlayerWithin    = 0.0f;
+	bool  frameTallTargets    = false;
+	bool  avoidWalls          = false;
+	bool  startBehindPlayer   = false;
+	bool  glideFromCutscenes  = false;
+
 	// Working values of the camera. Not saved with the scene
 	bool      isInitialized   = false;
 	float     yawDegrees      = 0.0f;
@@ -144,7 +165,15 @@ struct FollowCameraComponent
 				ADD_PROPERTY_RANGED(FollowCameraComponent, climbMinPitchDegrees, PropertyDataType::Float, -MaxPitchLimit, MaxPitchLimit),
 				ADD_PROPERTY_RANGED(FollowCameraComponent, climbPitchDegrees,    PropertyDataType::Float, -MaxPitchLimit, MaxPitchLimit),
 				ADD_PROPERTY_RANGED(FollowCameraComponent, climbRecenterSeconds, PropertyDataType::Float, 0.0f, 10.0f),
-				ADD_PROPERTY_RANGED(FollowCameraComponent, climbSharpness,       PropertyDataType::Float, 0.1f, MaxSharpness)
+				ADD_PROPERTY_RANGED(FollowCameraComponent, climbSharpness,       PropertyDataType::Float, 0.1f, MaxSharpness),
+				ADD_PROPERTY_RANGED(FollowCameraComponent, maxRise,          PropertyDataType::Float, 0.0f, 10.0f),
+				ADD_PROPERTY(FollowCameraComponent, charactersBlockView, PropertyDataType::Bool),
+				ADD_PROPERTY(FollowCameraComponent, fadeBodiesBeforeLens, PropertyDataType::Bool),
+				ADD_PROPERTY_RANGED(FollowCameraComponent, hidePlayerWithin, PropertyDataType::Float, 0.0f, 3.0f),
+				ADD_PROPERTY(FollowCameraComponent, frameTallTargets,    PropertyDataType::Bool),
+				ADD_PROPERTY(FollowCameraComponent, avoidWalls,          PropertyDataType::Bool),
+				ADD_PROPERTY(FollowCameraComponent, startBehindPlayer,   PropertyDataType::Bool),
+				ADD_PROPERTY(FollowCameraComponent, glideFromCutscenes,  PropertyDataType::Bool)
 			});
 	}
 };

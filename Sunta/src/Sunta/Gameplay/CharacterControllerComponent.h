@@ -34,6 +34,9 @@ struct CharacterControllerComponent
 	// Above 0 the player can crouch (Left Ctrl turns it on and off): a slow, quiet walk that enemies notice less (see
 	// EnemyComponent::noticeSeconds). Running, a roll or an attack stands the character up
 	float crouchSpeed = 0.0f;
+	// Above 0: just after an action lets go of the character (a roll, a dodge, a blow) it turns back the way it wants
+	// to face slowly at first, at full speed after this many seconds (no whip round to a foe in a few frames). 0: at once
+	float releaseTurnSeconds = 0.0f;
 
 	// How quickly the character reaches its full speed and how quickly it stops
 	// A high value feels light and snappy, a low value feels heavy
@@ -101,7 +104,8 @@ struct CharacterControllerComponent
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, turnRadius,          PropertyDataType::Float, 0.0f, 50.0f),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, facingOffsetDegrees, PropertyDataType::Float, -MaxFacingOffset, MaxFacingOffset),
 				ADD_PROPERTY(CharacterControllerComponent, isPlayerControlled, PropertyDataType::Bool),
-				ADD_PROPERTY(CharacterControllerComponent, facesTargetWhileWalking, PropertyDataType::Bool)
+				ADD_PROPERTY(CharacterControllerComponent, facesTargetWhileWalking, PropertyDataType::Bool),
+				ADD_PROPERTY_RANGED(CharacterControllerComponent, releaseTurnSeconds, PropertyDataType::Float, 0.0f, 2.0f)
 			});
 	}
 };

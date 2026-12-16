@@ -756,6 +756,7 @@ namespace SceneKeys
 	constexpr const char* CutsceneTitle             = "title";
 	constexpr const char* TitleSeconds              = "title_seconds";
 	constexpr const char* CanBeSkipped              = "can_be_skipped";
+	constexpr const char* SkipHoldSeconds           = "skip_hold_seconds";
 	constexpr const char* VideoFile                 = "video_file";
 	constexpr const char* WaitForKey                = "wait_for_key";
 	constexpr const char* WaitPrompt                = "wait_prompt";
@@ -1131,6 +1132,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::FacingOffsetDegrees, characterController->facingOffsetDegrees },
 			{ SceneKeys::FacesTargetWhileWalking, characterController->facesTargetWhileWalking },
 			{ "crouch_speed", characterController->crouchSpeed },
+			{ "release_turn_seconds", characterController->releaseTurnSeconds },
 			{ SceneKeys::IsPlayerControlled,  characterController->isPlayerControlled  }
 		};
 	}
@@ -1178,7 +1180,15 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::ClimbMinPitchDegrees, followCamera->climbMinPitchDegrees },
 			{ SceneKeys::ClimbPitchDegrees,    followCamera->climbPitchDegrees    },
 			{ SceneKeys::ClimbRecenterSeconds, followCamera->climbRecenterSeconds },
-			{ SceneKeys::ClimbSharpness,       followCamera->climbSharpness       }
+			{ SceneKeys::ClimbSharpness,       followCamera->climbSharpness       },
+			{ "max_rise",              followCamera->maxRise              },
+			{ "characters_block_view", followCamera->charactersBlockView  },
+			{ "fade_bodies_before_lens", followCamera->fadeBodiesBeforeLens },
+			{ "hide_player_within",    followCamera->hidePlayerWithin     },
+			{ "frame_tall_targets",    followCamera->frameTallTargets     },
+			{ "avoid_walls",           followCamera->avoidWalls           },
+			{ "start_behind_player",   followCamera->startBehindPlayer    },
+			{ "glide_from_cutscenes",  followCamera->glideFromCutscenes   }
 		};
 	}
 
@@ -1319,6 +1329,8 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::KnockbackAnimation,     actions->knockbackAnimation     },
 			{ SceneKeys::KnockbackSeconds,       actions->knockbackSeconds       },
 			{ SceneKeys::DeathSlideSeconds,      actions->deathSlideSeconds      },
+			{ "step_gap",                        actions->stepGap                },
+			{ "running_step_gap",                actions->runningStepGap         },
 			{ SceneKeys::KnockbackDust,          actions->knockbackDust          },
 			{ SceneKeys::HeavyAttacksArePerilous, actions->areHeavyAttacksPerilous },
 			{ SceneKeys::PerilousWarningEffect,   actions->perilousWarningEffect   }
@@ -1341,6 +1353,13 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 				{ SceneKeys::MoveMinDistance,      move.minDistance      },
 				{ SceneKeys::MoveIsPerilous,       move.isPerilous       }
 			});
+			if (!move.moreHits.empty())
+			{
+				nlohmann::json more = nlohmann::json::array();
+				for (const glm::vec2& window : move.moreHits)
+					more.push_back({ window.x, window.y });
+				moves.back()["more_hits"] = more;
+			}
 		}
 		entityJson[SceneKeys::CharacterActionsComponent][SceneKeys::AttackMoves] = moves;
 	}
@@ -1451,6 +1470,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::CutsceneTitle,         cutscene->title              },
 			{ SceneKeys::TitleSeconds,          cutscene->titleSeconds       },
 			{ SceneKeys::CanBeSkipped,          cutscene->canBeSkipped       },
+			{ SceneKeys::SkipHoldSeconds,       cutscene->skipHoldSeconds    },
 			{ SceneKeys::VideoFile,             cutscene->videoFile          },
 			{ SceneKeys::WaitForKey,            cutscene->waitForKey         },
 			{ SceneKeys::WaitPrompt,            cutscene->waitPrompt         },
@@ -2504,6 +2524,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		controller.facingOffsetDegrees  = controllerData.value(SceneKeys::FacingOffsetDegrees, controller.facingOffsetDegrees);
 		controller.facesTargetWhileWalking = controllerData.value(SceneKeys::FacesTargetWhileWalking, controller.facesTargetWhileWalking);
 		controller.crouchSpeed          = controllerData.value("crouch_speed", controller.crouchSpeed);
+		controller.releaseTurnSeconds   = controllerData.value("release_turn_seconds", controller.releaseTurnSeconds);
 		controller.isPlayerControlled   = controllerData.value(SceneKeys::IsPlayerControlled,  controller.isPlayerControlled);
 	}
 
@@ -2555,6 +2576,14 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		followCamera.climbPitchDegrees    = followData.value(SceneKeys::ClimbPitchDegrees,    followCamera.climbPitchDegrees);
 		followCamera.climbRecenterSeconds = followData.value(SceneKeys::ClimbRecenterSeconds, followCamera.climbRecenterSeconds);
 		followCamera.climbSharpness       = followData.value(SceneKeys::ClimbSharpness,       followCamera.climbSharpness);
+		followCamera.maxRise              = followData.value("max_rise",                followCamera.maxRise);
+		followCamera.charactersBlockView  = followData.value("characters_block_view",   followCamera.charactersBlockView);
+		followCamera.fadeBodiesBeforeLens = followData.value("fade_bodies_before_lens", followCamera.fadeBodiesBeforeLens);
+		followCamera.hidePlayerWithin     = followData.value("hide_player_within",      followCamera.hidePlayerWithin);
+		followCamera.frameTallTargets     = followData.value("frame_tall_targets",      followCamera.frameTallTargets);
+		followCamera.avoidWalls           = followData.value("avoid_walls",             followCamera.avoidWalls);
+		followCamera.startBehindPlayer    = followData.value("start_behind_player",     followCamera.startBehindPlayer);
+		followCamera.glideFromCutscenes   = followData.value("glide_from_cutscenes",    followCamera.glideFromCutscenes);
 	}
 
 	if (entityJson.contains(SceneKeys::LockOnComponent))
@@ -2698,6 +2727,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		actions.knockbackAnimation = actionsData.value(SceneKeys::KnockbackAnimation, actions.knockbackAnimation);
 		actions.knockbackSeconds   = actionsData.value(SceneKeys::KnockbackSeconds,   actions.knockbackSeconds);
 		actions.deathSlideSeconds  = actionsData.value(SceneKeys::DeathSlideSeconds,  actions.deathSlideSeconds);
+		actions.stepGap            = actionsData.value("step_gap",                    actions.stepGap);
+		actions.runningStepGap     = actionsData.value("running_step_gap",            actions.runningStepGap);
 		actions.knockbackDust      = actionsData.value(SceneKeys::KnockbackDust,      actions.knockbackDust);
 		actions.areHeavyAttacksPerilous = actionsData.value(SceneKeys::HeavyAttacksArePerilous, actions.areHeavyAttacksPerilous);
 		actions.perilousWarningEffect   = actionsData.value(SceneKeys::PerilousWarningEffect,   actions.perilousWarningEffect);
@@ -2719,6 +2750,10 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 				move.stepFrom         = moveData.value(SceneKeys::MoveStepFrom,         move.stepFrom);
 				move.minDistance      = moveData.value(SceneKeys::MoveMinDistance,      move.minDistance);
 				move.isPerilous       = moveData.value(SceneKeys::MoveIsPerilous,       move.isPerilous);
+				if (moveData.contains("more_hits"))
+					for (const auto& window : moveData["more_hits"])
+						if (window.is_array() && window.size() == 2)
+							move.moreHits.push_back(glm::vec2(window[0].get<float>(), window[1].get<float>()));
 				actions.attackMoves.push_back(move);
 			}
 		}
@@ -2840,6 +2875,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		cutscene.title              = cutsceneData.value(SceneKeys::CutsceneTitle,         cutscene.title);
 		cutscene.titleSeconds       = cutsceneData.value(SceneKeys::TitleSeconds,          cutscene.titleSeconds);
 		cutscene.canBeSkipped       = cutsceneData.value(SceneKeys::CanBeSkipped,          cutscene.canBeSkipped);
+		cutscene.skipHoldSeconds    = cutsceneData.value(SceneKeys::SkipHoldSeconds,       cutscene.skipHoldSeconds);
 		cutscene.videoFile          = cutsceneData.value(SceneKeys::VideoFile,             cutscene.videoFile);
 		cutscene.waitForKey         = cutsceneData.value(SceneKeys::WaitForKey,            cutscene.waitForKey);
 		cutscene.waitPrompt         = cutsceneData.value(SceneKeys::WaitPrompt,            cutscene.waitPrompt);
