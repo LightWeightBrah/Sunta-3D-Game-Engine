@@ -14,6 +14,7 @@
 #include "Core/VirtualFileSystem.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
+#include "Effects/EffectSystem.h"
 #include "Gameplay/CharacterActionsComponent.h"
 #include "Gameplay/TerrainSystem.h"
 #include "Renderer/ShadowRenderer.h"
@@ -40,6 +41,15 @@ constexpr unsigned int DiffuseSlot = 0;
 constexpr unsigned int ShadowSlot  = 10;
 // The characters that part the grass (the nearest to the camera)
 constexpr int MaxPushers = 8;
+constexpr int MaxCuts    = 24;
+
+// The places blades mowed the grass (x, ground y, z, radius) and how long ago (seconds); the oldest goes first
+struct MownPlace
+{
+	glm::vec4 place;
+	float     age;
+};
+std::vector<MownPlace> cuts;
 // The last part of the draw distance over which the copies shrink away
 constexpr float FadePart = 0.25f;
 // Tries per copy before a sparse mask gives up on it
@@ -188,8 +198,51 @@ void Scatter(EntityManager& entityManager, FoliageComponent& foliage)
 
 }
 
+void FoliageSystem::Update(float deltaTime)
+{
+	for (MownPlace& cut : cuts)
+		cut.age += deltaTime;
+}
+
+bool FoliageSystem::Cut(EntityManager& entityManager, const glm::vec3& point, float radius)
+{
+	// Already mown here (lately): nothing new
+	for (const MownPlace& cut : cuts)
+		if (cut.age < 5.0f && glm::length(glm::vec2(cut.place.x - point.x, cut.place.z - point.z)) < cut.place.w * 0.6f)
+			return false;
+	for (FoliageComponent& foliage : entityManager.GetAllComponents<FoliageComponent>())
+	{
+		if (foliage.places.empty() || foliage.regrowSeconds <= 0.0f)
+			continue;
+		// A copy standing near, as tall as the blade is low
+		bool reached = false;
+		float ground = point.y;
+		for (const glm::vec4& place : foliage.places)
+		{
+			if (std::abs(place.x - point.x) > radius || std::abs(place.z - point.z) > radius)
+				continue;
+			// (the tallest copies stand a third higher, and a blade through their tops still shears them)
+			if (point.y < place.y - 0.1f || point.y > place.y + foliage.bladeHeight * place.w * 1.35f + 0.1f)
+				continue;
+			reached = true;
+			ground = place.y;
+			break;
+		}
+		if (!reached)
+			continue;
+		if ((int)cuts.size() >= MaxCuts)
+			cuts.erase(std::max_element(cuts.begin(), cuts.end(), [](const MownPlace& a, const MownPlace& b) { return a.age < b.age; }));
+		cuts.push_back({ glm::vec4(point.x, ground, point.z, radius), 0.0f });
+		if (!foliage.cutEffect.empty())
+			EffectSystem::Play(entityManager, foliage.cutEffect, glm::vec3(point.x, ground + 0.15f, point.z));
+		return true;
+	}
+	return false;
+}
+
 void FoliageSystem::PrepareForPlay(EntityManager& entityManager)
 {
+	cuts.clear();
 	for (FoliageComponent& foliage : entityManager.GetAllComponents<FoliageComponent>())
 		Scatter(entityManager, foliage);
 }
@@ -306,6 +359,19 @@ void FoliageSystem::Draw(EntityManager& entityManager, const SceneData& sceneDat
 		shader.TrySetUniform1f("swayFrameRate", foliage.swayFrameRate);
 		shader.TrySetUniform1f("pushRadius", foliage.pushRadius);
 		shader.TrySetUniform1f("bladeHeight", foliage.bladeHeight);
+		// The mown places: how far each has grown back (0 just cut .. 1 whole again)
+		int cutCount = 0;
+		for (const MownPlace& cut : cuts)
+		{
+			const float grown = foliage.regrowSeconds > 0.0f ? cut.age / foliage.regrowSeconds : 1.0f;
+			if (grown >= 1.0f || cutCount >= MaxCuts)
+				continue;
+			shader.TrySetUniform4f("cuts[" + std::to_string(cutCount) + "]", cut.place.x, cut.place.z, cut.place.w, grown);
+			shader.TrySetUniform1f("cutGround[" + std::to_string(cutCount) + "]", cut.place.y);
+			cutCount++;
+		}
+		shader.TrySetUniform1i("cutCount", cutCount);
+		shader.TrySetUniform1f("cutHeight", foliage.cutHeight);
 		shader.SetUniformBool("hasDiffuseMap", drawer->diffuse != nullptr);
 		if (drawer->diffuse)
 			drawer->diffuse->Bind(DiffuseSlot);

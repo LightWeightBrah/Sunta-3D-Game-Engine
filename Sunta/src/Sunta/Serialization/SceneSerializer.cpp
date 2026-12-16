@@ -1608,6 +1608,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::FoliageWindWaveSpeed, foliage->windWaveSpeed },
 			{ SceneKeys::FoliageSwayFrameRate, foliage->swayFrameRate },
 			{ SceneKeys::FoliagePushRadius, foliage->pushRadius },
+			{ "cut_height", foliage->cutHeight }, { "regrow_seconds", foliage->regrowSeconds }, { "cut_effect", foliage->cutEffect },
 			{ SceneKeys::FoliageBladeHeight, foliage->bladeHeight }
 		};
 	}
@@ -2953,6 +2954,9 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		foliage.windWaveSpeed = data.value(SceneKeys::FoliageWindWaveSpeed, foliage.windWaveSpeed);
 		foliage.swayFrameRate = data.value(SceneKeys::FoliageSwayFrameRate, foliage.swayFrameRate);
 		foliage.pushRadius = data.value(SceneKeys::FoliagePushRadius, foliage.pushRadius);
+		foliage.cutHeight     = data.value("cut_height", foliage.cutHeight);
+		foliage.regrowSeconds = data.value("regrow_seconds", foliage.regrowSeconds);
+		foliage.cutEffect     = data.value("cut_effect", foliage.cutEffect);
 		foliage.bladeHeight = data.value(SceneKeys::FoliageBladeHeight, foliage.bladeHeight);
 	}
 

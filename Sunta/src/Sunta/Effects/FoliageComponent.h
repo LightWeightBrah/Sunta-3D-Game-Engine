@@ -61,6 +61,11 @@ struct FoliageComponent
 	float       windWaveSpeed    = 3.0f;
 	float       swayFrameRate    = 0.0f;
 	float       pushRadius       = 0.9f;
+	// Mown by blades swept low through it (FoliageSystem::Cut): cut down to 'cutHeight' of its height, growing back
+	// over 'regrowSeconds'; 'cutEffect' (an effect's name, see EffectSystem) bursts where fresh grass is cut
+	float       cutHeight        = 0.3f;
+	float       regrowSeconds    = 60.0f;
+	std::string cutEffect;
 	// How tall the model is (meters, at size 1): where its root ends and its tip is, for the colors
 	float       bladeHeight      = 0.6f;
 
@@ -102,6 +107,9 @@ struct FoliageComponent
 				ADD_PROPERTY_RANGED(FoliageComponent, windWaveSpeed, PropertyDataType::Float, 0.0f, 50.0f),
 				ADD_PROPERTY_RANGED(FoliageComponent, swayFrameRate, PropertyDataType::Float, 0.0f, 60.0f),
 				ADD_PROPERTY_RANGED(FoliageComponent, pushRadius, PropertyDataType::Float, 0.0f, 10.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, cutHeight, PropertyDataType::Float, 0.0f, 1.0f),
+				ADD_PROPERTY_RANGED(FoliageComponent, regrowSeconds, PropertyDataType::Float, 0.0f, 3600.0f),
+				ADD_PROPERTY(FoliageComponent, cutEffect, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(FoliageComponent, bladeHeight, PropertyDataType::Float, 0.01f, 10.0f)
 			});
 	}

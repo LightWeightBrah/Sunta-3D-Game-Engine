@@ -26,6 +26,10 @@ uniform float bladeHeight;
 uniform int   pusherCount;
 uniform vec4  pushers[8];
 uniform float pushRadius;
+uniform int   cutCount;
+uniform vec4  cuts[24];       // x, z, radius, how far it has grown back (0..1)
+uniform float cutGround[24];
+uniform float cutHeight;
 
 out vec3  worldPosition;
 out vec3  normal;
@@ -120,6 +124,22 @@ void main()
 		float flutter = sin(time * swaySpeed * 2.3 + phase) * 0.35;
 		vec2 bend = vec2(wave + flutter, 0.4 * sin(time * swaySpeed * 1.3 + phase * 1.7)) * sway * height * height * iPlaceSize.w;
 		turned.xz += bend;
+	}
+
+	// Mown by a blade: short stubble, growing back (the last part of the time: the cut copies grow at once in a few
+	// steps, each at its own moment)
+	for (int i = 0; i < cutCount; ++i)
+	{
+		vec2 off = root - cuts[i].xy;
+		float r = cuts[i].z * (0.75 + 0.5 * fract(own * 7.31 + float(i) * 0.37));
+		if (dot(off, off) > r * r || abs(iPlaceSize.y - cutGround[i]) > 1.0)
+			continue;
+		float back = clamp((cuts[i].w - 0.6 - own * 0.3) / 0.1, 0.0, 1.0);
+		back = floor(back * 3.0) / 3.0;
+		float keep = mix(cutHeight, 1.0, back);
+		vec2 standing = vec2(c * local.x + s * local.z, -s * local.x + c * local.z);
+		turned.y  *= keep;
+		turned.xz  = standing + (turned.xz - standing) * keep * keep;
 	}
 
 	worldPosition = iPlaceSize.xyz + turned;

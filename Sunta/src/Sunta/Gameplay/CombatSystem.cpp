@@ -5,6 +5,7 @@
 #include "Renderer/PostProcessing.h"
 #include "DeveloperCheats.h"
 #include "Effects/EffectSystem.h"
+#include "Effects/FoliageSystem.h"
 
 #include <unordered_map>
 
@@ -202,6 +203,20 @@ void HitTargetsInReach(EntityManager& entityManager, HitboxComponent& hitbox, un
 	unsigned int ownerID, const CharacterActionsComponent& owner)
 {
 	const OBB box = GetWorldBox(entityManager, weaponEntityID, hitbox);
+
+	// A blade swept low mows the grass: its lowest point, where it is near the ground
+	{
+		glm::vec3 lowest = box.center;
+		for (int corner = 0; corner < 8; ++corner)
+		{
+			const glm::vec3 sign((corner & 1) ? 1.0f : -1.0f, (corner & 2) ? 1.0f : -1.0f, (corner & 4) ? 1.0f : -1.0f);
+			const glm::vec3 at = box.center + box.orientation * (sign * box.halfExtents);
+			if (at.y < lowest.y)
+				lowest = at;
+		}
+		const float reach = glm::max(box.halfExtents.x, glm::max(box.halfExtents.y, box.halfExtents.z));
+		FoliageSystem::Cut(entityManager, lowest, glm::clamp(reach, 0.4f, 1.2f));
+	}
 
 	for (HealthComponent& health : entityManager.GetAllComponents<HealthComponent>())
 	{

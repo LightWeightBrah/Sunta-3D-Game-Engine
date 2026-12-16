@@ -422,6 +422,7 @@ void Scene::Update()
 		SwarmSystem::Update(entityManager, gameDeltaTime);
 		FlockSystem::Update(entityManager, gameDeltaTime);
 		GroundMarksSystem::Update(entityManager, gameDeltaTime);
+		FoliageSystem::Update(gameDeltaTime);
 		BreakableSystem::Update(entityManager, gameDeltaTime);
 		ParticleSystem::Update(entityManager, gameDeltaTime);
 		EffectSystem::Update(entityManager, gameDeltaTime);
