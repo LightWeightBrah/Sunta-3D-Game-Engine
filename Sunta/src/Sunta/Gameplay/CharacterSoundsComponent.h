@@ -57,6 +57,8 @@ struct CharacterSoundsComponent
 	std::string leftFootBone           = "Foot_L";
 	std::string rightFootBone          = "Foot_R";
 	float       footstepMeters         = 1.4f;
+	// The Ground Marks (by entity name) each step on soft ground leaves a print of ("" = none)
+	std::string footprintMark;
 
 	// A giant's footsteps shake the camera (0..1, 0 = not at all) of a player within 'footstepShakeRadius' meters
 	float       footstepCameraShake    = 0.0f;
@@ -103,6 +105,7 @@ struct CharacterSoundsComponent
 				ADD_PROPERTY(CharacterSoundsComponent, leftFootBone, PropertyDataType::String),
 				ADD_PROPERTY(CharacterSoundsComponent, rightFootBone, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(CharacterSoundsComponent, footstepMeters, PropertyDataType::Float, 0.2f, MaxFootstepMeters),
+				ADD_PROPERTY(CharacterSoundsComponent, footprintMark, PropertyDataType::String),
 				ADD_PROPERTY_RANGED(CharacterSoundsComponent, footstepCameraShake, PropertyDataType::Float, 0.0f, 1.0f),
 				ADD_PROPERTY_RANGED(CharacterSoundsComponent, footstepShakeRadius, PropertyDataType::Float, 0.0f, 50.0f),
 				ADD_PROPERTY_RANGED(CharacterSoundsComponent, volume, PropertyDataType::Float, 0.0f, MaxVolume)

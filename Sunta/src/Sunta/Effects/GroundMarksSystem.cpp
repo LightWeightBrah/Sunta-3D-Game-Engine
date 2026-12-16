@@ -186,7 +186,36 @@ bool GroundMarksSystem::Pool(EntityManager& entityManager, const std::string& ma
 	mark.size    = marks->poolSize * (0.85f + 0.3f * Unit());
 	mark.stretch = 1.0f + 0.35f * Unit();
 	mark.seed    = Unit();
-	mark.isPool  = true;
+	mark.kind    = 1;
+	Add(*marks, mark);
+	return true;
+}
+
+bool GroundMarksSystem::Print(EntityManager& entityManager, const std::string& marksName, const glm::vec3& foot, float groundHeight,
+	const glm::vec3& forward)
+{
+	GroundMarksComponent* marks = FindMarks(entityManager, marksName);
+	if (!marks || marks->footprintSize <= 0.0f)
+		return false;
+	// Soft ground only: the terrain, near the feet (a floor, a bridge, a stair above it keeps no print)
+	float terrain = 0.0f;
+	if (!TerrainSystem::TryGetHeight(entityManager, foot.x, foot.z, terrain) || std::abs(terrain - groundHeight) > 0.25f)
+		return false;
+	glm::vec3 along(forward.x, 0.0f, forward.z);
+	if (glm::length(along) < 0.001f)
+		return false;
+	along = glm::normalize(along);
+
+	GroundMarksComponent::Mark mark;
+	GroundAt(entityManager, foot.x, foot.z, groundHeight, mark.position.y, mark.normal);
+	mark.position.x = foot.x;
+	mark.position.z = foot.z;
+	mark.yaw     = std::atan2(along.z, along.x) + (Unit() - 0.5f) * 0.15f;
+	// (the square is 'size' across and 'stretch' times as long: a sole is about 2.6 times as long as it is wide)
+	mark.size    = marks->footprintSize / 2.6f;
+	mark.stretch = 2.6f;
+	mark.seed    = Unit();
+	mark.kind    = 2;
 	Add(*marks, mark);
 	return true;
 }
@@ -228,14 +257,14 @@ void GroundMarksSystem::Draw(EntityManager& entityManager, const SceneData& scen
 		instances.clear();
 		for (const GroundMarksComponent::Mark& mark : marks.marks)
 		{
-			const float grow = mark.isPool ? marks.poolGrowSeconds : marks.growSeconds;
+			const float grow = mark.kind == 1 ? marks.poolGrowSeconds : mark.kind == 2 ? 0.0f : marks.growSeconds;
 			const float grown = grow > 0.0f ? glm::clamp(mark.age / grow, 0.0f, 1.0f) : 1.0f;
 			// (eased: fast at first, slowing as it spreads)
 			const float size = mark.size * 0.5f * (0.35f + 0.65f * (1.0f - (1.0f - grown) * (1.0f - grown)));
 			const float left = marks.lifetimeSeconds - mark.age;
 			const float fade = marks.fadeSeconds > 0.0f ? glm::clamp(left / marks.fadeSeconds, 0.0f, 1.0f) : 1.0f;
 			instances.push_back({ glm::vec4(mark.position, size), glm::vec4(mark.yaw, mark.seed, mark.stretch, fade),
-				glm::vec4(mark.normal, mark.isPool ? 1.0f : 0.0f) });
+				glm::vec4(mark.normal, (float)mark.kind) });
 		}
 		shader.TrySetUniform3f("markColor", marks.color);
 		shader.TrySetUniform3f("innerColor", marks.innerColor);

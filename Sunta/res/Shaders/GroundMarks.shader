@@ -1,6 +1,6 @@
 #shader vertex
 
-// Marks on the ground (GroundMarksSystem): a square laid on the ground's slope, turned to the way the mark was thrown,
+// Marks on the ground (GroundMarksSystem; iNormalPool.w the kind: 0 a splash, 1 a pool, 2 a footprint): a square laid on the ground's slope, turned to the way the mark was thrown,
 // stretched along it, a little above the ground and pulled towards the camera in depth so the ground never covers it
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in vec4 iPlaceSize;
@@ -64,19 +64,40 @@ void main()
 {
 	// x runs along the throw (-1 behind .. 1 ahead), y across; in the square's own measure (stretch undone)
 	vec2 p = local;
+	// A footprint: a sole pressed into the earth - a broad toe ahead, a narrower heel behind, the waist between them
+	// shallower; darker where it is pressed deepest
+	if (isPool > 1.5)
+	{
+		float toe  = length(vec2((p.x - 0.38) / 0.62, p.y / 0.92));
+		float heel = length(vec2((p.x + 0.62) / 0.36, p.y / 0.74));
+		float waist = abs(p.y) < 0.55 && p.x > -0.62 && p.x < 0.0 ? 0.9 : 2.0;
+		float print = min(min(toe, heel), waist);
+		if (print > 1.0)
+			discard;
+		if (Hash(floor(local.x * 10.0) * 31.0 + floor(local.y * 10.0)) > fade)
+			discard;
+		float pressed = 1.0 - print;
+		vec3 printColor = mix(markColor, innerColor, smoothstep(0.1, 0.6, pressed));
+		float sunlight = max(dot(normalize(normal), -normalize(lightDirection)), 0.0);
+		vec3 shaded = printColor * (lightAmbient * 1.2 + lightDiffuse * (0.25 + 0.5 * sunlight));
+		float seen = exp(-pow(fogDensity * length(cameraPosition - worldPosition), 2.0));
+		FragColor = vec4(mix(fogColor, shaded, clamp(seen, 0.0, 1.0)), 1.0);
+		return;
+	}
 	float angle = atan(p.y, p.x);
 	float s = seed * 6.2831853;
 	// The body of the mark: a blob whose edge wobbles; a splash sits behind the middle, thinning ahead
-	vec2 body = isPool > 0.5 ? p : vec2((p.x + 0.25) * 1.15, p.y * mix(1.0, 1.0 + 0.45 * max(p.x, 0.0), 1.0));
+	bool pool = isPool > 0.5 && isPool < 1.5;
+	vec2 body = pool ? p : vec2((p.x + 0.25) * 1.15, p.y * mix(1.0, 1.0 + 0.45 * max(p.x, 0.0), 1.0));
 	float edge = 0.55 + 0.11 * sin(angle * 3.0 + s) + 0.07 * sin(angle * 7.0 + s * 2.3) + 0.04 * sin(angle * 13.0 + s * 4.1);
-	if (isPool > 0.5)
+	if (pool)
 		edge += 0.18;
 	float d = length(body);
 	bool inside = d < edge;
 	float depth = 1.0 - d / max(edge, 0.001);
 
 	// A splash: drops flung ahead along the throw, smaller the farther they flew
-	if (isPool < 0.5 && !inside)
+	if (!pool && !inside)
 	{
 		for (int i = 0; i < 7; ++i)
 		{

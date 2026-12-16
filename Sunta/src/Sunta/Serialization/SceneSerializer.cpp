@@ -1666,7 +1666,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ "inner_color", { marks->innerColor.x, marks->innerColor.y, marks->innerColor.z } },
 			{ "size", marks->size }, { "size_randomness", marks->sizeRandomness }, { "stretch", marks->stretch },
 			{ "throw_distance", marks->throwDistance }, { "pool_size", marks->poolSize }, { "grow_seconds", marks->growSeconds },
-			{ "pool_grow_seconds", marks->poolGrowSeconds }, { "lifetime_seconds", marks->lifetimeSeconds },
+			{ "pool_grow_seconds", marks->poolGrowSeconds }, { "footprint_size", marks->footprintSize }, { "lifetime_seconds", marks->lifetimeSeconds },
 			{ "fade_seconds", marks->fadeSeconds }, { "max_marks", marks->maxMarks }
 		};
 	}
@@ -1821,6 +1821,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::LeftFootBone,   sounds->leftFootBone   },
 			{ SceneKeys::RightFootBone,  sounds->rightFootBone  },
 			{ SceneKeys::FootstepMeters, sounds->footstepMeters },
+			{ "footprint_mark",          sounds->footprintMark  },
 			{ SceneKeys::FootstepCameraShake, sounds->footstepCameraShake },
 			{ SceneKeys::FootstepShakeRadius, sounds->footstepShakeRadius },
 			{ SceneKeys::SoundVolume,    sounds->volume         },
@@ -3020,6 +3021,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		marks.poolSize        = data.value("pool_size", marks.poolSize);
 		marks.growSeconds     = data.value("grow_seconds", marks.growSeconds);
 		marks.poolGrowSeconds = data.value("pool_grow_seconds", marks.poolGrowSeconds);
+		marks.footprintSize   = data.value("footprint_size", marks.footprintSize);
 		marks.lifetimeSeconds = data.value("lifetime_seconds", marks.lifetimeSeconds);
 		marks.fadeSeconds     = data.value("fade_seconds", marks.fadeSeconds);
 		marks.maxMarks        = data.value("max_marks", marks.maxMarks);
@@ -3172,6 +3174,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		sounds.leftFootBone   = soundsData.value(SceneKeys::LeftFootBone,   sounds.leftFootBone);
 		sounds.rightFootBone  = soundsData.value(SceneKeys::RightFootBone,  sounds.rightFootBone);
 		sounds.footstepMeters = soundsData.value(SceneKeys::FootstepMeters, sounds.footstepMeters);
+		sounds.footprintMark  = soundsData.value("footprint_mark",          sounds.footprintMark);
 		sounds.footstepCameraShake = soundsData.value(SceneKeys::FootstepCameraShake, sounds.footstepCameraShake);
 		sounds.footstepShakeRadius = soundsData.value(SceneKeys::FootstepShakeRadius, sounds.footstepShakeRadius);
 		sounds.volume         = soundsData.value(SceneKeys::SoundVolume,    sounds.volume);

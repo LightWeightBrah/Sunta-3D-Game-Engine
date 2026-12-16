@@ -8,6 +8,8 @@
 #include "Audio/Audio.h"
 #include "Audio/AudioSystem.h"
 #include "Effects/EffectSystem.h"
+#include "Effects/GroundMarksSystem.h"
+#include "Gameplay/GameplayMath.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
 #include "Effects/WaterAreaComponent.h"
@@ -130,7 +132,17 @@ void PlayFootstep(EntityManager& entityManager, unsigned int entityID, const Cha
 			EffectSystem::Play(entityManager, water->stepEffect, surfacePoint, glm::vec3(0.0f), water->stepEffectCount);
 	}
 	else
+	{
 		AudioSystem::PlayAtEntity(entityManager, entityID, sounds.footstepSound, sounds.volume);
+		// A print in soft ground where the foot came down (the bone sits at the ankle: the sole is a little ahead)
+		if (foot && transform && !sounds.footprintMark.empty())
+		{
+			const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(entityID);
+			const glm::vec3 forward = GameplayMath::GetDirectionFromYawAndPitch(
+				transform->rotation.y - (controller ? controller->facingOffsetDegrees : 0.0f), 0.0f);
+			GroundMarksSystem::Print(entityManager, sounds.footprintMark, *foot + forward * 0.06f, transform->position.y, forward);
+		}
+	}
 
 	if (sounds.footstepCameraShake > 0.0f && transform)
 		FollowCameraSystem::ShakeFrom(entityManager, sounds.footstepCameraShake, transform->position, sounds.footstepShakeRadius);

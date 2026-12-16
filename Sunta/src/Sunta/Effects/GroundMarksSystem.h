@@ -26,6 +26,11 @@ public:
 		const glm::vec3& direction);
 	static bool Pool(EntityManager& entityManager, const std::string& marksName, const glm::vec3& point, float groundHeight);
 
+	// A print of a foot that came down at 'foot' (world), its character standing on 'groundHeight' and facing
+	// 'forward'; only on the terrain (soft ground). False when there is no such Ground Marks or no soft ground there
+	static bool Print(EntityManager& entityManager, const std::string& marksName, const glm::vec3& foot, float groundHeight,
+		const glm::vec3& forward);
+
 	static void Draw(EntityManager& entityManager, const SceneData& sceneData);
 };
 

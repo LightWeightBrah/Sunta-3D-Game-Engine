@@ -19,6 +19,10 @@ namespace Sunta
 // 'sizeRandomness'), stretched 'stretch' times along the blow and thrown up to 'throwDistance' meters ahead of the
 // body; a pool is 'poolSize' across. A mark lasts 'lifetimeSeconds' and fades away over the last 'fadeSeconds'; at most
 // 'maxMarks' at once (the oldest goes first)
+//
+// Footprints: give its name as 'footprintMark' of a Character Sounds: each step on the terrain (soft ground, not a
+// floor) leaves a print of a boot 'footprintSize' meters long where the foot came down (AIContext/autonomy/
+// VISUAL_ALIVE_STUDY.md #6). For prints, set this component's lifetime short (they are many)
 struct GroundMarksComponent
 {
 	static constexpr int   MostMarks = 512;
@@ -38,6 +42,7 @@ struct GroundMarksComponent
 	float     lifetimeSeconds = 90.0f;
 	float     fadeSeconds     = 10.0f;
 	int       maxMarks        = 128;
+	float     footprintSize   = 0.32f;
 
 	// ========== Filled while the game plays, not saved with the scene ==========
 
@@ -50,7 +55,7 @@ struct GroundMarksComponent
 		float     stretch  = 1.0f;
 		float     seed     = 0.0f;
 		float     age      = 0.0f;
-		bool      isPool   = false;
+		int       kind     = 0;      // 0 a splash, 1 a pool, 2 a footprint
 	};
 	std::vector<Mark> marks;
 	int               nextMark = 0;
@@ -68,6 +73,7 @@ struct GroundMarksComponent
 				ADD_PROPERTY_RANGED(GroundMarksComponent, poolSize, PropertyDataType::Float, 0.0f, MostSize),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, growSeconds, PropertyDataType::Float, 0.0f, 10.0f),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, poolGrowSeconds, PropertyDataType::Float, 0.0f, 20.0f),
+				ADD_PROPERTY_RANGED(GroundMarksComponent, footprintSize, PropertyDataType::Float, 0.0f, 3.0f),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, lifetimeSeconds, PropertyDataType::Float, 1.0f, 3600.0f),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, fadeSeconds, PropertyDataType::Float, 0.0f, 600.0f),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, maxMarks, PropertyDataType::Int, 0, MostMarks)
