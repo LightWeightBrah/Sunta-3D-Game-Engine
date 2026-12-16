@@ -930,7 +930,10 @@ void StartAction(EntityManager& entityManager, Character& character, CharacterAc
 	}
 
 	if (IsDodge(action))
+	{
 		CharacterSoundsSystem::Play(entityManager, character.entityID, &CharacterSoundsComponent::rollSound);
+		CharacterSoundsSystem::KickDust(entityManager, character.entityID);
+	}
 
 	if (action == CharacterAction::LightAttack || action == CharacterAction::HeavyAttack || action == CharacterAction::LeapAttack
 	    || action == CharacterAction::JumpAttack)
@@ -1266,6 +1269,7 @@ void UpdateAir(EntityManager& entityManager, Character& character, CharacterActi
 	SUNTA_ENGINE_LOG_INFO("Actions: '{0}' landed after {1} s (vertical speed {2}, at height {3})", GetEntityName(entityManager, character.entityID),
 		actions.airSeconds, body.velocity.y, character.transform->position.y);
 	CharacterSoundsSystem::Play(entityManager, character.entityID, &CharacterSoundsComponent::footstepSound);
+	CharacterSoundsSystem::KickDust(entityManager, character.entityID);
 	if (actions.currentAction == CharacterAction::Jump)
 	{
 		FinishAction(character);

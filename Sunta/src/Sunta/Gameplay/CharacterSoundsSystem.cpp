@@ -134,6 +134,10 @@ void PlayFootstep(EntityManager& entityManager, unsigned int entityID, const Cha
 	else
 	{
 		AudioSystem::PlayAtEntity(entityManager, entityID, sounds.footstepSound, sounds.volume);
+		// A giant's step raises dust
+		if (sounds.footstepCameraShake > 0.0f && !sounds.dustEffect.empty() && transform)
+			EffectSystem::Play(entityManager, sounds.dustEffect, foot ? glm::vec3(foot->x, transform->position.y, foot->z) : transform->position,
+				glm::vec3(0.0f), 10);
 		// A print in soft ground where the foot came down (the bone sits at the ankle: the sole is a little ahead)
 		if (foot && transform && !sounds.footprintMark.empty())
 		{
@@ -294,6 +298,18 @@ void CharacterSoundsSystem::Update(EntityManager& entityManager, float deltaTime
 		UpdateAttackSound(entityManager, entityID, sounds);
 		UpdateFootsteps(entityManager, entityID, sounds, deltaTime);
 	}
+}
+
+void CharacterSoundsSystem::KickDust(EntityManager& entityManager, unsigned int entityID)
+{
+	const CharacterSoundsComponent* sounds = entityManager.GetComponent<CharacterSoundsComponent>(entityID);
+	const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityID);
+	if (!sounds || !transform || sounds->dustEffect.empty())
+		return;
+	glm::vec3 surface(0.0f);
+	if (FindWater(entityManager, transform->position, transform->position.y, surface))
+		return;
+	EffectSystem::Play(entityManager, sounds->dustEffect, transform->position + glm::vec3(0.0f, 0.05f, 0.0f));
 }
 
 void CharacterSoundsSystem::Play(EntityManager& entityManager, unsigned int entityID, Sound sound)

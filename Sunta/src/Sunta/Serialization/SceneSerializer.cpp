@@ -1823,6 +1823,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::RightFootBone,  sounds->rightFootBone  },
 			{ SceneKeys::FootstepMeters, sounds->footstepMeters },
 			{ "footprint_mark",          sounds->footprintMark  },
+			{ "dust_effect",             sounds->dustEffect     },
 			{ SceneKeys::FootstepCameraShake, sounds->footstepCameraShake },
 			{ SceneKeys::FootstepShakeRadius, sounds->footstepShakeRadius },
 			{ SceneKeys::SoundVolume,    sounds->volume         },
@@ -3179,6 +3180,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		sounds.rightFootBone  = soundsData.value(SceneKeys::RightFootBone,  sounds.rightFootBone);
 		sounds.footstepMeters = soundsData.value(SceneKeys::FootstepMeters, sounds.footstepMeters);
 		sounds.footprintMark  = soundsData.value("footprint_mark",          sounds.footprintMark);
+		sounds.dustEffect     = soundsData.value("dust_effect",             sounds.dustEffect);
 		sounds.footstepCameraShake = soundsData.value(SceneKeys::FootstepCameraShake, sounds.footstepCameraShake);
 		sounds.footstepShakeRadius = soundsData.value(SceneKeys::FootstepShakeRadius, sounds.footstepShakeRadius);
 		sounds.volume         = soundsData.value(SceneKeys::SoundVolume,    sounds.volume);
