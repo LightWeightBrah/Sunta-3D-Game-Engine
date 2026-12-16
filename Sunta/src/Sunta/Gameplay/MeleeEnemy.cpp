@@ -293,6 +293,15 @@ constexpr float CrouchedNoticeFactor  = 0.4f;
 // Suspicious it turns to look only after a beat, and slowly (degrees a second) - a sudden snap gave away a king behind it
 constexpr float LookAfterSuspiciousSeconds = 0.4f;
 constexpr float UnawareTurnSpeed           = 150.0f;
+// A crouched player creeping (moving) this near behind it is heard a little, its awareness growing this much a second
+constexpr float CreepHeardDistance  = 1.5f;
+constexpr float CreepAwarenessRate  = 0.12f;
+constexpr float CreepingSpeed       = 0.3f;
+// Seen crouching this near in front it notices him within about this many seconds anyway
+constexpr float CloseCrouchDistance = 2.5f;
+constexpr float CloseCrouchSeconds  = 0.6f;
+// Noticing the player it calls out: unaware neighbours this near join the fight
+constexpr float AlarmDistance = 9.0f;
 // A patrolling enemy has reached its point this near
 constexpr float PatrolArrivedDistance = 0.7f;
 
@@ -323,8 +332,19 @@ public:
 		const CharacterActionsComponent* striker = context.GetEntityManager().GetComponent<CharacterActionsComponent>(context.GetTargetID());
 		if (striker && striker->isStealthAttack && striker->riposteTargetID == context.GetEntityID())
 		{
-			context.Stop();
-			return "";
+			// ... and one too strong to die of it turns on him once the blow has landed
+			if (striker->actionProgress < striker->GetHitWindowMiddle())
+			{
+				context.Stop();
+				return "";
+			}
+			return Notice(context, enemy, true);
+		}
+		// A neighbour called out
+		if (enemy.isAlarmed)
+		{
+			enemy.isAlarmed = false;
+			return Notice(context, enemy, false);
 		}
 		Patrol(context, enemy);
 		// Busy at its home: down to its rest once it stands there (a moment in, when the animations are ready)
@@ -338,10 +358,22 @@ public:
 		// An ally with nobody to fight follows the player (its home moves with him, see EnemySystem)
 		if (enemy.isAlly && (!context.HasTarget() || !context.CanSeeTarget()) && context.GetDistanceToHome() > AllyFollowDistance)
 			return ReturnHome;
+		// A crouched player behind it is heard only creeping very near, and slowly
+		if (IsSneakingBehind(context, enemy))
+		{
+			if (!IsCreepingNear(context))
+			{
+				Forget(context, enemy);
+				return "";
+			}
+			unseenSeconds = 0.0f;
+			enemy.awareness = glm::min(enemy.awareness + context.GetDeltaTime() * CreepAwarenessRate, 1.0f);
+			StartLookingWhenSuspicious(context, enemy);
+			return enemy.awareness >= 1.0f ? Notice(context, enemy, true) : "";
+		}
 		// Kneeling it notices less: the player must come nearer
 		const bool isSeen = context.CanSeeTarget() && !(enemy.isResting
-			&& context.GetDistanceToTarget() > glm::max(enemy.sightDistance * enemy.restSightFactor, enemy.hearingDistance))
-			&& !IsSneakingBehind(context, enemy);
+			&& context.GetDistanceToTarget() > glm::max(enemy.sightDistance * enemy.restSightFactor, enemy.hearingDistance));
 		if (!isSeen)
 		{
 			Forget(context, enemy);
@@ -349,6 +381,13 @@ public:
 		}
 		if (!IsAwareEnough(context, enemy))
 			return "";
+		return Notice(context, enemy, true);
+	}
+
+private:
+	// It has noticed the player: the "!", up from its rest, a shout that calls its unaware neighbours ('callsOut'), the fight
+	std::string Notice(EnemyContext& context, EnemyComponent& enemy, bool callsOut)
+	{
 		enemy.awareness = 1.0f;
 		enemy.alertMarkSeconds = enemy.noticeSeconds > 0.0f ? AlertMarkSeconds : 0.0f;
 
@@ -359,10 +398,40 @@ public:
 			CharacterActionsSystem::StandUp(context.GetEntityManager(), context.GetEntityID());
 		}
 		CharacterSoundsSystem::PlayVoice(context.GetEntityManager(), context.GetEntityID(), &CharacterSoundsComponent::alertVoice);
+		if (callsOut && enemy.noticeSeconds > 0.0f && !enemy.isAlly)
+			CallOut(context);
 		return Chase;
 	}
 
-private:
+	// Unaware neighbours near enough to hear the shout (not across the world: no chain of calls) join the fight
+	void CallOut(EnemyContext& context)
+	{
+		EntityManager& entityManager = context.GetEntityManager();
+		for (EnemyComponent& other : entityManager.GetAllComponents<EnemyComponent>())
+		{
+			const unsigned int otherID = entityManager.GetEntityIDForComponent(other);
+			if (otherID == context.GetEntityID() || other.isAlly || other.isDormant || other.noticeSeconds <= 0.0f
+				|| other.awareness >= 1.0f || !other.stateMachine || other.stateMachine->GetCurrentStateName() != EnemyStateNames::Idle)
+				continue;
+			const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(otherID);
+			const HealthComponent*    health    = entityManager.GetComponent<HealthComponent>(otherID);
+			if (!transform || (health && health->isDead))
+				continue;
+			const glm::vec3 apart = transform->position - context.GetPosition();
+			if (glm::length(glm::vec2(apart.x, apart.z)) <= AlarmDistance)
+				other.isAlarmed = true;
+		}
+	}
+
+	// The player crouches near behind it and moves (a creep is heard; standing still he is not)
+	bool IsCreepingNear(EnemyContext& context) const
+	{
+		if (context.GetDistanceToTarget() > CreepHeardDistance)
+			return false;
+		const PhysicsBodyComponent* body = context.GetEntityManager().GetComponent<PhysicsBodyComponent>(context.GetTargetID());
+		return body && glm::length(glm::vec2(body->velocity.x, body->velocity.z)) > CreepingSpeed;
+	}
+
 	// Unaware it walks its patrol (a pause at each point); suspicious, resting or without a patrol it stands
 	void Patrol(EnemyContext& context, EnemyComponent& enemy)
 	{
@@ -413,17 +482,28 @@ private:
 		if (!isCrouched && distance <= enemy.hearingDistance)
 			return true;
 		float nearness = glm::clamp(NoticeNearFactor - distance / glm::max(enemy.sightDistance, 0.1f), NoticeFarFactor, NoticeNearFactor);
+		float rate = nearness / enemy.noticeSeconds;
 		if (isCrouched)
-			nearness *= CrouchedNoticeFactor;
-		enemy.awareness = glm::min(enemy.awareness + context.GetDeltaTime() * nearness / enemy.noticeSeconds, 1.0f);
-		// Suspicious: it turns to look where it saw something (a kneeling one stays down until it is sure)
+		{
+			rate *= CrouchedNoticeFactor;
+			// ... but not one crouching right before its eyes
+			if (distance <= CloseCrouchDistance)
+				rate = glm::max(rate, 1.0f / CloseCrouchSeconds);
+		}
+		enemy.awareness = glm::min(enemy.awareness + context.GetDeltaTime() * rate, 1.0f);
+		StartLookingWhenSuspicious(context, enemy);
+		return enemy.awareness >= 1.0f;
+	}
+
+	// Suspicious: after a beat it turns to look where it saw something (a kneeling one stays down until it is sure)
+	void StartLookingWhenSuspicious(EnemyContext& context, const EnemyComponent& enemy)
+	{
 		suspiciousSeconds = enemy.awareness >= SuspiciousAwareness ? suspiciousSeconds + context.GetDeltaTime() : 0.0f;
 		if (suspiciousSeconds >= LookAfterSuspiciousSeconds && !isLooking && !enemy.isResting)
 		{
 			isLooking = true;
 			context.LookAtTarget(true);
 		}
-		return enemy.awareness >= 1.0f;
 	}
 
 	// Out of sight: after a moment the awareness falls back, and below suspicion it stops looking

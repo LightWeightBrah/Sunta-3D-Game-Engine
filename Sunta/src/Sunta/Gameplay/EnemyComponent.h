@@ -81,6 +81,8 @@ struct EnemyComponent
 	float alertMarkSeconds = 0.0f;
 	// The patrol point it walks to now (0 = its home, then the 'patrolPoints'). Not saved
 	int patrolIndex = 0;
+	// A neighbour noticed the player and called out: it joins the fight. Not saved
+	bool isAlarmed = false;
 
 	// Where it stood when the game started (it walks back there when it loses the player)
 	glm::vec3 homePosition = glm::vec3(0.0f);

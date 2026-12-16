@@ -1022,6 +1022,45 @@ const std::string& GetStealthAnimation(const CharacterActionsComponent& actions)
 	return actions.stealthAttackAnimation.empty() ? actions.riposteAnimation : actions.stealthAttackAnimation;
 }
 
+// How fast the attacker is drawn behind its victim before a deathblow lands, meters and degrees a second
+constexpr float StealthAlignSpeed     = 4.0f;
+constexpr float StealthAlignTurnSpeed = 720.0f;
+
+// Before the deathblow lands: the attacker slides to its place right behind the victim and turns to its back
+void AlignBehindVictim(EntityManager& entityManager, Character& character, float deltaTime)
+{
+	const CharacterActionsComponent& actions = *character.actions;
+	const TransformComponent* victim = entityManager.GetComponent<TransformComponent>(actions.riposteTargetID);
+	const EnemyComponent*     enemy  = entityManager.GetComponent<EnemyComponent>(actions.riposteTargetID);
+	if (!victim || deltaTime <= 0.0f)
+		return;
+	const glm::vec3 position = character.transform->position;
+	glm::vec3 behind = KeepOnlyHorizontalPart(position - victim->position);
+	if (!(enemy && enemy->isResting))
+	{
+		const CharacterControllerComponent* victimController = entityManager.GetComponent<CharacterControllerComponent>(actions.riposteTargetID);
+		const float victimYaw = victim->rotation.y - (victimController ? victimController->facingOffsetDegrees : 0.0f);
+		behind = -GetDirectionFromYawAndPitch(victimYaw, 0.0f);
+	}
+	if (glm::length(behind) < 0.01f)
+		return;
+	behind = glm::normalize(KeepOnlyHorizontalPart(behind));
+
+	const glm::vec3 spot   = victim->position + behind * actions.stealthStandDistance;
+	const glm::vec3 toSpot = KeepOnlyHorizontalPart(spot - position);
+	const float     apart  = glm::length(toSpot);
+	const glm::vec3 velocity = apart > 0.01f ? toSpot / apart * glm::min(apart / deltaTime, StealthAlignSpeed) : glm::vec3(0.0f);
+	character.body->velocity.x = velocity.x;
+	character.body->velocity.z = velocity.z;
+
+	const float wantedYaw = GetYawToFace(-behind) + character.controller->facingOffsetDegrees;
+	const float turnLeft  = WrapDegrees(wantedYaw - character.transform->rotation.y);
+	const float maxTurn   = StealthAlignTurnSpeed * deltaTime;
+	character.transform->rotation = glm::vec3(0.0f, WrapDegrees(character.transform->rotation.y + glm::clamp(turnLeft, -maxTurn, maxTurn)), 0.0f);
+	character.transform->SyncQuaternionFromEuler();
+	character.transform->isDirty = true;
+}
+
 // An unaware enemy in front, near enough: open to a deathblow from stealth
 bool HasStealthTarget(EntityManager& entityManager, const Character& character, unsigned int& outTargetID)
 {
@@ -1043,7 +1082,15 @@ bool HasStealthTarget(EntityManager& entityManager, const Character& character, 
 			continue;
 		const glm::vec3 toOther  = KeepOnlyHorizontalPart(transform->position - position);
 		const float     distance = glm::length(toOther);
-		if (distance <= nearest && (distance < 0.01f || glm::dot(toOther / distance, facing) > RiposteFacingCosine))
+		if (distance > nearest || (distance >= 0.01f && glm::dot(toOther / distance, facing) <= RiposteFacingCosine))
+			continue;
+		// From behind it (its back half) - one kneeling at its rest from any side (the QA of the stealth layer: a crouched
+		// king killed a knight looking straight at him)
+		const CharacterControllerComponent* otherController = entityManager.GetComponent<CharacterControllerComponent>(enemyID);
+		const float     otherYaw     = transform->rotation.y - (otherController ? otherController->facingOffsetDegrees : 0.0f);
+		const glm::vec3 otherFacing  = GetDirectionFromYawAndPitch(otherYaw, 0.0f);
+		if (!enemy.isResting && distance >= 0.01f && glm::dot(otherFacing, -toOther / distance) > 0.0f)
+			continue;
 		{
 			nearest     = distance;
 			outTargetID = enemyID;
@@ -1493,7 +1540,11 @@ void CharacterActionsSystem::Update(EntityManager& entityManager, bool canUseMou
 			HUDSystem::ShowPrompt(entityManager, actions.stealthPrompt);
 
 		if (actions.IsBusy())
+		{
 			UpdateCurrentAction(entityManager, character, request, deltaTime);
+			if (actions.isStealthAttack && actions.hasRiposteTarget && actions.actionProgress < actions.GetHitWindowMiddle())
+				AlignBehindVictim(entityManager, character, deltaTime);
+		}
 		else if (request != CharacterAction::None && TryStartAction(entityManager, character, request))
 			MoveBody(character, 0.0f);
 

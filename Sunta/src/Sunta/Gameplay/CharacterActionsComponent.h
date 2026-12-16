@@ -158,6 +158,9 @@ struct CharacterActionsComponent
 	std::string stealthAttackAnimation;
 	float       stealthReach            = 1.8f;
 	float       stealthDamageMultiplier = 12.0f;
+	// Until the blow lands the attacker is drawn to this many meters right behind the victim, facing its back (one
+	// kneeling: on the line it came from), so the animation meets the body the same way from anywhere in reach
+	float       stealthStandDistance    = 1.0f;
 	std::string stealthPrompt           = "Deathblow   [LMB]";
 	// Timing and strength of single attack animations (see AttackMove)
 	std::vector<AttackMove> attackMoves;
