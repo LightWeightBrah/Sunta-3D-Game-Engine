@@ -43,6 +43,8 @@ struct GroundMarksComponent
 	float     fadeSeconds     = 10.0f;
 	int       maxMarks        = 128;
 	float     footprintSize   = 0.32f;
+	// The prints are of hooves, not boots (round, a notch at the heel)
+	bool      isHoof          = false;
 
 	// ========== Filled while the game plays, not saved with the scene ==========
 
@@ -55,7 +57,7 @@ struct GroundMarksComponent
 		float     stretch  = 1.0f;
 		float     seed     = 0.0f;
 		float     age      = 0.0f;
-		int       kind     = 0;      // 0 a splash, 1 a pool, 2 a footprint
+		int       kind     = 0;      // 0 a splash, 1 a pool, 2 a footprint of a boot, 3 of a hoof
 	};
 	std::vector<Mark> marks;
 	int               nextMark = 0;
@@ -74,6 +76,7 @@ struct GroundMarksComponent
 				ADD_PROPERTY_RANGED(GroundMarksComponent, growSeconds, PropertyDataType::Float, 0.0f, 10.0f),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, poolGrowSeconds, PropertyDataType::Float, 0.0f, 20.0f),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, footprintSize, PropertyDataType::Float, 0.0f, 3.0f),
+				ADD_PROPERTY(GroundMarksComponent, isHoof, PropertyDataType::Bool),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, lifetimeSeconds, PropertyDataType::Float, 1.0f, 3600.0f),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, fadeSeconds, PropertyDataType::Float, 0.0f, 600.0f),
 				ADD_PROPERTY_RANGED(GroundMarksComponent, maxMarks, PropertyDataType::Int, 0, MostMarks)

@@ -1,6 +1,6 @@
 #shader vertex
 
-// Marks on the ground (GroundMarksSystem; iNormalPool.w the kind: 0 a splash, 1 a pool, 2 a footprint): a square laid on the ground's slope, turned to the way the mark was thrown,
+// Marks on the ground (GroundMarksSystem; iNormalPool.w the kind: 0 a splash, 1 a pool, 2 a boot's print, 3 a hoof's): a square laid on the ground's slope, turned to the way the mark was thrown,
 // stretched along it, a little above the ground and pulled towards the camera in depth so the ground never covers it
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in vec4 iPlaceSize;
@@ -68,10 +68,22 @@ void main()
 	// shallower; darker where it is pressed deepest
 	if (isPool > 1.5)
 	{
-		float toe  = length(vec2((p.x - 0.38) / 0.62, p.y / 0.92));
-		float heel = length(vec2((p.x + 0.62) / 0.36, p.y / 0.74));
-		float waist = abs(p.y) < 0.55 && p.x > -0.62 && p.x < 0.0 ? 0.9 : 2.0;
-		float print = min(min(toe, heel), waist);
+		float print;
+		if (isPool > 2.5)
+		{
+			// A hoof: round, the wall pressed deepest, a notch at the heel
+			float d = length(p) / 0.95;
+			bool notch = p.x < -0.35 && abs(p.y) < 0.24;
+			// (inside: 0 where pressed deepest, at the wall; more towards the middle)
+			print = (d < 1.0 && !notch) ? abs(d - 0.72) * 1.2 : 2.0;
+		}
+		else
+		{
+			float toe  = length(vec2((p.x - 0.38) / 0.62, p.y / 0.92));
+			float heel = length(vec2((p.x + 0.62) / 0.36, p.y / 0.74));
+			float waist = abs(p.y) < 0.55 && p.x > -0.62 && p.x < 0.0 ? 0.9 : 2.0;
+			print = min(min(toe, heel), waist);
+		}
 		if (print > 1.0)
 			discard;
 		if (Hash(floor(local.x * 10.0) * 31.0 + floor(local.y * 10.0)) > fade)

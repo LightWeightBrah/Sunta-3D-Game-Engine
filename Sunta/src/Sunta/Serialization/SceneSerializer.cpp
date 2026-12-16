@@ -1673,7 +1673,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ "inner_color", { marks->innerColor.x, marks->innerColor.y, marks->innerColor.z } },
 			{ "size", marks->size }, { "size_randomness", marks->sizeRandomness }, { "stretch", marks->stretch },
 			{ "throw_distance", marks->throwDistance }, { "pool_size", marks->poolSize }, { "grow_seconds", marks->growSeconds },
-			{ "pool_grow_seconds", marks->poolGrowSeconds }, { "footprint_size", marks->footprintSize }, { "lifetime_seconds", marks->lifetimeSeconds },
+			{ "pool_grow_seconds", marks->poolGrowSeconds }, { "footprint_size", marks->footprintSize }, { "is_hoof", marks->isHoof }, { "lifetime_seconds", marks->lifetimeSeconds },
 			{ "fade_seconds", marks->fadeSeconds }, { "max_marks", marks->maxMarks }
 		};
 	}
@@ -3040,6 +3040,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		marks.growSeconds     = data.value("grow_seconds", marks.growSeconds);
 		marks.poolGrowSeconds = data.value("pool_grow_seconds", marks.poolGrowSeconds);
 		marks.footprintSize   = data.value("footprint_size", marks.footprintSize);
+		marks.isHoof          = data.value("is_hoof", marks.isHoof);
 		marks.lifetimeSeconds = data.value("lifetime_seconds", marks.lifetimeSeconds);
 		marks.fadeSeconds     = data.value("fade_seconds", marks.fadeSeconds);
 		marks.maxMarks        = data.value("max_marks", marks.maxMarks);

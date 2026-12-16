@@ -211,11 +211,13 @@ bool GroundMarksSystem::Print(EntityManager& entityManager, const std::string& m
 	mark.position.x = foot.x;
 	mark.position.z = foot.z;
 	mark.yaw     = std::atan2(along.z, along.x) + (Unit() - 0.5f) * 0.15f;
-	// (the square is 'size' across and 'stretch' times as long: a sole is about 2.6 times as long as it is wide)
-	mark.size    = marks->footprintSize / 2.6f;
-	mark.stretch = 2.6f;
+	// (the square is 'size' across and 'stretch' times as long: a sole is about 2.6 times as long as it is wide, a
+	// hoof a little longer than wide)
+	const float stretch = marks->isHoof ? 1.15f : 2.6f;
+	mark.size    = marks->footprintSize / stretch;
+	mark.stretch = stretch;
 	mark.seed    = Unit();
-	mark.kind    = 2;
+	mark.kind    = marks->isHoof ? 3 : 2;
 	Add(*marks, mark);
 	return true;
 }
