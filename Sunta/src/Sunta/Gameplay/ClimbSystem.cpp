@@ -327,7 +327,7 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 	float deltaTime, bool canUseMouse)
 {
 	const ClimbableComponent* climbable = entityManager.GetComponent<ClimbableComponent>(state.climbableID);
-	if (!climbable)
+	if (!climbable || !climbable->isEnabled)
 	{
 		Detach(entityManager, climberID, 0.0f);
 		return;

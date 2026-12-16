@@ -1174,6 +1174,15 @@ void LuaBindings::RegisterWorld(sol::state& lua)
 				if (world.entityManager)
 					ClimbSystem::LetGo(*world.entityManager, climber.GetID());
 			},
+		// this.world:setClimbable(entity, false) - its holds (Climbable) can't be grabbed until turned on again; one
+		// climbing it when it is turned off lets go
+		"setClimbable", [](const WorldHandle& world, const Entity& entity, bool isEnabled)
+			{
+				if (!world.entityManager)
+					return;
+				if (ClimbableComponent* climbable = world.entityManager->GetComponent<ClimbableComponent>(entity.GetID()))
+					climbable->isEnabled = isEnabled;
+			},
 
 		"burst", [](const WorldHandle& world, const std::string& emitterName, const glm::vec3& position, int count)
 			{
