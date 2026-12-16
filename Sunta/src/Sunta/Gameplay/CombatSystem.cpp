@@ -679,6 +679,8 @@ float GetRiposteMultiplier(EntityManager& entityManager, unsigned int defenderID
 	const CharacterActionsComponent* defender = GetActions(entityManager, defenderID);
 	const CharacterActionsComponent* attacker = GetActions(entityManager, attackerID);
 
+	if (attacker && attacker->isStealthAttack && attacker->hasRiposteTarget && attacker->riposteTargetID == defenderID)
+		return attacker->stealthDamageMultiplier;
 	return (defender && attacker && defender->IsOpenToRiposte()) ? attacker->riposteDamageMultiplier : 1.0f;
 }
 

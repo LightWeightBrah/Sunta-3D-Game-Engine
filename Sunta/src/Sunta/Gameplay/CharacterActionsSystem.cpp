@@ -20,6 +20,11 @@
 #include "Core/Log.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
+#include "EnemyComponent.h"
+#include "EnemyStateMachine.h"
+#include "BaseEnemyStates.h"
+#include "BossComponent.h"
+#include "HealthComponent.h"
 #include "Physics/PhysicsSystem.h"
 
 namespace Sunta
@@ -993,8 +998,60 @@ struct SpecialAttack
 	CharacterAction action    = CharacterAction::None;
 	bool            isRunning = false;
 	bool            isRiposte = false;
+	bool            isStealth = false;
 	unsigned int    targetID  = 0;
 };
+
+// An enemy that has not noticed the player yet: standing unaware (noticing takes it a while and it is not sure)
+// or kneeling at its rest. Bosses, allies and those still waiting to be called are never caught so
+bool IsUnawareEnemy(EntityManager& entityManager, unsigned int entityID)
+{
+	const EnemyComponent* enemy = entityManager.GetComponent<EnemyComponent>(entityID);
+	if (!enemy || enemy->isAlly || enemy->isDormant || !enemy->stateMachine || entityManager.GetComponent<BossComponent>(entityID))
+		return false;
+	const HealthComponent* health = entityManager.GetComponent<HealthComponent>(entityID);
+	if (!health || health->isDead)
+		return false;
+	if (enemy->isResting)
+		return true;
+	return enemy->noticeSeconds > 0.0f && enemy->awareness < 1.0f && enemy->stateMachine->GetCurrentStateName() == EnemyStateNames::Idle;
+}
+
+const std::string& GetStealthAnimation(const CharacterActionsComponent& actions)
+{
+	return actions.stealthAttackAnimation.empty() ? actions.riposteAnimation : actions.stealthAttackAnimation;
+}
+
+// An unaware enemy in front, near enough: open to a deathblow from stealth
+bool HasStealthTarget(EntityManager& entityManager, const Character& character, unsigned int& outTargetID)
+{
+	const CharacterActionsComponent& actions = *character.actions;
+	if (actions.stealthReach <= 0.0f)
+		return false;
+	const glm::vec3 position = character.transform->position;
+	const glm::vec3 facing   = GetAttackDirection(entityManager, character);
+
+	float nearest = actions.stealthReach;
+	bool  found   = false;
+	for (EnemyComponent& enemy : entityManager.GetAllComponents<EnemyComponent>())
+	{
+		const unsigned int enemyID = entityManager.GetEntityIDForComponent(enemy);
+		if (enemyID == character.entityID || !IsUnawareEnemy(entityManager, enemyID))
+			continue;
+		const TransformComponent* transform = entityManager.GetComponent<TransformComponent>(enemyID);
+		if (!transform)
+			continue;
+		const glm::vec3 toOther  = KeepOnlyHorizontalPart(transform->position - position);
+		const float     distance = glm::length(toOther);
+		if (distance <= nearest && (distance < 0.01f || glm::dot(toOther / distance, facing) > RiposteFacingCosine))
+		{
+			nearest     = distance;
+			outTargetID = enemyID;
+			found       = true;
+		}
+	}
+	return found;
+}
 
 // An enemy in front, near enough, staggering after a parry: open to a riposte
 bool HasRiposteTarget(EntityManager& entityManager, const Character& character, unsigned int& outTargetID)
@@ -1035,7 +1092,15 @@ SpecialAttack ChooseSpecialAttack(EntityManager& entityManager, const Character&
 	const CharacterActionsComponent& actions = *character.actions;
 	SpecialAttack special;
 
-	if (HasAnimation(character, actions.riposteAnimation) && HasRiposteTarget(entityManager, character, special.targetID))
+	if (character.controller->isPlayerControlled && !actions.IsBusy() && HasAnimation(character, GetStealthAnimation(actions))
+	    && HasStealthTarget(entityManager, character, special.targetID))
+	{
+		special.animation = GetStealthAnimation(actions);
+		special.action    = CharacterAction::HeavyAttack;
+		special.isRiposte = true;
+		special.isStealth = true;
+	}
+	else if (HasAnimation(character, actions.riposteAnimation) && HasRiposteTarget(entityManager, character, special.targetID))
 	{
 		special.animation = actions.riposteAnimation;
 		special.action    = CharacterAction::HeavyAttack;
@@ -1096,6 +1161,9 @@ bool TryStartAction(EntityManager& entityManager, Character& character, Characte
 	actions.isRunningAttack  = isRunningAttack;
 	actions.hasRiposteTarget = special.isRiposte;
 	actions.riposteTargetID  = special.targetID;
+	actions.isStealthAttack  = special.isStealth;
+	if (special.isStealth)
+		SUNTA_ENGINE_LOG_INFO("Combat: '{0}' strikes '{1}' unaware", GetEntityName(entityManager, character.entityID), GetEntityName(entityManager, special.targetID));
 	StartAction(entityManager, character, startedAction, animationName);
 	return true;
 }
@@ -1133,6 +1201,7 @@ void FinishAction(Character& character)
 	actions.isInvulnerable                 = false;
 	actions.isRunningAttack                = false;
 	actions.hasRiposteTarget               = false;
+	actions.isStealthAttack                = false;
 	actions.isAirborne                     = false;
 	actions.isPlunging                     = false;
 	character.controller->isDrivenByAction = false;
@@ -1416,6 +1485,12 @@ void CharacterActionsSystem::Update(EntityManager& entityManager, bool canUseMou
 			continue;
 
 		const CharacterAction request = TakeRequest(character, canUseMouse);
+
+		// The player sees he can strike an unaware enemy before him
+		unsigned int stealthTargetID = 0;
+		if (character.controller->isPlayerControlled && !actions.IsBusy() && !actions.stealthPrompt.empty()
+		    && HasAnimation(character, GetStealthAnimation(actions)) && HasStealthTarget(entityManager, character, stealthTargetID))
+			HUDSystem::ShowPrompt(entityManager, actions.stealthPrompt);
 
 		if (actions.IsBusy())
 			UpdateCurrentAction(entityManager, character, request, deltaTime);

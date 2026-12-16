@@ -151,6 +151,14 @@ struct CharacterActionsComponent
 	// (it hurts 'riposteDamageMultiplier' times more either way)
 	std::string riposteAnimation;
 	float       riposteReach = 2.5f;
+	// An attack at an unaware enemy (it has not noticed the player: 'noticeSeconds' set and its awareness not full,
+	// or kneeling at its rest) within 'stealthReach' meters in front: a silent deathblow that hurts
+	// 'stealthDamageMultiplier' times more. Its animation is 'stealthAttackAnimation', the riposte's when empty;
+	// the player sees 'stealthPrompt' while such an enemy is before him
+	std::string stealthAttackAnimation;
+	float       stealthReach            = 1.8f;
+	float       stealthDamageMultiplier = 12.0f;
+	std::string stealthPrompt           = "Deathblow   [LMB]";
 	// Timing and strength of single attack animations (see AttackMove)
 	std::vector<AttackMove> attackMoves;
 
@@ -340,6 +348,8 @@ struct CharacterActionsComponent
 	// (a wolf on its belly), as a riposte is a sure blow once it starts
 	bool         hasRiposteTarget = false;
 	unsigned int riposteTargetID  = 0;
+	// ... and it is a deathblow from stealth (see 'stealthAttackAnimation')
+	bool isStealthAttack = false;
 
 	// The direction the current action moves the character in (in the world, horizontal)
 	glm::vec3 actionDirection = glm::vec3(0.0f, 0.0f, -1.0f);

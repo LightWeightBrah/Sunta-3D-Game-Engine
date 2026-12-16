@@ -571,6 +571,10 @@ namespace SceneKeys
 	constexpr const char* DodgeAttackAnimation      = "dodge_attack_animation";
 	constexpr const char* RiposteAnimation          = "riposte_animation";
 	constexpr const char* RiposteReach              = "riposte_reach";
+	constexpr const char* StealthAttackAnimation    = "stealth_attack_animation";
+	constexpr const char* StealthReach              = "stealth_reach";
+	constexpr const char* StealthDamageMultiplier   = "stealth_damage_multiplier";
+	constexpr const char* StealthPrompt             = "stealth_prompt";
 	constexpr const char* AttackLungeMaxDistance    = "attack_lunge_max_distance";
 	constexpr const char* DodgeCancelFrom           = "dodge_cancel_from";
 	constexpr const char* DodgeChainFrom            = "dodge_chain_from";
@@ -1276,6 +1280,10 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::DodgeAttackAnimation,   actions->dodgeAttackAnimation   },
 			{ SceneKeys::RiposteAnimation,       actions->riposteAnimation       },
 			{ SceneKeys::RiposteReach,           actions->riposteReach           },
+			{ SceneKeys::StealthAttackAnimation, actions->stealthAttackAnimation },
+			{ SceneKeys::StealthReach,           actions->stealthReach           },
+			{ SceneKeys::StealthDamageMultiplier, actions->stealthDamageMultiplier },
+			{ SceneKeys::StealthPrompt,          actions->stealthPrompt          },
 			{ SceneKeys::AttackLungeMaxDistance, actions->attackLungeMaxDistance },
 			{ SceneKeys::DodgeCancelFrom,        actions->dodgeCancelFrom        },
 			{ SceneKeys::DodgeChainFrom,         actions->dodgeChainFrom         },
@@ -2598,6 +2606,10 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		actions.dodgeAttackAnimation   = actionsData.value(SceneKeys::DodgeAttackAnimation,   actions.dodgeAttackAnimation);
 		actions.riposteAnimation       = actionsData.value(SceneKeys::RiposteAnimation,       actions.riposteAnimation);
 		actions.riposteReach           = actionsData.value(SceneKeys::RiposteReach,           actions.riposteReach);
+		actions.stealthAttackAnimation = actionsData.value(SceneKeys::StealthAttackAnimation, actions.stealthAttackAnimation);
+		actions.stealthReach           = actionsData.value(SceneKeys::StealthReach,           actions.stealthReach);
+		actions.stealthDamageMultiplier = actionsData.value(SceneKeys::StealthDamageMultiplier, actions.stealthDamageMultiplier);
+		actions.stealthPrompt          = actionsData.value(SceneKeys::StealthPrompt,          actions.stealthPrompt);
 		actions.attackLungeMaxDistance = actionsData.value(SceneKeys::AttackLungeMaxDistance, actions.attackLungeMaxDistance);
 		actions.dodgeCancelFrom        = actionsData.value(SceneKeys::DodgeCancelFrom,        actions.dodgeCancelFrom);
 		actions.dodgeChainFrom         = actionsData.value(SceneKeys::DodgeChainFrom,         actions.dodgeChainFrom);
