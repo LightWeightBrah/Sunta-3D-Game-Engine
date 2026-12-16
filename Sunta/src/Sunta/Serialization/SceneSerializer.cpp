@@ -1810,6 +1810,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::IsLooping,   audioSource->isLooping   },
 			{ SceneKeys::PlayOnStart, audioSource->playOnStart },
 			{ SceneKeys::IsSpatial,   audioSource->isSpatial   },
+			{ "wind_volume", audioSource->windVolume },
 			{ SceneKeys::MinDistance, audioSource->minDistance },
 			{ SceneKeys::MaxDistance, audioSource->maxDistance }
 		};
@@ -3181,6 +3182,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		audioSource.isLooping   = sourceData.value(SceneKeys::IsLooping,   audioSource.isLooping);
 		audioSource.playOnStart = sourceData.value(SceneKeys::PlayOnStart, audioSource.playOnStart);
 		audioSource.isSpatial   = sourceData.value(SceneKeys::IsSpatial,   audioSource.isSpatial);
+		audioSource.windVolume  = sourceData.value("wind_volume", audioSource.windVolume);
 		audioSource.minDistance = sourceData.value(SceneKeys::MinDistance, audioSource.minDistance);
 		audioSource.maxDistance = sourceData.value(SceneKeys::MaxDistance, audioSource.maxDistance);
 	}

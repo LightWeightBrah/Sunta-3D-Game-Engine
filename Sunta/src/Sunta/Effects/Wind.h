@@ -28,6 +28,13 @@ public:
 		const float now = strength * (1.0f - glm::clamp(gusts, 0.0f, 1.0f) * (1.0f - wave));
 		current = glm::vec3(std::cos(radians), 0.0f, std::sin(radians)) * now;
 		clock   = seconds;
+		full    = strength;
+	}
+
+	// How strong the wind is at a place now against its full strength (0 calm or sheltered .. 1 the top of a gust)
+	static float GustAt(EntityManager& entityManager, const glm::vec3& place)
+	{
+		return full > 0.0f ? glm::clamp(glm::length(At(entityManager, place)) / full, 0.0f, 1.0f) : 0.0f;
 	}
 
 	// The game's seconds of the last Set (the beat of things waving in it)
@@ -56,6 +63,7 @@ public:
 private:
 	static inline glm::vec3 current = glm::vec3(0.0f);
 	static inline float     clock   = 0.0f;
+	static inline float     full    = 0.0f;
 };
 
 }

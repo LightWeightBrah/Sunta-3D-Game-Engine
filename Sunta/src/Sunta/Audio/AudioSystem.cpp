@@ -4,12 +4,16 @@
 #include "Audio.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
+#include "Effects/Wind.h"
 
 namespace Sunta
 {
 
 namespace
 {
+
+// How fast the volume of a sound on the wind follows it (per second): a gust swells in about a second
+constexpr float WindVolumeEasing = 1.5f;
 
 // Sounds of the moment (a hit, a roar): a little different each time, loud in a fight, still heard across an arena
 constexpr float MomentPitchVariation = 0.06f;
@@ -70,10 +74,27 @@ void AudioSystem::Update(EntityManager& entityManager, const glm::mat4& viewMatr
 {
 	PutListenerIntoCamera(viewMatrix);
 
+	// The wind where the camera is, for the sounds that ride on it (eased by the game's clock)
+	const glm::vec3 listener = glm::vec3(glm::inverse(viewMatrix)[3]);
+	static float lastSeconds = 0.0f;
+	const float seconds = Wind::Seconds();
+	const float step = glm::clamp((seconds - lastSeconds) * WindVolumeEasing, 0.0f, 1.0f);
+	lastSeconds = seconds;
+	float gust = -1.0f;
+
 	for (AudioSourceComponent& source : entityManager.GetAllComponents<AudioSourceComponent>())
 	{
+		float windFactor = 1.0f;
+		if (source.windVolume > 0.0f)
+		{
+			if (gust < 0.0f)
+				gust = Wind::GustAt(entityManager, listener);
+			const float target = 1.0f - source.windVolume + source.windVolume * gust;
+			source.windFactor += (target - source.windFactor) * step;
+			windFactor = source.windFactor;
+		}
 		// A script may have changed the volume, a moving entity takes its sound along
-		Audio::SetVolume(source.voice, source.volume);
+		Audio::SetVolume(source.voice, source.volume * windFactor);
 		if (source.isSpatial)
 			Audio::SetPosition(source.voice, GetWorldPosition(entityManager, entityManager.GetEntityIDForComponent(source)));
 	}
