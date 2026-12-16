@@ -572,11 +572,22 @@ bool TryGetRootVelocity(Character& character, float progress, glm::vec3& outVelo
 		: (actions.isRunningAttack ? RunningStepStopsShortOf : StepStopsShortOf);
 	// (a roll too: rolled at a foe 3.5 m away the king ended inside him - the reviews of his roll)
 	glm::vec3 toBlocker(0.0f);
-	const bool isBlocked = GetRoomAhead(character, forward, &toBlocker) < stopsShortOf;
+	const float roomAhead = GetRoomAhead(character, forward, &toBlocker);
+	const bool isBlocked = roomAhead < stopsShortOf;
 	const bool isRoll = actions.currentAction == CharacterAction::Roll;
 	float ahead = step.x * scale * size;
 	if (ahead > 0.0f && isBlocked && !isRoll && !isThrow)
 		ahead = 0.0f;
+	// A blow's travel still to come that would carry it past the fighter in its way is shrunk to fit, the whole rest
+	// of it alike: a leap at a foe nearer than it reaches lands short of him instead of stopping dead in the air
+	// (the second review of Crownfall: the king floated for 0.23 s where the step was cut off)
+	if (ahead > 0.0f && !isRoll && !isThrow && move)
+	{
+		const float toCome = (curve->End().x - curve->Sample(last.progress - progressStep).x) * scale * size;
+		const float room = roomAhead - stopsShortOf;
+		if (toCome > 0.05f && room < toCome)
+			ahead *= glm::clamp(room / toCome, 0.0f, 1.0f);
+	}
 	// A blow that wants room (AttackMove::minDistance) and finds its locked-on target closer than that - the target
 	// walked in during the wind-up - turns its own step forward into one back, up to what it lacks: a giant's leap at a
 	// king who followed it in came down with its shoulders in his legs (the review of the enemies' round 4)
