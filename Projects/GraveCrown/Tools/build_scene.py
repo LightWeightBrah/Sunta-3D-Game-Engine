@@ -2585,7 +2585,7 @@ def add_boss_scenes(builder):
 # (each 2.2 / 1.2 / 2.4 m tall, its front to -Z; the perch's crossbar runs along x, its top 2.1 m up)
 CHAIN_IDOL = {"model": "gc_chain_idol", "box": (1.1, 0.45, 1.1, 0.47), "debris": "debris_stone", "count": 14, "size": 1.5}
 RELIQUARY = {"model": "gc_drowned_reliquary", "box": (0.6, 0.35, 0.6, 0.25), "debris": "debris_bronze", "count": 10, "size": 1.3}
-RAVEN_PERCH = {"model": "gc_raven_perch", "crossbar": 2.1, "seat": 0.22}
+RAVEN_PERCH = {"model": "gc_raven_perch", "crossbar": 2.1, "seat": 0.22, "turn": 90.0, "size": 1.25}
 # Where: the idols at the far side of two camps of the faithful (r ~10 m, out of the lane the horse rides through),
 # the reliquaries in the monastery's side aisles (its own frame, u, v), the perches before each fog
 CHAIN_IDOLS = ((-28.5, -79.0, 70.0), (26.5, -95.0, -110.0))
@@ -2604,13 +2604,36 @@ def readiness_breakable(builder, name, kind, position, yaw):
     return index
 
 
-def raven_perch(builder, name, position, yaw):
-    """A perch with the king's raven sitting on it (raven_scout.lua sends it over the arena)"""
+def raven_perch(builder, name, position, yaw, way):
+    """A perch with the king's raven sitting on it (raven_scout.lua sends it over the arena). The raven that takes wing
+    is a second one, "<perch> Raven Flight", hidden where the sitting one sits (in the world, not on the perch): the
+    script swaps them and flies it up and away to "<perch> Raven Way" (the point 'way', where the flight's next shot
+    takes over as the raven's own eye) while the scouting's first shot follows it"""
     index = piece(builder, name, RAVEN_PERCH["model"], position, yaw, (0.2, 1.2, 0.2), (0.0, 1.2, 0.0), blocks_camera=False)
     builder.get(index)["script"] = [{"script_path": "@game/Scripts/raven_scout.lua"}]
-    builder.add(named(name + " Raven", (RAVEN_PERCH["seat"], RAVEN_PERCH["crossbar"], 0.0), 0.0, 1.0,
-                      model={"is_visible": True, "model_name": "crow"}), parent=index)
+    # (sitting along the crossbar, a quarter larger than the plains' crows: seen from the road it shows its profile)
+    builder.add(named(name + " Raven", (RAVEN_PERCH["seat"], RAVEN_PERCH["crossbar"], 0.0), RAVEN_PERCH["turn"],
+                      RAVEN_PERCH["size"], model={"is_visible": True, "model_name": "crow"}), parent=index)
+    builder.add(named(name + " Raven Flight", raven_seat(position, yaw), yaw + RAVEN_PERCH["turn"], RAVEN_PERCH["size"],
+                      model={"is_visible": False, "model_name": "crow"}))
+    builder.add(named(name + " Raven Way", way))
     return index
+
+
+def raven_seat(position, yaw):
+    """Where the raven sits on a perch (its feet), in the world"""
+    turn = math.radians(yaw)
+    return (position[0] + RAVEN_PERCH["seat"] * math.cos(turn), position[1] + RAVEN_PERCH["crossbar"],
+            position[2] - RAVEN_PERCH["seat"] * math.sin(turn))
+
+
+def behind_flight(seat, way, back, side, up):
+    """A camera place behind a raven's take-off from 'seat' towards 'way': 'back' meters behind the seat, 'side' to the
+    right of its flight, 'up' meters above the ground"""
+    dx, dz = way[0] - seat[0], way[2] - seat[2]
+    length = math.hypot(dx, dz)
+    dx, dz = dx / length, dz / length
+    return (seat[0] - dx * back - dz * side, up, seat[2] - dz * back + dx * side)
 
 
 def add_readiness(builder):
@@ -2621,21 +2644,45 @@ def add_readiness(builder):
     # ---- the Chain Warden: the cultist's letter, the raven over his court, two chain idols on the plains ----
     for i, (x, z, yaw) in enumerate(CHAIN_IDOLS):
         readiness_breakable(builder, "Warden's Chain Idol", CHAIN_IDOL, (x, 0.0, z), yaw)
+    # The scouting (8.4 / 7.5 s, E held skips it): (1) over the king's shoulder the raven takes wing off its perch and away
+    # towards the fog; (2) its own eye, over the wall into the court; (3) it circles high over the boss, who is seen
+    # whole from above with his arena around him, his place named. The first shot comes in from the game's camera (no
+    # black: the king sent it, it goes at once; in the monastery a hard cut); the last one fades out
+    # (every look of (2) and (3) is aimed in the air, not at a floor: a look from the floor's level counted the floor
+    # tiles as scenery in the way and pulled the camera down beside it - see CutsceneComponent's clearDistance)
     px, pz = WARDEN_PERCH
-    raven_perch(builder, "Raven Perch Warden", (px, 0.0, pz), 200.0)
-    ground = terrain_map.height(px, pz)
+    # (it leaves the picture just over the fog's east side: the court's ember beacon burns 10 m before the Warden on the
+    # line from the gate - every look from the gate at him went through its fire - so the eye comes in over the court's
+    # north-east corner, high, the beacon passing out to the left, and circles him from the east, his columns under it)
+    way = (14.0, 4.8, cz + ARENA_HALF + 1.0)
+    seat = raven_seat((px, 0.0, pz), 200.0)
+    raven_perch(builder, "Raven Perch Warden", (px, 0.0, pz), 200.0, way)
+    builder.add(named("Raven Scout Warden Gaze", (12.0, 3.0, cz - 20.0)))
     add_cut_shots(builder, (
-        # the raven on its perch, the king beside it; it takes wing
-        ("Raven Scout Warden", 2.0, {"look_at_entity": "Raven Perch Warden Raven", "look_at_height": 0.2, "fade_seconds": 0.4},
-         ((px + 2.2, ground + 1.7, pz + 2.6), (px + 1.8, ground + 2.0, pz + 2.1))),
-        # the raven's flight over the fog wall into the court, the Warden far below
-        ("Raven Scout Warden Flight", 3.0, {"look_at_entity": "Chain Warden", "look_at_height": 1.0, "blend_in_seconds": 0.0},
-         ((px, ground + 3.0, pz), (px - 1.5, 9.0, cz + ARENA_HALF + 1.0), (1.0, 13.0, cz + 12.0))),
-        # circling high over him among the chained statues
-        ("Raven Scout Warden Circle", 4.2, {"look_at_entity": "Chain Warden", "look_at_height": 1.2,
-                                           "points_around_entity": "Chain Warden", "title": "The Warden's Court",
+        # (1) 1.6 s: high behind the raven's way, a little to its left (the king, sending it, stands at the perch below
+        # the line): it turns its head to the court, drops off the crossbar and climbs away to the north-east corner of
+        # the court's wall, the camera craning after it; the beacon stays out of the picture on the left; cut while the raven
+        # is still big enough to read (the review: 1.2 s on a dot in the sky)
+        ("Raven Scout Warden", 1.6, {"look_at_entity": "Raven Perch Warden Raven Flight", "look_at_height": 0.1,
+                                     "blend_in_seconds": 0.5},
+         (behind_flight(seat, way, 3.6, -1.2, 3.0), behind_flight(seat, way, 3.2, -1.0, 3.3))),
+        # (2) 2.4 s: the raven's eye low over the corner's wall, banking east and round as the court opens up below,
+        # its gaze down the court's east side to its far corner, the Warden off to the right (the beacon's fire burns 10 m
+        # before him: every eye nearer than ~15 m or looking within ~50 degrees of it had it filling a third of the
+        # picture, so the eye keeps east and far from it; the line from the gaze to the camera clear of the columns
+        # at x 9: a column between them pulls the camera in)
+        ("Raven Scout Warden Flight", 2.4, {"look_at_entity": "Raven Scout Warden Gaze", "look_at_height": 0.0},
+         ((13.0, 4.5, cz + ARENA_HALF + 0.5), (17.0, 7.0, cz + 8.0), (11.0, 7.0, cz - 4.0))),
+        # (3) 4.4 s: it turns on him and drifts low round his east side, sinking (a short arc: only there are both the
+        # beacon behind the camera and the column at (9, cz - 9) clear of the picture and of the line to him): the Warden a
+        # quarter of the picture, the west arcade and its columns behind him, the beacon and the near column out of the
+        # picture on either side
+        # (the circle stays north of the line from him to the column at (9, cz - 9): crossing it pulled the camera in);
+        # the court is named as the circle slows
+        ("Raven Scout Warden Circle", 4.4, {"look_at_entity": "Chain Warden", "look_at_height": 1.9,
+                                           "blend_in_seconds": 0.9, "title": "The Warden's Court",
                                            "title_seconds": 2.6, "fade_seconds": 0.5},
-         ((0.0, 12.0, 9.0), (6.4, 11.5, 6.4), (9.0, 11.0, 0.0), (6.4, 10.5, -6.4))),
+         ((11.0, 7.0, cz - 4.0), (10.8, 5.8, cz - 6.0), (10.0, 5.0, cz - 7.5))),
     ))
     # ---- the Drowned Abbot: the psalm in his monastery, the raven into his hall, two reliquaries of his flock ----
     for u, v in RELIQUARIES:
@@ -2643,22 +2690,32 @@ def add_readiness(builder):
         readiness_breakable(builder, "Abbot's Reliquary", RELIQUARY, mon_at(u, v), mon_yaw(1.0 if u < 0 else -1.0, 0.0))
     pu, pv = ABBOT_PERCH
     perch = mon_at(pu, pv)
-    raven_perch(builder, "Raven Perch Abbot", perch, mon_yaw(-1.0, 0.0))
     # (the monastery stands on the plains' ground there: everything in it is raised to it, the camera points are not)
     floor = terrain_map.height(perch[0], perch[2])
 
     def mon_up(u, v, y):
         x, _, z = mon_at(u, v)
         return (x, y + floor, z)
+    # (into the hall through the top of its portal, over the fog: the opening is 3 m wide and 6 m high, the vaults
+    # start at 7.9 m)
+    raven_perch(builder, "Raven Perch Abbot", perch, mon_yaw(-1.0, 0.0), mon_up(0.4, 19.0, 4.7))
+    seat = raven_seat(perch, mon_yaw(-1.0, 0.0))
+    builder.add(named("Raven Scout Abbot Gaze", mon_up(-1.0, 27.0, 3.0)))
     add_cut_shots(builder, (
-        ("Raven Scout Abbot", 2.0, {"look_at_entity": "Raven Perch Abbot Raven", "look_at_height": 0.2, "fade_seconds": 0.4},
-         (mon_up(pu - 2.4, pv - 2.0, 1.7), mon_up(pu - 2.0, pv - 1.6, 2.0))),
-        ("Raven Scout Abbot Flight", 3.0, {"look_at_entity": "Drowned Abbot", "look_at_height": 1.2},
-         (mon_up(pu, pv, 3.0), mon_up(1.5, 21.5, 5.0), mon_up(0.5, 24.0, 5.5))),
-        ("Raven Scout Abbot Circle", 4.2, {"look_at_entity": "Drowned Abbot", "look_at_height": 1.2,
-                                          "points_around_entity": "Drowned Abbot", "title": "The Abbot's Hall",
-                                          "title_seconds": 2.6, "fade_seconds": 0.5},
-         ((0.0, 5.5, 5.5), (3.9, 5.3, 3.9), (5.5, 5.0, 0.0), (3.9, 4.8, -3.9))),
+        # (1) 1.5 s, a cut (a blend in from the game's camera swung past a pillar): from the north aisle behind the perch, between its pillars (the hall's portal stands straight
+        # behind the perch from there): the king beside it facing us, the raven on its crossbar; it takes wing and flies
+        # away from us into the depth, over the moonlit fallen bay to the top of the portal and its fog
+        ("Raven Scout Abbot", 1.5, {"look_at_entity": "Raven Perch Abbot Raven Flight", "look_at_height": 0.1},
+         (mon_up(6.5, 9.9, 2.7), mon_up(6.3, 10.4, 2.9))),
+        # (2) 2.4 s: its eye through the top of the portal, over the fog, into the flooded hall
+        ("Raven Scout Abbot Flight", 2.4, {"look_at_entity": "Raven Scout Abbot Gaze", "look_at_height": 0.0},
+         (mon_up(0.5, 18.0, 4.6), mon_up(0.1, 20.4, 4.6), mon_up(-1.8, 23.4, 6.0))),
+        # (3) 3.6 s: it turns on the Abbot and circles from before him round to his side under the vault, high, the
+        # altar's glow behind him
+        ("Raven Scout Abbot Circle", 3.6, {"look_at_entity": "Drowned Abbot", "look_at_height": 1.2,
+                                          "blend_in_seconds": 0.9, "title": "The Abbot's Hall",
+                                          "title_seconds": 2.4, "fade_seconds": 0.5},
+         (mon_up(-1.8, 23.4, 6.0), mon_up(-4.0, 23.8, 6.2), mon_up(-5.4, 27.6, 5.8))),
     ))
     common = {"health_cut_at_full": 0.2, "wrath_at_full": 0.5, "page_title": "READINESS",
               "start_note": "Prepared for this fight: {percent}%",
@@ -2713,6 +2770,9 @@ def copy_shared_assets():
 
 
 ACTION_BLEND_SECONDS = 0.13
+# (stealth, plan item 27: seconds an unaware foe needs to be sure it saw the king at mid range, and to forget him)
+ENEMY_NOTICE_SECONDS = 1.6
+ENEMY_FORGET_SECONDS = 5.0
 
 
 def main():
@@ -2743,6 +2803,14 @@ def main():
     add_beacons(builder)
     add_readiness(builder)
     stand_on_terrain(builder)
+    # Foes notice the king over a moment, not at once (plan item 27, stealth): a "?" grows over an unaware one that
+    # glimpses him, it turns to look, and fights only when sure; out of sight it forgets. Not the bosses (they wake
+    # with their fog), not the summoned court, not the horse riders (they charge from afar)
+    for entity in builder.entities:
+        enemy = entity.get("enemy")
+        if enemy and "boss" not in entity and not enemy.get("is_ally") and "mount" not in entity:
+            enemy.setdefault("notice_seconds", ENEMY_NOTICE_SECONDS)
+            enemy.setdefault("forget_seconds", ENEMY_FORGET_SECONDS)
     TARGET_SCENE.parent.mkdir(parents=True, exist_ok=True)
     # Every fighter eases into a move over 0.13 s (the engine's 0.08 s cut into a blow in about 2 frames: a pop at the
     # start of every cut, roll and dodge - the review of the moves in a fight, 2026-12-04)

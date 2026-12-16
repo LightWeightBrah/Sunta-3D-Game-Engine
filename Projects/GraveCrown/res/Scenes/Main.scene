@@ -21734,7 +21734,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -22073,7 +22075,9 @@
     "sight_angle_degrees": 75.0,
     "sight_distance": 12.0,
     "starts_resting": true,
-    "rest_sight_factor": 0.5
+    "rest_sight_factor": 0.5,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -22406,7 +22410,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Masked Cultist",
@@ -22989,7 +22995,9 @@
     "sight_angle_degrees": 75.0,
     "sight_distance": 12.0,
     "starts_resting": true,
-    "rest_sight_factor": 0.5
+    "rest_sight_factor": 0.5,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -23322,7 +23330,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Masked Cultist",
@@ -23898,7 +23908,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -24240,7 +24252,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -24573,7 +24587,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Masked Cultist",
@@ -25121,7 +25137,9 @@
     "eye_height": 0.9,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Ash Wolf",
@@ -25385,7 +25403,9 @@
     "eye_height": 0.9,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Ash Wolf",
@@ -25649,7 +25669,9 @@
     "eye_height": 0.9,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Ash Wolf",
@@ -25931,7 +25953,9 @@
     "eye_height": 2.8,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Obsidian Golem",
@@ -41298,7 +41322,9 @@
     "sight_angle_degrees": 75.0,
     "sight_distance": 9.0,
     "starts_resting": true,
-    "rest_sight_factor": 0.5
+    "rest_sight_factor": 0.5,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -41636,7 +41662,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Hollow Knight of the Gods",
@@ -41970,7 +41998,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Masked Cultist",
@@ -42542,7 +42572,9 @@
     "eye_height": 1.5,
     "hearing_distance": 3.0,
     "sight_angle_degrees": 75.0,
-    "sight_distance": 12.0
+    "sight_distance": 12.0,
+    "notice_seconds": 1.6,
+    "forget_seconds": 5.0
    },
    "enemy_health_bar": {
     "display_name": "Masked Cultist",
@@ -46790,6 +46822,74 @@
     ],
     "rotation": [
      0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.25,
+     1.25,
+     1.25
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "crow"
+   },
+   "parent": {
+    "index": 941,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Raven Perch Warden Raven Flight"
+   },
+   "transform": {
+    "position": [
+     4.3932676234271,
+     2.1,
+     -116.42475556846836
+    ],
+    "rotation": [
+     0.0,
+     290.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.8191520442889919,
+     0.0,
+     0.5735764363510459,
+     0.0
+    ],
+    "scale": [
+     1.25,
+     1.25,
+     1.25
+    ]
+   },
+   "model": {
+    "is_visible": false,
+    "model_name": "crow"
+   }
+  },
+  {
+   "tag": {
+    "name": "Raven Perch Warden Raven Way"
+   },
+   "transform": {
+    "position": [
+     14.0,
+     4.8,
+     -123.0
+    ],
+    "rotation": [
+     0.0,
      0.0,
      0.0
     ],
@@ -46804,14 +46904,34 @@
      1.0,
      1.0
     ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Raven Scout Warden Gaze"
    },
-   "model": {
-    "is_visible": true,
-    "model_name": "crow"
-   },
-   "parent": {
-    "index": 941,
-    "bone_name": ""
+   "transform": {
+    "position": [
+     12.0,
+     3.0,
+     -166.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
    }
   },
   {
@@ -46842,12 +46962,12 @@
     ]
    },
    "cutscene": {
-    "duration_seconds": 2.0,
+    "duration_seconds": 1.6,
     "can_be_skipped": true,
     "video_file": "",
-    "look_at_entity": "Raven Perch Warden Raven",
-    "look_at_height": 0.2,
-    "fade_seconds": 0.4,
+    "look_at_entity": "Raven Perch Warden Raven Flight",
+    "look_at_height": 0.1,
+    "blend_in_seconds": 0.5,
     "next_shot": "Raven Scout Warden Flight"
    }
   },
@@ -46857,9 +46977,9 @@
    },
    "transform": {
     "position": [
-     6.8,
-     1.7,
-     -113.9
+     0.7447046810256954,
+     3.0,
+     -115.38168871762169
     ],
     "rotation": [
      0.0,
@@ -46879,7 +46999,7 @@
     ]
    },
    "parent": {
-    "index": 943,
+    "index": 946,
     "bone_name": ""
    }
   },
@@ -46889,9 +47009,9 @@
    },
    "transform": {
     "position": [
-     6.3999999999999995,
-     2.0,
-     -114.4
+     1.1877548051533036,
+     3.3,
+     -115.4425704678471
     ],
     "rotation": [
      0.0,
@@ -46911,7 +47031,7 @@
     ]
    },
    "parent": {
-    "index": 943,
+    "index": 946,
     "bone_name": ""
    }
   },
@@ -46943,12 +47063,11 @@
     ]
    },
    "cutscene": {
-    "duration_seconds": 3.0,
+    "duration_seconds": 2.4,
     "can_be_skipped": true,
     "video_file": "",
-    "look_at_entity": "Chain Warden",
-    "look_at_height": 1.0,
-    "blend_in_seconds": 0.0,
+    "look_at_entity": "Raven Scout Warden Gaze",
+    "look_at_height": 0.0,
     "next_shot": "Raven Scout Warden Circle"
    }
   },
@@ -46958,9 +47077,9 @@
    },
    "transform": {
     "position": [
-     4.6,
-     3.0,
-     -116.5
+     13.0,
+     4.5,
+     -123.5
     ],
     "rotation": [
      0.0,
@@ -46980,7 +47099,7 @@
     ]
    },
    "parent": {
-    "index": 946,
+    "index": 949,
     "bone_name": ""
    }
   },
@@ -46990,9 +47109,9 @@
    },
    "transform": {
     "position": [
-     3.0999999999999996,
-     9.0,
-     -123.0
+     17.0,
+     7.0,
+     -138.0
     ],
     "rotation": [
      0.0,
@@ -47012,7 +47131,7 @@
     ]
    },
    "parent": {
-    "index": 946,
+    "index": 949,
     "bone_name": ""
    }
   },
@@ -47022,9 +47141,9 @@
    },
    "transform": {
     "position": [
-     1.0,
-     13.0,
-     -134.0
+     11.0,
+     7.0,
+     -150.0
     ],
     "rotation": [
      0.0,
@@ -47044,7 +47163,7 @@
     ]
    },
    "parent": {
-    "index": 946,
+    "index": 949,
     "bone_name": ""
    }
   },
@@ -47076,12 +47195,12 @@
     ]
    },
    "cutscene": {
-    "duration_seconds": 4.2,
+    "duration_seconds": 4.4,
     "can_be_skipped": true,
     "video_file": "",
     "look_at_entity": "Chain Warden",
-    "look_at_height": 1.2,
-    "points_around_entity": "Chain Warden",
+    "look_at_height": 1.9,
+    "blend_in_seconds": 0.9,
     "title": "The Warden's Court",
     "title_seconds": 2.6,
     "fade_seconds": 0.5
@@ -47093,9 +47212,9 @@
    },
    "transform": {
     "position": [
-     0.0,
-     12.0,
-     9.0
+     11.0,
+     7.0,
+     -150.0
     ],
     "rotation": [
      0.0,
@@ -47115,7 +47234,7 @@
     ]
    },
    "parent": {
-    "index": 950,
+    "index": 953,
     "bone_name": ""
    }
   },
@@ -47125,9 +47244,9 @@
    },
    "transform": {
     "position": [
-     6.4,
-     11.5,
-     6.4
+     10.8,
+     5.8,
+     -152.0
     ],
     "rotation": [
      0.0,
@@ -47147,7 +47266,7 @@
     ]
    },
    "parent": {
-    "index": 950,
+    "index": 953,
     "bone_name": ""
    }
   },
@@ -47157,9 +47276,9 @@
    },
    "transform": {
     "position": [
-     9.0,
-     11.0,
-     0.0
+     10.0,
+     5.0,
+     -153.5
     ],
     "rotation": [
      0.0,
@@ -47179,39 +47298,7 @@
     ]
    },
    "parent": {
-    "index": 950,
-    "bone_name": ""
-   }
-  },
-  {
-   "tag": {
-    "name": "Camera Point 4"
-   },
-   "transform": {
-    "position": [
-     6.4,
-     10.5,
-     -6.4
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "parent": {
-    "index": 950,
+    "index": 953,
     "bone_name": ""
    }
   },
@@ -47413,6 +47500,74 @@
     ],
     "rotation": [
      0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.25,
+     1.25,
+     1.25
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "crow"
+   },
+   "parent": {
+    "index": 959,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Raven Perch Abbot Raven Flight"
+   },
+   "transform": {
+    "position": [
+     -36.18,
+     2.1,
+     -16.8
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.25,
+     1.25,
+     1.25
+    ]
+   },
+   "model": {
+    "is_visible": false,
+    "model_name": "crow"
+   }
+  },
+  {
+   "tag": {
+    "name": "Raven Perch Abbot Raven Way"
+   },
+   "transform": {
+    "position": [
+     -39.0,
+     4.7,
+     -19.6
+    ],
+    "rotation": [
+     0.0,
      0.0,
      0.0
     ],
@@ -47427,14 +47582,34 @@
      1.0,
      1.0
     ]
+   }
+  },
+  {
+   "tag": {
+    "name": "Raven Scout Abbot Gaze"
    },
-   "model": {
-    "is_visible": true,
-    "model_name": "crow"
-   },
-   "parent": {
-    "index": 957,
-    "bone_name": ""
+   "transform": {
+    "position": [
+     -47.0,
+     3.0,
+     -21.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
    }
   },
   {
@@ -47465,12 +47640,11 @@
     ]
    },
    "cutscene": {
-    "duration_seconds": 2.0,
+    "duration_seconds": 1.5,
     "can_be_skipped": true,
     "video_file": "",
-    "look_at_entity": "Raven Perch Abbot Raven",
-    "look_at_height": 0.2,
-    "fade_seconds": 0.4,
+    "look_at_entity": "Raven Perch Abbot Raven Flight",
+    "look_at_height": 0.1,
     "next_shot": "Raven Scout Abbot Flight"
    }
   },
@@ -47480,9 +47654,9 @@
    },
    "transform": {
     "position": [
-     -34.4,
-     1.7,
-     -19.2
+     -29.9,
+     2.7,
+     -13.5
     ],
     "rotation": [
      0.0,
@@ -47502,7 +47676,7 @@
     ]
    },
    "parent": {
-    "index": 959,
+    "index": 964,
     "bone_name": ""
    }
   },
@@ -47512,9 +47686,9 @@
    },
    "transform": {
     "position": [
-     -34.8,
-     2.0,
-     -18.8
+     -30.4,
+     2.9,
+     -13.7
     ],
     "rotation": [
      0.0,
@@ -47534,7 +47708,7 @@
     ]
    },
    "parent": {
-    "index": 959,
+    "index": 964,
     "bone_name": ""
    }
   },
@@ -47566,11 +47740,11 @@
     ]
    },
    "cutscene": {
-    "duration_seconds": 3.0,
+    "duration_seconds": 2.4,
     "can_be_skipped": true,
     "video_file": "",
-    "look_at_entity": "Drowned Abbot",
-    "look_at_height": 1.2,
+    "look_at_entity": "Raven Scout Abbot Gaze",
+    "look_at_height": 0.0,
     "next_shot": "Raven Scout Abbot Circle"
    }
   },
@@ -47580,72 +47754,8 @@
    },
    "transform": {
     "position": [
-     -36.4,
-     3.0,
-     -16.8
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "parent": {
-    "index": 962,
-    "bone_name": ""
-   }
-  },
-  {
-   "tag": {
-    "name": "Camera Point 2"
-   },
-   "transform": {
-    "position": [
-     -41.5,
-     5.0,
-     -18.5
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "parent": {
-    "index": 962,
-    "bone_name": ""
-   }
-  },
-  {
-   "tag": {
-    "name": "Camera Point 3"
-   },
-   "transform": {
-    "position": [
-     -44.0,
-     5.5,
+     -38.0,
+     4.6,
      -19.5
     ],
     "rotation": [
@@ -47666,7 +47776,71 @@
     ]
    },
    "parent": {
-    "index": 962,
+    "index": 967,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Camera Point 2"
+   },
+   "transform": {
+    "position": [
+     -40.4,
+     4.6,
+     -19.9
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 967,
+    "bone_name": ""
+   }
+  },
+  {
+   "tag": {
+    "name": "Camera Point 3"
+   },
+   "transform": {
+    "position": [
+     -43.4,
+     6.0,
+     -21.8
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "parent": {
+    "index": 967,
     "bone_name": ""
    }
   },
@@ -47698,14 +47872,14 @@
     ]
    },
    "cutscene": {
-    "duration_seconds": 4.2,
+    "duration_seconds": 3.6,
     "can_be_skipped": true,
     "video_file": "",
     "look_at_entity": "Drowned Abbot",
     "look_at_height": 1.2,
-    "points_around_entity": "Drowned Abbot",
+    "blend_in_seconds": 0.9,
     "title": "The Abbot's Hall",
-    "title_seconds": 2.6,
+    "title_seconds": 2.4,
     "fade_seconds": 0.5
    }
   },
@@ -47715,9 +47889,9 @@
    },
    "transform": {
     "position": [
-     0.0,
-     5.5,
-     5.5
+     -43.4,
+     6.0,
+     -21.8
     ],
     "rotation": [
      0.0,
@@ -47737,7 +47911,7 @@
     ]
    },
    "parent": {
-    "index": 966,
+    "index": 971,
     "bone_name": ""
    }
   },
@@ -47747,9 +47921,9 @@
    },
    "transform": {
     "position": [
-     3.9,
-     5.3,
-     3.9
+     -43.8,
+     6.2,
+     -24.0
     ],
     "rotation": [
      0.0,
@@ -47769,7 +47943,7 @@
     ]
    },
    "parent": {
-    "index": 966,
+    "index": 971,
     "bone_name": ""
    }
   },
@@ -47779,9 +47953,9 @@
    },
    "transform": {
     "position": [
-     5.5,
-     5.0,
-     0.0
+     -47.6,
+     5.8,
+     -25.4
     ],
     "rotation": [
      0.0,
@@ -47801,39 +47975,7 @@
     ]
    },
    "parent": {
-    "index": 966,
-    "bone_name": ""
-   }
-  },
-  {
-   "tag": {
-    "name": "Camera Point 4"
-   },
-   "transform": {
-    "position": [
-     3.9,
-     4.8,
-     -3.9
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "rotation_quaternion": [
-     1.0,
-     0.0,
-     0.0,
-     0.0
-    ],
-    "scale": [
-     1.0,
-     1.0,
-     1.0
-    ]
-   },
-   "parent": {
-    "index": 966,
+    "index": 971,
     "bone_name": ""
    }
   }
