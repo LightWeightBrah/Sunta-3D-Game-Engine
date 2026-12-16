@@ -37,6 +37,10 @@ struct CharacterAnimationComponent
 	std::string strafeRightAnimation;
 	// Standing while locked on (a fighter's stance: a boxer bouncing on his feet). Empty: the idle animation
 	std::string lockedOnIdleAnimation;
+	// Crouched (see CharacterControllerComponent::crouchSpeed): standing and walking (also back and aside). Empty: the
+	// usual ones
+	std::string crouchIdleAnimation;
+	std::string crouchWalkAnimation;
 
 	// How long one animation takes to change into the next one. 0 is a hard cut
 	float blendSeconds = 0.2f;
@@ -46,6 +50,7 @@ struct CharacterAnimationComponent
 	// (slowing down, walking behind a shield). 0 = always at its own speed
 	float walkAnimationSpeed = 0.0f;
 	float runAnimationSpeed  = 0.0f;
+	float crouchWalkAnimationSpeed = 0.0f;
 
 	// The speed the walking animation plays at now (eased, the measured speed jitters). Not saved with the scene
 	float currentPlaybackSpeed = 1.0f;

@@ -31,6 +31,9 @@ struct CharacterControllerComponent
 	// Speeds are in meters per second
 	float walkSpeed = 2.0f;
 	float runSpeed  = 5.0f;
+	// Above 0 the player can crouch (Left Ctrl turns it on and off): a slow, quiet walk that enemies notice less (see
+	// EnemyComponent::noticeSeconds). Running, a roll or an attack stands the character up
+	float crouchSpeed = 0.0f;
 
 	// How quickly the character reaches its full speed and how quickly it stops
 	// A high value feels light and snappy, a low value feels heavy
@@ -62,6 +65,9 @@ struct CharacterControllerComponent
 	// Run instead of walk. Filled from the keyboard when 'isPlayerControlled' is on. Not saved with the scene
 	bool wantsToRun = false;
 
+	// Crouched now (see 'crouchSpeed'). Not saved with the scene
+	bool isCrouching = false;
+
 	// How long Left Shift has been held now, and whether it was tapped (let go quickly) this frame. Not saved with the scene
 	float runKeyHeldSeconds = 0.0f;
 	bool  wasDodgeTapped    = false;
@@ -82,6 +88,7 @@ struct CharacterControllerComponent
 			{
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, walkSpeed,           PropertyDataType::Float, 0.0f, MaxSpeed),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, runSpeed,            PropertyDataType::Float, 0.0f, MaxSpeed),
+				ADD_PROPERTY_RANGED(CharacterControllerComponent, crouchSpeed,         PropertyDataType::Float, 0.0f, MaxSpeed),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, acceleration,        PropertyDataType::Float, 0.0f, MaxAcceleration),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, turnSpeed,           PropertyDataType::Float, 0.0f, MaxTurnSpeed),
 				ADD_PROPERTY_RANGED(CharacterControllerComponent, turnRadius,          PropertyDataType::Float, 0.0f, 50.0f),

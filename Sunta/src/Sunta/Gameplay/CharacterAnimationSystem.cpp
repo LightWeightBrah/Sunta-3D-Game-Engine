@@ -253,16 +253,29 @@ void CharacterAnimationSystem::Update(EntityManager& entityManager, float deltaT
 		if (state == MoveState::Walk && isFacingTarget)
 			state = GetStepState(*controller, *transform, &lockedPoint);
 
-		MatchPlaybackToSpeed(component, animatorComponent->animator, state, speed, deltaTime);
-
 		AnimationMap& animations = modelComponent->modelData->animations;
 
+		// Crouched: its own standing and walking (every walk, also back and aside), the walk timed to its own speed
+		const bool isCrouched = controller && controller->isCrouching && state != MoveState::Run;
+		const std::string& crouchName = state == MoveState::Idle ? component.crouchIdleAnimation : component.crouchWalkAnimation;
+		const bool hasCrouchClip = isCrouched && animations.count(crouchName) > 0;
+		if (hasCrouchClip && state != MoveState::Idle && component.crouchWalkAnimationSpeed > 0.0f)
+		{
+			const float wanted = glm::clamp(speed / component.crouchWalkAnimationSpeed, SlowestPlayback, FastestPlayback);
+			component.currentPlaybackSpeed = SmoothValue(component.currentPlaybackSpeed, wanted, PlaybackSharpness, deltaTime);
+			animatorComponent->animator.SetPlaybackSpeed(component.currentPlaybackSpeed);
+		}
+		else
+			MatchPlaybackToSpeed(component, animatorComponent->animator, state, speed, deltaTime);
+
 		std::string name;
-		if (!TryFindAnimationName(component, animations, state, name))
+		if (hasCrouchClip)
+			name = crouchName;
+		else if (!TryFindAnimationName(component, animations, state, name))
 			continue;
 
 		// Squared up to a locked-on enemy the character stands in its fighting stance
-		if (state == MoveState::Idle && isFacingTarget && animations.count(component.lockedOnIdleAnimation) > 0)
+		if (!hasCrouchClip && state == MoveState::Idle && isFacingTarget && animations.count(component.lockedOnIdleAnimation) > 0)
 			name = component.lockedOnIdleAnimation;
 
 		if (name == animatorComponent->currentAnimationName)

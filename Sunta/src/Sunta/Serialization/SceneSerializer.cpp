@@ -1106,6 +1106,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::TurnRadius,          characterController->turnRadius          },
 			{ SceneKeys::FacingOffsetDegrees, characterController->facingOffsetDegrees },
 			{ SceneKeys::FacesTargetWhileWalking, characterController->facesTargetWhileWalking },
+			{ "crouch_speed", characterController->crouchSpeed },
 			{ SceneKeys::IsPlayerControlled,  characterController->isPlayerControlled  }
 		};
 	}
@@ -1123,7 +1124,9 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ SceneKeys::LockedOnIdleAnimation, characterAnimation->lockedOnIdleAnimation },
 			{ SceneKeys::BlendSeconds,  characterAnimation->blendSeconds  },
 			{ SceneKeys::WalkAnimationSpeed, characterAnimation->walkAnimationSpeed },
-			{ SceneKeys::RunAnimationSpeed,  characterAnimation->runAnimationSpeed  }
+			{ SceneKeys::RunAnimationSpeed,  characterAnimation->runAnimationSpeed  },
+			{ "crouch_idle_animation", characterAnimation->crouchIdleAnimation }, { "crouch_walk_animation", characterAnimation->crouchWalkAnimation },
+			{ "crouch_walk_animation_speed", characterAnimation->crouchWalkAnimationSpeed }
 		};
 	}
 
@@ -2419,6 +2422,7 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		controller.turnRadius           = controllerData.value(SceneKeys::TurnRadius,          controller.turnRadius);
 		controller.facingOffsetDegrees  = controllerData.value(SceneKeys::FacingOffsetDegrees, controller.facingOffsetDegrees);
 		controller.facesTargetWhileWalking = controllerData.value(SceneKeys::FacesTargetWhileWalking, controller.facesTargetWhileWalking);
+		controller.crouchSpeed          = controllerData.value("crouch_speed", controller.crouchSpeed);
 		controller.isPlayerControlled   = controllerData.value(SceneKeys::IsPlayerControlled,  controller.isPlayerControlled);
 	}
 
@@ -2438,6 +2442,9 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		characterAnimation.blendSeconds  = animationData.value(SceneKeys::BlendSeconds,  characterAnimation.blendSeconds);
 		characterAnimation.walkAnimationSpeed = animationData.value(SceneKeys::WalkAnimationSpeed, characterAnimation.walkAnimationSpeed);
 		characterAnimation.runAnimationSpeed  = animationData.value(SceneKeys::RunAnimationSpeed,  characterAnimation.runAnimationSpeed);
+		characterAnimation.crouchIdleAnimation = animationData.value("crouch_idle_animation", characterAnimation.crouchIdleAnimation);
+		characterAnimation.crouchWalkAnimation = animationData.value("crouch_walk_animation", characterAnimation.crouchWalkAnimation);
+		characterAnimation.crouchWalkAnimationSpeed = animationData.value("crouch_walk_animation_speed", characterAnimation.crouchWalkAnimationSpeed);
 	}
 
 	if (entityJson.contains(SceneKeys::FollowCameraComponent))

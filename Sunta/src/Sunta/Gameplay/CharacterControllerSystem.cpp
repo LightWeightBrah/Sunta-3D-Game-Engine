@@ -31,6 +31,7 @@ constexpr int MoveBackwardKey = SUNTA_KEY_S;
 constexpr int MoveLeftKey     = SUNTA_KEY_A;
 constexpr int MoveRightKey    = SUNTA_KEY_D;
 constexpr int RunAndDodgeKey  = SUNTA_KEY_LEFT_SHIFT;
+constexpr int CrouchKey       = SUNTA_KEY_LEFT_CONTROL;
 
 // Holding the key longer than this runs, a shorter press is a tap that dodges (as in Dark Souls)
 constexpr float RunAfterHoldingSeconds = 0.2f;
@@ -106,12 +107,19 @@ void ReadPlayerInput(CharacterControllerComponent& controller, const glm::vec3& 
 {
 	controller.moveDirection = ReadPlayerMoveDirection(cameraForward);
 	ReadRunAndDodgeKey(controller, deltaTime);
+	// Crouching: on and off with its key; running, a roll or an attack stands up
+	if (controller.crouchSpeed > 0.0f && InputManager::IsKeyDown(CrouchKey))
+		controller.isCrouching = !controller.isCrouching;
+	if (controller.wantsToRun || controller.isDrivenByAction || controller.crouchSpeed <= 0.0f)
+		controller.isCrouching = false;
 }
 
 // ========== Movement ==========
 
 float GetTopSpeed(const CharacterControllerComponent& controller)
 {
+	if (controller.isCrouching && !controller.wantsToRun)
+		return controller.crouchSpeed;
 	return controller.wantsToRun ? controller.runSpeed : controller.walkSpeed;
 }
 

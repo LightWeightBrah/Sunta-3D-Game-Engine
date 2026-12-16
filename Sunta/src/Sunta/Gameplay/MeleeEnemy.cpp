@@ -288,6 +288,9 @@ constexpr float NoticeNearFactor    = 1.6f;
 constexpr float NoticeFarFactor     = 0.3f;
 constexpr float AlertMarkSeconds    = 1.2f;
 constexpr float ForgetDelaySeconds  = 1.0f;
+// A crouched player is noticed this much slower, and heard only this much as far
+constexpr float CrouchedNoticeFactor  = 0.4f;
+constexpr float CrouchedHearingFactor = 0.5f;
 
 class WatchState : public EnemyState
 {
@@ -348,9 +351,13 @@ private:
 		if (enemy.noticeSeconds <= 0.0f || enemy.isAlly)
 			return true;
 		const float distance = context.GetDistanceToTarget();
-		if (distance <= enemy.hearingDistance)
+		const CharacterControllerComponent* target = context.GetEntityManager().GetComponent<CharacterControllerComponent>(context.GetTargetID());
+		const bool isCrouched = target && target->isCrouching;
+		if (distance <= enemy.hearingDistance * (isCrouched ? CrouchedHearingFactor : 1.0f))
 			return true;
-		const float nearness = glm::clamp(NoticeNearFactor - distance / glm::max(enemy.sightDistance, 0.1f), NoticeFarFactor, NoticeNearFactor);
+		float nearness = glm::clamp(NoticeNearFactor - distance / glm::max(enemy.sightDistance, 0.1f), NoticeFarFactor, NoticeNearFactor);
+		if (isCrouched)
+			nearness *= CrouchedNoticeFactor;
 		enemy.awareness = glm::min(enemy.awareness + context.GetDeltaTime() * nearness / enemy.noticeSeconds, 1.0f);
 		// Suspicious: it turns to look where it saw something (a kneeling one stays down until it is sure)
 		if (enemy.awareness >= SuspiciousAwareness && !isLooking && !enemy.isResting)
