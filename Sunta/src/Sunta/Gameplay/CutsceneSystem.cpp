@@ -712,6 +712,11 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 		}
 
 		const unsigned int cutsceneID = entityManager.GetEntityIDForComponent(cutscene);
+		// Its first frame: the points around an entity placed again, now that the world has moved this frame - a script
+		// that moves the player and plays a shot in one go (a king brought into a room as a boss's fog closes) had them
+		// placed where he stood before (Play reads the world positions of the frame before)
+		if (cutscene.seconds <= 0.0f)
+			PlacePointsAround(entityManager, cutscene);
 		// A long frame (loading something) must not skip the cutscene
 		cutscene.seconds += glm::min(deltaTime, MaxStepSeconds);
 
@@ -864,18 +869,28 @@ void DrawSkipHint(const glm::vec2& topRight)
 
 }
 
-void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& screenSize, const glm::vec2& areaTopLeft, const glm::vec2& areaSize)
+void CutsceneSystem::DrawBars(EntityManager& entityManager, const glm::vec2& screenSize, const glm::vec2& areaTopLeft, const glm::vec2& areaSize)
 {
+	for (const CutsceneComponent& cutscene : entityManager.GetAllComponents<CutsceneComponent>())
+		if (cutscene.isPlaying && cutscene.isVideo && cutscene.fadeToBlackLeft <= 0.0f)
+			return;
+
 	// The bars (see Letterbox), eased in and out
 	const float shown = GetLetterbox().shown;
 	const float bars  = shown * shown * (3.0f - 2.0f * shown) * BarHeight * areaSize.y;
-	if (bars > 0.0f)
-	{
-		UIRenderer::Begin(screenSize);
-		UIRenderer::DrawRectangle(areaTopLeft, glm::vec2(areaSize.x, bars), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
-		UIRenderer::DrawRectangle(areaTopLeft + glm::vec2(0.0f, areaSize.y - bars), glm::vec2(areaSize.x, bars), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
-		UIRenderer::End();
-	}
+	if (bars <= 0.0f)
+		return;
+	UIRenderer::Begin(screenSize);
+	UIRenderer::DrawRectangle(areaTopLeft, glm::vec2(areaSize.x, bars), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+	UIRenderer::DrawRectangle(areaTopLeft + glm::vec2(0.0f, areaSize.y - bars), glm::vec2(areaSize.x, bars), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+	UIRenderer::End();
+}
+
+void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& screenSize, const glm::vec2& areaTopLeft, const glm::vec2& areaSize)
+{
+	// (the bars themselves: DrawBars, called before this, after a flash of the screen)
+	const float shown = GetLetterbox().shown;
+	const float bars  = shown * shown * (3.0f - 2.0f * shown) * BarHeight * areaSize.y;
 
 	for (const CutsceneComponent& cutscene : entityManager.GetAllComponents<CutsceneComponent>())
 	{

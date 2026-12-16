@@ -25,14 +25,21 @@ local fog = nil
 local seeing = nil
 local faced = false
 
--- The king from the doorway into the room, KING_FROM_GOD before the god (along the line between them)
+-- The king from the doorway into the room, KING_FROM_GOD before the god on the line from the god to the door, facing
+-- him (and the god facing the king): the same place and facing on the first entry and on every retry, so the intro's
+-- last shot (replayed on a retry) frames them the same - left where he stood when already within 5.5 m, a retry's shot
+-- framed his back with the god hidden behind him (the review's I6)
 local function BringKingIn(king, isRetry)
     local g = this.transform.position
-    local p = king.transform.position
-    local away = vec3(p.x - g.x, 0.0, p.z - g.z)
-    if away:length() <= KING_FROM_GOD then return end
+    local door = fog and fog.transform.position or king.transform.position
+    local away = vec3(door.x - g.x, 0.0, door.z - g.z)
+    if away:length() < 0.01 then away = vec3(0.0, 0.0, 1.0) end
     away = away:normalized()
+    local p = king.transform.position
     king.transform.position = vec3(g.x + away.x * KING_FROM_GOD, p.y + 0.05, g.z + away.z * KING_FROM_GOD)
+    -- (a character faces -Z turned by its yaw: GameplayMath GetYawToFace - the king looks back along -away)
+    king.transform.rotation = vec3(0.0, math.deg(math.atan(away.x, away.z)), 0.0)
+    this.transform.rotation = vec3(0.0, math.deg(math.atan(-away.x, -away.z)), 0.0)
     if king.physicsBody then king.physicsBody.velocity = vec3(0.0, 0.0, 0.0) end
     if isRetry then
         local shot = this.world:find(RETRY_SHOT)
@@ -93,21 +100,14 @@ function OnUpdate(deltaTime)
     if closed ~= seeing then
         seeing = closed
         this.enemy.sightDistance = closed and SIGHT or 0.0
-        -- (the first time: he turns to the king for his intro - "God of Chains Intro" starts as the fog closes; waiting
-        -- he stood turned aside, and roared at the wall)
+        -- (he turns to the king for his intro - "God of Chains Intro" starts as the fog closes; waiting he stood turned
+        -- aside, and roared at the wall)
         if closed then
             local king = this.world:find("Player")
             if king then BringKingIn(king, faced) end
         end
-        if closed and not faced then
-            faced = true
-            local king = this.world:find("Player")
-            if king then
-                local d = king.transform.position - this.transform.position
-                -- (a character faces -Z turned by its yaw: GameplayMath GetYawToFace)
-                this.transform.rotation = vec3(0.0, math.deg(math.atan(-d.x, -d.z)), 0.0)
-            end
-        end
+        -- (the first time "God of Chains Intro" plays as the fog closes; later "God of Chains Intro End" is replayed)
+        if closed then faced = true end
         print("GOD: " .. (closed and "the fog closes, the God of Chains sees the king" or "the God of Chains waits, blind"))
     end
 end

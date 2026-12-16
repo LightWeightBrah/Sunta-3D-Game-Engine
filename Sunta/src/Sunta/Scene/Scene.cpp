@@ -957,10 +957,12 @@ void Scene::Render(Renderer& renderer)
 		// with its HUD only once no next shot followed)
 		if (!CutsceneSystem::IsPlaying(entityManager) && !CutsceneSystem::IsBetweenShots())
 			HUDSystem::Draw(entityManager, sceneData.projectionMatrix * sceneData.viewMatrix, screenSize, hudArea);
-		CutsceneSystem::DrawOverlay(entityManager, screenSize, hudArea.topLeft, hudArea.size);
 
-		// Over everything, also over a cutscene: a flash of the whole screen asked for by a script
+		// Over the game and its HUD, also over a cutscene's picture: a flash of the whole screen asked for by a script -
+		// but under a cutscene's black bars (a beat's flash lit them grey) and its title and skip hint (on the bars)
 		HUDSystem::DrawScreenFlash(screenSize);
+		CutsceneSystem::DrawBars(entityManager, screenSize, hudArea.topLeft, hudArea.size);
+		CutsceneSystem::DrawOverlay(entityManager, screenSize, hudArea.topLeft, hudArea.size);
 
 		UIRenderer::Begin(screenSize);
 		if (!CutsceneSystem::IsPlaying(entityManager) && !InventoryScreen::IsOpen())

@@ -39,14 +39,21 @@ TITAN_GROUND = 0.0
 VALLEY_FOG = (40.0, -137.0)
 VALLEY_BONFIRE = (34.5, -131.5)   # (off the line from the way in to the arch: E by the fog crosses it)
 FALL_RETURN = (40.5, -145.0)            # where a king thrown off the titan is put down (inside the fog)
-# Where the king is set down when the titan collapses (titan_fight.lua, in the cut of the collapse scene): by a fire on
-# the valley's west side, ~5 m from its fallen body, looking east at its flank - it falls on its back to the north, its
-# head by the gap, its arms across the valley at z ~-142 (the fall return lies under its chest). Nothing stands between
-# him and the body (by the left leg a broken chain's anchor filled the last shot)
-COLLAPSE_RETURN = (29.5, -149.5)
-# its flank before him, low: the end of the collapse looks between them, at his head's height (looking up at the flank
-# the king fell out of the bottom of the picture)
-COLLAPSE_GAZE = (37.0, 2.0, -148.5)
+# Where the king is set down when the titan collapses (titan_fight.lua, in the cut of the collapse scene): at the south
+# end of the valley, 10 m before its soles, between the two far fires, looking north up its fallen body - it falls on
+# its back to the north, its head by the gap, its arms across the valley at z ~-143. (The review's I10: by its left arm
+# on the west side the last shot showed a wall of red stone, a fire's sprites over the lens; lying, its body is a rock
+# wall from anywhere within ~20 m of its flank - only from its feet do its legs, its body and the sky read as a fallen
+# giant: the lab's views, 2026-12-16)
+COLLAPSE_RETURN = (43.0, -186.0)
+# up its body, where the end of the collapse looks (between it and the king): level, over its soles
+COLLAPSE_GAZE = (43.0, 2.0, -165.0)
+# The collapse's wide: far off the south-west, 68 m from the titan, high on the mountains' foot - the whole titan in the
+# picture, rearing and falling back away from it (the lab, 2026-12-16: from the west its left arm hid its body and from
+# within 50 m it never fits); it looks at a point on the line to the titan 20 m before the camera (a point on the titan
+# put its shrine and plates between them and the camera came in front of them)
+COLLAPSE_WIDE = ((-8.0, 23.5, -211.0), (-11.0, 25.0, -215.5))
+COLLAPSE_WIDE_GAZE = (5.5, 21.5, -199.0)
 # the arena of the fog (the valley, up to 30 m: the kneeling titan's back in it, the shrine braced on its shoulders above
 # it - the God of Chains has his own fog and arena there, so the valley's fog never takes him for its boss)
 VALLEY_CENTER, VALLEY_HALF = (43.0, 8.0, -164.5), (21.0, 22.0, 27.5)
@@ -62,6 +69,12 @@ GRAVE_HIDDEN_Y = -40.0
 # The plateau's cultists wait (dormant) high over the valley, as the god does (a body under the ground is lifted onto
 # it: TerrainSystem::KeepBodiesOnGround), until titan_fight.lua brings them onto the plateau
 CULTISTS_WAIT = (36.0, 80.0, -186.0)
+# Where the reveal's wide shows the king (titan_valley_reveal.lua sets him there, facing the titan, at its cut to the
+# heel): just before the gate's arch, the titan beyond it - in the gap he stood on the line of the belt chain and the
+# zip stake, the chain running into his head (the review's I4), and the arch hid him from the wide's camera
+# (the game comes back with him before the arch: the reveal is not played again, the trigger is behind the arch)
+REVEAL_MARK = (38.0, 0.0, -131.2)
+REVEAL_GAZE = (31.83, 6.45, -129.0)
 # Where the king throws his chain at the belt chain's high length (the zip): behind the kneeling titan, on the line of
 # its spine, nothing between him and the chain (its kneeling right foot 8 m to the side; under its body, where the first
 # test threw it, the camera went into its thigh). Titan frame (x, z); a broken chain staked beside it marks the place
@@ -873,26 +886,38 @@ def add_titan_scenes(builder, scene):
     king_to_titan = {"points_around_entity": "Player", "points_toward_entity": titan}
 
     # ---- 1. The reveal: the first time the king passes the gap (TitanValleyReveal, titan_valley_reveal.lua) ----
+    # (the review, 2026-12-16: the titan was never seen whole - R1 and R3 framed it from the thighs down, its head and the
+    # shrine on it, the goal of the climb, above the picture; R2 sat on the line of the hanging belt chain, a link
+    # filling a third of the picture, and its shake came with nothing seen)
     scene.add_cut_shots(builder, (
-        # (R1) 3.0 s, low and close behind his right shoulder as he stops in the gap, flown in from the game's camera:
-        # his helmet and shoulder at the bottom left, the titan's back towering over him beyond the valley's fires
-        ("Titan Valley Reveal", 3.0, dict(king_to_titan, look_at_entity=titan, look_at_height=14.0, blend_in_seconds=0.8),
-         ((0.75, 0.75, -1.9), (0.6, 0.8, -1.5))),
-        # (R2) 3.6 s, its scale: low on the ground behind its heels, looking up its back to the shrine, a slow crane up;
-        # it stomps and the ground shakes as its foot lands; its name over it (over the wide it hid the king)
-        ("Titan Valley Reveal Heel", 3.6, {"look_at_entity": titan, "look_at_height": 26.0,
+        # (R1) 3.0 s, low and close behind his right shoulder as he stops in the gap, flown in from the game's camera,
+        # pushing in under his shoulder: his helmet and shoulder at the bottom left, the titan's back towering over him
+        # beyond the valley's fires up to its head (looking 14 m up it, its head and shrine were above the picture)
+        ("Titan Valley Reveal", 3.0, dict(king_to_titan, look_at_entity=titan, look_at_height=22.0, blend_in_seconds=0.8),
+         ((0.8, 0.8, -2.2), (0.6, 0.7, -1.6))),
+        # (R2) 3.6 s, its scale: low behind its right heel, 7 m to the side of the belt chain's line, following the foot
+        # (its Foot_R bone) as it rises and stamps down - the ground shakes as it lands; its name over it
+        ("Titan Valley Reveal Heel", 3.6, {"look_at_entity": titan, "look_at_bone": "Foot_R", "look_at_height": 2.2,
                                             "animation_entity": titan, "animation_name": "Stomp",
                                             "animation_at_seconds": 0.2, "beat_at_seconds": 2.95, "beat_shake": 0.7,
                                             "title": "The Earth Titan", "title_seconds": 2.8},
-         (on_ground(41.6, -145.5, 0.5), on_ground(42.4, -148.5, 1.6))),
-        # (R3) 3.6 s, far behind him outside the gap, low: the king a small figure in the arch, the titan's whole height
-        # beyond it over the burning valley, a slow push in; into the black and back to the game behind him
+         (on_ground(48.6, -151.0, 0.6), on_ground(49.4, -153.4, 1.2))),
+        # (R3) 3.6 s, the hero wide: far back on the way in, west of it, low: the ruined arch, the king small before it
+        # (set on his mark at the cut to R2: titan_valley_reveal.lua), the titan towering over the arch and the cliffs of
+        # the gap with the shrine on its back, a slow push in; into the black and back to the game behind him. (The
+        # review's I1/I4: from 8 m behind the arch the titan was seen from the thighs down and the king stood on the line
+        # of the belt chain and the zip stake; from straight up the way the arch filled the picture and hid the king, and
+        # from its east a boulder and the grass did - the lab's views, 2026-12-16)
         ("Titan Valley Reveal Wide", 3.6, {"look_at_entity": "Titan Reveal Gaze", "look_at_height": 0.0,
                                             "fade_seconds": 0.8},
-         (on_ground(39.2, -125.5, 1.3), on_ground(39.5, -127.5, 1.2))),
+         ((28.0, 3.0, -116.0), (28.6, 2.95, -117.2))),
     ))
-    # (where the wide looks: over the valley's floor before the titan, the arch's opening on the way to it)
-    builder.add(scene.named("Titan Reveal Gaze", (41.0, 7.0, -150.0)))
+    # (where the wide looks: 14 m before the camera, on the way to the titan's shrine - a point behind the arch put the
+    # arch between them and the camera came in front of it; a root entity rises by the ground's height under it)
+    gx, gy, gz = REVEAL_GAZE
+    builder.add(scene.named("Titan Reveal Gaze", (gx, gy - terrain_map.height(gx, gz), gz)))
+    # where the king stands in the wide (in the gap, the belt chain and the zip stake 3-6 m to his right in the picture)
+    builder.add(scene.named("Titan Reveal Mark", REVEAL_MARK))
     # the trigger across the gap, just inside it (the king comes in from the north)
     builder.add(scene.named("TitanValleyReveal", (VALLEY_FOG[0], 0.0, VALLEY_FOG[1] - 1.5),
                             box_collider={"half_extents": [3.2, 2.5, 0.8], "is_trigger": True, "layer": 1,
@@ -902,59 +927,72 @@ def add_titan_scenes(builder, scene):
     # ---- 2. The God of Chains: when the shrine's fog closes behind the king (its fog gate's cutscene) ----
     king_to_god = {"points_around_entity": "Player", "points_toward_entity": "God of Chains"}
     god_to_king = {"points_around_entity": "God of Chains", "points_toward_entity": "Player"}
-    # (the room is ~9 x 10 m, the god 6-7 m before the king: every camera within 3.5 m of the one it is placed around)
+    # (the room is 14 x 16 m, the king brought in 5.5 m before the god - god_of_chains.lua: every camera within 3.5 m of
+    # the one it is placed around)
     scene.add_cut_shots(builder, (
-        # (G1) 5.6 s, the god (the king is still in the fog of the door: a shot of him there showed only the fog): low
-        # before him, drifting across to the line as he throws his arms wide and roars (Taunt); at its height a shake,
-        # a flash and embers, his name over it
-        ("God of Chains Intro", 5.6, dict(god_to_king, look_at_entity="God of Chains", look_at_height=1.9,
-                                           animation_entity="God of Chains", animation_name="Taunt",
-                                           animation_at_seconds=1.0, beat_at_seconds=2.4, beat_shake=0.6,
-                                           beat_flash=0.25, beat_effect="Hit Embers", beat_effect_count=140,
-                                           title="The God of Chains", title_seconds=3.2),
-         ((-2.4, 1.0, 3.6), (-1.4, 1.0, 3.3), (-0.3, 1.0, 3.1))),
-        # (G2) 1.5 s, over the king's right shoulder, the god across the room: the game's camera takes over (the king
-        # just in from the door: 1.9 m behind him the door's wall pulled the camera in front of him)
+        # (G1) 4.6 s, the god (the king is still in the fog of the door: a shot of him there showed only the fog): low
+        # before him on his left, craning up to the line as he throws his arms wide and his head back and roars
+        # (Taunt: 0.6-1.7 s his head thrown back) - the crane done by the roar's height, the camera above his face
+        # looking down into it, near the line; at its height (1.15 s into Taunt) a shake, a flash and a few embers - 140 hid his face - then his name (the review's I5: from low
+        # before him his upturned face was never seen, the beat played on his chin and shoulder; P5: 2.6 s of idle
+        # after it - a second shorter)
+        ("God of Chains Intro", 4.6, dict(god_to_king, look_at_entity="God of Chains", look_at_bone="Head",
+                                           look_at_height=0.0, animation_entity="God of Chains",
+                                           animation_name="Taunt", animation_at_seconds=1.0, beat_at_seconds=2.15,
+                                           beat_shake=0.6, beat_flash=0.25, beat_effect="Hit Embers",
+                                           beat_effect_count=80, title="The God of Chains", title_seconds=2.2),
+         ((-2.4, 1.1, 3.6), (-0.55, 2.85, 2.5), (-0.35, 3.0, 2.35))),
+        # (G2) 1.5 s, over the king's right shoulder, the god across the room: his helmet and shoulder at the left edge,
+        # the god clear of him on the right; the game's camera takes over. The same both times: the king is set on his
+        # place facing the god as the fog closes (god_of_chains.lua; on a retry he kept wherever he stood within 5.5 m,
+        # and the shot framed his back with the god hidden behind him - the review's I6)
         ("God of Chains Intro End", 1.5, dict(king_to_god, look_at_entity="God of Chains", look_at_height=1.6),
-         ((1.0, 1.95, -1.1), (0.9, 1.9, -0.9))),
+         ((1.6, 2.0, -2.3), (1.45, 1.95, -2.0))),
     ))
 
     # ---- 3. The god slain, the titan collapses (the god's BossComponent.defeatCutscene; titan_fight.lua acts in it:
     # at the cut to the valley it sets the king down at the Titan Collapse Return, the chains snap, it falls) ----
     builder.add(scene.named("Titan Collapse Return", (COLLAPSE_RETURN[0], 0.0, COLLAPSE_RETURN[1])))
     builder.add(scene.named("Titan Collapse Gaze", COLLAPSE_GAZE))
+    # (a root entity rises by the ground's height under it: set that much lower)
+    gx, gy, gz = COLLAPSE_WIDE_GAZE
+    builder.add(scene.named("Titan Collapse Wide Gaze", (gx, gy - terrain_map.height(gx, gz), gz)))
     rx, rz = COLLAPSE_RETURN
     scene.add_cut_shots(builder, (
-        # (D1) 1.6 s in the killing blow's slow motion: from the side, the two of them in the picture
-        ("God of Chains Defeat", 1.6, dict(god_to_king, look_at_entity="God of Chains", look_also_at_entity="Player",
-                                           look_at_height=1.3),
-         ((-3.0, 1.5, 1.2), (-2.7, 1.4, 1.1))),
-        # (D2) 2.6 s, low, his whole body on the floor of his shrine (his Death clip, begun at the blow, is over by
-        # now); the chains he holds the titan with break: a flash, a shake, embers over him
-        ("God of Chains Defeat Fall", 2.6, dict(god_to_king, look_at_entity="God of Chains", look_at_height=0.4,
-                                                beat_at_seconds=1.0, beat_shake=0.5, beat_flash=0.4,
+        # (D1) 1.1 s in the killing blow's slow motion: from the side, 4 m off the line, both of them head to foot (at
+        # 3 m the god was cut at the neck; after 1.1 s the king turns his back to the lens - the review's I7)
+        ("God of Chains Defeat", 1.1, dict(god_to_king, look_at_entity="God of Chains", look_also_at_entity="Player",
+                                           look_at_height=1.6),
+         ((-4.0, 1.8, 1.4), (-3.7, 1.7, 1.3))),
+        # (D2) 3.0 s, beside him, his whole body: his Death clip, begun at the blow and slowed with it, still stands him
+        # for a second here, then he falls back onto the floor of his shrine; once he lies still the chains he holds
+        # the titan with break: a flash, a shake, embers over him (the review's I8: framed at his shins, his fall went
+        # under the flash)
+        ("God of Chains Defeat Fall", 3.0, dict(god_to_king, look_at_entity="God of Chains", look_at_height=1.1,
+                                                beat_at_seconds=2.2, beat_shake=0.5, beat_flash=0.35,
                                                 beat_effect="Hit Embers", beat_effect_count=160),
-         ((-2.8, 0.9, 2.2), (-2.4, 0.8, 1.9))),
-        # (D3) 5.6 s, high over the gap behind its back, the shrine on it: braced, it rears up, its fire going out, and
-        # topples back towards the camera, crashing down along the valley, its head at the gap below; the camera cranes
-        # up and back as it comes (sinking with it, its chest filled the picture); the ground shakes as it lands
-        # (titan_fight.lua throws the dust along its body). The king, set down on the valley floor at this cut, kneels
-        # far below where he landed (Stand_Up's first frame held). (Inside the valley, 20 m from it, its 36 m body
-        # filled the picture - only from the gap is it seen whole; it cuts soon after the landing: lying, it fills it)
-        ("Titan Collapse", 5.6, {"look_at_entity": titan, "look_at_bone": "Spine", "look_at_height": 0.0,
+         ((-5.0, 1.6, 0.4), (-4.5, 1.25, 0.2))),
+        # (D3) 5.0 s, the wide: far off the south-west, high (COLLAPSE_WIDE), the whole titan in the picture: braced, it
+        # rears up against the sky before the camera, the shrine on its shoulders, its fire going out, and falls back
+        # away from it along the valley, its head towards the gap; the ground shakes as it lands and titan_fight.lua
+        # throws the dust along its body; a second later the cut. The king, set down on the valley floor at this cut,
+        # kneels behind it (Stand_Up's first frame held). (The review's B1/B2: from over the gap it fell onto the camera
+        # - the shrine swept through the lens - and its round back hid its head and arms)
+        ("Titan Collapse", 5.0, {"look_at_entity": "Titan Collapse Wide Gaze", "look_at_height": 0.0,
                                  "animation_entity": "Player", "animation_name": "Stand_Up",
                                  "hold_animation_first_frame": True, "animation_at_seconds": 99.0,
-                                 "beat_at_seconds": 4.3, "beat_shake": 0.9},
-         ((40.0, 27.0, -129.0), (39.5, 32.0, -123.5))),
-        # (D4) 4.2 s, low behind the king's left shoulder, rising a little with him as he gets up: his head and shoulders
-        # at the bottom left, the fallen flank towering before him, a fire beside him; into the black and back to the
-        # game, the banner after it (from behind his right shoulder a boulder filled half the picture; craned up over
-        # him, he dropped out of it)
+                                 "beat_at_seconds": 4.0, "beat_shake": 0.9},
+         COLLAPSE_WIDE),
+        # (D4) 4.2 s, 3.5 m behind the king's left shoulder, low, rising a little with him as he gets up between the two far
+        # fires: his head and shoulders at the bottom left, the titan's fallen legs and body running away from him up
+        # the valley under the sky; into the black and back to the game behind him, the banner after it
         ("Titan Collapse End", 4.2, {"look_at_entity": "Player", "look_also_at_entity": "Titan Collapse Gaze",
-                                     "look_at_height": 0.5, "animation_entity": "Player", "animation_name": "Stand_Up",
+                                     "look_at_height": 1.0, "animation_entity": "Player", "animation_name": "Stand_Up",
                                      "hold_animation_first_frame": True, "animation_at_seconds": 0.5,
                                      "fade_seconds": 1.2},
-         (on_ground(rx - 3.0, rz + 1.3, 1.3), on_ground(rx - 2.4, rz + 1.0, 1.7))),
+         # (the ground rises behind him to the south: the points are set over his ground, 2.2-2.5 m - over their own
+         # the camera stood 3.8 m over him and he knelt under the picture)
+         ((rx + 0.9, 2.2, rz - 3.6), (rx + 0.75, 2.5, rz - 3.0))),
     ))
 
 

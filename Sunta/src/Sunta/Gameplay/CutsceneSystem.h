@@ -47,9 +47,12 @@ public:
 	// Call once per frame AFTER the follow camera: the cutscene's camera wins
 	static void Update(EntityManager& entityManager, float deltaTime);
 
-	// Call last when drawing: the black bars and the title over the picture
+	// Call last when drawing, after DrawBars: the title, the hints and a video over the picture
 	// 'areaTopLeft' and 'areaSize': where the game is on the screen (the editor shows it in a panel)
 	static void DrawOverlay(EntityManager& entityManager, const glm::vec2& screenSize, const glm::vec2& areaTopLeft, const glm::vec2& areaSize);
+	// The black bars, drawn after a flash of the screen (HUDSystem::DrawScreenFlash) and before DrawOverlay: a beat's
+	// white flash lights the picture between them, not the bars (they turned grey with it). Not under a video's frame
+	static void DrawBars(EntityManager& entityManager, const glm::vec2& screenSize, const glm::vec2& areaTopLeft, const glm::vec2& areaSize);
 
 	// When the game starts: no cutscene played yet
 	static void PrepareForPlay(EntityManager& entityManager);

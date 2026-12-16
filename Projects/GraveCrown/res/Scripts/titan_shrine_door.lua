@@ -11,8 +11,20 @@
 local INTO_ROOM = 12.8
 
 local reached = false
+-- The place's banner, once: as the king climbs the slab's front to the shrine (TitanShrineClimb) - at the door the
+-- God of Chains' intro (when the fog closes, ~2 s later) cut it and it came back after the intro over the boss's bar,
+-- and again on every retry (the review's I9)
+local SHRINE_CLIMB = "TitanShrineClimb"
+local announced = false
 
 function OnUpdate(deltaTime)
+    if not announced then
+        local king = this.world:find("Player")
+        if king and this.world:climbHold(king) == SHRINE_CLIMB then
+            announced = true
+            this.world:notify("THE SHRINE OF CHAINS")
+        end
+    end
     if not reached then return end
     local god = this.world:find("God of Chains")
     if god and god.enemy and god.enemy.isDormant and not (god.health and god.health.isDead) then
@@ -26,7 +38,6 @@ end
 function OnTriggerEnter(other)
     if reached or not other or other.name ~= "Player" then return end
     reached = true
-    this.world:notify("THE SHRINE OF CHAINS")
     -- (the shrine's glow calls from the valley; inside, in the duel, it blinded the camera)
     local glow = this.world:find("Titan Shrine Glow")
     if glow and glow.glowSprite then glow.glowSprite.isVisible = false end
