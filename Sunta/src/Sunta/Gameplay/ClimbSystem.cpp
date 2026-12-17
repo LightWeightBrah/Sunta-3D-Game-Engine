@@ -395,6 +395,24 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 	float du = side * climbable->shimmySpeed * deltaTime;
 	float dv = up * climbable->climbSpeed * deltaTime;
 
+	// Rungs: with no way up or down held he settles onto the nearest one (free: the stamina is for the way climbed)
+	bool isSettling = false;
+	if (climbable->holdSpacing > 0.0f && !climbable->isRope && std::abs(up) <= SmallestIntent)
+	{
+		const float spacing = climbable->holdSpacing;
+		float rung = climbable->holdOffset + std::round((state.v - climbable->holdOffset) / spacing) * spacing;
+		if (rung > climbable->halfHeight)
+			rung -= spacing;
+		if (rung < -climbable->halfHeight)
+			rung += spacing;
+		const float gap = rung - state.v;
+		if (std::abs(gap) > 0.002f && std::abs(rung) <= climbable->halfHeight)
+		{
+			dv         = glm::clamp(gap, -climbable->climbSpeed * deltaTime, climbable->climbSpeed * deltaTime);
+			isSettling = true;
+		}
+	}
+
 	// Past an edge: the next hold that way, over the top, or the edge stops him
 	if (state.v + dv > climbable->halfHeight && up > SmallestIntent)
 	{
@@ -423,8 +441,10 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 	const float newV = glm::clamp(state.v + dv, -climbable->halfHeight, climbable->halfHeight);
 	du = newU - state.u;
 	dv = newV - state.v;
-	const float step = std::sqrt(du * du + dv * dv);
-	if (step > 1e-6f && StaminaSystem::TrySpend(entityManager, climberID, climber.staminaPerMeter * step))
+	const float step = std::sqrt(du * du + (isSettling ? 0.0f : dv * dv));
+	if (step <= 1e-6f && isSettling)
+		state.v = newV;
+	else if (step > 1e-6f && StaminaSystem::TrySpend(entityManager, climberID, climber.staminaPerMeter * step))
 	{
 		state.u = newU;
 		state.v = newV;

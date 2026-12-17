@@ -35,6 +35,12 @@ struct ClimbableComponent
 	float climbSpeed   = 0.4f;  // meters a second up and down (the hands of the climbing loop stay on the hold)
 	float shimmySpeed  = 0.32f; // and aside
 
+	// Rungs: the holds are lines this far apart up the surface (meters; 0: he holds on anywhere). Stopped, the climber
+	// settles onto the nearest one, so his hands rest on the handholds the scene puts there ('holdOffset': a rung's
+	// height from the middle; the climbing loop then grips the rungs too when its stride is a multiple of the spacing)
+	float holdSpacing = 0.0f;
+	float holdOffset  = 0.0f;
+
 	// Pushing up past the top edge: climbs over it and stands this far from the edge (meters, surface axes: z < 0 is
 	// over the top, behind the face) - false: the top edge is only the end of the holds
 	bool      canClimbOver = true;
@@ -64,6 +70,8 @@ struct ClimbableComponent
 				ADD_PROPERTY_RANGED(ClimbableComponent, grabReach, PropertyDataType::Float, 0.0f, 10.0f),
 				ADD_PROPERTY_RANGED(ClimbableComponent, climbSpeed, PropertyDataType::Float, 0.0f, MostSpeed),
 				ADD_PROPERTY_RANGED(ClimbableComponent, shimmySpeed, PropertyDataType::Float, 0.0f, MostSpeed),
+				ADD_PROPERTY_RANGED(ClimbableComponent, holdSpacing, PropertyDataType::Float, 0.0f, MostSize),
+				ADD_PROPERTY(ClimbableComponent, holdOffset, PropertyDataType::Float),
 				ADD_PROPERTY(ClimbableComponent, canClimbOver, PropertyDataType::Bool),
 				ADD_PROPERTY(ClimbableComponent, overStandOffset, PropertyDataType::Float3),
 				ADD_PROPERTY(ClimbableComponent, linkUp, PropertyDataType::String),

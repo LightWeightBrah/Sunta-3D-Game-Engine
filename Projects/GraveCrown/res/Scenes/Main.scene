@@ -52002,6 +52002,8 @@
     "is_rope": true,
     "half_width": 0.0,
     "half_height": 1.6,
+    "hold_spacing": 0.0,
+    "hold_offset": 0.0,
     "hang_offset": [
      -0.13,
      -1.45,
@@ -52057,6 +52059,8 @@
     "is_rope": true,
     "half_width": 0.0,
     "half_height": 2.3,
+    "hold_spacing": 0.0,
+    "hold_offset": 0.0,
     "hang_offset": [
      -0.13,
      -1.45,
@@ -52124,9 +52128,9 @@
    },
    "transform": {
     "position": [
-     -0.00636,
-     -0.05468,
-     -0.49355
+     -0.00655,
+     -0.05442,
+     -0.48288
     ],
     "rotation": [
      -178.5952,
@@ -52150,6 +52154,8 @@
     "is_rope": false,
     "half_width": 2.15,
     "half_height": 1.6,
+    "hold_spacing": 0.26,
+    "hold_offset": 0.0,
     "hang_offset": [
      0.0,
      -1.74,
@@ -52167,6 +52173,42 @@
     "grab_prompt": "Grab [E]",
     "link_up": "TitanBackPlateHigh",
     "link_down": "TitanBeltChainHigh"
+   },
+   "parent": {
+    "index": 1041,
+    "bone_name": "Spine02"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBackPlateLow Holds"
+   },
+   "transform": {
+    "position": [
+     -0.00655,
+     -0.05442,
+     -0.48288
+    ],
+    "rotation": [
+     -178.5952,
+     1.0124,
+     -178.8172
+    ],
+    "rotation_quaternion": [
+     0.0089599,
+     -0.0102124,
+     0.9998337,
+     -0.0121666
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_holds_plate"
    },
    "parent": {
     "index": 1041,
@@ -52216,9 +52258,9 @@
    },
    "transform": {
     "position": [
-     0.00322,
-     -0.20645,
-     -0.54444
+     0.00305,
+     -0.20093,
+     -0.53531
     ],
     "rotation": [
      -148.8353,
@@ -52242,6 +52284,8 @@
     "is_rope": false,
     "half_width": 2.15,
     "half_height": 1.6,
+    "hold_spacing": 0.26,
+    "hold_offset": 0.0,
     "hang_offset": [
      0.0,
      -1.74,
@@ -52259,6 +52303,42 @@
     "grab_prompt": "Grab [E]",
     "link_up": "TitanPlateauEdge",
     "link_down": "TitanBackPlateLow"
+   },
+   "parent": {
+    "index": 1041,
+    "bone_name": "Spine"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanBackPlateHigh Holds"
+   },
+   "transform": {
+    "position": [
+     0.00305,
+     -0.20093,
+     -0.53531
+    ],
+    "rotation": [
+     -148.8353,
+     1.0962,
+     179.9411
+    ],
+    "rotation_quaternion": [
+     0.0090761,
+     0.0030649,
+     0.9631999,
+     -0.2686151
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_holds_plate"
    },
    "parent": {
     "index": 1041,
@@ -52499,6 +52579,8 @@
     "is_rope": false,
     "half_width": 2.5,
     "half_height": 0.45,
+    "hold_spacing": 0.0,
+    "hold_offset": 0.0,
     "hang_offset": [
      0.0,
      -1.74,
@@ -52621,6 +52703,8 @@
     "is_rope": false,
     "half_width": 2.5,
     "half_height": 1.2,
+    "hold_spacing": 0.26,
+    "hold_offset": 0.0,
     "hang_offset": [
      0.0,
      -1.74,
@@ -52636,6 +52720,42 @@
      -0.5
     ],
     "grab_prompt": "Grab [E]"
+   },
+   "parent": {
+    "index": 1041,
+    "bone_name": "Chest"
+   }
+  },
+  {
+   "tag": {
+    "name": "TitanShrineClimb Holds"
+   },
+   "transform": {
+    "position": [
+     0.09333,
+     -0.06215,
+     -0.74855
+    ],
+    "rotation": [
+     -112.9812,
+     2.1428,
+     178.8242
+    ],
+    "rotation_quaternion": [
+     0.0099258,
+     0.0188762,
+     0.8334998,
+     -0.552108
+    ],
+    "scale": [
+     0.06666666666666667,
+     0.06666666666666667,
+     0.06666666666666667
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "titan_holds_shrine"
    },
    "parent": {
     "index": 1041,
@@ -52686,7 +52806,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -52734,7 +52854,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -52782,7 +52902,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -52830,7 +52950,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -52878,7 +52998,7 @@
     "blocks_camera": true
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -52926,7 +53046,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -52974,7 +53094,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -53022,7 +53142,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -53070,7 +53190,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -53118,7 +53238,7 @@
     "blocks_camera": false
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -53171,7 +53291,7 @@
     }
    ],
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -53238,7 +53358,7 @@
     "fog_amount": 0.3
    },
    "parent": {
-    "index": 1065,
+    "index": 1067,
     "bone_name": ""
    }
   },
@@ -53781,7 +53901,7 @@
     ]
    },
    "parent": {
-    "index": 1082
+    "index": 1085
    },
    "particle_emitter": {
     "is_emitting": false,
@@ -53870,7 +53990,7 @@
     "camera_shake": 0.45
    },
    "parent": {
-    "index": 1082,
+    "index": 1085,
     "bone_name": "Weapon_R"
    }
   },
@@ -53908,7 +54028,7 @@
     "block_effect": "Hit Sparks"
    },
    "parent": {
-    "index": 1082,
+    "index": 1085,
     "bone_name": "Hand_L"
    }
   },
@@ -54044,7 +54164,7 @@
     ]
    },
    "parent": {
-    "index": 1087
+    "index": 1090
    },
    "particle_emitter": {
     "is_emitting": true,
@@ -54216,7 +54336,7 @@
   {
    "parent": {
     "bone_name": "",
-    "index": 1090
+    "index": 1093
    },
    "point_light": {
     "attenuation": {
@@ -54567,7 +54687,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 1092,
+    "index": 1095,
     "bone_name": "Weapon_L"
    }
   },
@@ -54599,7 +54719,7 @@
     ]
    },
    "parent": {
-    "index": 1093,
+    "index": 1096,
     "bone_name": ""
    },
    "spell_caster": {
@@ -54645,7 +54765,7 @@
     ]
    },
    "parent": {
-    "index": 1093,
+    "index": 1096,
     "bone_name": ""
    },
    "spell_caster": {
@@ -54691,7 +54811,7 @@
     ]
    },
    "parent": {
-    "index": 1093,
+    "index": 1096,
     "bone_name": ""
    },
    "spell_caster": {
@@ -54737,7 +54857,7 @@
     ]
    },
    "parent": {
-    "index": 1093,
+    "index": 1096,
     "bone_name": ""
    },
    "spell_caster": {
@@ -54783,7 +54903,7 @@
     ]
    },
    "parent": {
-    "index": 1093,
+    "index": 1096,
     "bone_name": ""
    },
    "spell_caster": {
@@ -54847,7 +54967,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 1092,
+    "index": 1095,
     "bone_name": "Hand_R"
    }
   },
@@ -55148,7 +55268,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 1100,
+    "index": 1103,
     "bone_name": "Weapon_L"
    }
   },
@@ -55180,7 +55300,7 @@
     ]
    },
    "parent": {
-    "index": 1101,
+    "index": 1104,
     "bone_name": ""
    },
    "spell_caster": {
@@ -55226,7 +55346,7 @@
     ]
    },
    "parent": {
-    "index": 1101,
+    "index": 1104,
     "bone_name": ""
    },
    "spell_caster": {
@@ -55272,7 +55392,7 @@
     ]
    },
    "parent": {
-    "index": 1101,
+    "index": 1104,
     "bone_name": ""
    },
    "spell_caster": {
@@ -55318,7 +55438,7 @@
     ]
    },
    "parent": {
-    "index": 1101,
+    "index": 1104,
     "bone_name": ""
    },
    "spell_caster": {
@@ -55364,7 +55484,7 @@
     ]
    },
    "parent": {
-    "index": 1101,
+    "index": 1104,
     "bone_name": ""
    },
    "spell_caster": {
@@ -55428,7 +55548,7 @@
     "camera_shake": 0.2
    },
    "parent": {
-    "index": 1100,
+    "index": 1103,
     "bone_name": "Hand_R"
    }
   },
@@ -55619,7 +55739,7 @@
     ]
    },
    "parent": {
-    "index": 1111,
+    "index": 1114,
     "bone_name": ""
    }
   },
@@ -55651,7 +55771,7 @@
     ]
    },
    "parent": {
-    "index": 1111,
+    "index": 1114,
     "bone_name": ""
    }
   },
@@ -55728,7 +55848,7 @@
     ]
    },
    "parent": {
-    "index": 1114,
+    "index": 1117,
     "bone_name": ""
    }
   },
@@ -55760,7 +55880,7 @@
     ]
    },
    "parent": {
-    "index": 1114,
+    "index": 1117,
     "bone_name": ""
    }
   },
@@ -55829,7 +55949,7 @@
     ]
    },
    "parent": {
-    "index": 1117,
+    "index": 1120,
     "bone_name": ""
    }
   },
@@ -55861,7 +55981,7 @@
     ]
    },
    "parent": {
-    "index": 1117,
+    "index": 1120,
     "bone_name": ""
    }
   },
@@ -56048,7 +56168,7 @@
     ]
    },
    "parent": {
-    "index": 1123,
+    "index": 1126,
     "bone_name": ""
    }
   },
@@ -56080,7 +56200,7 @@
     ]
    },
    "parent": {
-    "index": 1123,
+    "index": 1126,
     "bone_name": ""
    }
   },
@@ -56112,7 +56232,7 @@
     ]
    },
    "parent": {
-    "index": 1123,
+    "index": 1126,
     "bone_name": ""
    }
   },
@@ -56182,7 +56302,7 @@
     ]
    },
    "parent": {
-    "index": 1127,
+    "index": 1130,
     "bone_name": ""
    }
   },
@@ -56214,7 +56334,7 @@
     ]
    },
    "parent": {
-    "index": 1127,
+    "index": 1130,
     "bone_name": ""
    }
   },
@@ -56370,7 +56490,7 @@
     ]
    },
    "parent": {
-    "index": 1133,
+    "index": 1136,
     "bone_name": ""
    }
   },
@@ -56402,7 +56522,7 @@
     ]
    },
    "parent": {
-    "index": 1133,
+    "index": 1136,
     "bone_name": ""
    }
   },
@@ -56478,7 +56598,7 @@
     ]
    },
    "parent": {
-    "index": 1136,
+    "index": 1139,
     "bone_name": ""
    }
   },
@@ -56510,7 +56630,7 @@
     ]
    },
    "parent": {
-    "index": 1136,
+    "index": 1139,
     "bone_name": ""
    }
   },
@@ -56585,7 +56705,7 @@
     ]
    },
    "parent": {
-    "index": 1139,
+    "index": 1142,
     "bone_name": ""
    }
   },
@@ -56617,7 +56737,7 @@
     ]
    },
    "parent": {
-    "index": 1139,
+    "index": 1142,
     "bone_name": ""
    }
   },
@@ -56691,7 +56811,7 @@
     ]
    },
    "parent": {
-    "index": 1142,
+    "index": 1145,
     "bone_name": ""
    }
   },
@@ -56723,7 +56843,7 @@
     ]
    },
    "parent": {
-    "index": 1142,
+    "index": 1145,
     "bone_name": ""
    }
   }

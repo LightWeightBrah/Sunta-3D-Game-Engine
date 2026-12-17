@@ -277,10 +277,17 @@ def solid(half, offset=(0.0, 0.0, 0.0), layer=1):
             "show_gizmos": False, "blocks_camera": False}
 
 
-def climbable(half_width, half_height, enabled, rope=False, links=None, over=None, reach=1.6, hang=None):
+# The handholds (handholds_generator.py): a vertical face is climbed on rungs, a jutting stone lip on each - stopped,
+# the king settles with his hands on one, and his climbing loop (a 0.52 m stride, hand over hand) grips one every 0.26 m
+# (the user, 2026-12-17: "you can't climb a completely flat wall with nothing to hold")
+HOLD_SPACING = 0.26
+
+
+def climbable(half_width, half_height, enabled, rope=False, links=None, over=None, reach=1.6, hang=None, rungs=False):
     # (the numbers of the king's climbing clips: on a wall his hands 1.74 m over his feet and 0.42 m off it; on a rope
     # it beside his head, 0.13 m to his right; he stands 0.5 m in from the edge after the climb-over)
     data = {"is_enabled": enabled, "is_rope": rope, "half_width": half_width, "half_height": half_height,
+            "hold_spacing": HOLD_SPACING if rungs else 0.0, "hold_offset": 0.0,
             "hang_offset": list(hang or ((-0.13, -1.45, 0.30) if rope else (0.0, -1.74, 0.42))), "grab_reach": reach,
             "climb_speed": 0.31 if rope else 0.40, "shimmy_speed": 0.32, "can_climb_over": over is not None,
             "over_stand_offset": list(over or (0.0, 0.0, -0.5)), "grab_prompt": "Grab [E]"}
@@ -328,6 +335,10 @@ CHAIN_HOLDS = (("TitanBeltChain", 3.1, 1.6), ("TitanBeltChainHigh", 9.0, 2.3))
 PLATE_LOW = (1.6, 15.0, 6.8)
 PLATE_HIGH = (1.4, 20.2, 7.9)
 PLATE_THICK = 0.94
+# the hold's plane before them (meters out from the plate's back): the face of the plate's recessed panel is 0.70 out and
+# its iron band 0.77-0.80 - at 0.94 (its rivets' tops) the fists closed on air 0.24 m before the stone; the stones of
+# its handholds stand out to just past this plane (handholds_generator.py)
+PLATE_HOLD_FACE = 0.78
 PLATE_HOLD_HALF = 2.15
 PLATEAU = (0.0, 26.0, 7.4)               # the ledge's back and walking top (titan_ledge_b: 6 x 3 m) under the rim
 PLATEAU_DEPTH = 3.0
@@ -437,8 +448,11 @@ def add_titan(builder, scene):
         on_bone(builder, titan, bone, name + " Armour", back, 180.0, pose=KNEEL,
                 model={"is_visible": True, "model_name": "titan_plate_a", "emissive_strength": 1.2})
         # (half 2.15: the plate's mesh is 5 m wide, x -2.5..2.5 - at 3.2 his hands at either end gripped 0.7 m of air)
-        on_bone(builder, titan, bone, name, (back[0], back[1], back[2] + PLATE_THICK), pose=KNEEL,
-                climbable=climbable(PLATE_HOLD_HALF, 1.6, False, links=links))
+        on_bone(builder, titan, bone, name, (back[0], back[1], back[2] + PLATE_HOLD_FACE), pose=KNEEL,
+                climbable=climbable(PLATE_HOLD_HALF, 1.6, False, links=links, rungs=True))
+        # (its handholds, a row of stones on each rung, in the hold's own frame)
+        on_bone(builder, titan, bone, name + " Holds", (back[0], back[1], back[2] + PLATE_HOLD_FACE), pose=KNEEL,
+                model={"is_visible": True, "model_name": "titan_holds_plate"})
 
     # ---- the rib plateau: a stone ledge out from under the rim of the back, walked on as the titan moves ----
     plateau_box = solid((3.0, 0.48, PLATEAU_DEPTH * 0.5), (0.0, -0.48, -PLATEAU_DEPTH * 0.5))
@@ -477,7 +491,9 @@ def add_titan(builder, scene):
     floor_top = SHRINE[1] + SHRINE_FLOOR * SHRINE_SIZE
     slab_front = SHRINE[2] + 6.0 * SHRINE_SIZE
     on_bone(builder, titan, "Chest", "TitanShrineClimb", (-1.5, floor_top - 1.2, slab_front + 0.05), pose=BRACE,
-            climbable=climbable(2.5, 1.2, False, over=(0.0, 0.0, -0.5)))
+            climbable=climbable(2.5, 1.2, False, over=(0.0, 0.0, -0.5), rungs=True))
+    on_bone(builder, titan, "Chest", "TitanShrineClimb Holds", (-1.5, floor_top - 1.2, slab_front + 0.05), pose=BRACE,
+            model={"is_visible": True, "model_name": "titan_holds_shrine"})
 
     # its walls (the shrine's own frame: the door wall at z -4.5, the door 2.4 m wide; low ruined side walls, the back
     # wall; titan_shrine.gltf's heights)

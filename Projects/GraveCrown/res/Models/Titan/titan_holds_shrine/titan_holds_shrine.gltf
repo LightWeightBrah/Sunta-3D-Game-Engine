@@ -1,0 +1,136 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "handholds_generator.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "name": "titan_holds_shrine",
+   "mesh": 0
+  }
+ ],
+ "meshes": [
+  {
+   "name": "titan_holds_shrine",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "titan_holds_shrine",
+   "doubleSided": true,
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9
+   }
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9728,
+   "minFilter": 9728,
+   "wrapS": 10497,
+   "wrapT": 10497
+  }
+ ],
+ "textures": [
+  {
+   "source": 0,
+   "sampler": 0
+  }
+ ],
+ "images": [
+  {
+   "uri": "titan_holds_shrine_diffuse.png"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "titan_holds_shrine.bin",
+   "byteLength": 520560
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 173520,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 173520,
+   "byteLength": 173520,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 347040,
+   "byteLength": 115680,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 462720,
+   "byteLength": 57840,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 14460,
+   "type": "VEC3",
+   "min": [
+    -3.4247033408340055,
+    -0.710006538910632,
+    -0.1
+   ],
+   "max": [
+    3.47150361841736,
+    1.115037451567536,
+    0.04181567179386779
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 14460,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 14460,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5125,
+   "count": 14460,
+   "type": "SCALAR"
+  }
+ ]
+}
