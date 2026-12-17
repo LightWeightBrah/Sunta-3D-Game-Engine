@@ -47,6 +47,10 @@ local COLLAPSE_SHOT = "Titan Collapse"
 local COLLAPSE_RETURN = "Titan Collapse Return"
 local COLLAPSE_GAZE = "Titan Collapse Gaze"
 local COLLAPSE_WITHOUT_SCENE = 4.0
+-- The collapse is seen from far down the valley: the haze is thinned for that shot (to this share of the scene's
+-- density), so the titan's fall reads in its own colors instead of the violet of the fog, then eased back
+local COLLAPSE_FOG_SHARE = 0.45
+local FOG_EASE_SECONDS = 1.2
 -- Its fire goes out as it falls: the glow of its cracks from the scene's value to this
 local COLLAPSED_GLOW = 0.3
 -- (s into Collapse its back hits the ground: dust thrown up along its body, in its own frame - it lies along +Z)
@@ -564,6 +568,23 @@ local function StartCollapse()
     Log("the God of Chains is slain: the titan collapses")
 end
 
+-- The valley haze during the collapse shot (the "Moonlight" holds the scene's Environment)
+local fogMoon = nil
+local fogScene = nil
+local fogAmount = 0.0
+local function UpdateCollapseFog(deltaTime)
+    local shot = this.world:find(COLLAPSE_SHOT)
+    local wanted = (stage == "collapsing" and shot and shot.cutscene and shot.cutscene.isPlaying) and 1.0 or 0.0
+    if wanted == fogAmount then return end
+    fogMoon = fogMoon or this.world:find("Moonlight")
+    if not fogMoon or not fogMoon.environment then return end
+    if fogAmount == 0.0 then fogScene = fogMoon.environment.fogDensity end
+    local step = deltaTime / FOG_EASE_SECONDS
+    fogAmount = wanted > fogAmount and math.min(fogAmount + step, 1.0) or math.max(fogAmount - step, 0.0)
+    local t = fogAmount * fogAmount * (3.0 - 2.0 * fogAmount)
+    fogMoon.environment.fogDensity = fogScene + (fogScene * COLLAPSE_FOG_SHARE - fogScene) * t
+end
+
 -- Runs under the scenes too: the collapse is acted in the god's defeat scene
 local function UpdateCollapse(deltaTime)
     if stage == "braced" then
@@ -637,6 +658,7 @@ function OnUpdate(deltaTime)
     if wasDead and not dead then Respawned() end
     wasDead = dead
     UpdateCollapse(deltaTime)
+    UpdateCollapseFog(deltaTime)
     if stage == "slain" or stage == "collapsing" or stage == "fallen" then return end
     if this.world.isCutscenePlaying then
         inScene = true
