@@ -963,9 +963,11 @@ def add_crystal_armor(character, armature, body, out_folder):
 
 def fist_hole(armature, hand):
     """The middle of the hole of the closed fist (where a grip goes), measured on the fingers bent into the fist:
-    halfway between the knuckles and the tip of the curled middle finger. None for a hand without three bones a finger"""
+    halfway between the knuckles and the tip of the curled middle finger. None for fingers of other than two or three
+    bones (a generated rig's fingers have two: the guess along the hand put his great sword's grip on the line of the
+    knuckles, in front of the fist - the sword hung before his hand instead of in it)"""
     names = hand.bones.get("Middle")
-    if not names or len(names) != 3:
+    if not names or len(names) not in (2, 3):
         return None
     rotations = finger_rig.pose_rotations(armature, hand, "fist")
     for name, rotation in rotations.items():
@@ -975,7 +977,7 @@ def fist_hole(armature, hand):
     bpy.context.view_layer.update()
     knuckles = sum((armature.matrix_world @ armature.pose.bones[hand.bones[finger][0]].head
                     for finger in ("Index", "Middle", "Ring")), Vector()) / 3.0
-    tip = armature.matrix_world @ armature.pose.bones[names[2]].tail
+    tip = armature.matrix_world @ armature.pose.bones[names[-1]].tail
     for name in rotations:
         armature.pose.bones[name].rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
     bpy.context.view_layer.update()
