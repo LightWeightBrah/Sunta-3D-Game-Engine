@@ -121,7 +121,7 @@ jobs:
                       xvfb-run -a -s "-screen 0 1280x720x24" sh Tools/Release/smoke_test.sh "$game" 120
                   done
 
-            # (a macOS runner may have no OpenGL at all, so this one only reports)
+            # (GitHub's macOS runners have no OpenGL at all - the window can't be made - so this one only reports)
             - name: "Games: Start each game (macOS)"
               if: runner.os == 'macOS' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
               continue-on-error: true
@@ -129,7 +129,7 @@ jobs:
               run: |
                   for game in "Projects/ScrapSouls/Build/Scrap Souls_Release" "Projects/GraveCrown/Build/Grave Crown_Release" \
                               "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"; do
-                      sh Tools/Release/smoke_test.sh "$game" 120 || echo "::warning::$game did not start on the macOS runner"
+                      sh Tools/Release/smoke_test.sh "$game" 30 || echo "::warning::$game did not start on the macOS runner"
                   done
 
             - name: "Games: Pack Grave Crown and Strongest in History Vs Today"

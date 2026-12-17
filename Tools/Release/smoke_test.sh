@@ -7,11 +7,12 @@ exe="$(find "$game" -type f -perm -u+x ! -name '*.sh' ! -name '*.py' \( -path '*
 [ -n "$exe" ] || { echo "No executable in '$game'"; exit 1; }
 echo "Starting '$exe' for $seconds s"
 dir="$(dirname "$exe")"
-( cd "$dir" && SUNTA_MUTE=1 "./$(basename "$exe")" > smoke_output.txt 2>&1 ) &
+# (exec: the background job is the game itself, so it is stopped by its id and nothing else is)
+( cd "$dir" && SUNTA_MUTE=1 exec "./$(basename "$exe")" > smoke_output.txt 2>&1 ) &
 pid=$!
 sleep "$seconds"
 if kill -0 "$pid" 2>/dev/null; then alive=1; else alive=0; fi
-pkill -f "$(basename "$exe")" 2>/dev/null; kill "$pid" 2>/dev/null; sleep 2
+kill "$pid" 2>/dev/null; sleep 2; kill -9 "$pid" 2>/dev/null
 log="$(ls "$dir"/*.log 2>/dev/null | head -n 1)"
 echo "--- the game's log (last lines) ---"; [ -n "$log" ] && tail -n 15 "$log"; tail -n 5 "$dir/smoke_output.txt" 2>/dev/null
 loaded=0; [ -n "$log" ] && grep -q "Successfully loaded Scene" "$log" && loaded=1
