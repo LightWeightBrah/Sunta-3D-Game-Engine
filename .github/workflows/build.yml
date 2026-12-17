@@ -188,16 +188,17 @@ jobs:
             contents: write
 
         steps:
+            # (first: a checkout empties the folder, the packages downloaded before it would be gone)
+            - name: "Release: Get the release notes"
+              uses: actions/checkout@v4
+              with:
+                  sparse-checkout: .github
+
             - name: "Release: Download the engine packages"
               uses: actions/download-artifact@v4
               with:
                   pattern: Sunta-Engine-*
                   path: packages
-
-            - name: "Release: Get the release notes"
-              uses: actions/checkout@v4
-              with:
-                  sparse-checkout: .github
 
             - name: "Release: Download Grave Crown and Strongest in History Vs Today"
               uses: actions/download-artifact@v4
