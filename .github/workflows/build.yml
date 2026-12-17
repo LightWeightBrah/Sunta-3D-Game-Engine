@@ -229,4 +229,11 @@ jobs:
             - name: "Release: Create the GitHub Release"
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: gh release create "${{ github.ref_name }}" release/* --repo "${{ github.repository }}" --title "Sunta ${{ github.ref_name }}" --notes-file .github/RELEASE_NOTES.md --latest
+              # (a tag moved to a fix: the release that is already there gets the new files and notes, it stays downloadable)
+              run: |
+                  if gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" > /dev/null 2>&1; then
+                      gh release upload "${{ github.ref_name }}" release/* --repo "${{ github.repository }}" --clobber
+                      gh release edit "${{ github.ref_name }}" --repo "${{ github.repository }}" --title "Sunta ${{ github.ref_name }}" --notes-file .github/RELEASE_NOTES.md --latest
+                  else
+                      gh release create "${{ github.ref_name }}" release/* --repo "${{ github.repository }}" --title "Sunta ${{ github.ref_name }}" --notes-file .github/RELEASE_NOTES.md --latest
+                  fi
