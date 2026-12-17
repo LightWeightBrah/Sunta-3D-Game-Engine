@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -85,6 +86,13 @@ void RunEditor(const std::filesystem::path& projectDirectory)
 	specification.maximized        = true;
 	specification.assetSource      = Sunta::AssetSource::SourceTree;
 	specification.projectDirectory = projectDirectory;
+	// A scripted run (SUNTA_INPUT_SCRIPT, e.g. a recording for the documentation, Tools/Docs/record_editor.py) has a
+	// hidden window of a fixed size, so the script's pointer positions always land on the same buttons
+	if (const char* script = std::getenv("SUNTA_INPUT_SCRIPT"); script && *script)
+	{
+		specification.windowWidth  = 1600;
+		specification.windowHeight = 900;
+	}
 
 	Sunta::Application application(specification);
 	application.PushLayer<Sunta::EditorLayer>();

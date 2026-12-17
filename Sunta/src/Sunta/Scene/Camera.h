@@ -38,6 +38,8 @@ public:
 	void HandleScrolling(float yOffset);
 
 	void  SetMovementSpeed(float speed);
+	// Puts the camera there, turned pitch degrees up and yaw degrees around (-90 looks along -Z)
+	void  SetPose(const glm::vec3& newPosition, float newPitch, float newYaw);
 	inline float GetMovementSpeed() const { return movementSpeed; }
 	
 	void UpdateProjectionMatrix();

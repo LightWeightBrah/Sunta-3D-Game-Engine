@@ -2,11 +2,17 @@
 
 #include "WindowsPlatform.h"
 
+#include "Core/BackgroundRun.h"
+
 namespace Sunta
 {
 
 bool WindowsPlatform::OpenInExplorer(const std::string& path)
 {
+	// A background run (tests, the documentation's recordings) opens nothing over the screen
+	if (IsBackgroundRun())
+		return true;
+
 	std::filesystem::path absolutePath = std::filesystem::absolute(path);
 
 	std::string args = "/select,\"" + absolutePath.string() + "\"";
@@ -16,6 +22,9 @@ bool WindowsPlatform::OpenInExplorer(const std::string& path)
 
 bool WindowsPlatform::OpenFileExternally(const std::string& path)
 {
+	if (IsBackgroundRun())
+		return true;
+
 	std::filesystem::path absolutePath = std::filesystem::absolute(path);
 
 	HINSTANCE result = ShellExecuteA(NULL, "open", absolutePath.string().c_str(), NULL, NULL, SW_SHOWNORMAL);

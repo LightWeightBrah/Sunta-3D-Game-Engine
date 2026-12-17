@@ -82,6 +82,14 @@ void Camera::HandleScrolling(float yOffset)
 	SetMovementSpeed(movementSpeed * std::pow(SpeedChangePerScrollNotch, yOffset));
 }
 
+void Camera::SetPose(const glm::vec3& newPosition, float newPitch, float newYaw)
+{
+	position = newPosition;
+	pitch	 = glm::clamp(newPitch, -89.0f, 89.0f);
+	yaw		 = newYaw;
+	UpdateCamera();
+}
+
 void Camera::SetMovementSpeed(float speed)
 {
 	movementSpeed = glm::clamp(speed, MinMovementSpeed, MaxMovementSpeed);

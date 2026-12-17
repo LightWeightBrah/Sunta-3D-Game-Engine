@@ -41,11 +41,15 @@ One command a line: the second it happens (since the first frame), the command, 
 
 | Command | Arguments |
 |---|---|
-| `down` / `up` | a key (`W`, `Space`, `Shift`, `Ctrl`, `Esc`, `F1`, `Mouse1`, `Mouse2`, digits, letters) |
+| `down` / `up` | a key (`W`, `Space`, `Shift`, `Ctrl`, `Enter`, `Esc`, `Tab`, `Backspace`, `Delete`, `F1`, `Mouse1`, `Mouse2`, digits, letters) |
 | `tap` | a key pressed for one frame |
 | `hold` | a key and how many seconds |
 | `look` | mouse movement: x, y and over how many seconds |
-| `cursor` | the pointer of the editor's GUI: x, y and over how many seconds (clicks with `down`/`up Mouse1`) |
+| `cursor` | the pointer of the editor's GUI: x, y and over how many seconds (clicks with `down`/`up Mouse1`); it is drawn on the frames, with a ring while the button is held |
+| `type` | the rest of the line typed into the editor's focused field, a letter every 0.04 s |
+| `wheel` | the editor's mouse wheel, in steps (negative: scrolls the panel under the pointer down) |
+| `view` | `view <x> <y> <z> <pitch> <yaw>`: the editor's free camera jumps there |
+| `record` | `record on` / `record off`: with `SUNTA_RECORD_VIDEO=<file>.mp4` the frames go into a video |
 | `shot` | a picture of the screen with that name (numbered when repeated) |
 | `fps` | `fps [label]`: the frames since the last `fps` - their average FPS and the slowest frame, written to the log |
 | `every` | `every <seconds> <until> <command...>`: a command repeated |
@@ -76,3 +80,16 @@ body it landed and from how far - a test can tell whether the player's blows lan
 
 Every run writes its log next to the program (`<Game>.log`, and `SuntaEditor.log` for the editor): loading, every
 hit (`Combat: 'Player' hit 'Boss' for 38`), every cutscene, every landing of a jump, Lua errors with their lines.
+
+## The documentation's clips
+
+The animated pictures of the editor in these pages are recorded the same way: `Tools/Docs/record_editor.py` runs the
+editor hidden and muted with an input script that moves the pointer, clicks, types and plays, and turns the video
+into an animated WebP with a caption under each step. Each clip is a short function of `Tools/Docs/editor_clips.py`;
+the tutorial's clips build one project step by step, and each checks that its saved scene is what it meant to make.
+
+```powershell
+python Tools/Docs/record_editor.py              # every clip
+python Tools/Docs/record_editor.py player       # one clip
+python Tools/Docs/record_editor.py --shots boss # no video: a picture after every step
+```
