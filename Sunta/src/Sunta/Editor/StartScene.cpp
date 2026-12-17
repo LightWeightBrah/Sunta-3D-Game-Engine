@@ -93,10 +93,13 @@ void StartScene::CreateDefaultScene(Scene& scene)
 
 	EntityFactory::CreateCube(scene, glm::vec3(0.0f, -FloorThickness * 0.5f, 0.0f), "Floor");
 	SetTransform(scene, GetNewestEntity(scene), glm::vec3(0.0f), glm::vec3(FloorSize, FloorThickness, FloorSize));
+	// Solid: a player made in the new project stands on it (and can't walk through the cube)
+	scene.GetEntityManager().AddComponent<BoxColliderComponent>(GetNewestEntity(scene));
 
 	// Stands on the floor: its center is half of its height above the floor's top side
 	EntityFactory::CreateCube(scene, glm::vec3(0.0f, CubeSize * 0.5f, 0.0f), "Cube");
 	SetTransform(scene, GetNewestEntity(scene), glm::vec3(0.0f), glm::vec3(CubeSize));
+	scene.GetEntityManager().AddComponent<BoxColliderComponent>(GetNewestEntity(scene));
 
 	// Without a camera the game would fly around on the free camera of the editor
 	EntityFactory::CreateCamera(scene, CameraPosition, "Camera");

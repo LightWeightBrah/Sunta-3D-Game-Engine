@@ -13,6 +13,11 @@ A `.lua` file in the game's `Scripts/` folder, put on an entity with **Add Compo
 several). In it, `this` is the entity: each of its components is a field (`this.transform`, `this.health`,
 `this.characterActions`, ...), `this.world` is the scene.
 
+![Create a Lua script in the File Browser, put it on an entity](media/editor/script.webp)
+
+In the File Browser: right click in `Scripts/` > **Create New Lua Script**; then drag the file onto the entity's
+Script component (**+ Add Empty Slot**). A saved script reloads by itself while the game plays.
+
 ```lua
 local Speed = 90   -- degrees a second
 

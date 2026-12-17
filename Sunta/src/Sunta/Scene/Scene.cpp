@@ -11,6 +11,7 @@
 #include "WorldSpawner.h"
 #include "Core/EngineTime.h"
 #include "Core/InputManager.h"
+#include "Core/InputPlayback.h"
 #include "Scene/Camera.h"
 #include "Core/ResourceManager.h"
 #include "Renderer/Primitives.h"
@@ -196,8 +197,10 @@ namespace
 	}
 }
 
+// The editor's free camera starts above and behind the middle of the world, looking down at it: a new project's
+// floor and cube are in the middle of the view at once
 Scene::Scene() 
-	: camera(glm::vec3(1.2f, 5.6f, 11.35f))
+	: camera(glm::vec3(1.2f, 5.6f, 11.35f), -24.0f, -95.0f)
 {
 	
 }
@@ -313,6 +316,12 @@ void Scene::OnCollisionExit(const CollisionExitEvent& event)
 
 void Scene::ProcessInput()
 {
+	// A recording of the editor (an input script's "view") starts from a chosen view
+	glm::vec3 viewPosition;
+	float	  viewPitch = 0.0f, viewYaw = 0.0f;
+	if (InputPlayback::TakeEditorView(viewPosition, viewPitch, viewYaw))
+		camera.SetPose(viewPosition, viewPitch, viewYaw);
+
 	// The camera of the game is moved by the game (scripts),
 	// so the free camera must not fly away on the keys at the same time
 	if (ShouldUseSceneCamera())

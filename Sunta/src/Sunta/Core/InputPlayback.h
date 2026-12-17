@@ -16,6 +16,7 @@ namespace Sunta
 	//   tap KEY                      press now, release next frame
 	//   hold KEY SECONDS             press now, release later
 	//   look DX DY [SECONDS]         move the mouse by DX, DY pixels (spread over SECONDS)
+	//   cursor X Y [SECONDS]         the editor GUI's pointer (drawn on the frames); type TEXT: letters into its field
 	//   every STEP UNTIL COMMAND...  repeat COMMAND every STEP seconds until the time UNTIL
 	//   shot NAME                    save the frame as NAME.png in SUNTA_TEST_OUT (default: the working folder)
 	//   burst NAME SECONDS           save every frame for SECONDS as NAME_000.png, NAME_001.png...
@@ -56,6 +57,16 @@ namespace Sunta
 		// The presses and releases of mouse buttons (0 left, 1 right, 2 middle) the script made since the last call, in
 		// order: a slow frame may hold several (the second click of a double click), each must reach the GUI
 		static std::vector<std::pair<int, bool>> TakeMouseButtonChanges();
+		// The same for the keyboard (key codes of KeyCodes.h), and the letters of "type TEXT" that are due: a script
+		// fills the editor's fields as a person would (in a recording the text appears letter by letter)
+		static std::vector<std::pair<int, bool>> TakeKeyChanges();
+		static std::string TakeTypedText();
+		// Whether the script holds a mouse button now (0 left): the drawn pointer shows a click
+		static bool IsMouseButtonHeldByScript(int button);
+		// "view X Y Z PITCH YAW" of the script, once: where the editor's free camera is put
+		// "wheel STEPS" of the script since the last call (the GUI scrolls the panel under the pointer)
+		static float TakeWheelSteps();
+		static bool TakeEditorView(glm::vec3& outPosition, float& outPitch, float& outYaw);
 
 		// The script's pointer ("cursor X Y [SECONDS]", window pixels), false while the script never set it: the
 		// editor's GUI takes it and the script's mouse buttons, so a test can click through the editor

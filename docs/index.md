@@ -8,14 +8,14 @@ A 3D game engine written in C++ and OpenGL for **souls-like** games: an editor, 
 made parts for everything a souls-like needs - a player who rolls, blocks, parries and locks on, enemies that chase
 and circle, bosses behind fog gates, bonfires, healing flasks, souls lost on death, spells, cutscenes and effects.
 
-![The editor](media/editor.webp)
+![A tour of the editor](media/editor/tour.webp)
 
 ## Start here
 
 | Page | What it is |
 |---|---|
 | [Getting started](getting-started.md) | Building the engine, the project launcher, the editor and its keys |
-| [Tutorial: a small souls-like](tutorial-soulslike.md) | Step by step: an arena, a player, an enemy, a bonfire, a boss behind a fog gate, a built game |
+| [Tutorial: a small souls-like](tutorial-soulslike.md) | Step by step, each step recorded in the editor: an arena, a player, an enemy, a bonfire, a boss behind a fog gate, a Lua script, a built game |
 | [Components](components.md) | Every component of the engine (generated from the engine's code) |
 | [Scripting](scripting.md) | Lua scripts: how they are written, when they run, examples |
 | [Scripting reference](scripting-reference.md) | Everything a script can reach (generated from the engine's bindings) |

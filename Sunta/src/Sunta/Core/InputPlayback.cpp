@@ -8,7 +8,13 @@
 //   tap KEY                          press now, release next frame
 //   hold KEY SECONDS                 press now, release SECONDS later (default 0.5)
 //   look DX DY [SECONDS]             move the mouse by DX, DY pixels (spread over SECONDS)
-//   cursor X Y [SECONDS]             the editor GUI's pointer, window pixels from the top left (glides over SECONDS)
+//   cursor X Y [SECONDS]             the editor GUI's pointer, window pixels from the top left (glides over SECONDS);
+//                                    the pointer is drawn on the frames, so a recording shows where it clicks
+//   wheel STEPS                      turns the editor GUI's mouse wheel (negative: down, scrolls a panel down)
+//   view X Y Z PITCH YAW             the editor's free camera jumps there, turned PITCH degrees up and YAW around
+//                                    (-90 looks along -Z): a recording of the editor starts from a chosen view
+//   type TEXT                        types the rest of the line into the editor GUI's focused field, a letter every
+//                                    0.04 s (keys like Enter, Tab, Backspace, Delete, Ctrl reach the GUI as taps)
 //   every STEP UNTIL COMMAND ARGS    repeat COMMAND every STEP seconds from the line's time until UNTIL
 //   shot NAME                        save the frame as NAME.png in SUNTA_TEST_OUT (a repeated name gets _000, _001...)
 //   burst NAME SECONDS               save every frame for SECONDS: NAME_000.png, NAME_001.png... (with SUNTA_FIXED_DT
@@ -158,6 +164,8 @@ int ParseKey(std::string name)
 	if (lower == "enter")				 return SUNTA_KEY_ENTER;
 	if (lower == "esc" || lower == "escape") return SUNTA_KEY_ESCAPE;
 	if (lower == "tab")					 return SUNTA_KEY_TAB;
+	if (lower == "backspace")			 return SUNTA_KEY_BACKSPACE;
+	if (lower == "delete" || lower == "del") return SUNTA_KEY_DELETE;
 	if (lower == "up")					 return SUNTA_KEY_UP;
 	if (lower == "down")				 return SUNTA_KEY_DOWN;
 	if (lower == "left")				 return SUNTA_KEY_LEFT;
@@ -183,6 +191,27 @@ float lastFrameAt = -1.0f;
 
 // Every change of a mouse button the script made, in order, for the editor's GUI (see TakeMouseButtonChanges)
 std::vector<std::pair<int, bool>> mouseButtonChanges;
+// The same for keys (for the editor's GUI: Enter, Tab, Backspace, Ctrl ... while a script fills its fields)
+std::vector<std::pair<int, bool>> keyChanges;
+
+// "type TEXT": letters handed to the GUI one by one, a letter every TypeSecondsPerLetter from 'from'
+constexpr float TypeSecondsPerLetter = 0.04f;
+struct PendingText
+{
+	float		from = 0.0f;
+	std::string text;
+	size_t		sent = 0;
+};
+std::vector<PendingText> textsToType;
+std::string				 typedLetters; // due, not yet taken by the GUI
+
+// "wheel STEPS": the turns of the mouse wheel the GUI has not taken yet
+float wheelSteps = 0.0f;
+
+// "view X Y Z PITCH YAW": the editor's free camera, waiting for the scene to take it
+bool	  hasEditorView = false;
+glm::vec3 editorViewPosition{ 0.0f };
+glm::vec2 editorViewAngles{ 0.0f };
 
 void Press(int code)
 {
@@ -195,7 +224,10 @@ void Press(int code)
 		mouseButtonChanges.push_back({ code - MouseCodeOffset, true });
 	}
 	else
+	{
 		EventBus::Publish(KeyPressedEvent{ code });
+		keyChanges.push_back({ code, true });
+	}
 }
 
 void Release(int code)
@@ -208,7 +240,10 @@ void Release(int code)
 		mouseButtonChanges.push_back({ code - MouseCodeOffset, false });
 	}
 	else
+	{
 		EventBus::Publish(KeyReleasedEvent{ code });
+		keyChanges.push_back({ code, false });
+	}
 }
 
 float ToFloat(const std::string& text, float fallback)
@@ -271,6 +306,16 @@ void Run(const TimedCommand& c, float now)
 		else
 			cursorMoves.push_back({ now, now + seconds, cursor, target });
 		hasCursor = true;
+	}
+	else if (c.command == "type")
+		textsToType.push_back({ now, c.argument, 0 });
+	else if (c.command == "wheel")
+		wheelSteps += ToFloat(c.argument, 0.0f);
+	else if (c.command == "view")
+	{
+		std::istringstream numbers(c.argument);
+		numbers >> editorViewPosition.x >> editorViewPosition.y >> editorViewPosition.z >> editorViewAngles.x >> editorViewAngles.y;
+		hasEditorView = true;
 	}
 	else if (c.command == "log")
 		SUNTA_ENGINE_LOG_INFO("InputPlayback [{0}s]: {1} {2} {3}", now, c.argument, c.argument2, c.argument3);
@@ -340,11 +385,20 @@ void Load(const std::string& path)
 		words >> c.argument;
 		// "camera X Y Z TX TY TZ" and "place NAME DX DZ YAW" have more words than three arguments: the bot gets the
 		// whole rest of the line in the first one
-		if (c.command == "log" || c.command == "camera" || c.command == "place")
+		if (c.command == "log" || c.command == "camera" || c.command == "place" || c.command == "type" || c.command == "view")
 		{
 			std::string rest;
 			std::getline(words, rest);
 			c.argument += rest;
+			// (typed text keeps its own spaces: only the one after the command goes)
+			if (c.command == "type")
+			{
+				c.argument = line.substr(line.find("type") + 4);
+				if (!c.argument.empty() && c.argument.front() == ' ')
+					c.argument.erase(0, 1);
+				while (!c.argument.empty() && (c.argument.back() == '\r' || c.argument.back() == ' '))
+					c.argument.pop_back();
+			}
 		}
 		else
 			words >> c.argument2 >> c.argument3;
@@ -436,6 +490,20 @@ void InputPlayback::Update(float now)
 			++it;
 	}
 
+	for (auto it = textsToType.begin(); it != textsToType.end();)
+	{
+		const size_t due = std::min(it->text.size(), static_cast<size_t>((now - it->from) / TypeSecondsPerLetter) + 1);
+		if (due > it->sent)
+		{
+			typedLetters += it->text.substr(it->sent, due - it->sent);
+			it->sent = due;
+		}
+		if (it->sent >= it->text.size())
+			it = textsToType.erase(it);
+		else
+			++it;
+	}
+
 	for (auto it = cursorMoves.begin(); it != cursorMoves.end();)
 	{
 		const float span = it->to - it->from;
@@ -464,6 +532,43 @@ std::vector<std::pair<int, bool>> InputPlayback::TakeMouseButtonChanges()
 	std::vector<std::pair<int, bool>> changes;
 	changes.swap(mouseButtonChanges);
 	return changes;
+}
+
+std::vector<std::pair<int, bool>> InputPlayback::TakeKeyChanges()
+{
+	std::vector<std::pair<int, bool>> changes;
+	changes.swap(keyChanges);
+	return changes;
+}
+
+std::string InputPlayback::TakeTypedText()
+{
+	std::string letters;
+	letters.swap(typedLetters);
+	return letters;
+}
+
+float InputPlayback::TakeWheelSteps()
+{
+	const float steps = wheelSteps;
+	wheelSteps = 0.0f;
+	return steps;
+}
+
+bool InputPlayback::TakeEditorView(glm::vec3& outPosition, float& outPitch, float& outYaw)
+{
+	if (!hasEditorView)
+		return false;
+	hasEditorView = false;
+	outPosition = editorViewPosition;
+	outPitch	= editorViewAngles.x;
+	outYaw		= editorViewAngles.y;
+	return true;
+}
+
+bool InputPlayback::IsMouseButtonHeldByScript(int button)
+{
+	return std::find(heldKeys.begin(), heldKeys.end(), MouseCodeOffset + button) != heldKeys.end();
 }
 
 void InputPlayback::RequestShot(const std::string& name)

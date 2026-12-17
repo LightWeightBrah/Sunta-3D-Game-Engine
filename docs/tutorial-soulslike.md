@@ -5,38 +5,50 @@ title: "Tutorial: a small souls-like"
 # Tutorial: a small souls-like, step by step
 
 By the end you have a game you can send to someone: a courtyard with an enemy, a bonfire, a fog gate and a boss
-behind it, a player who rolls, blocks, parries, drinks from a flask and loses his souls when he dies. No C++ - the
-engine's components do the work; one short Lua script at the end gives the boss a phase of its own.
+behind it, a player who rolls, blocks, drinks from a flask and collects souls. No C++ - the engine's components do the
+work; one short Lua script at the end gives the boss a trick of its own.
 
-Every component named here is described in [Components](components.md).
+Every picture below is a recording of exactly these steps in the editor (the pointer, the clicks, the typing), so you
+can follow along. Every component named here is described in [Components](components.md); the editor itself in
+[Getting started](getting-started.md).
 
 ## 1. A project
 
-1. Start `SuntaEditor`. In the launcher choose **New Project...**, give it a name (e.g. `MyFirstSouls`) and a folder.
-2. The editor opens with an empty scene. **File > Save Scene As** - save it as `Scenes/Main.scene`.
-3. **Project > Project Settings...**: set the game's name and the *Start scene* (**Choose scene...**) to `@game/Scenes/Main.scene`.
+![The launcher: New Project](media/editor/launcher.webp)
 
-## 2. Ground and light
+1. Start `SuntaEditor`. In the launcher choose **New Project...**, give it a name (e.g. `MyFirstSouls`), **Create**.
+2. The editor opens the new project with a first scene: a floor, a cube, a sun and a camera. It is already saved as
+   `Scenes/Main.scene` and is the game's start scene (**Project > Project Settings...** shows it).
+3. The editor starts *flying*: W A S D and the mouse move its camera. Press **Tab** to free the pointer for the panels.
 
-1. From the toolbar add a **cube**. In the Inspector set its Transform: position `0, -0.5, 0`, scale `40, 1, 40`.
-   It already has a **Box Collider**: the player will stand on it.
-2. Add a **Directional Light** (the sun icon) and turn it to look down at an angle (rotation e.g. `-50, 30, 0`).
-3. Optional: an **Environment** component on any entity gives the scene a sky, fog and the light of the sky.
+## 2. Ground, sky and light
 
-Press **Play** to check: you see the floor from the free camera. **Stop**.
+![Floor, sky and sun](media/editor/ground.webp)
+
+1. Select the **Floor** in the Hierarchy. In the Inspector set its Transform *scale* to `40, 1, 40`: a courtyard to
+   fight in. It has a **Box Collider**, so the player will stand on it. (A cube made later from the toolbar has none:
+   **Add Component > Box Collider**.)
+2. A sky: on the Floor, **Add Component > Environment** (type a part of the name, Enter). Its *skyboxFolder* is a
+   folder of six pictures in the project, e.g. `@game/Skyboxes/BurningDusk`; the Environment also gives fog and the
+   light of the sky.
+3. Select the **Sun** (a Directional Light) and turn it to light the scene at an angle: *rotation* `-45, 35, 0`.
+4. **Play** shows the scene through the Camera, **Stop** returns. **Ctrl+S** saves the scene.
 
 ## 3. The player
 
-1. **Entity > Create Souls Player**. It is a knight with a sword and a shield and everything a souls-like player
-   needs: Character Controller, Character Actions, Character Animation, Health, Stamina, Poise, Lock On, Healing
-   Flask, Player HUD, Respawn, Currency, Character Sounds.
-2. Put it at `0, 0, 10`.
-3. The camera: select the **Camera** entity (or *Entity > Create Camera From View*), **Add Component > Follow Camera**.
-   Place it behind the player, e.g. `0, 2.2, 14.5`.
+![The player: create, place, flask and souls, then play](media/editor/player.webp)
 
-Press **Play**, then **Tab** to give the mouse and keys to the game: walk (W A S D), run (Shift), roll (tap Shift),
-attack (left mouse, Ctrl + left mouse for a heavy one), block (right mouse), parry (F), jump (Space), drink (R).
-The bars in the top left corner are the Player HUD.
+1. **Entity > Create Souls Player**: a knight with a sword and a shield and what a souls-like player needs -
+   Character Controller, Character Actions, Character Animation, Health, Stamina, Poise, Lock On, Player HUD, Respawn.
+2. Put it at `0, 0, 10`.
+3. The scene's **Camera** got a **Follow Camera**: it follows the player by itself.
+4. Select the player again and add **Healing Flask** (R drinks from it) and **Currency** (the souls it carries; lost
+   where it dies, picked up again on the way back): **Add Component** at the bottom of the Inspector.
+
+Press **Play**, then **Tab** to give the mouse and keys to the game: walk (W A S D), run (hold Shift), roll (tap
+Shift), attack (left mouse, again during a blow for the next of the combo; Ctrl + left mouse for a heavy one), block
+(right mouse), jump (Space), drink (R). The bars in the top left corner are the Player HUD. Tab again gives the mouse
+back to the editor; Stop ends the game.
 
 > Tune the feel in the Inspector while you test: walk and run speed (Character Controller), roll distance and the
 > windows of every attack (Character Actions), stamina costs (Stamina). Each field explains itself in
@@ -44,37 +56,61 @@ The bars in the top left corner are the Player HUD.
 
 ## 4. An enemy
 
-1. **Entity > Create Rusted Knight (enemy)**, put it at `0, 0, -2`.
+![An enemy: create, place, fight](media/editor/enemy.webp)
+
+1. **Entity > Create Rusted Knight (enemy)**, put it at `0, 0, 5`, in front of the player.
 2. It is a **Melee Enemy**: it waits, chases the player it sees, attacks, circles, dodges, gives up when the player
    runs far away. Its numbers (attack distance, combo length, dodge chance) are in the Inspector.
-3. **Currency Reward** on it says how many souls it gives (**Add Component** if it has none).
+3. **Add Component > Currency Reward**: how many souls it gives.
 
-Play: lock on with **Q**, fight it. When the player dies: "YOU DIED", the souls stay on the ground where he fell,
-the player comes back at the start.
+Play: lock on with **Q** (the camera keeps both in view), fight it. When the player dies: "YOU DIED", the souls stay on
+the ground where he fell, the player comes back at the start.
 
 ## 5. A bonfire
 
-1. **Entity > Create Bonfire**, put it near the start, e.g. `4, 0, 12`.
+![A bonfire: create, rest](media/editor/bonfire.webp)
+
+1. **Entity > Create Bonfire**, put it near the start, e.g. `3, 0, 9`.
 2. Play: standing next to it, **E** rests - health, stamina and the flask are refilled, the enemies come back, and
    this is where the player wakes up after dying.
 
-## 6. A boss behind a fog gate
+## 6. A fog gate
 
-1. Walls: a few cubes around an area at the far end (e.g. centre `0, 0, -25`, 20 x 20 m), leaving a doorway 4 m wide.
-2. The fog: an entity in the doorway with a **Model** (any semi-transparent model, the engine has `fog_gate`),
-   a **Box Collider** filling the doorway and **Add Component > Fog Gate**. Set *Arena Center* `0, 0, -25` and
-   *Arena Half Extents* `10, 5, 10`; turn on *Is Crossed With Key* (E walks through it, as in Dark Souls).
-3. The boss: another Rusted Knight inside the arena, bigger (scale `1.4`). **Add Component > Boss** and
-   **Enemy Health Bar** with *Is Boss* on and a *Display Name* - its name and bar appear at the bottom of the screen
-   when the fog closes behind the player.
-4. Its second phase: in **Boss** set *Phase Two Health Fraction* `0.5`, *Phase Two Glow* `2` and
-   *Phase Two Growth* `1.15` - at half health it roars, glows and grows, and attacks faster.
-5. Optional: a **Cutscene** entity with a few child points the camera flies through, named in the Fog Gate's
-   *Cutscene*: it plays the first time the player enters. *Fade Seconds* `0.8` fades in and out of it.
+![The fog gate: model, collider, Fog Gate component](media/editor/fog_gate.webp)
 
-## 7. A boss that thinks: a Lua script
+1. The toolbar's **Create Model** (the ninth icon, after the lights) makes an entity with a Model. Name it `Fog Gate` (the Tag's name
+   field) and pick the engine's `fog_gate` model in *modelName*. Put it at `0, 0, -4`.
+2. **Add Component > Box Collider**: *halfExtents* `2, 2.5, 0.3`, *localOffset* `0, 2.5, 0` - it fills the doorway
+   and blocks the way.
+3. **Add Component > Fog Gate**: *arenaCenter* `0, 0, -12`, *arenaHalfExtents* `8, 5, 8` - the fight happens in that
+   box. *isCrossedWithKey* is on: **E** walks through the fog, and it closes behind the player.
+4. Optional: walls around the arena (cubes with a Box Collider), leaving the doorway open; a **Cutscene** entity with
+   a few child points the camera flies through, named in the Fog Gate's *cutscene*: it plays the first time the
+   player enters.
 
-Create `Scripts/boss.lua` in the File Browser and put it on the boss (**Add Component > Script**):
+## 7. The boss
+
+![The boss: a bigger Rusted Knight with Boss and a health bar](media/editor/boss.webp)
+
+1. **Entity > Create Rusted Knight (enemy)** again. Name it `Rusted Champion`, put it in the arena at `0, 0, -14`, and
+   make it bigger: *scale* `1.4, 1.4, 1.4`.
+2. **Add Component > Boss**: it waits until the fog closes behind the player, and below half its health
+   (*phaseTwoHealthFraction* `0.5`) it hits harder and attacks faster. A roar (*phaseTwoAnimation*), a glow
+   (*phaseTwoGlow*, e.g. `2`) and growing (*phaseTwoGrowth*, e.g. `1.15`) can show the second phase starting.
+3. Its **Enemy Health Bar**: turn on *isBoss* and give it a *displayName* - its name and bar appear at the bottom of
+   the screen.
+
+Play: run to the fog, **E**, and the fight begins.
+
+![The boss fight: through the fog, the bar, the fight](media/editor/boss_fight.webp)
+
+## 8. A boss that thinks: a Lua script
+
+![A Lua script: create it, put it on the boss](media/editor/script.webp)
+
+1. In the **File Browser** open `[GAME]` and `Scripts`, right click > **Create New Lua Script**, name it `boss`.
+2. Select the boss, **Add Component > Script**, and drag `boss.lua` from the File Browser onto **+ Add Empty Slot**.
+3. Open `Scripts/boss.lua` in any text editor and write:
 
 ```lua
 -- Below a third of its health the boss throws fire at a player who keeps away
@@ -98,9 +134,9 @@ end
 
 `"Cultist Fireball"` is the name of an entity with a **Projectile** component - copy one from the sample project
 `Scrap Souls` or make your own (Add Component > Projectile: speed, damage, homing, hit effect). Everything a script can
-use is in the [Scripting reference](scripting-reference.md).
+use is in the [Scripting reference](scripting-reference.md); how scripts are written in [Scripting](scripting.md).
 
-## 8. Sounds and effects
+## 9. Sounds and effects
 
 - **Character Sounds** on the player and the enemies: a swing, a hit, steps; and voices (pain, effort, death, a
   shout when an enemy sees the player). A field can be a folder: one of its sounds at random each time.
@@ -108,7 +144,9 @@ use is in the [Scripting reference](scripting-reference.md).
   *Hit Effect* or a Projectile's *Hit Effect*, or play them from a script (`this.world:effect("Heavy Impact", ...)`).
 - **Weapon Trail** on a sword draws its trail while it strikes.
 
-## 9. Build the game
+## 10. Build the game
+
+![Project Settings: Save and Build Game](media/editor/build.webp)
 
 **Project > Project Settings... > Save and Build Game.** The folder `Build/<Name>_Release` is the whole game: zip it
 and send it. Players get a loading screen, the game, and **Escape** for the pause menu.
