@@ -1744,6 +1744,7 @@ static json SerializeEntity(EntityManager& entityManager, unsigned int i)
 			{ "half_width", climbable->halfWidth }, { "half_height", climbable->halfHeight },
 			{ "hang_offset", { climbable->hangOffset.x, climbable->hangOffset.y, climbable->hangOffset.z } },
 			{ "grab_reach", climbable->grabReach }, { "climb_speed", climbable->climbSpeed }, { "shimmy_speed", climbable->shimmySpeed },
+			{ "hold_spacing", climbable->holdSpacing }, { "hold_offset", climbable->holdOffset },
 			{ "can_climb_over", climbable->canClimbOver },
 			{ "over_stand_offset", { climbable->overStandOffset.x, climbable->overStandOffset.y, climbable->overStandOffset.z } },
 			{ "link_up", climbable->linkUp }, { "link_down", climbable->linkDown }, { "link_left", climbable->linkLeft },
@@ -3214,6 +3215,8 @@ static void DeserializeEntity(EntityManager& entityManager, unsigned int entity,
 		climbable.grabReach       = data.value("grab_reach", climbable.grabReach);
 		climbable.climbSpeed      = data.value("climb_speed", climbable.climbSpeed);
 		climbable.shimmySpeed     = data.value("shimmy_speed", climbable.shimmySpeed);
+		climbable.holdSpacing     = data.value("hold_spacing", climbable.holdSpacing);
+		climbable.holdOffset      = data.value("hold_offset", climbable.holdOffset);
 		climbable.canClimbOver    = data.value("can_climb_over", climbable.canClimbOver);
 		climbable.overStandOffset = readVector(data, "over_stand_offset", climbable.overStandOffset);
 		climbable.linkUp          = data.value("link_up", climbable.linkUp);

@@ -4,7 +4,8 @@ the film's opening and two moments of it (videos), its soundtrack running on int
 of the techniques (cut out of the film without its music). They are downloaded from YouTube and cut exactly as the
 game expects them, so a fresh clone looks and sounds the same as the author's copy.
 
-Run once after cloning (from the repository root):
+Run once after cloning (from the repository root), or let the editor run it (Tools/project_setup.json); a built copy of
+the game has "Get film and music.bat" next to its executable, which runs it with --res res/Game:
     python -m pip install -r Projects/StrongestInHistoryVsToday/Tools/requirements_film.txt
     python Projects/StrongestInHistoryVsToday/Tools/fetch_film_assets.py
 
@@ -199,7 +200,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--no-voices", action="store_true", help="skip the voices (no Demucs needed)")
     parser.add_argument("--only-voices", action="store_true", help="only cut the voices again (the film is in the cache)")
+    parser.add_argument("--res", help="the game's resources folder to write into (default: the project's res; in a built "
+                                      "game its res/Game)")
     arguments = parser.parse_args()
+    if arguments.res:
+        global RES
+        RES = os.path.abspath(arguments.res)
+    print("Writing into", RES)
 
     film = download(FILM_URL, "film", "bv*[height<=720]+ba/b[height<=720]/b")
     song = download(SONG_URL, "song", "ba[ext=m4a]/ba")

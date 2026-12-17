@@ -1,6 +1,6 @@
 @echo off
 rem Gets the film's videos, soundtrack and voices for "Strongest in History Vs Today" (see fetch_film_assets.py)
-rem Double click it, or let the editor run it: the Python tools go into Tools\.film_venv, the downloads into Tools\.film_cache
+rem Double click it, or let the editor run it (an optional argument: the resources folder to write into, see fetch_film_assets.py): the Python tools go into Tools\.film_venv, the downloads into Tools\.film_cache
 setlocal
 cd /d "%~dp0"
 
@@ -22,7 +22,11 @@ if not exist ".film_venv\Scripts\python.exe" (
 echo Installing the tools (yt-dlp, ffmpeg, Demucs) - the first time takes a while ...
 ".film_venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q --upgrade -r requirements_film.txt || goto failed
 
-".film_venv\Scripts\python.exe" fetch_film_assets.py || goto failed
+if "%~1"=="" (
+	".film_venv\Scripts\python.exe" fetch_film_assets.py || goto failed
+) else (
+	".film_venv\Scripts\python.exe" fetch_film_assets.py --res "%~1" || goto failed
+)
 
 echo.
 echo Done: the film's videos, music and voices are in res\. Restart the game or press Play again.
