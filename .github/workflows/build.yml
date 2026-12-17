@@ -17,12 +17,15 @@ jobs:
             matrix:
                 include:
                     - os: windows-latest
+                      system: Windows
                       preset: x64-Release
                       editor: SuntaEditor.exe
                     - os: ubuntu-latest
+                      system: Linux
                       preset: linux-release
                       editor: SuntaEditor
                     - os: macos-latest
+                      system: macOS
                       preset: macos-release
                       editor: SuntaEditor
 
@@ -97,6 +100,61 @@ jobs:
                   if-no-files-found: error
                   retention-days: 5
 
+            # A release has the other two sample games as well, ready to play on each system (built only for a tag, or
+            # when the workflow is started by hand to check them before tagging)
+            - name: "Games: Build Grave Crown and Strongest in History Vs Today"
+              if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+              shell: bash
+              run: |
+                  ./bin/Release-*/${{ matrix.editor }} --build-game Projects/GraveCrown
+                  ./bin/Release-*/${{ matrix.editor }} --build-game Projects/StrongestInHistoryVsToday
+                  sh Tools/Release/add_film_downloader.sh "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"
+
+            # Each game is started for two minutes with software OpenGL: it has to load its scene and keep running
+            - name: "Games: Start each game (Linux)"
+              if: runner.os == 'Linux' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+              shell: bash
+              run: |
+                  sudo apt-get install -y xvfb
+                  for game in "Projects/ScrapSouls/Build/Scrap Souls_Release" "Projects/GraveCrown/Build/Grave Crown_Release" \
+                              "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"; do
+                      xvfb-run -a -s "-screen 0 1280x720x24" sh Tools/Release/smoke_test.sh "$game" 120
+                  done
+
+            # (a macOS runner may have no OpenGL at all, so this one only reports)
+            - name: "Games: Start each game (macOS)"
+              if: runner.os == 'macOS' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+              continue-on-error: true
+              shell: bash
+              run: |
+                  for game in "Projects/ScrapSouls/Build/Scrap Souls_Release" "Projects/GraveCrown/Build/Grave Crown_Release" \
+                              "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"; do
+                      sh Tools/Release/smoke_test.sh "$game" 120 || echo "::warning::$game did not start on the macOS runner"
+                  done
+
+            - name: "Games: Pack Grave Crown and Strongest in History Vs Today"
+              if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+              shell: bash
+              run: |
+                  mkdir -p dist
+                  pack() {  # <the game's _Release folder> <archive name without extension>
+                      parent="$(dirname "$1")"; folder="$(basename "$1")"
+                      if [ "$RUNNER_OS" = "Windows" ]; then (cd "$parent" && 7z a -tzip -mx=5 "$GITHUB_WORKSPACE/dist/$2.zip" "$folder" > /dev/null)
+                      else tar -czf "dist/$2.tar.gz" -C "$parent" "$folder"; fi
+                  }
+                  pack "Projects/GraveCrown/Build/Grave Crown_Release" "GraveCrown-${{ matrix.system }}"
+                  pack "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release" "StrongestInHistoryVsToday-${{ matrix.system }}"
+                  ls -la dist
+
+            - name: "Distribution: Upload Grave Crown and Strongest in History Vs Today"
+              if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+              uses: actions/upload-artifact@v4
+              with:
+                  name: Games-${{ matrix.os }}
+                  path: dist/
+                  if-no-files-found: error
+                  retention-days: 5
+
             - name: "Package: Pack the engine for Linux and macOS"
               if: runner.os != 'Windows'
               shell: bash
@@ -136,6 +194,17 @@ jobs:
                   pattern: Sunta-Engine-*
                   path: packages
 
+            - name: "Release: Get the release notes"
+              uses: actions/checkout@v4
+              with:
+                  sparse-checkout: .github
+
+            - name: "Release: Download Grave Crown and Strongest in History Vs Today"
+              uses: actions/download-artifact@v4
+              with:
+                  pattern: Games-*
+                  path: packages
+
             - name: "Release: Download the sample game (Scrap Souls)"
               uses: actions/download-artifact@v4
               with:
@@ -153,8 +222,10 @@ jobs:
                   (cd packages/ScrapSouls-windows-latest && zip -r -q ../../release/ScrapSouls-Windows.zip .)
                   mv packages/ScrapSouls-ubuntu-latest/*.tar.gz release/ScrapSouls-Linux.tar.gz
                   mv packages/ScrapSouls-macos-latest/*.tar.gz release/ScrapSouls-macOS.tar.gz
+                  mv packages/Games-*/* release/
+                  ls -la release
 
             - name: "Release: Create the GitHub Release"
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: gh release create "${{ github.ref_name }}" release/* --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
+              run: gh release create "${{ github.ref_name }}" release/* --repo "${{ github.repository }}" --title "Sunta ${{ github.ref_name }}" --notes-file .github/RELEASE_NOTES.md --latest
