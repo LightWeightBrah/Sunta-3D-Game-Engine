@@ -135,28 +135,6 @@ jobs:
                   ./bin/Release-*/${{ matrix.editor }} --build-game Projects/StrongestInHistoryVsToday
                   sh Tools/Release/add_film_downloader.sh "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"
 
-            # Each game is started for two minutes with software OpenGL: it has to load its scene and keep running
-            - name: "Games: Start each game (Linux)"
-              if: runner.os == 'Linux' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
-              shell: bash
-              run: |
-                  sudo apt-get install -y xvfb
-                  for game in "Projects/ScrapSouls/Build/Scrap Souls_Release" "Projects/GraveCrown/Build/Grave Crown_Release" \
-                              "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"; do
-                      xvfb-run -a -s "-screen 0 1280x720x24" sh Tools/Release/smoke_test.sh "$game" 120
-                  done
-
-            # (GitHub's macOS runners have no OpenGL at all - the window can't be made - so this one only reports)
-            - name: "Games: Start each game (macOS)"
-              if: runner.os == 'macOS' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
-              continue-on-error: true
-              shell: bash
-              run: |
-                  for game in "Projects/ScrapSouls/Build/Scrap Souls_Release" "Projects/GraveCrown/Build/Grave Crown_Release" \
-                              "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"; do
-                      sh Tools/Release/smoke_test.sh "$game" 30 || echo "::warning::$game did not start on the macOS runner"
-                  done
-
             - name: "Games: Pack Grave Crown and Strongest in History Vs Today"
               if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
               shell: bash
@@ -170,6 +148,23 @@ jobs:
                   pack "Projects/GraveCrown/Build/Grave Crown_Release" "GraveCrown-${{ matrix.system }}"
                   pack "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release" "StrongestInHistoryVsToday-${{ matrix.system }}"
                   ls -la dist
+
+            # Run after packing so the game's logs and test output stay out of the downloads.
+            - name: "Games: Check visible windows on Wayland and X11"
+              if: runner.os == 'Linux' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+              shell: bash
+              run: |
+                  sudo apt-get install -y xvfb xauth x11-utils weston libgl1-mesa-dri
+                  bash Tools/Release/linux_window_test.sh Projects/*/Build/*_Release
+
+            # Hosted Macs may lack accelerated OpenGL. Report each failure explicitly.
+            - name: "Games: Check visible windows on macOS"
+              if: runner.os == 'macOS' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+              shell: bash
+              run: |
+                  for game in Projects/*/Build/*_Release; do
+                      bash Tools/Release/mac_test.sh "$game" || echo "::warning::Could not verify $game on this Mac"
+                  done
 
             - name: "Distribution: Upload Grave Crown and Strongest in History Vs Today"
               if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'

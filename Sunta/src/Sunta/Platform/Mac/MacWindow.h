@@ -13,7 +13,7 @@ class EditorGUIBackend;
 class MacWindow : public Window
 {
 public:
-	MacWindow(const std::string& title, int width, int height);
+	MacWindow(const std::string& title, int width, int height, bool fullscreen = false);
 	virtual ~MacWindow();
 
 	virtual void Update() override;

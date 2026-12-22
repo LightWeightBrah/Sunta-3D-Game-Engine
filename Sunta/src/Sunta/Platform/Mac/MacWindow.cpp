@@ -5,8 +5,8 @@
 namespace Sunta
 {
 
-MacWindow::MacWindow(const std::string& title, int width, int height)
-	: implementation(title, width, height)
+MacWindow::MacWindow(const std::string& title, int width, int height, bool fullscreen)
+	: implementation(title, width, height, fullscreen)
 {
 	
 }

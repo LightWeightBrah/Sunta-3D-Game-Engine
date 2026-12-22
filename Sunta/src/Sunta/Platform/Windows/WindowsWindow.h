@@ -13,7 +13,7 @@ class EditorGUIBackend;
 class WindowsWindow : public Window
 {
 public:
-	WindowsWindow(const std::string& title, int width, int height);
+	WindowsWindow(const std::string& title, int width, int height, bool fullscreen = false);
 	virtual ~WindowsWindow();
 
 	virtual void Update() override;

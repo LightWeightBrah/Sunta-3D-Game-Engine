@@ -7,6 +7,8 @@
 
 ## 📦 Downloads
 
+**December 22 update:** Fullscreen games now open directly on the monitor. If you had audio without a window, download the updated archive and extract it into a fresh folder. Linux builds now target Ubuntu 24.04 (x86-64) and support both Wayland and X11.
+
 Unpack the whole folder and start the executable inside. Every file below is built for **Windows**, **Linux** and **macOS**.
 
 | | Windows | Linux | macOS |

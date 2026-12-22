@@ -20,11 +20,12 @@
 namespace Sunta
 {
 
-GLFWWindowImplementation::GLFWWindowImplementation(const std::string& title, int width, int height)
+GLFWWindowImplementation::GLFWWindowImplementation(const std::string& title, int width, int height, bool fullscreen)
 	: title(title)
 	, width(width)
 	, height(height)
 {
+	isFullscreen = fullscreen;
 	engineModeChangedID = EventBus::Subscribe<EngineModeChangedEvent>([this](const auto& event) { OnEngineModeChanged(event); });
 	Init();
 }
@@ -55,16 +56,26 @@ void GLFWWindowImplementation::Init()
 	else
 		SUNTA_ENGINE_LOG_WARNING("Primary monitor not found, using default scale 1.0f");
 
+	// A hidden window cannot be shown with glfwShowWindow after attaching a monitor.
+	// Create fullscreen directly so Wayland negotiates its size before the first buffer
+	// and Cocoa orders the window to the front. Background runs always pass false.
+	const GLFWvidmode* mode = isFullscreen && primaryMonitor ? glfwGetVideoMode(primaryMonitor) : nullptr;
+	isFullscreen = mode != nullptr;
+	if (mode)
+	{
+		windowedWidth = width;
+		windowedHeight = height;
+		window = glfwCreateWindow(mode->width, mode->height, title.c_str(), primaryMonitor, nullptr);
+	}
+	else
+	{
 #if defined(SUNTA_PLATFORM_MAC)
-	// Mac instead of pixels uses "points" and "Retina"
-	// Logic size in "points", on "Retina" it represents more physcial pixels
-	// On Mac, 1 pixel (point) can be 2x2 physical pixels (2.0)
-	// Retina is special Mac pixel scale (usually 2x2 for 1 pixel instead of just 1x1 pixel)
-	// We use Mac "points" here, GLFW and Mac handles 2x2 pixels automatically
-	window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
+		// Cocoa uses points and handles Retina scaling itself.
+		window = glfwCreateWindow(width, height, title.c_str(), nullptr, nullptr);
 #else
-	window = glfwCreateWindow((width * xScale), (height * yScale), title.c_str(), NULL, NULL);
+		window = glfwCreateWindow(width * xScale, height * yScale, title.c_str(), nullptr, nullptr);
 #endif
+	}
 
 	if (!window)
 	{
@@ -75,6 +86,12 @@ void GLFWWindowImplementation::Init()
 
 		glfwTerminate();
 		FatalError::Report("Couldn't create the window. The graphics card or its driver probably doesn't support OpenGL 3.3, try updating the graphics driver.\n\nDetails: " + details);
+	}
+
+	if (isFullscreen)
+	{
+		isShown = true;
+		glfwGetFramebufferSize(window, &width, &height);
 	}
 
 	SetDefaultIcon();
@@ -269,11 +286,6 @@ void GLFWWindowImplementation::SetFullscreen(bool enabled)
 
 	if (enabled)
 	{
-		// Wayland needs a shell surface and Cocoa needs an explicit order-front.
-		// Once a monitor is attached, glfwShowWindow is a no-op on all platforms.
-		if (!isShown && (glfwGetPlatform() == GLFW_PLATFORM_WAYLAND || glfwGetPlatform() == GLFW_PLATFORM_COCOA))
-			Show();
-
 		glfwGetWindowPos(window, &windowedX, &windowedY);
 		glfwGetWindowSize(window, &windowedWidth, &windowedHeight);
 		glfwSetWindowMonitor(window, monitor, 0, 0, videoMode->width, videoMode->height, videoMode->refreshRate);

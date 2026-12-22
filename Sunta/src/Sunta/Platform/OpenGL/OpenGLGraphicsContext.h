@@ -11,6 +11,9 @@ class OpenGLGraphicsContext : public GraphicsContext
 {
 public:
 	OpenGLGraphicsContext(GLFWwindow* window);
+	~OpenGLGraphicsContext() override;
+
+	static bool HasCurrentContext();
 
 	virtual void Init() override;
 	virtual void SwapBuffers() override;

@@ -5,8 +5,8 @@
 namespace Sunta
 {
 
-LinuxWindow::LinuxWindow(const std::string& title, int width, int height)
-	: implementation(title, width, height)
+LinuxWindow::LinuxWindow(const std::string& title, int width, int height, bool fullscreen)
+	: implementation(title, width, height, fullscreen)
 {
 	
 }

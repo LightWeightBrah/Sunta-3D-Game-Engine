@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "OpenGLCubemap.h"
+#include "OpenGLGraphicsContext.h"
 
 #include <filesystem>
 #include <glad/glad.h>
@@ -65,6 +66,9 @@ OpenGLCubemap::OpenGLCubemap(const std::string& folder)
 
 OpenGLCubemap::~OpenGLCubemap()
 {
+	if (!OpenGLGraphicsContext::HasCurrentContext())
+		return;
+
 	GLCall(glDeleteTextures(1, &id));
 }
 

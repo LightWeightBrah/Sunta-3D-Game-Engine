@@ -148,7 +148,8 @@ void Application::Init()
 
 	RendererAPI::SetAPI(RendererAPI::API::OpenGL);
 
-	window = Window::CreateWindow(specification.windowTitle, specification.windowWidth, specification.windowHeight);
+	window = Window::CreateWindow(specification.windowTitle, specification.windowWidth, specification.windowHeight,
+		specification.fullscreen && !IsBackgroundRun());
 	SubscribeToWindowEvents();
 	ApplyWindowSettings();
 
@@ -220,7 +221,7 @@ void Application::ApplyGameWindowIcon()
 	window->SetIcon(iconPath);
 }
 
-// Before the window is shown, so a fullscreen game doesn't flash as a small window first
+// Apply the remaining settings before the loading screen draws its first frame.
 void Application::ApplyWindowSettings()
 {
 	window->SetVSync(specification.vsync);

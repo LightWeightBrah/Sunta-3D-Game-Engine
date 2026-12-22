@@ -3,6 +3,7 @@
 #include <glad/glad.h>
 
 #include "OpenGLVertexArray.h"
+#include "OpenGLGraphicsContext.h"
 
 #include "Renderer/VertexBuffer.h"
 #include "Renderer/ElementBuffer.h"
@@ -18,6 +19,9 @@ namespace Sunta
 	
 	OpenGLVertexArray::~OpenGLVertexArray()
 	{
+		if (!OpenGLGraphicsContext::HasCurrentContext())
+			return;
+
 		GLCall(glDeleteVertexArrays(1, &id));
 	}
 

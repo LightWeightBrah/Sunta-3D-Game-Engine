@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "OpenGLElementBuffer.h"
+#include "OpenGLGraphicsContext.h"
 
 #include <glad/glad.h>
 
@@ -29,6 +30,9 @@ OpenGLElementBuffer::OpenGLElementBuffer(const BufferDescriptor& descriptor)
 	
 OpenGLElementBuffer::~OpenGLElementBuffer()
 {
+	if (!OpenGLGraphicsContext::HasCurrentContext())
+		return;
+
 	GLCall(glDeleteBuffers(1, &id));
 }
 	

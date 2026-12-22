@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "OpenGLShader.h"
+#include "OpenGLGraphicsContext.h"
 
 #include <glad/glad.h>
 
@@ -19,6 +20,9 @@ OpenGLShader::OpenGLShader(const std::string& filepath)
 
 OpenGLShader::~OpenGLShader()
 {
+	if (!OpenGLGraphicsContext::HasCurrentContext())
+		return;
+
 	GLCall(glDeleteProgram(id));
 }
 
