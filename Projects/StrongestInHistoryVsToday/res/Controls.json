@@ -1,0 +1,69 @@
+[
+  {
+    "title": "Movement and targeting",
+    "rows": [
+      ["W / S", "Move forward / backward relative to the camera."],
+      ["A / D", "Move left / right. Combine with W or S to move diagonally."],
+      ["Hold Left Shift", "Run while moving. Running drains stamina."],
+      ["Tap Left Shift", "Roll in the direction you are moving."],
+      ["Tap Left Shift", "Stand still and tap to backstep instead."],
+      ["Mouse", "Rotate the camera while unlocked."],
+      ["Q", "Lock on to a visible enemy or release the target."],
+      ["Mouse left / right", "Flick sideways while locked on to switch targets."]
+    ]
+  },
+  {
+    "title": "Combat and healing",
+    "rows": [
+      ["Left mouse (LMB)", "Chain four light hits by clicking with each blow."],
+      ["Left Ctrl + LMB", "Heavy attack. Repeat for a second heavy strike."],
+      ["Hold right mouse", "Guard against frontal hits. Some damage gets through."],
+      ["F", "Parry just before a melee hit to stagger the attacker."],
+      ["R", "Drink Champagne to recover up to 110 health."],
+      ["LMB while running", "Launch a running attack."],
+      ["LMB after parry", "Face the staggered enemy up close to land a riposte."],
+      ["Space", "Jump. Hold a movement key to jump in that direction."],
+      ["LMB in midair", "Attack during a jump."],
+      ["Left Ctrl + LMB", "In midair, plunge down and send out a shockwave."]
+    ]
+  },
+  {
+    "title": "Techniques and prompts",
+    "rows": [
+      ["1", "Throw Solid Baby Oil at an enemy. Cooldown 2.5s."],
+      ["1 in midair", "Throw at your locked target or straight ahead."],
+      ["2", "Drop Baby Oil Detonation from above. Cooldown 16s."],
+      ["3", "Use Domain Expansion to break his domain. Cooldown 45s."],
+      ["4 in armor", "Tide sends five oil pillars at your target. Cooldown 14s."],
+      ["Tap 2 rapidly", "When knocked down, fill the ring to rise and counter."],
+      ["Tap Space rapidly", "Punch during the sky brawl when prompted."]
+    ]
+  },
+  {
+    "title": "Bonfires and the arena",
+    "rows": [
+      ["E at a bonfire", "Rest, heal, refill drinks and set your respawn point."],
+      ["W / S or Up / Down", "While resting, select Vigor, Endurance or Strength."],
+      ["D / Right arrow", "Add a point to the selected attribute."],
+      ["A / Left arrow", "Take back a point before you confirm."],
+      ["Enter / Space", "Spend Clout to confirm the level-up."],
+      ["E / Esc", "Leave the bonfire. Unconfirmed points are discarded."],
+      ["E at death marker", "Recover your lost Clout before you die again."],
+      ["E at the fog", "Pass through the gate into the boss arena."],
+      ["E in a cutscene", "Press again to skip when the skip prompt appears."]
+    ]
+  },
+  {
+    "title": "Pause menu and controls",
+    "rows": [
+      ["Esc", "Pause the game or resume from the pause menu."],
+      ["W / S or Up / Down", "Select Resume, Controls or Quit."],
+      ["Enter / Space", "Confirm the selected option. Quit exits the game."],
+      ["Left click", "Choose a menu option or click a button below."],
+      ["A / Left arrow", "Show the previous controls page."],
+      ["D / Right arrow", "Show the next controls page."],
+      ["Mouse wheel", "Scroll up for the previous page or down for the next."],
+      ["Esc / Backspace", "Return from Controls to the pause menu."]
+    ]
+  }
+]

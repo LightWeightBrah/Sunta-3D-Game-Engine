@@ -113,11 +113,8 @@ void GLFWWindowImplementation::Init()
 			std::to_string(config.OpenGLMajor) + "." + std::to_string(config.OpenGLMinor) + ".\n\nDetails: " + details);
 	}
 
-	if (isFullscreen)
-	{
-		isShown = true;
-		glfwGetFramebufferSize(window, &width, &height);
-	}
+	isShown = isFullscreen;
+	glfwGetFramebufferSize(window, &width, &height);
 
 	SetDefaultIcon();
 

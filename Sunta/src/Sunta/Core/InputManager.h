@@ -42,7 +42,7 @@ namespace Sunta
 	
 		static void Clear();
 	
-		static glm::vec2 GetMousePosition()		{ return mousePosition; }
+		static glm::vec2 GetMousePosition(); // Absolute position in framebuffer pixels
 		static glm::vec2 GetMouseDelta()		{ return mouseDelta;	}
 		static float	 GetScrollOffset()		{ return scrollOffset;	}
 		

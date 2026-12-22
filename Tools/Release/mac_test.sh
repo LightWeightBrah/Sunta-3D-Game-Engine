@@ -5,7 +5,9 @@ game=$1
 name=$(basename "$game" _Release)
 exe="$game/$name.app/Contents/MacOS/$name"
 out=$(mktemp -d)
-printf '0.3 shot start\n1.5 quit\n' > "$out/input.txt"
+# Software OpenGL can take over a minute per frame. Capture the first frame
+# after the three loading frames, then let the next update present it and quit.
+printf '0.12 shot start\n0.15 quit\n' > "$out/input.txt"
 cat > "$out/visible.swift" <<'SWIFT'
 import CoreGraphics
 import Foundation
@@ -25,16 +27,25 @@ SUNTA_MUTE=1 SUNTA_FIXED_DT=0.0333 SUNTA_INPUT_SCRIPT="$out/input.txt" SUNTA_TES
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; tail -10 "$exe.log" || true; rm -rf "$out"' EXIT
 visible=0
-for i in {1..1800}; do
+deadline=$((SECONDS + 900))
+while (( SECONDS < deadline )); do
     kill -0 "$pid" 2>/dev/null || break
     if grep -q 'Fatal error:' "$exe.log" 2>/dev/null; then exit 1; fi
-    if [[ -s "$out/start.png" && $visible == 0 ]]; then
-        if "$out/visible" "$pid"; then visible=1; fi
+    if [[ $visible == 0 ]]; then
+        if "$out/visible" "$pid"; then
+            visible=1
+            echo "WindowServer reports a visible window for $name"
+        fi
     fi
-    sleep 0.1
+    sleep 0.5
 done
-if kill -0 "$pid" 2>/dev/null; then exit 1; fi
+if kill -0 "$pid" 2>/dev/null; then echo "Timed out waiting for $name (visible=$visible)"; exit 1; fi
 wait "$pid"
 [[ $visible == 1 && -s "$out/start.png" ]]
 grep -q 'Successfully loaded Scene' "$exe.log"
+sips -g pixelWidth -g pixelHeight "$out/start.png"
+if [[ -n ${RUNNER_TEMP:-} ]]; then
+    mkdir -p "$RUNNER_TEMP/sunta-frames"
+    cp "$out/start.png" "$RUNNER_TEMP/sunta-frames/$name.png"
+fi
 echo "Verified $name on screen"
