@@ -2,6 +2,7 @@
 
 #include "GLFWWindowImplementation.h"
 #include "Core/FatalError.h"
+#include "Core/BackgroundRun.h"
 #include "Core/Log.h"
 #include "Renderer/Renderer.h"
 #include "Events/EventBus.h"
@@ -13,6 +14,7 @@
 #include "Core/EngineAssets.h"
 #include "Core/VirtualFileSystem.h"
 
+#include <algorithm>
 #include <stb/stb_image.h>
 
 #include <GLFW/glfw3.h>
@@ -69,12 +71,33 @@ void GLFWWindowImplementation::Init()
 	}
 	else
 	{
-#if defined(SUNTA_PLATFORM_MAC)
-		// Cocoa uses points and handles Retina scaling itself.
+		// Cocoa and Wayland scale logical window coordinates to framebuffer pixels.
+		const bool wayland = glfwGetPlatform() == GLFW_PLATFORM_WAYLAND;
+		if (!wayland && glfwGetPlatform() != GLFW_PLATFORM_COCOA)
+		{
+			width = static_cast<int>(width * xScale);
+			height = static_cast<int>(height * yScale);
+		}
+		// Leave room for decorations on a small desktop, preserving the game's aspect ratio.
+		if (primaryMonitor && !IsBackgroundRun() && width > 0 && height > 0)
+		{
+			int availableWidth = 0, availableHeight = 0;
+			glfwGetMonitorWorkarea(primaryMonitor, nullptr, nullptr, &availableWidth, &availableHeight);
+			// GLFW reports the Wayland output mode in physical pixels.
+			if (wayland && xScale > 0 && yScale > 0)
+			{
+				availableWidth = static_cast<int>(availableWidth / xScale);
+				availableHeight = static_cast<int>(availableHeight / yScale);
+			}
+			if (availableWidth > 0 && availableHeight > 0 &&
+				(width > availableWidth || height > availableHeight - 40))
+			{
+				const float scale = std::min(0.95f * availableWidth / width, 0.9f * availableHeight / height);
+				width = std::max(1, static_cast<int>(width * scale));
+				height = std::max(1, static_cast<int>(height * scale));
+			}
+		}
 		window = glfwCreateWindow(width, height, title.c_str(), nullptr, nullptr);
-#else
-		window = glfwCreateWindow(width * xScale, height * yScale, title.c_str(), nullptr, nullptr);
-#endif
 	}
 
 	if (!window)
@@ -85,7 +108,9 @@ void GLFWWindowImplementation::Init()
 		const std::string details = glfwErrorDescription ? glfwErrorDescription : "unknown error";
 
 		glfwTerminate();
-		FatalError::Report("Couldn't create the window. The graphics card or its driver probably doesn't support OpenGL 3.3, try updating the graphics driver.\n\nDetails: " + details);
+		const auto& config = RendererAPI::GetConfig();
+		FatalError::Report("Couldn't create the window. The game requires OpenGL " +
+			std::to_string(config.OpenGLMajor) + "." + std::to_string(config.OpenGLMinor) + ".\n\nDetails: " + details);
 	}
 
 	if (isFullscreen)

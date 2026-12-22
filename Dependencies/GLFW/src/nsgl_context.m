@@ -204,6 +204,7 @@ GLFWbool _glfwCreateContextNSGL(_GLFWwindow* window,
     NSOpenGLPixelFormatAttribute attribs[40];
     int index = 0;
 
+    // Sunta: keep this first so the fallback below can omit just this flag.
     ADD_ATTRIB(NSOpenGLPFAAccelerated);
     ADD_ATTRIB(NSOpenGLPFAClosestPolicy);
 
@@ -311,6 +312,13 @@ GLFWbool _glfwCreateContextNSGL(_GLFWwindow* window,
 
     window->context.nsgl.pixelFormat =
         [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs];
+
+    // Sunta: virtual Macs may only have a software renderer. Keep the requested
+    // OpenGL profile, depth, stencil and double buffering requirements intact.
+    if (window->context.nsgl.pixelFormat == nil)
+        window->context.nsgl.pixelFormat =
+            [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs + 1];
+
     if (window->context.nsgl.pixelFormat == nil)
     {
         _glfwInputError(GLFW_FORMAT_UNAVAILABLE,

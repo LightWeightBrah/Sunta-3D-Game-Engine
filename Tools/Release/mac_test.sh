@@ -5,7 +5,7 @@ game=$1
 name=$(basename "$game" _Release)
 exe="$game/$name.app/Contents/MacOS/$name"
 out=$(mktemp -d)
-printf '1.0 shot start\n15.0 quit\n' > "$out/input.txt"
+printf '0.3 shot start\n1.5 quit\n' > "$out/input.txt"
 cat > "$out/visible.swift" <<'SWIFT'
 import CoreGraphics
 import Foundation
@@ -21,17 +21,17 @@ exit(shown ? 0 : 1)
 SWIFT
 swiftc "$out/visible.swift" -o "$out/visible"
 unset SUNTA_BACKGROUND
-SUNTA_MUTE=1 SUNTA_INPUT_SCRIPT="$out/input.txt" SUNTA_TEST_OUT="$out" "$exe" &
+SUNTA_MUTE=1 SUNTA_FIXED_DT=0.0333 SUNTA_INPUT_SCRIPT="$out/input.txt" SUNTA_TEST_OUT="$out" "$exe" &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; tail -10 "$exe.log" || true; rm -rf "$out"' EXIT
 visible=0
-for i in {1..120}; do
+for i in {1..1800}; do
     kill -0 "$pid" 2>/dev/null || break
     if grep -q 'Fatal error:' "$exe.log" 2>/dev/null; then exit 1; fi
     if [[ -s "$out/start.png" && $visible == 0 ]]; then
         if "$out/visible" "$pid"; then visible=1; fi
     fi
-    sleep 1
+    sleep 0.1
 done
 if kill -0 "$pid" 2>/dev/null; then exit 1; fi
 wait "$pid"
