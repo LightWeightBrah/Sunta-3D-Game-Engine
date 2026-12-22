@@ -39,6 +39,10 @@ void GLFWWindowImplementation::Init()
 	if (!glfwInit())
 		FatalError::Report("Couldn't start the window system (GLFW).");
 
+#if defined(SUNTA_PLATFORM_LINUX)
+	SUNTA_ENGINE_LOG_INFO("GLFW display backend: {0}", glfwGetPlatform() == GLFW_PLATFORM_WAYLAND ? "Wayland" : "X11");
+#endif
+
 	GraphicsContext::Configure();
 
 	glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
@@ -265,6 +269,11 @@ void GLFWWindowImplementation::SetFullscreen(bool enabled)
 
 	if (enabled)
 	{
+		// Wayland needs a shell surface and Cocoa needs an explicit order-front.
+		// Once a monitor is attached, glfwShowWindow is a no-op on all platforms.
+		if (!isShown && (glfwGetPlatform() == GLFW_PLATFORM_WAYLAND || glfwGetPlatform() == GLFW_PLATFORM_COCOA))
+			Show();
+
 		glfwGetWindowPos(window, &windowedX, &windowedY);
 		glfwGetWindowSize(window, &windowedWidth, &windowedHeight);
 		glfwSetWindowMonitor(window, monitor, 0, 0, videoMode->width, videoMode->height, videoMode->refreshRate);

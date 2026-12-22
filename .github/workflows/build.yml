@@ -7,9 +7,34 @@ on:
     pull_request:
         branches: [ "main", "master" ]
     workflow_dispatch:
+        inputs:
+            check_mac_download:
+                description: Test the published v1.0.0 games on macOS only
+                type: boolean
+                default: false
 
 jobs:
+    check-mac-download:
+        if: inputs.check_mac_download
+        runs-on: macos-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                game: [ScrapSouls, GraveCrown, StrongestInHistoryVsToday]
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  sparse-checkout: Tools/Release
+            - name: Check the published macOS game
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release download v1.0.0 -p '${{ matrix.game }}-macOS.tar.gz'
+                  tar xzf "${{ matrix.game }}-macOS.tar.gz"
+                  bash Tools/Release/mac_test.sh *_Release
+
     build:
+        if: ${{ !inputs.check_mac_download }}
         name: "${{ matrix.os }} | Release"
         runs-on: ${{ matrix.os }}
         strategy:
@@ -20,7 +45,7 @@ jobs:
                       system: Windows
                       preset: x64-Release
                       editor: SuntaEditor.exe
-                    - os: ubuntu-latest
+                    - os: ubuntu-24.04
                       system: Linux
                       preset: linux-release
                       editor: SuntaEditor
@@ -218,10 +243,10 @@ jobs:
                   mkdir -p stage/SuntaEngine release
                   mv packages/Sunta-Engine-windows-latest-Release/* stage/SuntaEngine/
                   (cd stage && zip -r -q ../release/Sunta-Engine-Windows.zip SuntaEngine)
-                  mv packages/Sunta-Engine-ubuntu-latest-Release/*.tar.gz release/Sunta-Engine-Linux.tar.gz
+                  mv packages/Sunta-Engine-ubuntu-24.04-Release/*.tar.gz release/Sunta-Engine-Linux.tar.gz
                   mv packages/Sunta-Engine-macos-latest-Release/*.tar.gz release/Sunta-Engine-macOS.tar.gz
                   (cd packages/ScrapSouls-windows-latest && zip -r -q ../../release/ScrapSouls-Windows.zip .)
-                  mv packages/ScrapSouls-ubuntu-latest/*.tar.gz release/ScrapSouls-Linux.tar.gz
+                  mv packages/ScrapSouls-ubuntu-24.04/*.tar.gz release/ScrapSouls-Linux.tar.gz
                   mv packages/ScrapSouls-macos-latest/*.tar.gz release/ScrapSouls-macOS.tar.gz
                   mv packages/Games-*/* release/
                   ls -la release
