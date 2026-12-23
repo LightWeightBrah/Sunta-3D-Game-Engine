@@ -175,6 +175,23 @@ def key_rotations(armature, rotations, frame):
         pose_bone.keyframe_insert("rotation_quaternion", frame=frame)
 
 
+def key_joint_rotations(armature, action, first, keys):
+    """Apply final parent-relative quaternion keys, removing the rest rotation Blender adds to each bone."""
+    armature.animation_data.action = action
+    for name, turns in keys.items():
+        bone = armature.pose.bones[name]
+        rest = bone.bone.matrix_local
+        if bone.parent:
+            rest = bone.parent.bone.matrix_local.inverted() @ rest
+        inverse_rest = rest.to_quaternion().inverted()
+        for frame, turn in enumerate(turns, first):
+            bpy.context.scene.frame_set(frame)
+            rotation = inverse_rest @ Quaternion(turn)
+            rotation.make_compatible(bone.rotation_quaternion)
+            bone.rotation_quaternion = rotation
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+
+
 def pin_hands(armature, action, pins):
     """Keys the pins into the action: every frame, each pinned arm (one after another) reaches its target"""
     scene = bpy.context.scene

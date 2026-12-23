@@ -1727,7 +1727,46 @@ KING_KEYED = {"Attack_Light_1": ("diagonal_cut", {}), "Attack_Heavy_2": ("overhe
 # (the steps aside less: their feet already wide apart, the hips sank 14 cm under the Idle's)
 KING_KEYED.update({"Walk": ("restride", {"stride": 1.3}), "Walk_Back": ("restride", {"stride": 1.3}),
                    "Strafe_Left": ("restride", {"stride": 1.15}), "Strafe_Right": ("restride", {"stride": 1.15})})
+
+# Attack_Light_1, 30 fps. At frames 4-5 the wrist passes within 7 cm of the
+# shoulder, forcing the original two-bone IK through a pole reversal. Pull
+# the clavicle back over frames 3-7 so the elbow can keep pointing outward.
+# Parent-relative rotations (wxyz) fitted to the original wrist path between
+# keys 2 and 8. Keep these in joint space because the rig has nonuniform scale.
+CUT_WINDUP = {
+    "Shoulder_R": (
+        (-0.49271870, -0.60555487, 0.50894936, -0.36263223),
+        (-0.38292709, -0.60564496, 0.53993510, -0.44162326),
+        (-0.45532493, -0.59573003, 0.53765436, -0.38563290),
+        (-0.51222971, -0.64262471, 0.48438366, -0.30004445),
+        (-0.56702439, -0.62047314, 0.45536200, -0.29349936),
+    ),
+    "UpperArm_R": (
+        (0.93365229, 0.31469117, 0.15858493, -0.06413806),
+        (0.88909388, 0.39964444, -0.17313913, -0.14078080),
+        (0.67315873, 0.54957081, -0.35643136, -0.34319954),
+        (0.58195260, 0.53563819, -0.49655373, -0.35757138),
+        (0.69694566, 0.55392408, -0.39480579, -0.22707541),
+    ),
+    "LowerArm_R": (
+        (0.42598126, 0.61410144, 0.29835717, -0.59363490),
+        (0.16742451, 0.20840567, 0.29680410, -0.91675702),
+        (-0.07585644, -0.16940198, 0.11911955, -0.97537649),
+        (-0.27453587, -0.28577846, -0.12045409, -0.91019313),
+        (-0.29628006, -0.03994351, -0.21460119, -0.92982201),
+    ),
+    "Hand_R": (
+        (0.97230261, 0.00634095, -0.21032461, -0.10173978),
+        (0.98976738, 0.10138950, -0.08587445, 0.05202185),
+        (0.99400139, 0.06201710, 0.04564220, 0.07766532),
+        (0.92673515, -0.10355155, -0.20126157, 0.29988802),
+        (0.84362017, -0.33728516, -0.32098367, 0.26741955),
+    ),
+}
+
+
 KING_FINISHED = finish_character.FinishedCharacter(
+    joint_keys={"Attack_Light_1": (3, CUT_WINDUP)},
     model="Tools/Blender/Generated/GraveCrown/grave_king_parts_rigged.glb",
     folder="GraveKing", name="grave_king", clips=KING,
     weapon="Projects/GraveCrown/res/Models/Characters/GraveKing/grave_greatsword.gltf",
