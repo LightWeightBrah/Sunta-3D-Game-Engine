@@ -1,0 +1,100 @@
+[
+  {
+    "title": "Movement and camera",
+    "rows": [
+      ["W A S D", "Move forward, left, back or right relative to the camera."],
+      ["Mouse", "Look around."],
+      ["Q", "Lock onto a foe in view. Press again to release."],
+      ["Flick mouse", "While locked on, flick left or right to switch targets."],
+      ["Hold Left Shift", "Run while moving."],
+      ["Tap Left Shift", "Roll while moving or backstep while standing still."],
+      ["Tap Left Ctrl", "Crouch to sneak. Tap again or run to stand up."],
+      ["Hold E", "Skip a cutscene when prompted. Hold for 0.6 seconds."],
+      ["I", "Open your inventory."],
+      ["Esc", "Pause or resume. In a menu, go back."]
+    ]
+  },
+  {
+    "title": "Combat and healing",
+    "rows": [
+      ["Left click", "Strike. Click again during the swing to chain attacks."],
+      ["Ctrl + left click", "Hold Left Ctrl and left-click for a heavy strike."],
+      ["Run + left click", "Strike out of a run."],
+      ["Left click", "Sneak close behind an unaware foe to backstab."],
+      ["Hold right mouse", "Guard. Raise your guard just before impact to deflect."],
+      ["F", "Parry an incoming blow. Dodge red attacks instead."],
+      ["Left click", "Face a parried or posture-broken foe up close to riposte."],
+      ["Left click", "Hit back within 3 seconds to regain some lost health."],
+      ["R", "Drink a Grave Draught to heal. Rest to refill it."],
+      ["G", "Call two court knights for 25 seconds, once per rest."]
+    ]
+  },
+  {
+    "title": "Weapons and wrath",
+    "rows": [
+      ["C", "Hook your locked target or a foe ahead with the chain."],
+      ["C", "Pull light foes in or pull yourself toward heavy foes."],
+      ["T", "Switch to the Chain Blade or back to the greatsword."],
+      ["E", "Pick up the Rider's Bone Shard to unlock the Chain Blade."],
+      ["Z", "Use the equipped skill for your current weapon form."],
+      ["Z / Greatsword", "Sovereign's Arc strikes three times for 30 wrath."],
+      ["Z / Greatsword", "Crownfall slams the ground for 45 wrath once unlocked."],
+      ["Z / Chain Blade", "Grave Whirl spins for 35 wrath once unlocked."],
+      ["V", "At full wrath, gain 8s of extra damage and free skills."]
+    ]
+  },
+  {
+    "title": "Exploration and riding",
+    "rows": [
+      ["E", "Pick up a book or item when its prompt appears."],
+      ["E", "Recover your lost Ash at the spot where you died."],
+      ["E", "At a raven, scout the arena. Find the report under I."],
+      ["E", "Cross a fog gate when prompted."],
+      ["E", "Mount the black horse nearby. Press again to dismount."],
+      ["W A S D", "Steer the horse relative to the camera."],
+      ["Hold Left Shift", "Gallop. Ride straight into foes at speed to trample them."],
+      ["Left click", "Swing toward a nearby foe as you ride past."]
+    ]
+  },
+  {
+    "title": "Climbing",
+    "rows": [
+      ["E", "Face a chain or handhold within reach and grab it."],
+      ["C", "Face a marked anchor to pull yourself up to it."],
+      ["W / S", "Climb up or down. Keep climbing up to crest a ledge."],
+      ["A / D", "Shimmy left or right on a wall."],
+      ["W, A or D + Space", "Leap to a linked hold above or to either side."],
+      ["Left click", "Strike from a hold to break a nearby seal."],
+      ["Left Ctrl", "Let go. You also fall if a shake drains your stamina."],
+      ["Space", "Drop if pressed alone or with S while climbing."]
+    ]
+  },
+  {
+    "title": "Inventory and graves",
+    "rows": [
+      ["I / Esc", "Close the inventory."],
+      ["A / D or arrows", "Change inventory pages to see weapons and readiness."],
+      ["W / S or arrows", "Select an item, skill or enemy report."],
+      ["Enter / Space", "Start or stop reading the selected book aloud."],
+      ["X", "Stop the narration while exploring."],
+      ["Enter / Space", "Equip an unlocked skill on the weapons page for Z."],
+      ["E", "Kneel at a grave to rest and level up."],
+      ["W / S or arrows", "Choose a stat. Use A / D or Left / Right to undo or add."],
+      ["Enter / Space", "Spend Ash to confirm your new levels."],
+      ["E / Esc", "Rise from the grave without spending unconfirmed points."]
+    ]
+  },
+  {
+    "title": "Pause and controls",
+    "rows": [
+      ["Esc", "Open the pause menu or resume from it."],
+      ["W / S or Up / Down", "Highlight Resume, Controls or Quit."],
+      ["Enter / Space", "Confirm the highlighted option."],
+      ["Left click", "Select a menu button or click a page control."],
+      ["A / D", "Turn the page in this guide."],
+      ["Left / Right", "Turn the page with the arrow keys."],
+      ["Mouse wheel", "Scroll between pages."],
+      ["Esc / Backspace", "Return to the pause menu."]
+    ]
+  }
+]

@@ -7,9 +7,34 @@ on:
     pull_request:
         branches: [ "main", "master" ]
     workflow_dispatch:
+        inputs:
+            check_mac_download:
+                description: Test the published v1.0.0 games on macOS only
+                type: boolean
+                default: false
 
 jobs:
+    check-mac-download:
+        if: inputs.check_mac_download
+        runs-on: macos-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                game: [ScrapSouls, GraveCrown, StrongestInHistoryVsToday]
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  sparse-checkout: Tools/Release
+            - name: Check the published macOS game
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release download v1.0.0 -p '${{ matrix.game }}-macOS.tar.gz'
+                  tar xzf "${{ matrix.game }}-macOS.tar.gz"
+                  bash Tools/Release/mac_test.sh *_Release
+
     build:
+        if: ${{ !inputs.check_mac_download }}
         name: "${{ matrix.os }} | Release"
         runs-on: ${{ matrix.os }}
         strategy:
@@ -20,7 +45,7 @@ jobs:
                       system: Windows
                       preset: x64-Release
                       editor: SuntaEditor.exe
-                    - os: ubuntu-latest
+                    - os: ubuntu-24.04
                       system: Linux
                       preset: linux-release
                       editor: SuntaEditor
@@ -110,28 +135,6 @@ jobs:
                   ./bin/Release-*/${{ matrix.editor }} --build-game Projects/StrongestInHistoryVsToday
                   sh Tools/Release/add_film_downloader.sh "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"
 
-            # Each game is started for two minutes with software OpenGL: it has to load its scene and keep running
-            - name: "Games: Start each game (Linux)"
-              if: runner.os == 'Linux' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
-              shell: bash
-              run: |
-                  sudo apt-get install -y xvfb
-                  for game in "Projects/ScrapSouls/Build/Scrap Souls_Release" "Projects/GraveCrown/Build/Grave Crown_Release" \
-                              "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"; do
-                      xvfb-run -a -s "-screen 0 1280x720x24" sh Tools/Release/smoke_test.sh "$game" 120
-                  done
-
-            # (GitHub's macOS runners have no OpenGL at all - the window can't be made - so this one only reports)
-            - name: "Games: Start each game (macOS)"
-              if: runner.os == 'macOS' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
-              continue-on-error: true
-              shell: bash
-              run: |
-                  for game in "Projects/ScrapSouls/Build/Scrap Souls_Release" "Projects/GraveCrown/Build/Grave Crown_Release" \
-                              "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release"; do
-                      sh Tools/Release/smoke_test.sh "$game" 30 || echo "::warning::$game did not start on the macOS runner"
-                  done
-
             - name: "Games: Pack Grave Crown and Strongest in History Vs Today"
               if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
               shell: bash
@@ -145,6 +148,31 @@ jobs:
                   pack "Projects/GraveCrown/Build/Grave Crown_Release" "GraveCrown-${{ matrix.system }}"
                   pack "Projects/StrongestInHistoryVsToday/Build/Strongest in History Vs Today_Release" "StrongestInHistoryVsToday-${{ matrix.system }}"
                   ls -la dist
+
+            # Run after packing so the game's logs and test output stay out of the downloads.
+            - name: "Games: Check visible windows on Wayland and X11"
+              if: runner.os == 'Linux' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+              shell: bash
+              run: |
+                  sudo apt-get install -y xvfb xauth x11-utils weston libgl1-mesa-dri
+                  bash Tools/Release/linux_window_test.sh Projects/*/Build/*_Release
+
+            # Hosted Macs may lack accelerated OpenGL. Report each failure explicitly.
+            - name: "Games: Check visible windows on macOS"
+              if: runner.os == 'macOS' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+              shell: bash
+              run: |
+                  for game in Projects/*/Build/*_Release; do
+                      bash Tools/Release/mac_test.sh "$game" || echo "::warning::Could not verify $game on this Mac"
+                  done
+
+            - name: "Games: Save macOS test frames"
+              if: runner.os == 'macOS' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+              uses: actions/upload-artifact@v4
+              with:
+                  name: macOS-test-frames
+                  path: ${{ runner.temp }}/sunta-frames/
+                  retention-days: 5
 
             - name: "Distribution: Upload Grave Crown and Strongest in History Vs Today"
               if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
@@ -218,10 +246,10 @@ jobs:
                   mkdir -p stage/SuntaEngine release
                   mv packages/Sunta-Engine-windows-latest-Release/* stage/SuntaEngine/
                   (cd stage && zip -r -q ../release/Sunta-Engine-Windows.zip SuntaEngine)
-                  mv packages/Sunta-Engine-ubuntu-latest-Release/*.tar.gz release/Sunta-Engine-Linux.tar.gz
+                  mv packages/Sunta-Engine-ubuntu-24.04-Release/*.tar.gz release/Sunta-Engine-Linux.tar.gz
                   mv packages/Sunta-Engine-macos-latest-Release/*.tar.gz release/Sunta-Engine-macOS.tar.gz
                   (cd packages/ScrapSouls-windows-latest && zip -r -q ../../release/ScrapSouls-Windows.zip .)
-                  mv packages/ScrapSouls-ubuntu-latest/*.tar.gz release/ScrapSouls-Linux.tar.gz
+                  mv packages/ScrapSouls-ubuntu-24.04/*.tar.gz release/ScrapSouls-Linux.tar.gz
                   mv packages/ScrapSouls-macos-latest/*.tar.gz release/ScrapSouls-macOS.tar.gz
                   mv packages/Games-*/* release/
                   ls -la release

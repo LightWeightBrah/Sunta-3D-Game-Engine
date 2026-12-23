@@ -5,8 +5,8 @@
 namespace Sunta
 {
 
-WindowsWindow::WindowsWindow(const std::string& title, int width, int height)
-	: implementation(title, width, height)
+WindowsWindow::WindowsWindow(const std::string& title, int width, int height, bool fullscreen)
+	: implementation(title, width, height, fullscreen)
 {
 	
 }

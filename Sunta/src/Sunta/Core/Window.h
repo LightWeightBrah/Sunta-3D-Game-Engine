@@ -45,7 +45,7 @@ public:
 	virtual unsigned int GetHeight() const = 0;
 	virtual void* GetNativeWindow() const = 0;
 
-	static std::unique_ptr<Window> CreateWindow(const std::string& title, int width, int height);
+	static std::unique_ptr<Window> CreateWindow(const std::string& title, int width, int height, bool fullscreen = false);
 
 };
 

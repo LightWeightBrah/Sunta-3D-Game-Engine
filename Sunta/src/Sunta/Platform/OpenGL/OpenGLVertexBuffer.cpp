@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "OpenGLVertexBuffer.h"
+#include "OpenGLGraphicsContext.h"
 
 #include <glad/glad.h>
 
@@ -21,6 +22,9 @@ OpenGLVertexBuffer::OpenGLVertexBuffer(const BufferDescriptor& descriptor)
 	
 OpenGLVertexBuffer::~OpenGLVertexBuffer()
 {
+	if (!OpenGLGraphicsContext::HasCurrentContext())
+		return;
+
 	GLCall(glDeleteBuffers(1, &id));
 }
 	

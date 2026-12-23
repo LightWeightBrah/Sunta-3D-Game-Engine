@@ -47,10 +47,26 @@ void InputManager::OnKeyReleased(const KeyReleasedEvent& event)
 	}
 }
 	
+glm::vec2 InputManager::GetMousePosition()
+{
+	// GLFW reports logical coordinates. Only absolute UI hits need scaling,
+	// camera movement still uses the original cursor deltas.
+	if (GLFWwindow* window = glfwGetCurrentContext())
+	{
+		int width, height, pixelsX, pixelsY;
+		glfwGetWindowSize(window, &width, &height);
+		glfwGetFramebufferSize(window, &pixelsX, &pixelsY);
+		if (width > 0 && height > 0)
+			return mousePosition * glm::vec2(pixelsX, pixelsY) / glm::vec2(width, height);
+	}
+	return mousePosition;
+}
+
 void InputManager::OnMouseMoved(const MouseMovedEvent& event)
 {
 	float x = event.xPosition;
 	float y = event.yPosition;
+	mousePosition = { x, y };
 	
 	if (firstMouse)
 	{
@@ -63,7 +79,6 @@ void InputManager::OnMouseMoved(const MouseMovedEvent& event)
 	mouseDelta.y += lastMousePosition.y - y;
 	
 	lastMousePosition	= { x, y };
-	mousePosition		= { x, y };
 }
 	
 void InputManager::OnMouseScroll(const MouseScrollEvent& event)

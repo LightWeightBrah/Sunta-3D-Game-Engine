@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "OpenGLFramebuffer.h"
+#include "OpenGLGraphicsContext.h"
 
 #include <glad/glad.h>
 
@@ -59,6 +60,9 @@ OpenGLFramebuffer::OpenGLFramebuffer(const FramebufferSpecification& specificati
 
 OpenGLFramebuffer::~OpenGLFramebuffer()
 {
+	if (!OpenGLGraphicsContext::HasCurrentContext())
+		return;
+
 	Destroy();
 }
 

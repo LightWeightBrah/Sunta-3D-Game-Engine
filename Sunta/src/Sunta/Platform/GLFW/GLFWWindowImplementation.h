@@ -14,7 +14,7 @@ class GraphicsContext;
 class GLFWWindowImplementation
 {
 public:
-	GLFWWindowImplementation(const std::string& title, int width, int height);
+	GLFWWindowImplementation(const std::string& title, int width, int height, bool fullscreen = false);
 	~GLFWWindowImplementation();
 
 	void Update();

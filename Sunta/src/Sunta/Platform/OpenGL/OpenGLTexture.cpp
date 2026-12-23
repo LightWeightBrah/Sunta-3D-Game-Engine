@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "OpenGLTexture.h"
+#include "OpenGLGraphicsContext.h"
 
 #include <glad/glad.h>
 
@@ -71,6 +72,9 @@ OpenGLTexture::OpenGLTexture(int width, int height, const unsigned char* rgbaPix
 
 OpenGLTexture::~OpenGLTexture()
 {
+	if (!OpenGLGraphicsContext::HasCurrentContext())
+		return;
+
 	GLCall(glDeleteTextures(1, &id));
 }
 

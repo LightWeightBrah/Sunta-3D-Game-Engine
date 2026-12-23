@@ -13,7 +13,7 @@ class EditorGUIBackend;
 class LinuxWindow : public Window
 {
 public:
-	LinuxWindow(const std::string& title, int width, int height);
+	LinuxWindow(const std::string& title, int width, int height, bool fullscreen = false);
 	virtual ~LinuxWindow();
 
 	virtual void Update() override;

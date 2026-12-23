@@ -2,6 +2,7 @@
 
 #include "GLFWWindowImplementation.h"
 #include "Core/FatalError.h"
+#include "Core/BackgroundRun.h"
 #include "Core/Log.h"
 #include "Renderer/Renderer.h"
 #include "Events/EventBus.h"
@@ -13,6 +14,7 @@
 #include "Core/EngineAssets.h"
 #include "Core/VirtualFileSystem.h"
 
+#include <algorithm>
 #include <stb/stb_image.h>
 
 #include <GLFW/glfw3.h>
@@ -20,11 +22,12 @@
 namespace Sunta
 {
 
-GLFWWindowImplementation::GLFWWindowImplementation(const std::string& title, int width, int height)
+GLFWWindowImplementation::GLFWWindowImplementation(const std::string& title, int width, int height, bool fullscreen)
 	: title(title)
 	, width(width)
 	, height(height)
 {
+	isFullscreen = fullscreen;
 	engineModeChangedID = EventBus::Subscribe<EngineModeChangedEvent>([this](const auto& event) { OnEngineModeChanged(event); });
 	Init();
 }
@@ -39,6 +42,10 @@ void GLFWWindowImplementation::Init()
 	if (!glfwInit())
 		FatalError::Report("Couldn't start the window system (GLFW).");
 
+#if defined(SUNTA_PLATFORM_LINUX)
+	SUNTA_ENGINE_LOG_INFO("GLFW display backend: {0}", glfwGetPlatform() == GLFW_PLATFORM_WAYLAND ? "Wayland" : "X11");
+#endif
+
 	GraphicsContext::Configure();
 
 	glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
@@ -51,16 +58,47 @@ void GLFWWindowImplementation::Init()
 	else
 		SUNTA_ENGINE_LOG_WARNING("Primary monitor not found, using default scale 1.0f");
 
-#if defined(SUNTA_PLATFORM_MAC)
-	// Mac instead of pixels uses "points" and "Retina"
-	// Logic size in "points", on "Retina" it represents more physcial pixels
-	// On Mac, 1 pixel (point) can be 2x2 physical pixels (2.0)
-	// Retina is special Mac pixel scale (usually 2x2 for 1 pixel instead of just 1x1 pixel)
-	// We use Mac "points" here, GLFW and Mac handles 2x2 pixels automatically
-	window = glfwCreateWindow(width, height, title.c_str(), NULL, NULL);
-#else
-	window = glfwCreateWindow((width * xScale), (height * yScale), title.c_str(), NULL, NULL);
-#endif
+	// A hidden window cannot be shown with glfwShowWindow after attaching a monitor.
+	// Create fullscreen directly so Wayland negotiates its size before the first buffer
+	// and Cocoa orders the window to the front. Background runs always pass false.
+	const GLFWvidmode* mode = isFullscreen && primaryMonitor ? glfwGetVideoMode(primaryMonitor) : nullptr;
+	isFullscreen = mode != nullptr;
+	if (mode)
+	{
+		windowedWidth = width;
+		windowedHeight = height;
+		window = glfwCreateWindow(mode->width, mode->height, title.c_str(), primaryMonitor, nullptr);
+	}
+	else
+	{
+		// Cocoa and Wayland scale logical window coordinates to framebuffer pixels.
+		const bool wayland = glfwGetPlatform() == GLFW_PLATFORM_WAYLAND;
+		if (!wayland && glfwGetPlatform() != GLFW_PLATFORM_COCOA)
+		{
+			width = static_cast<int>(width * xScale);
+			height = static_cast<int>(height * yScale);
+		}
+		// Leave room for decorations on a small desktop, preserving the game's aspect ratio.
+		if (primaryMonitor && !IsBackgroundRun() && width > 0 && height > 0)
+		{
+			int availableWidth = 0, availableHeight = 0;
+			glfwGetMonitorWorkarea(primaryMonitor, nullptr, nullptr, &availableWidth, &availableHeight);
+			// GLFW reports the Wayland output mode in physical pixels.
+			if (wayland && xScale > 0 && yScale > 0)
+			{
+				availableWidth = static_cast<int>(availableWidth / xScale);
+				availableHeight = static_cast<int>(availableHeight / yScale);
+			}
+			if (availableWidth > 0 && availableHeight > 0 &&
+				(width > availableWidth || height > availableHeight - 40))
+			{
+				const float scale = std::min(0.95f * availableWidth / width, 0.9f * availableHeight / height);
+				width = std::max(1, static_cast<int>(width * scale));
+				height = std::max(1, static_cast<int>(height * scale));
+			}
+		}
+		window = glfwCreateWindow(width, height, title.c_str(), nullptr, nullptr);
+	}
 
 	if (!window)
 	{
@@ -70,8 +108,13 @@ void GLFWWindowImplementation::Init()
 		const std::string details = glfwErrorDescription ? glfwErrorDescription : "unknown error";
 
 		glfwTerminate();
-		FatalError::Report("Couldn't create the window. The graphics card or its driver probably doesn't support OpenGL 3.3, try updating the graphics driver.\n\nDetails: " + details);
+		const auto& config = RendererAPI::GetConfig();
+		FatalError::Report("Couldn't create the window. The game requires OpenGL " +
+			std::to_string(config.OpenGLMajor) + "." + std::to_string(config.OpenGLMinor) + ".\n\nDetails: " + details);
 	}
+
+	isShown = isFullscreen;
+	glfwGetFramebufferSize(window, &width, &height);
 
 	SetDefaultIcon();
 

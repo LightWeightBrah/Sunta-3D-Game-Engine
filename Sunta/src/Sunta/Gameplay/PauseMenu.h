@@ -5,7 +5,8 @@
 namespace Sunta
 {
 
-// The pause menu of a running game: Escape stops the game's time (and its sounds) and shows "Resume" and "Quit".
+// The pause menu of a running game: Escape stops the game's time (and its sounds) and shows the menu.
+// A project can add a Controls screen by supplying @game/Controls.json.
 // Escape again, "Resume" or clicking it goes back to the game. "Quit" is only asked for here: the layer that runs the
 // game decides what it means (a built game closes, the editor stops Play mode), see TakeQuitRequest.
 // Chosen with the mouse, or with W/S (the arrows) and Enter (Space)
@@ -37,7 +38,7 @@ private:
 	static inline int  selected        = 0;
 
 	// Where the buttons were drawn last frame (the mouse is checked against them)
-	static inline glm::vec2 buttonTopLeft[2] = {};
+	static inline glm::vec2 buttonTopLeft[3] = {};
 	static inline glm::vec2 buttonSize       = glm::vec2(0.0f);
 };
 

@@ -11,10 +11,24 @@
 namespace Sunta
 {
 
+// Static renderer caches can outlive the window. Its destruction already frees
+// the GL objects and GLFW may unload the driver before the caches are destroyed.
+static unsigned int liveContexts = 0;
+
+bool OpenGLGraphicsContext::HasCurrentContext()
+{
+	return liveContexts != 0 && glfwGetCurrentContext() != nullptr;
+}
+
 OpenGLGraphicsContext::OpenGLGraphicsContext(GLFWwindow* window)
 	: window(window)
 {
+	++liveContexts;
+}
 
+OpenGLGraphicsContext::~OpenGLGraphicsContext()
+{
+	--liveContexts;
 }
 
 void OpenGLGraphicsContext::Configure()
