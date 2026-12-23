@@ -46410,6 +46410,518 @@
      1.0
     ]
    }
+  },
+  {
+   "tag": {
+    "name": "Parking Garage"
+   },
+   "transform": {
+    "position": [
+     -30.0,
+     -0.15,
+     55.0
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_office"
+   }
+  },
+  {
+   "tag": {
+    "name": "Freeway Viaduct"
+   },
+   "transform": {
+    "position": [
+     25.0,
+     -0.15,
+     55.0
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_bridge"
+   }
+  },
+  {
+   "tag": {
+    "name": "Bus Wreck"
+   },
+   "transform": {
+    "position": [
+     -15.0,
+     -0.15,
+     50.0
+    ],
+    "rotation": [
+     0.0,
+     84.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7431448254773942,
+     0.0,
+     0.6691306063588582,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_bus"
+   }
+  },
+  {
+   "tag": {
+    "name": "Delivery Van"
+   },
+   "transform": {
+    "position": [
+     14.0,
+     -0.15,
+     44.0
+    ],
+    "rotation": [
+     0.0,
+     110.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.573576436351046,
+     0.0,
+     0.8191520442889918,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_van"
+   }
+  },
+  {
+   "tag": {
+    "name": "Collapsed Water Tank"
+   },
+   "transform": {
+    "position": [
+     -18.0,
+     -0.15,
+     -12.0
+    ],
+    "rotation": [
+     0.0,
+     20.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.984807753012208,
+     0.0,
+     0.17364817766693033,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_tank"
+   }
+  },
+  {
+   "tag": {
+    "name": "Metro Entrance"
+   },
+   "transform": {
+    "position": [
+     -40.0,
+     -0.15,
+     -54.0
+    ],
+    "rotation": [
+     0.0,
+     -90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_metro"
+   }
+  },
+  {
+   "tag": {
+    "name": "Radio Dish"
+   },
+   "transform": {
+    "position": [
+     43.0,
+     -0.15,
+     -49.0
+    ],
+    "rotation": [
+     0.0,
+     70.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8191520442889918,
+     0.0,
+     0.573576436351046,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_dish"
+   }
+  },
+  {
+   "tag": {
+    "name": "Wrecked Cars"
+   },
+   "transform": {
+    "position": [
+     -15.5,
+     -0.15,
+     37.5
+    ],
+    "rotation": [
+     0.0,
+     -81.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7604059656000309,
+     0.0,
+     -0.6494480483301837,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_wreck"
+   }
+  },
+  {
+   "tag": {
+    "name": "Burnt Transformer"
+   },
+   "transform": {
+    "position": [
+     15.0,
+     -0.15,
+     5.5
+    ],
+    "rotation": [
+     0.0,
+     78.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7771459614569709,
+     0.0,
+     0.6293203910498374,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_transformer"
+   }
+  },
+  {
+   "tag": {
+    "name": "Derelict Tram"
+   },
+   "transform": {
+    "position": [
+     -36.1,
+     -0.15,
+     -39.7
+    ],
+    "rotation": [
+     0.0,
+     -87.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7253743710122877,
+     0.0,
+     -0.6883545756937539,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_tram"
+   }
+  },
+  {
+   "tag": {
+    "name": "Old Clock Tower"
+   },
+   "transform": {
+    "position": [
+     -39.0,
+     -0.15,
+     -77.0
+    ],
+    "rotation": [
+     0.0,
+     -75.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7933533402912352,
+     0.0,
+     -0.6087614290087207,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_clock"
+   }
+  },
+  {
+   "tag": {
+    "name": "Freeway Sign"
+   },
+   "transform": {
+    "position": [
+     38.3,
+     -0.15,
+     -71.0
+    ],
+    "rotation": [
+     0.0,
+     92.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6946583704589973,
+     0.0,
+     0.7193398003386512,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_sign"
+   }
+  },
+  {
+   "tag": {
+    "name": "Abandoned Crane"
+   },
+   "transform": {
+    "position": [
+     0.0,
+     -0.15,
+     82.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_crane"
+   }
+  },
+  {
+   "tag": {
+    "name": "Power Station"
+   },
+   "transform": {
+    "position": [
+     31.0,
+     -0.15,
+     -5.95
+    ],
+    "rotation": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     0.61,
+     0.61,
+     0.61
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_city_factory"
+   }
+  },
+  {
+   "tag": {
+    "name": "Viaduct Debris"
+   },
+   "transform": {
+    "position": [
+     19.0,
+     -0.2,
+     52.0
+    ],
+    "rotation": [
+     0.0,
+     77.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7826081568524139,
+     0.0,
+     0.6225146366376196,
+     0.0
+    ],
+    "scale": [
+     1.55,
+     1.55,
+     1.55
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_rubble"
+   }
+  },
+  {
+   "tag": {
+    "name": "Viaduct Debris"
+   },
+   "transform": {
+    "position": [
+     19.0,
+     -0.2,
+     64.0
+    ],
+    "rotation": [
+     0.0,
+     94.0,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6819983600624985,
+     0.0,
+     0.7313537016191705,
+     0.0
+    ],
+    "scale": [
+     1.8,
+     1.8,
+     1.8
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "sih_rubble"
+   }
   }
  ],
  "scene_name": "Main"

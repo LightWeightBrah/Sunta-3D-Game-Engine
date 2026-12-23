@@ -56846,6 +56846,1672 @@
     "index": 1145,
     "bone_name": ""
    }
+  },
+  {
+   "tag": {
+    "name": "Bearers of the King"
+   },
+   "transform": {
+    "position": [
+     -8.7,
+     -0.07,
+     -2.5
+    ],
+    "rotation": [
+     0.0,
+     -26,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9743700647852352,
+     0.0,
+     -0.224951054343865,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_procession"
+   },
+   "box_collider": {
+    "half_extents": [
+     2.05,
+     2.1,
+     0.65
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.1,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Ashes of the Court"
+   },
+   "transform": {
+    "position": [
+     -7.5,
+     0.0,
+     -3.5
+    ],
+    "rotation": [
+     0.0,
+     -22,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.981627183447664,
+     0.0,
+     -0.1908089953765448,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_urns",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     0.32,
+     0.41,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.41,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Spent Candles"
+   },
+   "transform": {
+    "position": [
+     -6.5,
+     0.0,
+     -3.25
+    ],
+    "rotation": [
+     0.0,
+     12,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9945218953682733,
+     0.0,
+     0.10452846326765347,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_candles"
+   }
+  },
+  {
+   "tag": {
+    "name": "Raven Cenotaph"
+   },
+   "transform": {
+    "position": [
+     7.6,
+     -0.04,
+     -2.6
+    ],
+    "rotation": [
+     0.0,
+     35,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9537169507482269,
+     0.0,
+     0.3007057995042731,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_cenotaph",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.35,
+     1.4,
+     0.31
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.4,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Register of the Dead"
+   },
+   "transform": {
+    "position": [
+     6.5,
+     0.0,
+     -3.25
+    ],
+    "rotation": [
+     0.0,
+     34,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9563047559630354,
+     0.0,
+     0.29237170472273677,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_tomes",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     0.29,
+     0.65,
+     0.24
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.65,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Court Reliquary"
+   },
+   "transform": {
+    "position": [
+     -7.32,
+     0,
+     16.62
+    ],
+    "rotation": [
+     0.0,
+     -90,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     -0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_reliquary",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     0.32,
+     0.7,
+     0.31
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.7,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Stranded Funeral Cart"
+   },
+   "transform": {
+    "position": [
+     -10.6,
+     -0.1741202331395305,
+     -10.4
+    ],
+    "rotation": [
+     0.0,
+     -62,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8571673007021123,
+     0.0,
+     -0.5150380749100542,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_cart"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.55,
+     1.1,
+     0.86
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.1,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Spilled Ossuary"
+   },
+   "transform": {
+    "position": [
+     -7.3,
+     -0.12,
+     -9.5
+    ],
+    "rotation": [
+     0.0,
+     -42,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9335804264972017,
+     0.0,
+     -0.35836794954530027,
+     0.0
+    ],
+    "scale": [
+     0.81,
+     0.81,
+     0.81
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_coffer",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     0.79,
+     0.52,
+     0.75
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.52,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Silenced Bell"
+   },
+   "transform": {
+    "position": [
+     -15.6,
+     0.05795053058034896,
+     -4.7
+    ],
+    "rotation": [
+     0.0,
+     -40,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9396926207859084,
+     0.0,
+     -0.3420201433256687,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_bell"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.48,
+     1.32,
+     1.11
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.32,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Judgement Wheel"
+   },
+   "transform": {
+    "position": [
+     12.4,
+     0.22069882232021376,
+     -38.2
+    ],
+    "rotation": [
+     0.0,
+     104,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6156614753256583,
+     0.0,
+     0.788010753606722,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_wheel",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.55,
+     1.2,
+     0.29
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.2,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Sun in Chains"
+   },
+   "transform": {
+    "position": [
+     14.4,
+     1.347807129332478,
+     -52.8
+    ],
+    "rotation": [
+     0.0,
+     118,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.5150380749100542,
+     0.0,
+     0.8571673007021123,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_sun"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.88,
+     2.3,
+     0.73
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.3,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Helm of the Fallen"
+   },
+   "transform": {
+    "position": [
+     15.0,
+     1.8743360620624312,
+     -73.6
+    ],
+    "rotation": [
+     0.0,
+     131,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.41469324265623914,
+     0.0,
+     0.9099612708765432,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_helm"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.93,
+     2.7,
+     1.82
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.7,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Crown of the Usurper"
+   },
+   "transform": {
+    "position": [
+     -15.1,
+     -0.95,
+     -101.5
+    ],
+    "rotation": [
+     0.0,
+     -137,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.3665012267242973,
+     0.0,
+     -0.9304175679820246,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_crown"
+   },
+   "box_collider": {
+    "half_extents": [
+     3.85,
+     2.9,
+     3.03
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.9,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Pillory"
+   },
+   "transform": {
+    "position": [
+     14.8,
+     0.22174169869577914,
+     -38.5
+    ],
+    "rotation": [
+     0.0,
+     158,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.19080899537654492,
+     0.0,
+     0.981627183447664,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_stocks"
+   },
+   "box_collider": {
+    "half_extents": [
+     0.9,
+     0.96,
+     0.48
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.96,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Iron Gibbet"
+   },
+   "transform": {
+    "position": [
+     17.8,
+     0.30000487413261945,
+     -38.9
+    ],
+    "rotation": [
+     0.0,
+     168,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.10452846326765346,
+     0.0,
+     0.9945218953682733,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_gallows",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.48,
+     2.26,
+     0.45
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     -0.97,
+     2.26,
+     0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Table of Offerings"
+   },
+   "transform": {
+    "position": [
+     12.3,
+     2.0549541000866003,
+     -51.8
+    ],
+    "rotation": [
+     0.0,
+     118,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.5150380749100542,
+     0.0,
+     0.8571673007021123,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_altar",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     1.24,
+     0.69,
+     0.23
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.69,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Last Offering"
+   },
+   "transform": {
+    "position": [
+     12.0,
+     2.254536630775983,
+     -49.95
+    ],
+    "rotation": [
+     0.0,
+     230,
+     0.0
+    ],
+    "rotation_quaternion": [
+     -0.42261826174069933,
+     0.0,
+     0.90630778703665,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_votive",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.38,
+     1.08,
+     0.45
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.08,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Stopped Dial"
+   },
+   "transform": {
+    "position": [
+     24.0,
+     1.2691547637560858,
+     -19.0
+    ],
+    "rotation": [
+     0.0,
+     83,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7489557207890021,
+     0.0,
+     0.6626200482157375,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_sundial",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     0.28,
+     0.57,
+     0.28
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.57,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Silent Heavens"
+   },
+   "transform": {
+    "position": [
+     27.1,
+     2.8094587920972485,
+     -16.7
+    ],
+    "rotation": [
+     0.0,
+     139,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.35020738125946743,
+     0.0,
+     0.9366721892483976,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_astrolabe",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.45,
+     1.28,
+     0.45
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.28,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Glass of Hours"
+   },
+   "transform": {
+    "position": [
+     25.35,
+     0.13013540248547278,
+     -25.4
+    ],
+    "rotation": [
+     0.0,
+     67,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8338858220671682,
+     0.0,
+     0.5519369853120581,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_cradle",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     1.78,
+     0.85,
+     0.86
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.85,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Broken Ballista"
+   },
+   "transform": {
+    "position": [
+     33.6,
+     -0.11166886270572995,
+     -99.5
+    ],
+    "rotation": [
+     0.0,
+     62,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8571673007021123,
+     0.0,
+     0.5150380749100542,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_ballista"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.58,
+     1.22,
+     1.92
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.22,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Last Procession"
+   },
+   "transform": {
+    "position": [
+     7.4,
+     0.0955748186343548,
+     -112.65
+    ],
+    "rotation": [
+     0.0,
+     62,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8571673007021123,
+     0.0,
+     0.5150380749100542,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_hearse",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     1.24,
+     0.75,
+     0.8
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.75,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Watchful Raven"
+   },
+   "transform": {
+    "position": [
+     -7.2,
+     0.13612038763638534,
+     -114.05
+    ],
+    "rotation": [
+     0.0,
+     -130,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.42261826174069944,
+     0.0,
+     -0.9063077870366499,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_raven",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     0.38,
+     0.75,
+     0.32
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.75,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Cold Beacon"
+   },
+   "transform": {
+    "position": [
+     -4.65,
+     -0.03,
+     -121.0
+    ],
+    "rotation": [
+     0.0,
+     180,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_beacon",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.42,
+     1.55,
+     0.41
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.55,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Cold Beacon"
+   },
+   "transform": {
+    "position": [
+     4.65,
+     -0.03,
+     -121.0
+    ],
+    "rotation": [
+     0.0,
+     180,
+     0.0
+    ],
+    "rotation_quaternion": [
+     6.123233995736766e-17,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_beacon",
+    "fade_before_camera_radius": 0.75
+   },
+   "box_collider": {
+    "half_extents": [
+     0.42,
+     1.55,
+     0.41
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.55,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Choir of Pipes"
+   },
+   "transform": {
+    "position": [
+     -25.3,
+     0.0,
+     -8.75
+    ],
+    "rotation": [
+     0.0,
+     90,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7071067811865476,
+     0.0,
+     0.7071067811865476,
+     0.0
+    ],
+    "scale": [
+     0.85,
+     0.85,
+     0.85
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_organ"
+   },
+   "box_collider": {
+    "half_extents": [
+     2.12,
+     3.0,
+     0.79
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     3.0,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Abandoned Saddle"
+   },
+   "transform": {
+    "position": [
+     10.1,
+     -0.07,
+     -5.5
+    ],
+    "rotation": [
+     0.0,
+     65,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.8433914458128857,
+     0.0,
+     0.5372996083468238,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_harness",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     0.73,
+     0.72,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.72,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Thorn Grave"
+   },
+   "transform": {
+    "position": [
+     -8.7,
+     0.4652885458467747,
+     -112.7
+    ],
+    "rotation": [
+     0.0,
+     -136,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.37460659341591196,
+     0.0,
+     -0.9271838545667874,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_thorns",
+    "fade_before_camera_radius": 0.85
+   },
+   "box_collider": {
+    "half_extents": [
+     0.31,
+     0.67,
+     0.3
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     0.67,
+     0.0
+    ],
+    "show_gizmos": false,
+    "blocks_camera": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Dry Font"
+   },
+   "transform": {
+    "position": [
+     14.3,
+     -0.18,
+     -5.3
+    ],
+    "rotation": [
+     0.0,
+     142,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.32556815445715676,
+     0.0,
+     0.9455185755993167,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_fountain"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.86,
+     1.28,
+     1.85
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.28,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Stone Splitter"
+   },
+   "transform": {
+    "position": [
+     -34.4,
+     0.890559053790654,
+     -54.7
+    ],
+    "rotation": [
+     0.0,
+     -84,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.7431448254773942,
+     0.0,
+     -0.6691306063588582,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_axe"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.9,
+     2.8,
+     1.03
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.8,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Fallen Cage"
+   },
+   "transform": {
+    "position": [
+     20.7,
+     1.0984394683402936,
+     -39.9
+    ],
+    "rotation": [
+     0.0,
+     153,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.23344536385590547,
+     0.0,
+     0.9723699203976766,
+     0.0
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_cage"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.01,
+     1.2,
+     0.94
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.2,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Cup of Chains"
+   },
+   "transform": {
+    "position": [
+     20.1,
+     1.2466206171939929,
+     -54.0
+    ],
+    "rotation": [
+     0.0,
+     115,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.5372996083468239,
+     0.0,
+     0.8433914458128856,
+     0.0
+    ],
+    "scale": [
+     0.87,
+     0.87,
+     0.87
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_chalice"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.2,
+     2.45,
+     1.23
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.45,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Empty Grasp"
+   },
+   "transform": {
+    "position": [
+     -19.0,
+     0.1710737517611055,
+     -94.1
+    ],
+    "rotation": [
+     0.0,
+     21,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.9832549075639546,
+     0.0,
+     0.18223552549214747,
+     0.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_gauntlet"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.53,
+     1.46,
+     3.2
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.46,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Horned Skull"
+   },
+   "transform": {
+    "position": [
+     47.6,
+     -0.5752000352781668,
+     -89.6
+    ],
+    "rotation": [
+     0.0,
+     116,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.5299192642332049,
+     0.0,
+     0.8480480961564261,
+     0.0
+    ],
+    "scale": [
+     0.87,
+     0.87,
+     0.87
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_dragon"
+   },
+   "box_collider": {
+    "half_extents": [
+     2.91,
+     2.9,
+     3.01
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     2.9,
+     0.0
+    ],
+    "show_gizmos": false
+   }
+  },
+  {
+   "tag": {
+    "name": "Tomb of the Regents"
+   },
+   "transform": {
+    "position": [
+     -12.8,
+     -0.09987064332193299,
+     -6.9
+    ],
+    "rotation": [
+     0.0,
+     -94,
+     0.0
+    ],
+    "rotation_quaternion": [
+     0.6819983600624985,
+     0.0,
+     -0.7313537016191705,
+     0.0
+    ],
+    "scale": [
+     0.79,
+     0.79,
+     0.79
+    ]
+   },
+   "model": {
+    "is_visible": true,
+    "model_name": "gc_relic_tomb"
+   },
+   "box_collider": {
+    "half_extents": [
+     1.3,
+     1.22,
+     1.33
+    ],
+    "is_trigger": false,
+    "layer": 1,
+    "local_offset": [
+     0.0,
+     1.22,
+     0.0
+    ],
+    "show_gizmos": false
+   }
   }
  ],
  "scene_name": "Main"

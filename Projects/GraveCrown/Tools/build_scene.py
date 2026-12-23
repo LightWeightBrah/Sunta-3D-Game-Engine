@@ -1926,6 +1926,62 @@ def add_landmarks(builder):
         upgrade_piece(builder, "Spear Field", "wd_spear_field", (x, -0.1, z), yaw, scale=scale)
 
 
+def add_memorials(builder):
+    """Traces of the funeral procession, away from the central road and the mounted patrol.
+    Positions use terrain-relative heights. Boxes follow the solid body, excluding projecting trim."""
+    def relic(key, label, x, y, z, yaw, half=None, scale=1.0, offset=None):
+        index = piece(builder, label, "gc_relic_" + key, (x, y, z), yaw, half, offset, scale=scale,
+                      blocks_camera=bool(half and half[1] >= 0.9))
+        if half and half[1] < 0.9:
+            builder.get(index)["model"]["fade_before_camera_radius"] = 0.85
+
+    # Last rites outside the gate. Keep the horse's approach open on the east.
+    relic("procession", "Bearers of the King", -8.7, -0.07, -2.5, -26, (2.05, 2.1, 0.65))
+    relic("urns", "Ashes of the Court", -7.5, 0, -3.5, -22, (0.32, 0.41, 0.3))
+    relic("candles", "Spent Candles", -6.5, 0, -3.25, 12)
+    relic("cenotaph", "Raven Cenotaph", 7.6, -0.04, -2.6, 35, (0.35, 1.4, 0.31))
+    relic("tomes", "Register of the Dead", 6.5, 0, -3.25, 34, (0.29, 0.65, 0.24))
+    relic("reliquary", "Court Reliquary", -7.32, 0, 16.62, -90, (0.32, 0.7, 0.31))
+    relic("cart", "Stranded Funeral Cart", -10.6, -0.19, -10.4, -62, (1.55, 1.1, 0.86))
+    relic("coffer", "Spilled Ossuary", -7.3, -0.12, -9.5, -42, (0.79, 0.52, 0.75), 0.81)
+
+    # Spoils of the church, then the remains of the titans beyond the battlefield.
+    relic("bell", "Silenced Bell", -15.6, -0.17, -4.7, -40, (1.48, 1.32, 1.11))
+    relic("wheel", "Judgement Wheel", 12.4, -0.12, -38.2, 104, (0.55, 1.2, 0.29))
+    relic("sun", "Sun in Chains", 14.4, -0.36, -52.8, 118, (1.88, 2.3, 0.73))
+    relic("helm", "Helm of the Fallen", 15.0, -0.65, -73.6, 131, (1.93, 2.7, 1.82))
+    relic("crown", "Crown of the Usurper", -15.1, -0.95, -101.5, -137, (3.85, 2.9, 3.03))
+
+    # The church's court of judgement and the abandoned chapel of hours.
+    relic("stocks", "Pillory", 14.8, -0.13, -38.5, 158, (0.9, 0.96, 0.48))
+    relic("gallows", "Iron Gibbet", 17.8, -0.25, -38.9, 168, (0.48, 2.26, 0.45), offset=(-0.97, 2.26, 0))
+    relic("altar", "Table of Offerings", 12.3, -0.22, -51.8, 118, (1.24, 0.69, 0.23))
+    relic("votive", "Last Offering", 12.0, -0.16, -49.95, 230, (0.38, 1.08, 0.45))
+    relic("sundial", "Stopped Dial", 24.0, -0.16, -19.0, 83, (0.28, 0.57, 0.28))
+    relic("astrolabe", "Silent Heavens", 27.1, -0.2, -16.7, 139, (0.45, 1.28, 0.45))
+    relic("cradle", "Glass of Hours", 25.35, -0.25, -25.4, 67, (1.78, 0.85, 0.86))
+
+    # Siege debris east of the road. The hearse marks the final bend before the court.
+    relic("ballista", "Broken Ballista", 33.6, -0.36, -99.5, 62, (1.58, 1.22, 1.92))
+    relic("hearse", "Last Procession", 7.4, -0.33, -112.65, 62, (1.24, 0.75, 0.8))
+    relic("raven", "Watchful Raven", -7.2, -0.12, -114.05, -130, (0.38, 0.75, 0.32))
+    for side in (-1, 1):
+        relic("beacon", "Cold Beacon", side * 4.65, -0.03, -121.0, 180, (0.42, 1.55, 0.41))
+
+    # Below the hanging bell, a pipe organ against the chapel's east wall.
+    relic("organ", "Choir of Pipes", -25.3, 0, -8.75, 90, (2.12, 3.0, 0.79), 0.85)
+    relic("harness", "Abandoned Saddle", 10.1, -0.07, -5.5, 65, (0.73, 0.72, 0.3))
+    relic("thorns", "Thorn Grave", -8.7, -0.15, -112.7, -136, (0.31, 0.67, 0.3))
+    relic("fountain", "Dry Font", 14.3, -0.18, -5.3, 142, (1.86, 1.28, 1.85))
+    relic("axe", "Stone Splitter", -34.4, -0.48, -54.7, -84, (1.9, 2.8, 1.03))
+
+    relic("cage", "Fallen Cage", 20.7, -0.29, -39.9, 153, (1.01, 1.2, 0.94), 0.8)
+    relic("chalice", "Cup of Chains", 20.1, -0.29, -54.0, 115, (1.2, 2.45, 1.23), 0.87)
+    relic("gauntlet", "Empty Grasp", -19.0, -0.65, -94.1, 21, (1.53, 1.46, 3.2))
+    relic("dragon", "Horned Skull", 47.6, -1.3, -89.6, 116, (2.91, 2.9, 3.01), 0.87)
+    relic("tomb", "Tomb of the Regents", -12.8, -0.27, -6.9, -94, (1.3, 1.22, 1.33), 0.79)
+
+
 def dress_road(builder):
     """The old road's wayside shrines and cairns, either side of it every ~20-40 m: a pair at the crypt's gate, a pair
     where the rider's lane ends, one before each camp's mouth and the court's fog. They stand 7 m out (the road is 10 m
@@ -2847,6 +2903,7 @@ def main():
     stealth_layout.add_stealth(builder)
     # The Earth Titan's burning valley (plan item 28): the gap, the bonfire, the fog, the titan and its climb
     titan_layout.add_titan_valley(builder, sys.modules[__name__])
+    add_memorials(builder)
     stand_on_terrain(builder)
     # Foes notice the king over a moment, not at once (plan item 27, stealth): a "?" grows over an unaware one that
     # glimpses him, it turns to look, and fights only when sure; out of sight it forgets. Not the bosses (they wake
