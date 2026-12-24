@@ -64,6 +64,7 @@ class FinishedCharacter:
     # so the clips made before them come out exactly as they did (a channel a clip does not key keeps whatever value the
     # clip before it left - a climbing clip keying the shoulders' places moved every two-handed clip's left arm)
     isolated: tuple = ()
+    joint_keys: dict = field(default_factory=dict)  # clip -> (first frame, local rotations per joint) after pinning
 
 
 def remove_actions():
@@ -138,6 +139,8 @@ def make(character, out_root):
     shared = [a for a in actions if a.name not in character.isolated]
     hand_pinning.spread_twist(armature, shared)
     for action in shared:
+        if action.name in character.joint_keys:
+            hand_pinning.key_joint_rotations(armature, action, *character.joint_keys[action.name])
         grip = left if action in two_handed else None
         report.setdefault(action.name, {})["after"] = clip_finish.measure(armature, action, capsules, geometry, grip)
         print(f"FINISHED {action.name}: {report[action.name]['after']}", flush=True)

@@ -351,6 +351,29 @@ def rubble_heap(position, turned_by, size, name="Rubble Heap"):
     return entity
 
 
+def add_city_details(builder):
+    """Keep the street wrecks and skyline beyond the rubble and the temple's centreline clear."""
+    for label, model, x, z, yaw in (
+            ("Parking Garage", "office", -30.0, 55.0, -90.0),
+            ("Freeway Viaduct", "bridge", 25.0, 55.0, 90.0),
+            ("Bus Wreck", "bus", -15.0, 50.0, 84.0),
+            ("Delivery Van", "van", 14.0, 44.0, 110.0),
+            ("Collapsed Water Tank", "tank", -18.0, -12.0, 20.0),
+            ("Metro Entrance", "metro", -40.0, -54.0, -90.0),
+            ("Radio Dish", "dish", 43.0, -49.0, 70.0),
+            ("Wrecked Cars", "wreck", -15.5, 37.5, -81.0),
+            ("Burnt Transformer", "transformer", 15.0, 5.5, 78.0),
+            ("Derelict Tram", "tram", -36.1, -39.7, -87.0),
+            ("Old Clock Tower", "clock", -39.0, -77.0, -75.0),
+            ("Freeway Sign", "sign", 38.3, -71.0, 92.0),
+            ("Abandoned Crane", "crane", 0.0, 82.0, 0.0)):
+        builder.add(prop(label, "sih_city_" + model, (x, -0.15, z), yaw))
+    builder.add(prop("Power Station", "sih_city_factory", (31.0, -0.15, -5.95), 90.0, 0.61))
+    # Screen the exposed edge of the road behind the van without adding camera colliders.
+    for z, yaw, scale in ((52.0, 77.0, 1.55), (64.0, 94.0, 1.8)):
+        builder.add(prop("Viaduct Debris", RUBBLE_MODEL, (19.0, -0.2, z), yaw, scale))
+
+
 def add_arena(builder):
     """A street of a city in ruins, as in the film: broken ground, heaps of rubble around the place of the fight
     (the unseen walls of Scrap Souls's arena behind them keep everyone inside), burnt out towers all around"""
@@ -1616,6 +1639,7 @@ def main():
     add_summon(builder)
     add_street_enemies(builder)
     add_fight(builder)
+    add_city_details(builder)
     join_sequence_shots(builder.entities)
     fix_quaternions(builder.entities)
 
