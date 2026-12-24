@@ -92,6 +92,8 @@ private:
 
 	// What the Inspector currently displays. Lags `selectedEntity` while locked
 	static inline int inspectedEntity = -1;
+	static inline std::string componentFilter;
+	static inline bool resetComponentScroll = false;
 
 	static inline std::filesystem::path currentDirectory = "";
 	static inline std::filesystem::path selectedFile = "";
@@ -121,7 +123,7 @@ private:
 	static void DrawMainMenuBar(Scene& scene);
 	static void DrawToolbar(Scene& scene, float toolbarHeight);
 
-	static void DrawEntityComponentList(unsigned int entityID, EntityManager& entityManager);
+	static void DrawEntityComponentList(unsigned int entityID, EntityManager& entityManager, const ComponentType* added);
 	static void DrawSingleComponent(unsigned int entityID, EntityManager& entityManager, const ComponentType* componentType, IInspectableStorage* pool);
 	static bool DrawPropertyWidget(const PropertyDefinition& property, void* propertyData);
 	static std::string GetIconKeyForPath(const std::filesystem::path& path, bool isDirectory);
