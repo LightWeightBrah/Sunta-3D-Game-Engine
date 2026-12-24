@@ -9,6 +9,7 @@
 #include "HUDSystem.h"
 #include "RespawnSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
@@ -122,7 +123,7 @@ void OfferToStandUp(EntityManager& entityManager, unsigned int playerID)
 	if (!HUDSystem::IsShowingNotification(entityManager))
 		HUDSystem::ShowPrompt(entityManager, (bonfire ? bonfire->leavePrompt : std::string("Leave the bonfire")) + KeyHint);
 
-	if (InputManager::IsKeyDown(RestKey) || InputManager::IsKeyDown(SUNTA_KEY_ESCAPE))
+	if (InputBindings::IsKeyDown(RestKey) || InputBindings::IsKeyDown(SUNTA_KEY_ESCAPE))
 		CharacterActionsSystem::StandUp(entityManager, playerID);
 }
 
@@ -140,7 +141,7 @@ void OfferToRest(EntityManager& entityManager, unsigned int playerID)
 	const BonfireComponent* bonfire = entityManager.GetComponent<BonfireComponent>(bonfireID);
 	HUDSystem::ShowPrompt(entityManager, bonfire->restPrompt + KeyHint);
 
-	if (InputManager::IsKeyDown(RestKey))
+	if (InputBindings::IsKeyDown(RestKey))
 		Rest(entityManager, playerID, bonfireID);
 }
 

@@ -4,6 +4,7 @@
 #include "HUDSystem.h"
 #include "Audio/Audio.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Renderer/UIRenderer.h"
 
@@ -94,7 +95,7 @@ void Narration::Update(float deltaTime)
 	shownSeconds += deltaTime;
 	secondsLeft  -= deltaTime;
 
-	if (InputManager::IsKeyDown(StopKey))
+	if (InputBindings::IsKeyDown(StopKey))
 	{
 		Stop();
 		return;
@@ -127,7 +128,7 @@ void Narration::Draw(const glm::vec2& areaTopLeft, const glm::vec2& areaSize)
 
 	const float textLeft = topLeft.x + size.y * 1.1f;
 	UIRenderer::DrawTextAt(title, glm::vec2(textLeft, topLeft.y + size.y * 0.16f), unit * TitleHeight, Faded(TitleColor, alpha));
-	UIRenderer::DrawTextAt("[X] stop reading      [I] read it in your inventory", glm::vec2(textLeft, topLeft.y + size.y * 0.56f),
+	UIRenderer::DrawTextAt(InputBindings::Describe("[X] stop reading      [I] read it in your inventory"), glm::vec2(textLeft, topLeft.y + size.y * 0.56f),
 		unit * HintHeight, Faded(HintColor, alpha));
 }
 

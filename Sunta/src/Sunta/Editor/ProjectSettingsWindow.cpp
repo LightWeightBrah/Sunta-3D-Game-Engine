@@ -9,6 +9,7 @@
 #include "GameBuildJob.h"
 #include "GameBuilder.h"
 #include "ImGuiTextInput.h"
+#include "InputBindingsWindow.h"
 #include "ProjectManager.h"
 #include "UnsavedChangesDialog.h"
 #include "Core/GameConfig.h"
@@ -157,6 +158,8 @@ void SetDevelopmentBuild(bool isDevelopmentBuild)
 
 void StartBuild(bool isDevelopmentBuild)
 {
+	if (!InputBindingsWindow::RequireSaved())
+		return;
 	// Opened, so the progress is visible (a build started from the menu would run unseen otherwise)
 	state.isOpen = true;
 	SetStatus("", SuccessColor);
@@ -426,6 +429,7 @@ void ProjectSettingsWindow::DrawProjectMenuItems()
 	if (ImGui::MenuItem("Project Settings..."))
 		Open();
 
+	InputBindingsWindow::DrawMenuItem();
 	CollisionSettingsWindow::DrawMenuItem();
 
 	if (ImGui::MenuItem("Build Game", nullptr, false, !buildJob.IsBuilding()))
@@ -454,6 +458,7 @@ void ProjectSettingsWindow::Draw()
 {
 	// Even with the window closed: the finished build opens the folder or shows what went wrong
 	PollBuild();
+	InputBindingsWindow::Draw();
 
 	if (!state.isOpen)
 		return;

@@ -6,7 +6,7 @@ namespace Sunta
 {
 
 // The pause menu of a running game: Escape stops the game's time (and its sounds) and shows the menu.
-// A project can add a Controls screen by supplying @game/Controls.json.
+// Controls edits key bindings. Projects can also supply a guide in @game/Controls.json.
 // Escape again, "Resume" or clicking it goes back to the game. "Quit" is only asked for here: the layer that runs the
 // game decides what it means (a built game closes, the editor stops Play mode), see TakeQuitRequest.
 // Chosen with the mouse, or with W/S (the arrows) and Enter (Space)

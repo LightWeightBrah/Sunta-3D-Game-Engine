@@ -11,6 +11,7 @@
 #include "WorldSpawner.h"
 #include "Core/EngineTime.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/InputPlayback.h"
 #include "Scene/Camera.h"
 #include "Core/ResourceManager.h"
@@ -1082,6 +1083,7 @@ glm::vec3 Scene::GetWorldPositionUnderMouse(const glm::vec2& mousePosition, floa
 
 void Scene::BeginPlay()
 {
+	InputBindings::Load();
 	PauseMenu::Reset();
 	InventoryScreen::Reset();
 	Narration::Reset();

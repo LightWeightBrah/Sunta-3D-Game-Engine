@@ -33,6 +33,7 @@
 #include "Gameplay/LockOnSystem.h"
 #include "Gameplay/LuaEnemyState.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Utilities/MathUtilities.h"
 #include "Physics/PhysicsSystem.h"
@@ -1127,6 +1128,12 @@ void LuaBindings::RegisterWorld(sol::state& lua)
 				WorldSpawner::RequestDestroy(entity.GetID());
 			},
 
+		// Pass an empty name to hide the ability when the player loses it.
+		"setAbility", [](const WorldHandle& world, int key, const std::string& name, float remaining, float duration)
+			{
+				if (world.entityManager)
+					HUDSystem::SetAbility(*world.entityManager, key, name, remaining, duration);
+			},
 		"notify", [](const WorldHandle& world, const std::string& text)
 			{
 				if (world.entityManager)
@@ -1642,10 +1649,10 @@ void LuaBindings::RegisterInput(sol::state& lua)
 	// Usage in Lua: Input.isKeyPressed(Key.W)  (held)  /  Input.isKeyDown(Key.Space)  (pressed this frame),
 	// Input.isMouseButtonDown(Mouse.Left)
 	lua["Input"] = lua.create_table_with(
-		"isKeyPressed", [](int keyCode) { return InputManager::IsKeyPressed(keyCode); },
-		"isKeyDown",    [](int keyCode) { return InputManager::IsKeyDown(keyCode);    },
-		"isMouseButtonPressed", [](int button) { return InputManager::IsMouseButtonPressed(button); },
-		"isMouseButtonDown",    [](int button) { return InputManager::IsMouseButtonDown(button);    }
+		"isKeyPressed", [](int keyCode) { return InputBindings::IsKeyPressed(keyCode); },
+		"isKeyDown",    [](int keyCode) { return InputBindings::IsKeyDown(keyCode);    },
+		"isMouseButtonPressed", [](int button) { return InputBindings::IsMouseButtonPressed(button); },
+		"isMouseButtonDown",    [](int button) { return InputBindings::IsMouseButtonDown(button);    }
 	);
 
 	lua["Mouse"] = lua.create_table_with(

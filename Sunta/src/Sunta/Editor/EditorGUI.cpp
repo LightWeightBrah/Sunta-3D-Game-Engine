@@ -997,35 +997,63 @@ void EditorGUI::DrawInspector(EntityManager& entityManager)
 	ImGui::Text("Selected Entity ID: %d", inspectedEntity);
 	ImGui::Separator();
 
-	// unique ID for ImGUI, so objects with same name can be in tree hierarchy
-	// PushID makes everything drawn below belongs to that unique ID
 	ImGui::PushID(inspectedEntity);
-
-	DrawEntityComponentList(inspectedEntity, entityManager);
-
-	ImGui::Separator();
-
-	//										-1.0f stretches X along whole width
 	if (ImGui::Button("Add Component", ImVec2(-1.0f, 30.0f)))
-	{
 		ImGui::OpenPopup("AddComponentPopup");
-	}
 
+	const ComponentType* added = nullptr;
 	if (ImGui::BeginPopup("AddComponentPopup"))
 	{
+		// Presets can attach several components. Reveal the first new one in inspector order.
+		std::vector<size_t> existing;
+		for (const auto& [hash, storage] : entityManager.GetInspectableMap())
+			if (storage->Contains(inspectedEntity))
+				existing.push_back(hash);
+
 		if (AddComponentMenu::Draw(entityManager, inspectedEntity))
 		{
+			for (const auto& [hash, storage] : entityManager.GetInspectableMap())
+			{
+				if (!storage->Contains(inspectedEntity) || std::find(existing.begin(), existing.end(), hash) != existing.end())
+					continue;
+
+				const auto* type = InspectorComponentRegistry::GetComponentTypeByHash(hash);
+				if (type && (!added || type->sortOrder < added->sortOrder))
+					added = type;
+			}
+
+			componentFilter.clear();
 			SceneDocument::NotifyChanged();
 			ImGui::CloseCurrentPopup();
 		}
-
 		ImGui::EndPopup();
 	}
 
-
-	// here we stop using that uniqueID for ImGUI and we go back to defualt mode
+	const float clearWidth = ImGui::CalcTextSize("Clear").x + 2.0f * ImGui::GetStyle().FramePadding.x;
+	ImGui::SetNextItemWidth(-clearWidth - ImGui::GetStyle().ItemSpacing.x);
+	if (ImGui::InputTextWithHint("##ComponentFilter", "Filter components...", &componentFilter, ImGuiInputTextFlags_EscapeClearsAll))
+		resetComponentScroll = true;
+	ImGui::SameLine();
+	ImGui::BeginDisabled(componentFilter.empty());
+	if (ImGui::Button("Clear"))
+	{
+		componentFilter.clear();
+		resetComponentScroll = true;
+	}
+	ImGui::EndDisabled();
 	ImGui::PopID();
 
+	// Keep the controls visible while scrolling through the attached components.
+	if (resetComponentScroll)
+		ImGui::SetNextWindowScroll(ImVec2(0.0f, 0.0f));
+	if (ImGui::BeginChild("##EntityComponents"))
+	{
+		resetComponentScroll = false;
+		ImGui::PushID(inspectedEntity);
+		DrawEntityComponentList(inspectedEntity, entityManager, added);
+		ImGui::PopID();
+	}
+	ImGui::EndChild();
 }
 
 void EditorGUI::DrawFileBrowser(Scene& scene)
@@ -2068,57 +2096,48 @@ glm::vec2 EditorGUI::GetMousePositionInMainWindow()
 	return mouseInWindow;
 }
 
-void EditorGUI::DrawEntityComponentList(unsigned int entityID, EntityManager& entityManager)
+void EditorGUI::DrawEntityComponentList(unsigned int entityID, EntityManager& entityManager, const ComponentType* added)
 {
-	auto& inspectableMap = entityManager.GetInspectableMap();
-
-	// Draw tag component first
-	size_t tagHash = typeid(TagComponent).hash_code();
-	auto tagIterator = inspectableMap.find(tagHash);
-	if (tagIterator != inspectableMap.end() && tagIterator->second->Contains(entityID))
+	std::vector<std::pair<const ComponentType*, IInspectableStorage*>> components;
+	for (const auto& [hash, storage] : entityManager.GetInspectableMap())
 	{
-		const auto* componentType = InspectorComponentRegistry::GetComponentTypeByHash(tagHash);
-		if (componentType)
-			DrawSingleComponent(entityID, entityManager, componentType, tagIterator->second);
-	}
-
-	// Draw transform component second
-	size_t transformHash = typeid(TransformComponent).hash_code();
-	auto transformIterator = inspectableMap.find(transformHash);
-	if (transformIterator != inspectableMap.end() && transformIterator->second->Contains(entityID))
-	{
-		const auto* componentType = InspectorComponentRegistry::GetComponentTypeByHash(transformHash);
-		if (componentType)
-			DrawSingleComponent(entityID, entityManager, componentType, transformIterator->second);
-	}
-
-	// Draw the rest of the components in the order they were registered (not in the order they were added to the entity)
-	std::vector<std::pair<const ComponentType*, IInspectableStorage*>> otherComponents;
-
-	for (auto const& [typeHash, storage] : inspectableMap)
-	{
-		// Don't draw again tag nor transform components, since they are already drawn
-		if (typeHash == tagHash || typeHash == transformHash)
-			continue;
-
 		if (!storage->Contains(entityID))
 			continue;
 
-		const auto* componentType = InspectorComponentRegistry::GetComponentTypeByHash(typeHash);
-
-		if (!componentType)
-			continue;
-
-		otherComponents.emplace_back(componentType, storage);
+		const auto* type = InspectorComponentRegistry::GetComponentTypeByHash(hash);
+		if (type && (componentFilter.empty() || ImStristr(type->name.c_str(), nullptr, componentFilter.c_str(), nullptr)))
+			components.emplace_back(type, storage);
 	}
 
-	std::sort(otherComponents.begin(), otherComponents.end(), [](const auto& first, const auto& second)
+	if (components.empty())
 	{
-		return first.first->sortOrder < second.first->sortOrder;
+		ImGui::TextDisabled("%s", componentFilter.empty() ? "No components attached." : "No matching components.");
+		return;
+	}
+
+	// Tag and Transform always come first, followed by registration order.
+	const auto order = [](const ComponentType* type) -> size_t
+	{
+		if (type->hash == typeid(TagComponent).hash_code())
+			return 0;
+		if (type->hash == typeid(TransformComponent).hash_code())
+			return 1;
+		return type->sortOrder + 2;
+	};
+	std::sort(components.begin(), components.end(), [order](const auto& first, const auto& second)
+	{
+		return order(first.first) < order(second.first);
 	});
 
-	for (const auto& [componentType, storage] : otherComponents)
-		DrawSingleComponent(entityID, entityManager, componentType, storage);
+	for (const auto& [type, storage] : components)
+	{
+		if (type == added)
+		{
+			ImGui::SetScrollY(ImGui::GetCursorPosY());
+			ImGui::SetNextItemOpen(true);
+		}
+		DrawSingleComponent(entityID, entityManager, type, storage);
+	}
 }
 
 namespace // Makes sure this struct name is only within this single file
@@ -2422,8 +2441,12 @@ void EditorGUI::SetSelectedEntity(int entityID)
 {
 	selectedEntity = entityID;
 
-	if (!inspectorLocked)
+	if (!inspectorLocked && inspectedEntity != entityID)
+	{
 		inspectedEntity = entityID;
+		componentFilter.clear();
+		resetComponentScroll = true;
+	}
 }
 
 }

@@ -10,6 +10,7 @@
 #include "Audio/Audio.h"
 #include "Audio/AudioSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -196,7 +197,7 @@ bool IsAnyKeyDown(const int (&keys)[Count])
 {
 	for (int key : keys)
 	{
-		if (InputManager::IsKeyDown(key))
+		if (key >= SUNTA_KEY_RIGHT && key <= SUNTA_KEY_UP ? InputBindings::IsUnassignedKeyDown(key) : InputBindings::IsKeyDown(key))
 			return true;
 	}
 	return false;
@@ -409,8 +410,8 @@ void DrawAttributesPanel(EntityManager& entityManager, unsigned int playerID, Le
 	}
 	top += SectionGap;
 
-	UIRenderer::DrawTextAt(ChooseHint, glm::vec2(left, top), HintHeight, LabelColor);
-	UIRenderer::DrawTextAt(ConfirmHint, glm::vec2(left, top + HintLineHeight), HintHeight, LabelColor);
+	UIRenderer::DrawTextAt(InputBindings::Describe(ChooseHint), glm::vec2(left, top), HintHeight, LabelColor);
+	UIRenderer::DrawTextAt(InputBindings::Describe(ConfirmHint), glm::vec2(left, top + HintLineHeight), HintHeight, LabelColor);
 }
 
 // What the attributes give, now and after the level up (the Base Power and Attack of Dark Souls)

@@ -14,6 +14,7 @@
 #include "MountSystem.h"
 #include "PickupComponent.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -165,7 +166,7 @@ void PickupSystem::Update(EntityManager& entityManager, float deltaTime)
 		return;
 
 	HUDSystem::ShowPrompt(entityManager, nearest->prompt);
-	if (InputManager::IsKeyDown(PickupKey))
+	if (InputBindings::IsKeyDown(PickupKey))
 		Take(entityManager, *nearest, nearestID, playerID);
 }
 

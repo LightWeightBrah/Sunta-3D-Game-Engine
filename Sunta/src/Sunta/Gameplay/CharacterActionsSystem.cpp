@@ -16,6 +16,7 @@
 #include "HUDSystem.h"
 #include "Effects/ParticleSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -168,17 +169,17 @@ CharacterAction ReadPlayerRequest(const CharacterControllerComponent& controller
 	if (controller.wasDodgeTapped)
 		return CharacterAction::Roll;
 
-	if (canUseMouse && InputManager::IsMouseButtonDown(AttackButton))
-		return InputManager::IsKeyPressed(HeavyAttackKey) ? CharacterAction::HeavyAttack : CharacterAction::LightAttack;
+	if (canUseMouse && InputBindings::IsMouseButtonDown(AttackButton))
+		return InputBindings::IsKeyPressed(HeavyAttackKey) ? CharacterAction::HeavyAttack : CharacterAction::LightAttack;
 
-	if (InputManager::IsKeyDown(ParryKey))
+	if (InputBindings::IsKeyDown(ParryKey))
 		return CharacterAction::Parry;
 
-	if (InputManager::IsKeyDown(JumpKey))
+	if (InputBindings::IsKeyDown(JumpKey))
 		return CharacterAction::Jump;
 
 	// Held, not tapped: the block lasts as long as it is asked for every frame
-	if (canUseMouse && InputManager::IsMouseButtonPressed(BlockButton))
+	if (canUseMouse && InputBindings::IsMouseButtonPressed(BlockButton))
 		return CharacterAction::Block;
 
 	return CharacterAction::None;

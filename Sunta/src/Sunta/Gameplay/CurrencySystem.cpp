@@ -10,6 +10,7 @@
 #include "Audio/Audio.h"
 #include "Audio/AudioSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -129,7 +130,7 @@ void OfferRetrieve(EntityManager& entityManager, unsigned int entityID, Currency
 	}
 
 	HUDSystem::ShowPrompt(entityManager, currency.retrievePrompt + RetrieveKeyLabel);
-	if (InputManager::IsKeyDown(RetrieveKey))
+	if (InputBindings::IsKeyDown(RetrieveKey))
 		Retrieve(entityManager, entityID, currency);
 }
 

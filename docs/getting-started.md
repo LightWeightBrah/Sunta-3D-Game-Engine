@@ -57,7 +57,21 @@ loading screen with the progress.
 While playing, **Tab** switches between the editor (pointer, panels) and the game (its camera and controls);
 **Escape** opens the game's pause menu (its *Quit* stops Play mode).
 
-## The player's keys (every game made with the engine)
+Select an entity and use **Add Component** at the top of the Inspector. The search field filters
+components already attached to the selection. Clear it to see them all again.
+
+## Configure controls
+
+In **Project > Input Bindings**, choose the actions for your game and their default keys or mouse buttons.
+The logical key is the input your scripts read. For example, keep W as the logical key and assign P
+to move forward with P. Save the layout before building. It ships in `res/InputBindings.json`.
+
+Players open **Esc > Controls** and press **Enter** to edit bindings if a guide appears.
+Select a row, press Enter and press the new button. Choosing an occupied button swaps the two actions.
+Changes persist per game. Press **R** and confirm with **Enter** to restore the project's defaults.
+Escape cancels capture or confirmation.
+
+## Default player controls
 
 ![The player's moves: walk, run, roll, combo, heavy attack, block, jump, flask](media/editor/player.webp)
 

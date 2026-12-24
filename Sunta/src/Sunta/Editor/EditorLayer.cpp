@@ -14,6 +14,7 @@
 #include "ProjectManager.h"
 #include "ProjectSetupDialog.h"
 #include "ProjectSettingsWindow.h"
+#include "InputBindingsWindow.h"
 #include "SceneDocument.h"
 #include "StartScene.h"
 #include "UnsavedChangesDialog.h"
@@ -137,7 +138,7 @@ void EditorLayer::OnProcessInput()
 		application.GetWindow().EnableMouseCursor(wantsCursor);
 	}
 
-	if (InputManager::IsKeyDown(GLFW_KEY_TAB))
+	if (InputManager::IsKeyDown(GLFW_KEY_TAB) && !ImGui::GetIO().WantTextInput && !PauseMenu::IsPaused())
 		ToggleEngineMode();
 }
 
@@ -150,7 +151,7 @@ void EditorLayer::OnUpdate(float deltaTime)
 	}
 
 	// "Project > Switch Project" in the menu: the launcher is a new process, so this editor can close
-	if (ProjectManager::ConsumeSwitchProjectRequest())
+	if (ProjectManager::ConsumeSwitchProjectRequest() && InputBindingsWindow::RequireSaved())
 	{
 		UnsavedChangesDialog::RunAfterAsking([this]()
 		{
@@ -188,7 +189,8 @@ void EditorLayer::RequestClose()
 	if (currentEngineMode == EngineMode::Game)
 		ToggleEngineMode();
 
-	UnsavedChangesDialog::RunAfterAsking([this]() { application.Close(); });
+	if (InputBindingsWindow::RequireSaved())
+		UnsavedChangesDialog::RunAfterAsking([this]() { application.Close(); });
 }
 
 std::string EditorLayer::BuildWindowTitle()

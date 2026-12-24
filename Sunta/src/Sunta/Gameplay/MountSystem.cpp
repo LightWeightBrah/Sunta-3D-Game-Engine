@@ -12,6 +12,7 @@
 #include "HUDSystem.h"
 #include "MountComponent.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Scene/EntityHierarchy.h"
 #include "Core/Log.h"
@@ -38,7 +39,7 @@ constexpr float MostSeatBobMeters = 0.25f;
 
 float KeyAxis(int positiveKey, int negativeKey)
 {
-	return (InputManager::IsKeyPressed(positiveKey) ? 1.0f : 0.0f) - (InputManager::IsKeyPressed(negativeKey) ? 1.0f : 0.0f);
+	return (InputBindings::IsKeyPressed(positiveKey) ? 1.0f : 0.0f) - (InputBindings::IsKeyPressed(negativeKey) ? 1.0f : 0.0f);
 }
 
 // W away from the camera, D to its right (as the player's own walking)
@@ -385,17 +386,17 @@ void MountSystem::Update(EntityManager& entityManager, float deltaTime, const gl
 			if (mount.riderID != playerID)
 				continue;
 			const HealthComponent* health = entityManager.GetComponent<HealthComponent>(playerID);
-			if ((health && health->isDead) || InputManager::IsKeyDown(MountKey))
+			if ((health && health->isDead) || InputBindings::IsKeyDown(MountKey))
 			{
 				Dismount(entityManager, mountID);
 				continue;
 			}
 			HUDSystem::ShowPrompt(entityManager, mount.dismountPrompt);
 			steering->moveDirection = ReadSteering(cameraForward);
-			steering->wantsToRun    = InputManager::IsKeyPressed(GallopKey);
+			steering->wantsToRun    = InputBindings::IsKeyPressed(GallopKey);
 			const PhysicsBodyComponent* body = entityManager.GetComponent<PhysicsBodyComponent>(mountID);
 			const glm::vec3 velocity = body ? body->velocity : glm::vec3(0.0f);
-			if (canUseMouse && InputManager::IsMouseButtonDown(AttackButton))
+			if (canUseMouse && InputBindings::IsMouseButtonDown(AttackButton))
 				CharacterActionsSystem::Attack(entityManager, playerID, ChooseSaddleSwing(entityManager, mount, *beast, velocity),
 					mount.riderAttackFromBone);
 			Trample(entityManager, mount, mountID, *beast, glm::length(KeepOnlyHorizontalPart(velocity)));
@@ -411,7 +412,7 @@ void MountSystem::Update(EntityManager& entityManager, float deltaTime, const gl
 			continue;
 
 		HUDSystem::ShowPrompt(entityManager, mount.mountPrompt);
-		if (InputManager::IsKeyDown(MountKey))
+		if (InputBindings::IsKeyDown(MountKey))
 			Mount(entityManager, mount, mountID, playerID);
 	}
 }

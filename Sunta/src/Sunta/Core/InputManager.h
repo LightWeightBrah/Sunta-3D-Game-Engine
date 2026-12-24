@@ -11,6 +11,7 @@ namespace Sunta
 	private:
 		static bool			keysPressed[1024];
 		static bool			keysChanged[1024];
+		static bool			newPress[1024];
 
 		static constexpr int MouseButtonCount = 8;
 		static bool			mouseButtonsPressed[MouseButtonCount];
@@ -33,6 +34,8 @@ namespace Sunta
 		static void OnMouseButtonPressed (const MouseButtonPressedEvent&  event);
 		static void OnMouseButtonReleased(const MouseButtonReleasedEvent& event);
 	
+		// First press only, excluding OS repeats while capturing a binding.
+		static bool IsNewPress(int key) { return key >= 0 && key < 1024 && newPress[key]; }
 		static bool IsKeyPressed (int keyCode);
 		static bool IsKeyDown	 (int keyCode);
 

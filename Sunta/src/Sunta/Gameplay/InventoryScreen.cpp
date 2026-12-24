@@ -14,6 +14,7 @@
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Renderer/UIRenderer.h"
 
@@ -172,7 +173,7 @@ void ReadAloud(const InventoryEntry& entry)
 
 void InventoryScreen::Update(EntityManager& entityManager)
 {
-	const bool wantsToggle = InputManager::IsKeyDown(OpenKey) || (isOpen && InputManager::IsKeyDown(SUNTA_KEY_ESCAPE));
+	const bool wantsToggle = InputBindings::IsKeyDown(OpenKey) || (isOpen && InputBindings::IsKeyDown(SUNTA_KEY_ESCAPE));
 	if (wantsToggle && (isOpen || CanOpen(entityManager)))
 	{
 		isOpen = !isOpen;
@@ -187,18 +188,18 @@ void InventoryScreen::Update(EntityManager& entityManager)
 	int at = (int)(std::find(pages.begin(), pages.end(), page) - pages.begin());
 	if (at >= (int)pages.size())
 		at = 0;
-	if (InputManager::IsKeyDown(SUNTA_KEY_D) || InputManager::IsKeyDown(SUNTA_KEY_RIGHT))
+	if (InputBindings::IsKeyDown(SUNTA_KEY_D) || InputBindings::IsUnassignedKeyDown(SUNTA_KEY_RIGHT))
 		at = (at + 1) % (int)pages.size();
-	if (InputManager::IsKeyDown(SUNTA_KEY_A) || InputManager::IsKeyDown(SUNTA_KEY_LEFT))
+	if (InputBindings::IsKeyDown(SUNTA_KEY_A) || InputBindings::IsUnassignedKeyDown(SUNTA_KEY_LEFT))
 		at = (at + (int)pages.size() - 1) % (int)pages.size();
 	page = pages[at];
 
 	if (page == 2)
 	{
 		const int bosses = (int)Preparations(entityManager).size();
-		if (InputManager::IsKeyDown(SUNTA_KEY_W) || InputManager::IsKeyDown(SUNTA_KEY_UP))
+		if (InputBindings::IsKeyDown(SUNTA_KEY_W) || InputBindings::IsUnassignedKeyDown(SUNTA_KEY_UP))
 			selectedBoss = (selectedBoss + bosses - 1) % bosses;
-		if (InputManager::IsKeyDown(SUNTA_KEY_S) || InputManager::IsKeyDown(SUNTA_KEY_DOWN))
+		if (InputBindings::IsKeyDown(SUNTA_KEY_S) || InputBindings::IsUnassignedKeyDown(SUNTA_KEY_DOWN))
 			selectedBoss = (selectedBoss + 1) % bosses;
 		selectedBoss = glm::clamp(selectedBoss, 0, bosses - 1);
 		return;
@@ -207,13 +208,13 @@ void InventoryScreen::Update(EntityManager& entityManager)
 	if (page == 1 && weapon)
 	{
 		const int rows = (int)WeaponRows(*weapon).size();
-		if (InputManager::IsKeyDown(SUNTA_KEY_W) || InputManager::IsKeyDown(SUNTA_KEY_UP))
+		if (InputBindings::IsKeyDown(SUNTA_KEY_W) || InputBindings::IsUnassignedKeyDown(SUNTA_KEY_UP))
 			selectedWeapon = (selectedWeapon + rows - 1) % rows;
-		if (InputManager::IsKeyDown(SUNTA_KEY_S) || InputManager::IsKeyDown(SUNTA_KEY_DOWN))
+		if (InputBindings::IsKeyDown(SUNTA_KEY_S) || InputBindings::IsUnassignedKeyDown(SUNTA_KEY_DOWN))
 			selectedWeapon = (selectedWeapon + 1) % rows;
 		selectedWeapon = glm::clamp(selectedWeapon, 0, rows - 1);
 		const WeaponRow row = WeaponRows(*weapon)[selectedWeapon];
-		if (row.isSkill && (InputManager::IsKeyDown(SUNTA_KEY_ENTER) || InputManager::IsKeyDown(SUNTA_KEY_SPACE)))
+		if (row.isSkill && (InputBindings::IsKeyDown(SUNTA_KEY_ENTER) || InputBindings::IsKeyDown(SUNTA_KEY_SPACE)))
 			WeaponFormsSystem::ChooseSkill(entityManager, playerID, row.index);
 		return;
 	}
@@ -223,15 +224,15 @@ void InventoryScreen::Update(EntityManager& entityManager)
 	if (count == 0)
 		return;
 
-	if (InputManager::IsKeyDown(SUNTA_KEY_W) || InputManager::IsKeyDown(SUNTA_KEY_UP))
+	if (InputBindings::IsKeyDown(SUNTA_KEY_W) || InputBindings::IsUnassignedKeyDown(SUNTA_KEY_UP))
 		selected = (selected + count - 1) % count;
-	if (InputManager::IsKeyDown(SUNTA_KEY_S) || InputManager::IsKeyDown(SUNTA_KEY_DOWN))
+	if (InputBindings::IsKeyDown(SUNTA_KEY_S) || InputBindings::IsUnassignedKeyDown(SUNTA_KEY_DOWN))
 		selected = (selected + 1) % count;
 	selected = glm::clamp(selected, 0, count - 1);
 
 	const InventoryEntry& entry = inventory->entries[selected];
 	const bool hasWords = !entry.text.empty();
-	if (hasWords && (InputManager::IsKeyDown(SUNTA_KEY_ENTER) || InputManager::IsKeyDown(SUNTA_KEY_SPACE)))
+	if (hasWords && (InputBindings::IsKeyDown(SUNTA_KEY_ENTER) || InputBindings::IsKeyDown(SUNTA_KEY_SPACE)))
 		ReadAloud(entry);
 }
 
@@ -276,14 +277,14 @@ void InventoryScreen::Draw(EntityManager& entityManager, const glm::vec2& areaTo
 	if (page == 2)
 	{
 		DrawPreparationPage(entityManager, listTopLeft, listSize, pageTopLeft, pageSize, unit);
-		UIRenderer::DrawTextCentered("[W/S] choose      " + pageHint + "[I] / [Esc] close", glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY),
+		UIRenderer::DrawTextCentered(InputBindings::Describe("[W/S] choose      " + pageHint + "[I] / [Esc] close"), glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY),
 			unit * HintHeight, DimColor);
 		return;
 	}
 	if (weaponPage)
 	{
 		DrawWeaponPage(entityManager, playerID, *weapon, listTopLeft, listSize, pageTopLeft, pageSize, unit);
-		UIRenderer::DrawTextCentered("[W/S] choose      " + pageHint + "[I] / [Esc] close", glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY),
+		UIRenderer::DrawTextCentered(InputBindings::Describe("[W/S] choose      " + pageHint + "[I] / [Esc] close"), glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY),
 			unit * HintHeight, DimColor);
 		return;
 	}
@@ -293,7 +294,7 @@ void InventoryScreen::Draw(EntityManager& entityManager, const glm::vec2& areaTo
 	if (count == 0)
 	{
 		UIRenderer::DrawTextCentered("You carry nothing yet", pageTopLeft + pageSize * 0.5f, unit * BodyTextHeight, DimColor);
-		UIRenderer::DrawTextCentered(pageHint + "[I] / [Esc] close", glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY), unit * HintHeight, DimColor);
+		UIRenderer::DrawTextCentered(InputBindings::Describe(pageHint + "[I] / [Esc] close"), glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY), unit * HintHeight, DimColor);
 		return;
 	}
 
@@ -332,7 +333,7 @@ void InventoryScreen::Draw(EntityManager& entityManager, const glm::vec2& areaTo
 	if (!chosen.text.empty())
 		hint = Narration::IsReading(chosen.name) ? "[W/S] choose      [Enter] stop reading      " + pageHint + "[I] / [Esc] close"
 		                                          : "[W/S] choose      [Enter] read aloud      " + pageHint + "[I] / [Esc] close";
-	UIRenderer::DrawTextCentered(hint, glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY), unit * HintHeight, DimColor);
+	UIRenderer::DrawTextCentered(InputBindings::Describe(hint), glm::vec2(areaTopLeft.x + areaSize.x * 0.5f, hintY), unit * HintHeight, DimColor);
 }
 
 void InventoryScreen::DrawWeaponPage(EntityManager& entityManager, unsigned int playerID, const WeaponFormsComponent& weapon,

@@ -7,6 +7,7 @@
 #include "Audio/Audio.h"
 #include "Audio/AudioSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
@@ -34,7 +35,7 @@ bool WantsToDrink(EntityManager& entityManager, unsigned int entityID)
 {
 	const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(entityID);
 	return controller && controller->isPlayerControlled && !controller->isHeldByCutscene && !controller->isRiding
-	       && InputManager::IsKeyDown(DrinkKey);
+	       && InputBindings::IsKeyDown(DrinkKey);
 }
 
 void SetChildModelVisible(EntityManager& entityManager, unsigned int entityID, const std::string& childName, bool isVisible)

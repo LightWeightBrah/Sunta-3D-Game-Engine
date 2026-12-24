@@ -7,6 +7,7 @@
 #include "EnemySystem.h"
 #include "HUDSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -151,7 +152,7 @@ void SummonSystem::Update(EntityManager& entityManager, float deltaTime)
 		const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(playerID);
 		const bool canCall = controller && controller->isPlayerControlled && !controller->isHeldByCutscene
 		                     && summon.called.empty() && summon.charges > 0 && !IsDead(entityManager, playerID);
-		if (canCall && InputManager::IsKeyDown(CallKey))
+		if (canCall && InputBindings::IsKeyDown(CallKey))
 			Call(entityManager, playerID, summon);
 	}
 }
