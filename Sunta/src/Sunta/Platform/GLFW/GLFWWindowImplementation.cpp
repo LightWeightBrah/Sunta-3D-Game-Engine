@@ -89,10 +89,16 @@ void GLFWWindowImplementation::Init()
 				availableWidth = static_cast<int>(availableWidth / xScale);
 				availableHeight = static_cast<int>(availableHeight / yScale);
 			}
+			// Wayland reports the whole output, including the desktop panel.
+			// GLFW clears a buffer before mapping the surface. Keep that buffer
+			// inside the decorated work area even on short displays.
+			const int heightLimit = std::max(1, availableHeight - (wayland ? 80 : 40));
 			if (availableWidth > 0 && availableHeight > 0 &&
-				(width > availableWidth || height > availableHeight - 40))
+				(width > availableWidth || height > heightLimit))
 			{
-				const float scale = std::min(0.95f * availableWidth / width, 0.9f * availableHeight / height);
+				float scale = std::min(0.95f * availableWidth / width, 0.9f * availableHeight / height);
+				if (wayland)
+					scale = std::min(scale, static_cast<float>(heightLimit) / height);
 				width = std::max(1, static_cast<int>(width * scale));
 				height = std::max(1, static_cast<int>(height * scale));
 			}
