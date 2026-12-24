@@ -62,6 +62,8 @@ components already attached to the selection. Clear it to see them all again.
 
 ## Configure controls
 
+![Choosing a default button in the editor](media/controls.webp)
+
 In **Project > Input Bindings**, choose the actions for your game and their default keys or mouse buttons.
 The logical key is the input your scripts read. For example, keep W as the logical key and assign P
 to move forward with P. Save the layout before building. It ships in `res/InputBindings.json`.
@@ -70,6 +72,8 @@ Players open **Esc > Controls** and press **Enter** to edit bindings if a guide 
 Select a row, press Enter and press the new button. Choosing an occupied button swaps the two actions.
 Changes persist per game. Press **R** and confirm with **Enter** to restore the project's defaults.
 Escape cancels capture or confirmation.
+
+![The player bindings and reset button in Grave Crown](media/editor/player-controls.png)
 
 ## Default player controls
 

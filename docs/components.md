@@ -53,6 +53,10 @@ In the editor: drag an entity onto another one in the Hierarchy to make it its c
 | `isVisible` | Bool |
 | `emissiveStrength` | Float |
 | `fogAmount` | Float |
+| `fadeBeforeCameraRadius` | Float |
+| `windSway` | Float |
+| `swayTop` | Float |
+| `swayLength` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/ECS/Component.h`</sub>
 
@@ -89,6 +93,10 @@ The light of the sun or the moon: parallel rays from one direction (the entity's
 
 ### Point Light
 
+| Field | Type |
+|---|---|
+| `flicker` | Float |
+
 <sub>Defined in `Sunta/src/Sunta/ECS/Component.h`</sub>
 
 ### Spotlight
@@ -113,6 +121,16 @@ How to use it: Add Component > Environment on one entity of the scene (e.g. the 
 | `isFogEnabled` | Bool |
 | `fogColor` | Color |
 | `fogDensity` | Float |
+| `cloudShadow` | Float |
+| `cloudSize` | Float |
+| `cloudSpeed` | Float |
+| `cloudAngle` | Float |
+| `windAngle` | Float |
+| `windStrength` | Float |
+| `windGusts` | Float |
+| `textureBlur` | Float |
+| `textureDetail` | Float |
+| `nearCameraFade` | Float |
 | `isPostProcessingEnabled` | Bool |
 | `exposure` | Float |
 | `isBloomEnabled` | Bool |
@@ -121,15 +139,31 @@ How to use it: Add Component > Environment on one entity of the scene (e.g. the 
 | `bloomBlurPasses` | Int |
 | `hitImpactFrame` | Float |
 | `pixelSize` | Int |
+| `pixelLines` | Int |
 | `paletteLevels` | Int |
 | `ditherStrength` | Float |
 | `outlineStrength` | Float |
 | `outlineColor` | Color |
+| `hueShift` | Float |
+| `shadowHue` | Float |
+| `lightHue` | Float |
+| `cleanLines` | Bool |
+| `removeOrphans` | Bool |
+| `pixelSnapDistance` | Float |
+| `paletteHysteresis` | Float |
+| `paletteTemporal` | Float |
 | `paintRadius` | Int |
 | `saturation` | Float |
 | `contrast` | Float |
 | `colorTint` | Color |
 | `vignette` | Float |
+| `antiAliasing` | Bool |
+| `ambientOcclusion` | Float |
+| `occlusionRadius` | Float |
+| `lightShafts` | Float |
+| `sharpen` | Float |
+| `filmGrain` | Float |
+| `screenShader` | String |
 
 <sub>Defined in `Sunta/src/Sunta/Effects/EnvironmentComponent.h`</sub>
 
@@ -139,12 +173,16 @@ A soft spot of light that always faces the camera: glowing eyes, a lantern's hal
 
 How to use it: Add Component > Glow Sprite on an entity (make it a child of a character's bone for eyes that glow: one entity per eye, a few centimeters in front of the head bone). Its light is added to the picture, so with Bloom on (Environment) a bright one shines. A script turns it on and off: entity.glowSprite.isVisible = true, or fades it with entity.glowSprite.intensity
 
+A beacon over a place to go: give it a height and it is a column of light rising from its entity (its width is the size), and a small fog amount so the haze does not hide it across the map
+
 | Field | Type |
 |---|---|
 | `isVisible` | Bool |
 | `color` | Color |
 | `size` | Float |
 | `intensity` | Float |
+| `height` | Float |
+| `fogAmount` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Effects/GlowSpriteComponent.h`</sub>
 
@@ -213,10 +251,14 @@ A script (or an enemy) can drive the character instead of the keyboard: turn 'is
 |---|---|
 | `walkSpeed` | Float |
 | `runSpeed` | Float |
+| `crouchSpeed` | Float |
 | `acceleration` | Float |
 | `turnSpeed` | Float |
+| `turnRadius` | Float |
 | `facingOffsetDegrees` | Float |
 | `isPlayerControlled` | Bool |
+| `facesTargetWhileWalking` | Bool |
+| `releaseTurnSeconds` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/CharacterControllerComponent.h`</sub>
 
@@ -288,6 +330,8 @@ Its voice (a man grunting, a monster roaring): never two of them at once, and on
 | `leftFootBone` | String |
 | `rightFootBone` | String |
 | `footstepMeters` | Float |
+| `footprintMark` | String |
+| `dustEffect` | String |
 | `footstepCameraShake` | Float |
 | `footstepShakeRadius` | Float |
 | `volume` | Float |
@@ -323,6 +367,12 @@ How to use it: Add Component > Health on the player or an enemy. Weapons (Hitbox
 | `maxHealth` | Float |
 | `currentHealth` | Float |
 | `hitEffect` | String |
+| `hitMark` | String |
+| `stainColor` | Color |
+| `stainPerHurt` | Float |
+| `stainPerBlow` | Float |
+| `stainPerKill` | Float |
+| `stainMax` | Float |
 | `deflectEffect` | String |
 | `deathSlowMotionSeconds` | Float |
 | `deathSlowMotionScale` | Float |
@@ -439,6 +489,7 @@ A script turns 'isLockable' off when the enemy dies (or should not be targeted f
 | `isLockable` | Bool |
 | `aimHeight` | Float |
 | `aimBone` | String |
+| `keepLockDistance` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/LockOnTargetComponent.h`</sub>
 
@@ -488,6 +539,7 @@ How to use it: Add Component > Respawn on the player (the Souls Player has it), 
 | Field | Type |
 |---|---|
 | `respawnDelaySeconds` | Float |
+| `fallDeathHeight` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/RespawnComponent.h`</sub>
 
@@ -582,6 +634,10 @@ Needs a Character Controller that is not player controlled (the enemy walks with
 | `hearingDistance` | Float |
 | `eyeHeight` | Float |
 | `startsDormant` | Bool |
+| `startsResting` | Bool |
+| `restSightFactor` | Float |
+| `noticeSeconds` | Float |
+| `forgetSeconds` | Float |
 | `isAlly` | Bool |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/EnemyComponent.h`</sub>
@@ -598,7 +654,12 @@ How to use it: Add Component > Melee Enemy (it adds the Enemy it is built on). I
 | `runDistance` | Float |
 | `giveUpDistance` | Float |
 | `leapAttackDistance` | Float |
+| `minAttackDistance` | Float |
 | `attackCooldownSeconds` | Float |
+| `attackCooldownMaxSeconds` | Float |
+| `makeRoomChance` | Float |
+| `comboMakeRoomChance` | Float |
+| `makeRoomSlack` | Float |
 | `heavyAttackChance` | Float |
 | `maxLightCombo` | Int |
 | `finisherChance` | Float |
@@ -608,6 +669,11 @@ How to use it: Add Component > Melee Enemy (it adds the Enemy it is built on). I
 | `dodgeCooldownSeconds` | Float |
 | `guardChance` | Float |
 | `guardSeconds` | Float |
+| `chargePassSide` | Float |
+| `chargeFromDistance` | Float |
+| `chargeOverrun` | Float |
+| `chargeStrikeReach` | Float |
+| `chargeStrikeLeadSeconds` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/MeleeEnemyComponent.h`</sub>
 
@@ -698,6 +764,7 @@ How to use it: on an entity standing in the doorway, with a Model (the fog) and 
 | `arenaHalfExtents` | Float3 |
 | `victoryMessage` | String |
 | `isCrossedWithKey` | Bool |
+| `crossPrompt` | String |
 | `cutscene` | String |
 | `battleMusic` | String |
 | `battleMusicVolume` | Float |
@@ -794,7 +861,7 @@ How to use it: Entity > Create Bonfire (or the toolbar) makes one with the model
 
 A short scene played by the engine itself (the camera flies, characters move), e.g. a boss rising before the fight
 
-How to use it: Add Component > Cutscene on an empty entity, then give it children: the points the camera flies through, in order (their positions; the camera passes them smoothly in 'durationSeconds'). The camera looks at the entity named 'lookAtEntity' ('lookAtHeight' above its feet), or along its path when it is empty At 'animationAtSeconds' the entity named 'animationEntity' plays its animation 'animationName' once (a roar) During the last 'titleSeconds' the 'title' fades in over the picture (the boss's name). Black bars frame the picture While it plays nobody fights: the enemies wait and the player's keys do nothing; E skips it ('canBeSkipped') It starts from a Fog Gate (its 'cutscene': played the first time the fog closes behind the player) or from a script: this.cutscene:play() With 'videoFile' (e.g. @game/Videos/intro.mpg) a video plays instead of the engine's camera: a cutscene made elsewhere, e.g. by an AI video generator. It must be MPEG-1 (see VideoPlayer.h for the ffmpeg command), it plays without sound and ends with the video (or E). The camera points, the animation and the title are not used then. Its 'sound' (the video's own sound track as a separate file, e.g. @game/Sounds/Film/intro.ogg) starts with it and fades out when it ends With 'waitForKey' (a letter or a digit, e.g. "3") it is a moment the player answers: the camera reaches the end of its path and stays there, 'waitPrompt' is shown, and the cutscene ends only when that key is pressed (a script then goes on: this.cutscene.wasAnswered). With 'waitPresses' above 1 the key must be pressed that many times, quickly enough: what was pressed drains away at one press per 'pressWindowSeconds' (a slower tempo never gets there), and a bar under the prompt shows how far the player got (getting up off the ground, breaking free) 'blendInSeconds' above 0: the camera doesn't cut to the first point, it flies there from wherever it was (the shot before it, or the game's camera) over that long - shots of one sequence flow into each other 'fadeSeconds' above 0: no sudden cut - the game fades to black, the cutscene comes out of the black, and when it ends the game comes back out of the black (each fade that long)
+How to use it: Add Component > Cutscene on an empty entity, then give it children: the points the camera flies through, in order (their positions; the camera passes them smoothly in 'durationSeconds'). The camera looks at the entity named 'lookAtEntity' ('lookAtHeight' above its feet), or along its path when it is empty At 'animationAtSeconds' the entity named 'animationEntity' plays its animation 'animationName' once (a roar) - also one already dead (a fallen boss toppling over), which then lies in the animation's last frame During the last 'titleSeconds' the 'title' fades in over the picture (the boss's name). Black bars frame the picture While it plays nobody fights: the enemies wait and the player's keys do nothing; E held for a moment skips it ('canBeSkipped'), the camera cutting to where the scene would have ended It starts from a Fog Gate (its 'cutscene': played the first time the fog closes behind the player) or from a script: this.cutscene:play() With 'videoFile' (e.g. @game/Videos/intro.mpg) a video plays instead of the engine's camera: a cutscene made elsewhere, e.g. by an AI video generator. It must be MPEG-1 (see VideoPlayer.h for the ffmpeg command), it plays without sound and ends with the video (or E). The camera points, the animation and the title are not used then. Its 'sound' (the video's own sound track as a separate file, e.g. @game/Sounds/Film/intro.ogg) starts with it and fades out when it ends With 'waitForKey' (a letter or a digit, e.g. "3") it is a moment the player answers: the camera reaches the end of its path and stays there, 'waitPrompt' is shown, and the cutscene ends only when that key is pressed (a script then goes on: this.cutscene.wasAnswered). With 'waitPresses' above 1 the key must be pressed that many times, quickly enough: what was pressed drains away at one press per 'pressWindowSeconds' (a slower tempo never gets there), and a bar under the prompt shows how far the player got (getting up off the ground, breaking free) 'blendInSeconds' above 0: the camera doesn't cut to the first point, it flies there from wherever it was (the shot before it, or the game's camera) over that long - shots of one sequence flow into each other 'fadeSeconds' above 0: no sudden cut - the game fades to black, the cutscene comes out of the black, goes back into it over its last seconds, and when it ends the game comes back out of the black (each fade that long). A cutscene started in the first moments of the game (an opening scene) doesn't fade the game out first: it starts in the black 'nextShot' (the name of another cutscene): when this one ends, that one follows at once - a cut to the next shot of one scene (a crane down the hall, a close shot of the hero rising, a reveal over his shoulder). The bars stay, the game isn't seen between them, the next shot doesn't fade in again (only the last one fades out), holding E skips them all 'lookAtBone' (e.g. Head): the camera looks at that bone of 'lookAtEntity' instead ('lookAtHeight' then lifts the point above the bone): a character who kneels and rises stays framed the same 'holdAnimationFirstFrame': the animation's first frame is held from the start of the shot until 'animationAtSeconds' (a king kneeling until he rises - no idle before it, no pop into the first frame). It carries on into a 'nextShot' that plays the same animation of the same entity 'crowdAnimationEntity': every entity with that name plays 'crowdAnimationName' once at 'crowdAnimationAtSeconds' (a court kneeling as its king rises); a character as a special action, anything else with an Animator stays on the animation's last frame 'pointsAroundEntity': the camera points are not places in the world but around that entity, wherever it stands when the shot starts (a boss falling anywhere in his arena): x to the right, y up, z towards 'pointsTowardEntity' (the player; empty = the world's axes). A point (4, 1.6, 1) is then 4 m to the side of the line between them, 1 m along it A beat at 'beatAtSeconds' (a sword raised high, a body hitting the ground): the camera shakes ('beatShake', 0..1), the screen flashes white ('beatFlash', 0..1) and the effect 'beatEffect' (a Particle Emitter's name, e.g. sparks) throws 'beatEffectCount' specks where the camera looks
 
 | Field | Type |
 |---|---|
@@ -808,6 +875,7 @@ How to use it: Add Component > Cutscene on an empty entity, then give it childre
 | `title` | String |
 | `titleSeconds` | Float |
 | `canBeSkipped` | Bool |
+| `skipHoldSeconds` | Float |
 | `videoFile` | String |
 | `sound` | String |
 | `waitForKey` | String |
@@ -817,6 +885,19 @@ How to use it: Add Component > Cutscene on an empty entity, then give it childre
 | `pressWindowSeconds` | Float |
 | `blendInSeconds` | Float |
 | `fadeSeconds` | Float |
+| `nextShot` | String |
+| `lookAtBone` | String |
+| `holdAnimationFirstFrame` | Bool |
+| `crowdAnimationEntity` | String |
+| `crowdAnimationName` | String |
+| `crowdAnimationAtSeconds` | Float |
+| `pointsAroundEntity` | String |
+| `pointsTowardEntity` | String |
+| `beatAtSeconds` | Float |
+| `beatShake` | Float |
+| `beatFlash` | Float |
+| `beatEffect` | String |
+| `beatEffectCount` | Int |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/CutsceneComponent.h`</sub>
 
@@ -835,6 +916,7 @@ How to use it: Add Component > Audio Source, 'sound' = a file or a folder of fil
 | `isSpatial` | Bool |
 | `minDistance` | Float |
 | `maxDistance` | Float |
+| `windVolume` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Audio/AudioSourceComponent.h`</sub>
 
@@ -873,6 +955,8 @@ How to use it: Add Component > Particle Emitter on any entity (a child of a char
 | `sizeRandomness` | Float |
 | `spinDegreesPerSecond` | Float |
 | `drag` | Float |
+| `windResponse` | Float |
+| `shelter` | Int |
 | `stretch` | Float |
 | `hasMiddleColor` | Bool |
 | `middleColor` | Color |
@@ -952,6 +1036,114 @@ How to use it: Add Component > Swarm on an entity where the cloud is born (its c
 
 ## Other
 
+### Breakable
+
+A thing a blow breaks (a barrel, a crate, an urn, a jug): a weapon in its hit window touching its box shatters it - the model is gone, 'debrisCount' pieces of 'debrisModel' fly out away from the blow, tumble, bounce and stay on the ground (the world remembers the fight), with a burst of the effect 'effect' and the sound 'sound'. A world that answers every swing feels alive (AIContext/autonomy/VISUAL_ALIVE_STUDY.md #3)
+
+How to use it: Add Component > Breakable on an entity with a Model; set the box ('localOffset', 'halfExtents', in its own space and size) and the debris. Its Box Collider, if it has one, is taken away when it breaks
+
+| Field | Type |
+|---|---|
+| `localOffset` | Float3 |
+| `halfExtents` | Float3 |
+| `debrisModel` | String |
+| `debrisCount` | Int |
+| `debrisSize` | Float |
+| `debrisSpeed` | Float |
+| `effect` | String |
+| `sound` | String |
+| `soundVolume` | Float |
+
+<sub>Defined in `Sunta/src/Sunta/Gameplay/BreakableComponent.h`</sub>
+
+### Climbable
+
+Something a character can hold on to and climb (see ClimberComponent): a wall of stones to grip, a ledge, a hanging chain or rope - also on something that moves (a child entity on a bone of a walking giant: it is climbed where the bone is now)
+
+How to use it: Add Component > Climbable on an entity whose +Z axis points out of the surface toward the climber (he faces into it, along -Z) and whose +Y is up the surface. The hold area is the rectangle 'halfWidth' (x) by 'halfHeight' (y) around the entity, in meters. A Rope ('isRope') is climbed only up and down its middle line
+
+| Field | Type |
+|---|---|
+| `isEnabled` | Bool |
+| `isRope` | Bool |
+| `halfWidth` | Float |
+| `halfHeight` | Float |
+| `hangOffset` | Float3 |
+| `grabReach` | Float |
+| `climbSpeed` | Float |
+| `shimmySpeed` | Float |
+| `holdSpacing` | Float |
+| `holdOffset` | Float |
+| `canClimbOver` | Bool |
+| `overStandOffset` | Float3 |
+| `linkUp` | String |
+| `linkDown` | String |
+| `linkLeft` | String |
+| `linkRight` | String |
+| `grabPrompt` | String |
+| `isTetherAnchor` | Bool |
+
+<sub>Defined in `Sunta/src/Sunta/Gameplay/ClimbableComponent.h`</sub>
+
+### Climber
+
+The player can grab Climbables (E) and climb them (see ClimbSystem): W/S up and down, A/D aside, over the top edge, Space hops to the next hold in the held direction (or lets go with none held), Ctrl lets go, the attack button strikes from the hold. Moving on a hold costs stamina; a shake of what he holds on to drains it, and with none left he falls
+
+How to use it: Add Component > Climber on the player, with the names of his climbing animations. What he holds (his children on the bone 'stowFromBone': the weapon in his hand) is carried on 'stowBone' while he climbs, back in the hand for a blow
+
+| Field | Type |
+|---|---|
+| `hangAnimation` | String |
+| `upAnimation` | String |
+| `downAnimation` | String |
+| `shimmyLeftAnimation` | String |
+| `shimmyRightAnimation` | String |
+| `overAnimation` | String |
+| `hopAnimation` | String |
+| `ropeHangAnimation` | String |
+| `ropeUpAnimation` | String |
+| `attackAnimation` | String |
+| `overSeconds` | Float |
+| `hopSeconds` | Float |
+| `hopReach` | Float |
+| `hopHeight` | Float |
+| `staminaPerMeter` | Float |
+| `hopStamina` | Float |
+| `shakeDrainPerSecond` | Float |
+| `letGoPush` | Float |
+| `stowFromBone` | String |
+| `stowBone` | String |
+| `stowPosition` | Float3 |
+| `stowRotation` | Float3 |
+
+<sub>Defined in `Sunta/src/Sunta/Gameplay/ClimberComponent.h`</sub>
+
+### Flock
+
+A flock of birds (crows on a battlefield, pigeons on a square) that lives on its own and flees from the player: they sit pecking at the ground around the entity, burst up and away when someone comes near (closer still when walking quietly, farther when running, riding or fighting near them), circle high over the place and land again once it is quiet. A world where things react without being asked feels alive (AIContext/autonomy/VISUAL_ALIVE_STUDY.md #2)
+
+How to use it: Add Component > Flock on an entity on the ground; 'modelName' is a small model without bones facing +Z whose wings are the vertices farther than 'wingRoot' meters from its middle (they fold on the ground and beat in the air). 'count' birds sit within 'areaRadius' meters. A character within 'fleeDistance' (or 'alarmDistance' when it runs or fights) startles them; they fly 'flySpeed' m/s up to 'circleHeight' meters, circle 'circleRadius' wide, and come back after 'returnSeconds' when nobody is within 'alarmDistance'
+
+| Field | Type |
+|---|---|
+| `modelName` | String |
+| `count` | Int |
+| `areaRadius` | Float |
+| `size` | Float |
+| `tint` | Color |
+| `wingRoot` | Float |
+| `fleeDistance` | Float |
+| `alarmDistance` | Float |
+| `flySpeed` | Float |
+| `circleHeight` | Float |
+| `circleRadius` | Float |
+| `returnSeconds` | Float |
+| `seed` | Int |
+| `isGround` | Bool |
+| `hideSeconds` | Float |
+
+<sub>Defined in `Sunta/src/Sunta/Effects/FlockComponent.h`</sub>
+
 ### Foliage
 
 Grass, flowers, stones: thousands of copies of a small model scattered over an area and drawn in one call
@@ -973,6 +1165,24 @@ How to use it: Add Component > Foliage on an entity in the middle of the area. '
 | `tint` | Color |
 | `tintVariation` | Float |
 | `seed` | Int |
+| `isFieldLook` | Bool |
+| `rootColor` | Color |
+| `tipColor` | Color |
+| `pictureInfluence` | Float |
+| `patchColor` | Color |
+| `patchSize` | Float |
+| `patchStrength` | Float |
+| `accentColor` | Color |
+| `accentChance` | Float |
+| `windAngle` | Float |
+| `windWaveSize` | Float |
+| `windWaveSpeed` | Float |
+| `swayFrameRate` | Float |
+| `pushRadius` | Float |
+| `cutHeight` | Float |
+| `regrowSeconds` | Float |
+| `cutEffect` | String |
+| `bladeHeight` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Effects/FoliageComponent.h`</sub>
 
@@ -982,7 +1192,7 @@ A camera that circles around the player and follows it, no script needed
 
 How to use it: in the editor choose Add Component > Follow Camera on the entity that has the Camera component (it adds the Camera component when it is missing). The player is the entity with a Character Controller that is player controlled After pressing Play press TAB to give the mouse to the game: the mouse turns the camera around the player Walls between the player and the camera push the camera closer, so the player is never hidden behind a wall
 
-With a Lock On on the player the camera turns on its own to the locked enemy, so the player and the enemy are both in view The Transform of the camera entity is the starting view: the camera begins looking the way the entity looks
+With a Lock On on the player the camera turns on its own to the locked enemy, so the player and the enemy are both in view It starts behind the player, the way the player faces; the Transform of the camera entity gives how far down it looks After a cutscene it goes on from where the cutscene's camera was, looking the same way (FollowCameraSystem::TakeOverFrom)
 
 Every number below shows up in the Inspector, so the feel of the camera is tuned there
 
@@ -1004,12 +1214,50 @@ Every number below shows up in the Inspector, so the feel of the camera is tuned
 | `shakeDegrees` | Float |
 | `shakeFrequency` | Float |
 | `shakeFadePerSecond` | Float |
+| `climbExtraDistance` | Float |
+| `climbMinPitchDegrees` | Float |
+| `climbPitchDegrees` | Float |
+| `climbRecenterSeconds` | Float |
+| `climbSharpness` | Float |
+| `maxRise` | Float |
+| `charactersBlockView` | Bool |
+| `fadeBodiesBeforeLens` | Bool |
+| `hidePlayerWithin` | Float |
+| `frameTallTargets` | Bool |
+| `avoidWalls` | Bool |
+| `startBehindPlayer` | Bool |
+| `glideFromCutscenes` | Bool |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/FollowCameraComponent.h`</sub>
 
-### Inventory
+### Ground Marks
 
-What the player carries (see PickupComponent): item ids, one entry per item picked up. Scripts ask it (this.inventory:has("crypt_key"), :count("ember")) and change it (:add, :remove)
+Marks a fight leaves on the ground and that stay for a while (blood, ichor, ash, scorch): a splash thrown the way the blow went where a body is hit, and a pool under a body that falls. Proof that something happened here (AIContext/autonomy/VISUAL_ALIVE_STUDY.md #4)
+
+How to use it: Add Component > Ground Marks on an entity of its own (its place doesn't matter) and give its name as 'hitMark' of the Health of everything that should leave these marks. A splash is 'size' meters across (give or take 'sizeRandomness'), stretched 'stretch' times along the blow and thrown up to 'throwDistance' meters ahead of the body; a pool is 'poolSize' across. A mark lasts 'lifetimeSeconds' and fades away over the last 'fadeSeconds'; at most 'maxMarks' at once (the oldest goes first)
+
+Footprints: give its name as 'footprintMark' of a Character Sounds: each step on the terrain (soft ground, not a floor) leaves a print of a boot 'footprintSize' meters long where the foot came down (AIContext/autonomy/ VISUAL_ALIVE_STUDY.md #6). For prints, set this component's lifetime short (they are many)
+
+| Field | Type |
+|---|---|
+| `color` | Color |
+| `innerColor` | Color |
+| `size` | Float |
+| `sizeRandomness` | Float |
+| `stretch` | Float |
+| `throwDistance` | Float |
+| `poolSize` | Float |
+| `growSeconds` | Float |
+| `poolGrowSeconds` | Float |
+| `footprintSize` | Float |
+| `isHoof` | Bool |
+| `lifetimeSeconds` | Float |
+| `fadeSeconds` | Float |
+| `maxMarks` | Int |
+
+<sub>Defined in `Sunta/src/Sunta/Effects/GroundMarksComponent.h`</sub>
+
+### Inventory
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/PickupComponent.h`</sub>
 
@@ -1029,11 +1277,13 @@ An enemy that leaves something behind when it dies: a copy of the Pickup entity 
 
 A mount the player can ride (a horse, a beast of burden, a war wolf): the open-world way to travel
 
-How to use it: Add Component > Mount on a character that has a Character Controller (turn its 'isPlayerControlled' off: the mount moves only when ridden), a Model with its gaits and a Character Animation (idle / walk / run are the mount's stand, walk and gallop). Next to it the player sees 'mountPrompt' and mounts with E; while riding W A S D steer it (relative to the camera), Left Shift gallops, E again dismounts beside it The rider sits 'seatOffset' meters from the mount's feet (in the mount's own space: +Y up, -Z its front), turned with it, and plays 'riderIdleAnimation' / 'riderWalkAnimation' / 'riderRunAnimation' by the mount's speed. Its own keys and attacks wait until it dismounts. The camera pivot rises by 'cameraRise' and the camera stands 'cameraPullBack' meters farther while riding
+How to use it: Add Component > Mount on a character that has a Character Controller (turn its 'isPlayerControlled' off: the mount moves only when ridden), a Model with its gaits and a Character Animation (idle / walk / run are the mount's stand, walk and gallop). Next to it the player sees 'mountPrompt' and mounts with E; while riding W A S D steer it (relative to the camera), Left Shift gallops, E again dismounts beside it The rider sits 'seatOffset' meters from the mount's feet (in the mount's own space: +Y up, -Z its front), turned with it, and plays 'riderIdleAnimation' / 'riderWalkAnimation' / 'riderRunAnimation' by the mount's speed. Its own keys and attacks wait until it dismounts. The camera pivot rises by 'cameraRise' and the camera stands 'cameraPullBack' meters farther while riding 'seatBone' (a bone of the mount's back, e.g. "spine_3"): the rider rides its motion - the back rising and falling with each stride, 'seatBoneFollow' of it (its slow drift is left out: only the bob of the gait carries over) Fighting from the saddle: the attack button swings 'riderAttackLeftAnimation' or 'riderAttackRightAnimation' (its weapon hits as on foot), to the side of the nearest enemy within 'attackSideReach' meters (the right side when none is). Galloping at 'trampleFromSpeed' m/s or more (0 = never) the mount runs enemies down: an enemy within 'trampleReach' meters ahead of its chest and 'trampleHalfWidth' to a side takes 'trampleDamage' and is thrown 'trampleKnockback' meters (knocked down), once in 'trampleCooldown' seconds An enemy on horseback: 'riderEntity' names a character that sits in this mount's saddle from the start. The mount is then the enemy (its Enemy AI moves it, its Health is the pair's); each time it starts an attack, the rider swings its 'riderAttackLeft/RightAnimation' to the side the player is on (its weapon's Hitbox hurts as on foot). When the mount dies the rider falls off and dies with it
 
 | Field | Type |
 |---|---|
 | `seatOffset` | Float3 |
+| `seatBone` | String |
+| `seatBoneFollow` | Float |
 | `mountDistance` | Float |
 | `mountPrompt` | String |
 | `dismountPrompt` | String |
@@ -1041,10 +1291,38 @@ How to use it: Add Component > Mount on a character that has a Character Control
 | `riderWalkAnimation` | String |
 | `riderRunAnimation` | String |
 | `runAnimationFromSpeed` | Float |
+| `riderAttackLeftAnimation` | String |
+| `riderAttackRightAnimation` | String |
+| `attackSideReach` | Float |
+| `riderEntity` | String |
+| `riderAttackFromBone` | String |
+| `riderDeathAnimation` | String |
+| `riderDeathRightAnimation` | String |
+| `deflectBalkMeters` | Float |
+| `trampleFromSpeed` | Float |
+| `trampleDamage` | Float |
+| `trampleKnockback` | Float |
+| `trampleReach` | Float |
+| `trampleHalfWidth` | Float |
+| `trampleCooldown` | Float |
 | `cameraRise` | Float |
 | `cameraPullBack` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/MountComponent.h`</sub>
+
+### Moving Surface
+
+Ground that moves and carries who stands on it: a lift, a ship's deck, a plate on the back of a walking giant (a Box Collider on a bone of an animated model - see ParentComponent's boneName). The physics only pushes a character out of a box that moved into him; this moves him with it, as the box moved since the last frame (and turns him with its turn)
+
+How to use it: Add Component > Moving Surface on an entity with a Box Collider. A character (Character Controller with a non-kinematic Physics Body) is carried while his feet are on the box's top face - the face that looks most upward, tipped no more than 'walkableSlope' degrees - within 'stickMeters' above it
+
+| Field | Type |
+|---|---|
+| `carriesTurn` | Bool |
+| `walkableSlope` | Float |
+| `stickMeters` | Float |
+
+<sub>Defined in `Sunta/src/Sunta/Gameplay/MovingSurfaceComponent.h`</sub>
 
 ### Pickup
 
@@ -1096,6 +1374,25 @@ It drains by itself 'recoverDelaySeconds' after the last fill, faster while the 
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/PostureComponent.h`</sub>
 
+### Preparation
+
+How ready the player is for a boss (as the Cautious Hero, who prepares for every fight): its steps, the readiness they add up to (0..100%), and what that readiness gives when the fight starts - the boss starts with part of its health gone and the player with part of the Wrath bar full. The player can go in unprepared: the fight is harder
+
+How to use it: Add Component > Preparation on the boss (an entity with a Boss component); its steps are in the scene file ("steps": [{ "label", "hint", "weight", "item_id", "broken_entity" }]). The inventory screen gets a page ('pageTitle') listing every boss with a Preparation, its steps ticked or not, and what readiness gives When the boss wakes for a fight (its fog closes behind the player, after the cutscene) 'startNote' shows, with {percent} replaced by the readiness; the bonus is given again at every attempt
+
+| Field | Type |
+|---|---|
+| `displayName` | String |
+| `description` | String |
+| `healthCutAtFull` | Float |
+| `wrathAtFull` | Float |
+| `pageTitle` | String |
+| `startNote` | String |
+| `bonusText` | String |
+| `doneText` | String |
+
+<sub>Defined in `Sunta/src/Sunta/Gameplay/PreparationComponent.h`</sub>
+
 ### Summon
 
 Calling allies into a fight (as Elden Ring's spirit ashes, Overlord's minions): G sets the entities named in 'allies' (comma separated, e.g. "Court Knight Ally, Court Knight Ally") down at the player's side; they fight the enemies until they fall or 'lifetimeSeconds' pass, then fade away. 'maxCharges' calls between two rests at a bonfire (a rest also sends the allies away)
@@ -1126,6 +1423,80 @@ How to use it: Add Component > Terrain on an entity whose Model is the terrain's
 | `heightScale` | Float |
 
 <sub>Defined in `Sunta/src/Sunta/Gameplay/TerrainComponent.h`</sub>
+
+### Tether
+
+A tether (a chain on the wrist, a whip, a grappling hook): C throws it at the locked-on enemy (or the nearest one ahead within 'reach' meters). It flies for 'flightSeconds', hooks the enemy (it reels, its posture fills by 'postureDamage') and pulls it at 'pullSpeed' m/s until it is 'stopDistance' meters away. An enemy whose body weighs 'heavyMass' or more can't be moved: the thrower is pulled to it instead. Once in 'cooldownSeconds'
+
+How to use it: Add Component > Tether on the player (with Character Actions). 'throwAnimation' plays on the upper body as it is thrown (nothing when empty or missing); 'pullAnimation' plays on the whole body while the thrower is pulled to a foe too heavy to move (a leap along the chain; empty: he slides on his feet). 'chainEntity': the name of an entity with a Model whose mesh is 1 m long along its +Y from its origin - it is stretched from the 'handBone' to the target while the tether flies and pulls, hidden otherwise. 'releaseSeconds': the chain leaves the hand that long after the throw starts (when the throw's arm swings forward; the thrower turns to the target at 'turnDegreesPerSecond' meanwhile, 0: at once). 'pullLandAt': the part of the pull animation (0-1) where the feet touch down: it is played faster or slower so that comes as the pull ends (0: it just plays). 'pullDelaySeconds': the pull waits that long after the hook (the leap's push-off), then gathers speed. 'heavyStopDistance': a pull to a heavy foe ends this far from it (0: 'stopDistance'). 'pulledAnimation': played by a foe dragged in, if it has it (else it reels as from a heavy blow); paced so its part 'pulledLandAt' (its feet catching it) comes as the pull arrives. 'hookEffect': an entity with a Particle Emitter, burst where it hooks
+
+| Field | Type |
+|---|---|
+| `reach` | Float |
+| `flightSeconds` | Float |
+| `releaseSeconds` | Float |
+| `pullLandAt` | Float |
+| `pulledLandAt` | Float |
+| `pullDelaySeconds` | Float |
+| `heavyStopDistance` | Float |
+| `turnDegreesPerSecond` | Float |
+| `pullSpeed` | Float |
+| `stopDistance` | Float |
+| `maxPullSeconds` | Float |
+| `heavyMass` | Float |
+| `postureDamage` | Float |
+| `staminaCost` | Float |
+| `cooldownSeconds` | Float |
+| `anchorReach` | Float |
+| `zipSpeed` | Float |
+| `throwAnimation` | String |
+| `pullAnimation` | String |
+| `pulledAnimation` | String |
+| `handBone` | String |
+| `chainEntity` | String |
+| `hookEffect` | String |
+
+<sub>Defined in `Sunta/src/Sunta/Gameplay/TetherComponent.h`</sub>
+
+### Water Area
+
+Shallow water to wade through (a flooded hall, a ford, a marsh): a character's step in it splashes - the effect 'stepEffect' (an Effect Shape ring on the water and/or a Particle Emitter of drops, see EffectSystem) where the foot went in, and 'stepSound' instead of its own footstep (AIContext/autonomy/VISUAL_ALIVE_STUDY.md #13)
+
+How to use it: Add Component > Water Area on an entity at the water's surface; the area reaches 'halfWidth' (x) and 'halfLength' (z) around it, in the entity's own measure (it turns and scales with it). A foot counts as in the water while it is below the surface and the character's feet are no more than 'depth' meters under it
+
+| Field | Type |
+|---|---|
+| `halfWidth` | Float |
+| `halfLength` | Float |
+| `depth` | Float |
+| `stepEffect` | String |
+| `stepEffectCount` | Int |
+| `stepSound` | String |
+| `stepVolume` | Float |
+
+<sub>Defined in `Sunta/src/Sunta/Effects/WaterAreaComponent.h`</sub>
+
+### Weapon Forms
+
+A weapon with several forms and special moves, all optional for a game
+
+How to use it: Add Component > Weapon Forms on the player (with Character Actions; Wrath for the skills' cost, Inventory for the unlocks). Fill 'forms' and 'skills' in the scene file. In play: T changes to the next unlocked form (the transform is a blow: pressed during an attack it comes as the next blow of the combo), Z uses the skill of the current form (the first unlocked one; a script may pick another). A script reads this.weaponForms.current
+
+| Field | Type |
+|---|---|
+| `transformAnimation` | String |
+| `transformSwitchAt` | Float |
+| `notEnoughText` | String |
+| `unlockedFormText` | String |
+| `unlockedSkillText` | String |
+| `transformEffect` | String |
+| `pageTitle` | String |
+| `formLabel` | String |
+| `skillLabel` | String |
+| `lockedName` | String |
+| `lockedText` | String |
+
+<sub>Defined in `Sunta/src/Sunta/Gameplay/WeaponFormsComponent.h`</sub>
 
 ### Wrath
 

@@ -8,8 +8,8 @@ By the end you have a game you can send to someone: a courtyard with an enemy, a
 behind it, a player who rolls, blocks, drinks from a flask and collects souls. No C++ - the engine's components do the
 work; one short Lua script at the end gives the boss a trick of its own.
 
-Every picture below is a recording of exactly these steps in the editor (the pointer, the clicks, the typing), so you
-can follow along. Every component named here is described in [Components](components.md); the editor itself in
+The recordings show the pointer, clicks and typing for each step.
+Every component named here is described in [Components](components.md); the editor itself in
 [Getting started](getting-started.md).
 
 ## 1. A project
@@ -67,6 +67,8 @@ Play: lock on with **Q** (the camera keeps both in view), fight it. When the pla
 the ground where he fell, the player comes back at the start.
 
 ### Try a different opponent
+
+![Hollow Guard and Court Guard attacking the player in a test build](media/editor/guards.png)
 
 Use **Entity > Enemy Prototypes** to add a **Hollow Guard** (80 health, 4.8 m/s) or a
 **Court Guard** (180 health, 3.6 m/s). Each faces the editor camera when placed. Both come

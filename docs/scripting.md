@@ -162,8 +162,11 @@ The follow camera can be framed differently for a moment (an enemy much taller t
 ## Everything else
 
 The [Scripting reference](scripting-reference.md) lists every field and function a script can reach, generated
-from the engine's bindings. The two sample projects have large scripts to learn from:
+from the engine's bindings. For examples of scripted abilities and combat, see
 `Projects/StrongestInHistoryVsToday/res/Scripts/boss_fight.lua` (a four-phase boss) and `player_techniques.lua`.
+
+Use `this.world:setAbility(Key.Num4, "Tide", remaining, 14)` to display a scripted ability beside the standard spells.
+Pass an empty name to hide it. The HUD uses the player's current binding.
 
 > A large script: Lua allows at most 200 `local` variables in one file's main part. Keep the rest in a table
 > (`local Boss = {}` and `function Boss.phaseTwo() ... end`).
