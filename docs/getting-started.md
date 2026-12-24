@@ -40,7 +40,7 @@ loading screen with the progress.
 - **Hierarchy** (left): the entities of the scene; click one to select it. Drag one onto another to make it its child
   (a sword on the hand bone of a character: see [Parent](components.md#parent)). **Delete** removes the selected one.
 - **Inspector** (right): the components of the selected entity. Drag a number left or right to change it, or double
-  click it and type. Use **Add Component** at the top, type part of a name and press Enter.
+  click it and type. Use **Add Component** below **Transform**, type part of a name and press Enter.
 - **File Browser** (bottom): the engine's and the game's files (`[ENGINE]`, `[GAME]`); right click for a new folder,
   scene, material or Lua script; drag a model into the scene, a script onto an entity's Script component.
 - **Console** (a tab next to the File Browser): the log of the engine and of the scripts' `print()`, by level,
@@ -57,8 +57,8 @@ loading screen with the progress.
 While playing, **Tab** switches between the editor (pointer, panels) and the game (its camera and controls);
 **Escape** opens the game's pause menu (its *Quit* stops Play mode).
 
-Select an entity and use **Add Component** at the top of the Inspector. The search field filters
-components already attached to the selection. Clear it to see them all again.
+Select an entity and use **Add Component** below **Tag** and **Transform**. The search field filters
+the remaining components while Tag and Transform stay visible. Clear it to see them all again.
 
 ## Configure controls
 

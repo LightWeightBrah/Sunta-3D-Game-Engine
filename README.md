@@ -38,7 +38,7 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 <div align="center">
   <h3>Editor</h3>
   <img src="docs/media/editor.webp" width="800" alt="The Sunta editor: hierarchy, inspector, gizmos and docking windows" />
-  <p><i>Select an entity and type part of a component name to filter the Inspector. Add Component stays at the top even on a character with dozens of components.</i></p>
+  <p><i>Select an entity and type part of a component name to filter the Inspector. Tag and Transform stay above Add Component and the search field as you scroll.</i></p>
 </div>
 
 <div align="center">

@@ -1072,6 +1072,19 @@ void EditorGUI::DrawInspector(EntityManager& entityManager)
 	ImGui::Separator();
 
 	ImGui::PushID(inspectedEntity);
+
+	// Keep identity and placement editable even when a component filter is active.
+	const auto& storages = entityManager.GetInspectableMap();
+	for (size_t hash : { typeid(TagComponent).hash_code(), typeid(TransformComponent).hash_code() })
+	{
+		const auto it = storages.find(hash);
+		if (it == storages.end() || !it->second->Contains(inspectedEntity))
+			continue;
+
+		if (const auto* type = InspectorComponentRegistry::GetComponentTypeByHash(hash))
+			DrawSingleComponent(inspectedEntity, entityManager, type, it->second);
+	}
+
 	if (ImGui::Button("Add Component", ImVec2(-1.0f, 30.0f)))
 		ImGui::OpenPopup("AddComponentPopup");
 
@@ -2175,7 +2188,7 @@ void EditorGUI::DrawEntityComponentList(unsigned int entityID, EntityManager& en
 	std::vector<std::pair<const ComponentType*, IInspectableStorage*>> components;
 	for (const auto& [hash, storage] : entityManager.GetInspectableMap())
 	{
-		if (!storage->Contains(entityID))
+		if (hash == typeid(TagComponent).hash_code() || hash == typeid(TransformComponent).hash_code() || !storage->Contains(entityID))
 			continue;
 
 		const auto* type = InspectorComponentRegistry::GetComponentTypeByHash(hash);
@@ -2185,22 +2198,14 @@ void EditorGUI::DrawEntityComponentList(unsigned int entityID, EntityManager& en
 
 	if (components.empty())
 	{
-		ImGui::TextDisabled("%s", componentFilter.empty() ? "No components attached." : "No matching components.");
+		if (!componentFilter.empty())
+			ImGui::TextDisabled("No matching components.");
 		return;
 	}
 
-	// Tag and Transform always come first, followed by registration order.
-	const auto order = [](const ComponentType* type) -> size_t
+	std::sort(components.begin(), components.end(), [](const auto& first, const auto& second)
 	{
-		if (type->hash == typeid(TagComponent).hash_code())
-			return 0;
-		if (type->hash == typeid(TransformComponent).hash_code())
-			return 1;
-		return type->sortOrder + 2;
-	};
-	std::sort(components.begin(), components.end(), [order](const auto& first, const auto& second)
-	{
-		return order(first.first) < order(second.first);
+		return first.first->sortOrder < second.first->sortOrder;
 	});
 
 	for (const auto& [type, storage] : components)

@@ -9,9 +9,9 @@ STOP = (818, 47)
 
 
 # The Inspector's Transform of the selected entity: the first field of each row
-POSITION = (1320, 321)
-ROTATION = (1320, 355)
-SCALE = (1320, 389)
+POSITION = (1320, 253)
+ROTATION = (1320, 287)
+SCALE = (1320, 321)
 
 
 def hierarchy_row(index):
@@ -25,7 +25,7 @@ def play_and_stop(c, seconds, caption="Play: the game runs in the view; Stop: ba
     c.click(*STOP, pause=0.8)
 
 
-ADD_COMPONENT = (1435, 151)
+ADD_COMPONENT = (1435, 355)
 
 
 def ground(c):
@@ -43,7 +43,7 @@ def ground(c):
     c.search("Environment")
     c.shot("env")
     c.caption("Its skyboxFolder: a folder of six pictures of the sky in the project")
-    c.click(1390, 253, pause=0.3)  # Newly added components scroll into view.
+    c.click(1390, 457, pause=0.3)  # Newly added components scroll into view.
     c.type("@game/Skyboxes/BurningDusk")
     c.key("Enter", pause=1.2)
     c.caption("The Sun is a Directional Light: turn it to light the scene at an angle")
@@ -91,7 +91,7 @@ def add_component(c, name):
 
 
 def filter_components(c, text):
-    c.click(1370, 184).type(text, pause=0.6)
+    c.click(1370, 388).type(text, pause=0.6)
 
 
 def player(c):
@@ -180,7 +180,7 @@ def bonfire(c):
     c.expect("Bonfire", "transform.position", [3, 0, 9])
 
 
-NAME = (1390, 253)                  # the Tag's name field
+NAME = (1390, 185)                  # the Tag's name field
 MODEL_NAME = (1380, 491)            # the Model's modelName list of an entity made with Create Model
 
 
@@ -206,18 +206,18 @@ def fog_gate(c):
     filter_components(c, "box")
     c.shot("collider")
     c.caption("The collider fills the doorway: half extents 2, 2.5, 0.3, offset 2.5 up")
-    c.vector(1320, 321, (2, 2.5, 0.3))
-    c.field(1390, 287, 2.5)
+    c.vector(1320, 525, (2, 2.5, 0.3))
+    c.field(1390, 491, 2.5)
     c.caption("Add Component > Fog Gate")
     c.click(*ADD_COMPONENT, pause=0.5)
     c.search("Fog Gate")
     filter_components(c, "fog")
     c.shot("fog")
     c.caption("Arena Center 0, 0, -12 and Half Extents 8, 5, 8: the fight happens there")
-    c.vector(1320, 253, (0, 0, -12))
-    c.vector(1320, 287, (8, 5, 8))
+    c.vector(1320, 457, (0, 0, -12))
+    c.vector(1320, 491, (8, 5, 8))
     c.caption("Is Crossed With Key: E walks through it, as in Dark Souls")
-    c.move(1302, 355).wait(1.2)
+    c.move(1302, 559).wait(1.2)
     c.save()
     c.expect("Fog Gate", "fog_gate.arena_center", [0, 0, -12])
     c.expect("Fog Gate", "fog_gate.arena_half_extents", [8, 5, 8])
@@ -266,13 +266,13 @@ def boss(c):
     c.search("Boss")
     filter_components(c, "enemy health")
     c.caption("Enemy Health Bar: Is Boss and a Display Name - its bar at the bottom of the screen")
-    c.click(1302, 253, pause=0.4)
-    c.text(1390, 287, "Rusted Champion")
+    c.click(1302, 457, pause=0.4)
+    c.text(1390, 491, "Rusted Champion")
     c.caption("Boss: below half its health (Phase Two Health Fraction) it hits harder, attacks faster")
-    c.click(1564, 184)
+    c.click(1564, 388)
     filter_components(c, "boss")
     c.shot("settings")
-    c.wait(0.8).click(1564, 184)
+    c.wait(0.8).click(1564, 388)
     c.wait(1.4)
     c.save()
     c.expect("Rusted Champion", "boss")
@@ -301,9 +301,9 @@ def script(c):
     c.shot("slot")
     c.caption("Drag boss.lua onto + Add Empty Slot: the boss runs it")
     c.wait(0.4)
-    c.drag(366, 790, 1365, 289, seconds=1.4)
+    c.drag(366, 790, 1365, 493, seconds=1.4)
     c.shot("attached")
-    c.click(1564, 184)
+    c.click(1564, 388)
     c.wait(1.5)
     c.save()
     c.expect("Rusted Champion", "script.0.script_path", "@game/Scripts/boss.lua")

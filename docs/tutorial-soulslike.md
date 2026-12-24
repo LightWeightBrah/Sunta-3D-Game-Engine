@@ -43,7 +43,7 @@ Every component named here is described in [Components](components.md); the edit
 2. Put it at `0, 0, 10`.
 3. The scene's **Camera** got a **Follow Camera**: it follows the player by itself.
 4. Select the player again and add **Healing Flask** (R drinks from it) and **Currency** (the souls it carries; lost
-   where it dies, picked up again on the way back): **Add Component** at the top of the Inspector.
+   where it dies, picked up again on the way back): **Add Component** below **Tag** and **Transform**.
 
 Press **Play**, then **Tab** to give the mouse and keys to the game: walk (W A S D), run (hold Shift), roll (tap
 Shift), attack (left mouse, again during a blow for the next of the combo; Ctrl + left mouse for a heavy one), block
