@@ -269,7 +269,10 @@ void GLFWWindowImplementation::Maximize()
 	if (isFullscreen)
 		return;
 
-	if (isShown)
+	// On Wayland, GLFW can request maximization in the initial xdg_toplevel
+	// configure. Showing first can commit the old buffer with the new frame
+	// dimensions, which Weston rejects when the client area shrinks.
+	if (isShown || glfwGetPlatform() == GLFW_PLATFORM_WAYLAND)
 		glfwMaximizeWindow(window);
 	else
 		isMaximizedWhenShown = true;

@@ -160,12 +160,12 @@ jobs:
                   ls -la dist
 
             # Run after packing so the game's logs and test output stay out of the downloads.
-            - name: "Games: Check visible windows on Wayland and X11"
+            - name: "Editor and games: Check visible windows on Wayland and X11"
               if: runner.os == 'Linux' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
               shell: bash
               run: |
                   sudo apt-get install -y xvfb xauth x11-utils weston libgl1-mesa-dri
-                  bash Tools/Release/linux_window_test.sh Projects/*/Build/*_Release
+                  bash Tools/Release/linux_window_test.sh SuntaEngine Projects/*/Build/*_Release
 
             # Hosted Macs may lack accelerated OpenGL. Report each failure explicitly.
             - name: "Games: Check visible windows on macOS"

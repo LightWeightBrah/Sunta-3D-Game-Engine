@@ -11,7 +11,7 @@
 
 In the editor, **Tag** and **Transform** stay above **Add Component** and the component filter. Use **Project > Input Bindings** to set defaults or **Entity > Enemy Prototypes** to add a Hollow Guard or Court Guard.
 
-Fullscreen games now open directly on the monitor. If you had audio without a window, download the updated archive and extract it into a fresh folder. Linux builds now target Ubuntu 24.04 (x86-64) and support both Wayland and X11.
+Fullscreen games now open directly on the monitor. If you had audio without a window, download the updated archive and extract it into a fresh folder. Linux builds now target Ubuntu 24.04 (x86-64) and support both Wayland and X11. The editor now requests maximization before its first frame on Wayland to prevent a startup crash on small desktops such as 960x540.
 
 Unpack the whole folder and start the executable inside. Press **Esc**, choose **Controls** and use **A/D**, the arrow keys or the mouse wheel to browse your game's controls. Every file below is built for **Windows**, **Linux** and **macOS**.
 

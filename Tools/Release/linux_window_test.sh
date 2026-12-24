@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: bash Tools/Release/linux_window_test.sh /path/to/*_Release
+# Usage: bash Tools/Release/linux_window_test.sh /path/to/SuntaEngine /path/to/*_Release
 # Ubuntu: sudo apt install xvfb xauth x11-utils weston libgl1-mesa-dri libgtk-3-0
 set -euo pipefail
 if (( $# == 0 )); then echo "Pass at least one extracted game directory" >&2; exit 2; fi
@@ -24,6 +24,14 @@ done
 for game in "$@"; do
     name=$(basename "$game" _Release)
     exe="$(realpath "$game")/$name"
+    args=()
+    if [[ $name == SuntaEngine ]]; then
+        # Keep editor logs and project state out of the release archive.
+        cp -a "$game" "$scratch/SuntaEngine"
+        name="Sunta Editor"
+        exe="$scratch/SuntaEngine/SuntaEditor"
+        args=("$scratch/SuntaEngine/Projects/ScrapSouls")
+    fi
     [[ -x "$exe" ]] || { echo "Missing executable: $exe"; exit 1; }
     for backend in Wayland X11; do
         echo "Checking $name on $backend"
@@ -38,7 +46,7 @@ for game in "$@"; do
                 export XDG_SESSION_TYPE=x11
             fi
             export SUNTA_INPUT_SCRIPT="$out/input.txt" SUNTA_TEST_OUT="$out"
-            exec timeout -k 5 240 "$exe"
+            exec timeout -k 5 240 "$exe" "${args[@]}"
         ) >"$out/stdout" 2>"$out/trace" &
         pid=$!
         shown=0
