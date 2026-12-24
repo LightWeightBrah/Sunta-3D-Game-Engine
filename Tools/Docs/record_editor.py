@@ -284,7 +284,11 @@ def run(clip, shots_only=False):
         lines += ["{:.3f} shot step_{:03d}".format(t + 0.2, i) for i, t in enumerate(times)]
     script.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    env = dict(os.environ, SUNTA_MUTE="1", SUNTA_BACKGROUND="1", SUNTA_INPUT_SCRIPT=str(script),
+    # Play mode writes a temporary scene backup. Keep it separate from other editor sessions.
+    temp = out / "temp"
+    temp.mkdir()
+    env = dict(os.environ, TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp),
+               SUNTA_MUTE="1", SUNTA_BACKGROUND="1", SUNTA_INPUT_SCRIPT=str(script),
                SUNTA_TEST_OUT=str(out), SUNTA_FIXED_DT=str(1.0 / FPS), SUNTA_FFMPEG=ffmpeg(),
                # the editor's own settings (recent projects, camera speed) of a recording are its own, not the user's
                APPDATA=str(WORK / "settings"), XDG_CONFIG_HOME=str(WORK / "settings"))
@@ -321,7 +325,10 @@ def check_scene(clip):
     for entity, path, value in clip.expectations:
         data = entities.get(entity)
         for key in path.split("."):
-            data = data.get(key) if isinstance(data, dict) else None
+            if isinstance(data, list) and key.isdigit() and int(key) < len(data):
+                data = data[int(key)]
+            else:
+                data = data.get(key) if isinstance(data, dict) else None
         found = data is not None if value is None else (
             isinstance(data, list) and len(data) == len(value) and all(abs(a - b) < 1e-3 for a, b in zip(data, value))
             if isinstance(value, list) else data == value)

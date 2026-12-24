@@ -27,6 +27,7 @@ constexpr size_t NonResourceBuildSteps = 3;
 // A folder ends with "/", a single file has its whole name (the game window takes engine_logo.png at runtime, so that one stays)
 const std::vector<std::string> EditorOnlyResources =
 {
+	"Samples/",
 	"Textures/Icons/",
 	"Textures/ui/",
 	"App/engine_logo.ico",

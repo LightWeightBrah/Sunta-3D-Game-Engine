@@ -25,7 +25,7 @@ def play_and_stop(c, seconds, caption="Play: the game runs in the view; Stop: ba
     c.click(*STOP, pause=0.8)
 
 
-ADD_COMPONENT_CUBE = (1438, 733)    # Add Component of a cube with a Box Collider (the start scene's Floor and Cube)
+ADD_COMPONENT = (1435, 355)
 
 
 def ground(c):
@@ -39,11 +39,11 @@ def ground(c):
     c.vector(*SCALE, (40, 1, 40))
     c.wait(0.6)
     c.caption("Add Component > Environment: a sky, fog and the light of the sky")
-    c.click(*ADD_COMPONENT_CUBE, pause=0.5)
+    c.click(*ADD_COMPONENT, pause=0.5)
     c.search("Environment")
     c.shot("env")
     c.caption("Its skyboxFolder: a folder of six pictures of the sky in the project")
-    c.click(1390, 525, pause=0.3)  # (the Environment comes before the Box Collider)
+    c.click(1390, 457, pause=0.3)  # Newly added components scroll into view.
     c.type("@game/Skyboxes/BurningDusk")
     c.key("Enter", pause=1.2)
     c.caption("The Sun is a Directional Light: turn it to light the scene at an angle")
@@ -84,18 +84,14 @@ def entity_menu(c, item):
     c.click(220, rows[item], pause=0.6)
 
 
-def scroll_inspector_to_bottom(c):
-    c.move(1440, 600)
-    for k in range(120):     # one step a frame, to the bottom: a place that is always the same
-        c.wheel(-1, pause=0.04)
-    c.wait(0.3)
-
-
 def add_component(c, name):
-    """Add Component > name, on the selected entity (its Add Component button at the bottom of a long Inspector)"""
-    scroll_inspector_to_bottom(c)
-    c.click(1432, 877, pause=0.5)
+    """Use the fixed button above the list of components."""
+    c.click(*ADD_COMPONENT, pause=0.5)
     c.search(name)
+
+
+def filter_components(c, text):
+    c.click(1370, 388).type(text, pause=0.6)
 
 
 def player(c):
@@ -185,7 +181,7 @@ def bonfire(c):
 
 
 NAME = (1390, 185)                  # the Tag's name field
-MODEL_NAME = (1380, 423)            # the Model's modelName list of an entity made with Create Model
+MODEL_NAME = (1380, 491)            # the Model's modelName list of an entity made with Create Model
 
 
 def fog_gate(c):
@@ -199,28 +195,32 @@ def fog_gate(c):
     c.text(*NAME, "Fog Gate")
     c.caption("Its model: fog_gate (a semi-transparent wall of fog)")
     c.click(*MODEL_NAME, pause=0.6)
-    c.click(1310, 570, pause=0.8)
+    c.shot("models")
+    c.click(1310, 638, pause=0.8)
     c.caption("In the doorway of the arena: 0, 0, -4")
     c.vector(*POSITION, (0, 0, -4))
     c.wait(0.6)
     c.caption("Add Component > Box Collider: it blocks the way")
-    c.click(1438, 733, pause=0.5)
+    c.click(*ADD_COMPONENT, pause=0.5)
     c.search("Box Collider")
-    c.move(1440, 600).wheel(-10)
+    filter_components(c, "box")
+    c.shot("collider")
     c.caption("The collider fills the doorway: half extents 2, 2.5, 0.3, offset 2.5 up")
-    c.vector(1320, 737, (2, 2.5, 0.3))
-    c.field(1390, 703, 2.5)
+    c.vector(1320, 525, (2, 2.5, 0.3))
+    c.field(1390, 491, 2.5)
     c.caption("Add Component > Fog Gate")
-    c.click(1432, 877, pause=0.5)
+    c.click(*ADD_COMPONENT, pause=0.5)
     c.search("Fog Gate")
-    c.move(1440, 600).wheel(-15)
+    filter_components(c, "fog")
+    c.shot("fog")
     c.caption("Arena Center 0, 0, -12 and Half Extents 8, 5, 8: the fight happens there")
-    c.vector(1320, 329, (0, 0, -12))
-    c.vector(1320, 363, (8, 5, 8))
+    c.vector(1320, 457, (0, 0, -12))
+    c.vector(1320, 491, (8, 5, 8))
     c.caption("Is Crossed With Key: E walks through it, as in Dark Souls")
-    c.move(1302, 431).wait(1.2)
+    c.move(1302, 559).wait(1.2)
     c.save()
-    c.expect("Fog Gate", "fog_gate")
+    c.expect("Fog Gate", "fog_gate.arena_center", [0, 0, -12])
+    c.expect("Fog Gate", "fog_gate.arena_half_extents", [8, 5, 8])
     c.expect("Fog Gate", "box_collider.half_extents", [2, 2.5, 0.3])
     c.expect("Fog Gate", "model.model_name", "fog_gate")
     c.expect("Fog Gate", "transform.position", [0, 0, -4])
@@ -262,21 +262,18 @@ def boss(c):
     c.vector(*POSITION, (0, 0, -14))
     c.vector(*SCALE, (1.4, 1.4, 1.4))
     c.caption("Add Component > Boss")
-    c.move(1440, 600).wheel(-60)
-    c.click(1432, 877, pause=0.5)
+    c.click(*ADD_COMPONENT, pause=0.5)
     c.search("Boss")
-    c.click(*hierarchy_row(0), pause=0.3)
-    c.click(*hierarchy_row(13), pause=0.4)
-    c.move(1440, 600)
-    for k in range(120):     # one step a frame, to the bottom: a place that is always the same
-        c.wheel(-1, pause=0.04)
-    for k in range(11):      # and back up to the Enemy Health Bar and the Boss (they come before the physics)
-        c.wheel(1, pause=0.1)
+    filter_components(c, "enemy health")
     c.caption("Enemy Health Bar: Is Boss and a Display Name - its bar at the bottom of the screen")
-    c.click(1302, 289, pause=0.4)
-    c.text(1390, 323, "Rusted Champion")
+    c.click(1302, 457, pause=0.4)
+    c.text(1390, 491, "Rusted Champion")
     c.caption("Boss: below half its health (Phase Two Health Fraction) it hits harder, attacks faster")
-    c.move(1390, 459, 0.5).wait(0.8).move(1390, 493, 0.3).wait(0.6).move(1390, 527, 0.3).wait(1.0)
+    c.click(1564, 388)
+    filter_components(c, "boss")
+    c.shot("settings")
+    c.wait(0.8).click(1564, 388)
+    c.wait(1.4)
     c.save()
     c.expect("Rusted Champion", "boss")
     c.expect("Rusted Champion", "enemy_health_bar.is_boss", True)
@@ -299,20 +296,17 @@ def script(c):
     c.type("boss").key("Enter", pause=1.0)
     c.caption("Select the boss, Add Component > Script")
     c.click(*hierarchy_row(13), pause=0.5)
-    c.move(1440, 600)
-    for k in range(120):
-        c.wheel(-1, pause=0.04)
-    c.wait(0.3)
-    c.click(1432, 877, pause=0.5)
-    c.search("Script")
-    for k in range(120):
-        c.wheel(-1, pause=0.04)
+    add_component(c, "Script")
+    filter_components(c, "script")
+    c.shot("slot")
     c.caption("Drag boss.lua onto + Add Empty Slot: the boss runs it")
     c.wait(0.4)
-    c.drag(366, 790, 1365, 839, seconds=1.4)
+    c.drag(366, 790, 1365, 493, seconds=1.4)
+    c.shot("attached")
+    c.click(1564, 388)
     c.wait(1.5)
     c.save()
-    c.expect("Rusted Champion", "script")
+    c.expect("Rusted Champion", "script.0.script_path", "@game/Scripts/boss.lua")
 
 
 def build(c):

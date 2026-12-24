@@ -130,6 +130,67 @@ if this.characterActions.isGuarding then ... end, this.characterActions:play("Ro
 | `finisherKnockback` | this.characterActions.finisherKnockback = 3: the last blow of the light combo throws the target 3 m back; .heavyKnockback the same for heavy attacks |
 | `heavyKnockback` |  |
 | `knockdownChance` | .knockdownChance = 0.3: now and then a heavy throw knocks it off its feet (0 = never: a model without the clips) |
+| `heavyAttacksArePerilous` | .heavyAttacksArePerilous = true: its heavy blows and leaps can only be dodged (a boss's second phase) |
+| `isPerilous` |  |
+
+## Inventory
+
+```lua
+if this.inventory:has("crypt_key") then ... end, this.inventory:count("ember"), :add("rune"), :remove("rune")
+```
+
+| Name | Note |
+|---|---|
+| `has` |  |
+| `count` |  |
+| `add` | :add("rune"), or :add("scout_report", "Raven's Report", "Its words...") - also listed on the inventory screen |
+| `remove` |  |
+
+## Mount
+
+```lua
+horse.mount.isRidden, horse.mount:dismount() (a cutscene takes the rider off)
+```
+
+| Name | Note |
+|---|---|
+| `isRidden` |  |
+| `dismount` |  |
+
+## Wrath
+
+```lua
+player.wrath.isFull (its bar full: it can be set loose), player.wrath.isActive (burning now),
+player.wrath.fraction (0..1, the bar), player.wrath.current, player.wrath.max
+```
+
+| Name | Note |
+|---|---|
+| `max` |  |
+| `current` |  |
+| `isFull` |  |
+| `isActive` |  |
+| `fraction` |  |
+
+## Posture
+
+```lua
+this.posture.fraction (0..1, the bar), this.posture.isBroken (open to a finisher),
+this.posture.finishers (how many it took: a boss with three lives counts them), this.posture:fill(20)
+(a script's own blow to the guard), this.posture.max = 300 (a tougher second phase)
+```
+
+| Name | Note |
+|---|---|
+| `max` |  |
+| `current` |  |
+| `finisherDamage` |  |
+| `recoverPerSecond` |  |
+| `breaks` |  |
+| `finishers` |  |
+| `isBroken` |  |
+| `fraction` |  |
+| `fill` |  |
 
 ## CharacterAnimation
 
@@ -250,6 +311,10 @@ The tuning of a Melee Enemy, e.g. a script makes it more aggressive when hurt: t
 | `lockOn` |  |
 | `lockOnTarget` |  |
 | `health` |  |
+| `posture` |  |
+| `wrath` |  |
+| `mount` |  |
+| `inventory` |  |
 | `characterActions` |  |
 | `characterAnimation` |  |
 | `enemy` |  |
@@ -274,6 +339,7 @@ The tuning of a Melee Enemy, e.g. a script makes it more aggressive when hurt: t
 | `liquidOrb` |  |
 | `swarm` |  |
 | `light` |  |
+| `animator` |  |
 | `world` | The scene this entity lives in: this.world:find("Boss"), this.world:notify("..."), see RegisterWorld |
 
 ## SpellCaster
@@ -314,6 +380,7 @@ What a script does to the game as a whole.
 ```lua
 local boss = this.world:find("Boss")                 -- nil when there is no entity with that name
 this.world:notify("THE GREAT RITE")                   -- a big message in the middle of the screen, fading away
+this.world:hint("Hold E to rest")                      -- a lesson: shown like notify once no menu, reading or message is on screen
 this.world:prompt("R: answer with your own spell")   -- at the bottom, only in the frames it is asked for
 this.world:shakeCamera(0.6)                          -- 0..1
 this.world:burst("Fireball Burst", position, 80)     -- specks of the Particle Emitter with that name
@@ -324,11 +391,19 @@ if this.world.isCutscenePlaying then return end
 | Name | Note |
 |---|---|
 | `find` |  |
+| `findAll` | Every entity with that name (a crowd: for _, knight in ipairs(this.world:findAll("Court Knight")) do ... end) |
 | `spawn` | A copy of an entity of the scene used as a template (with its children) where it is wanted, turned 'yaw' degrees: local guard = this.world:spawn("Bodyguard Template", position, 180) (nil without the template). Keep the template itself out of the fight (far away, an enemy asleep). Its scripts start next frame |
 | `destroy` | Removes an entity and everything under it at the end of the frame: this.world:destroy(guard) |
+| `setAbility` | Pass an empty name to hide the ability when the player loses it. |
 | `notify` |  |
+| `hint` |  |
+| `note` |  |
 | `prompt` |  |
 | `shakeCamera` |  |
+| `climbHold` | Climbing (Climbable, Climber): this.world:climbHold(player) -> the name of the hold he is on ("" when not climbing); this.world:shakeClimbers(titan, 3.0) - everyone holding on to it (or to anything under it) has his grip drain his stamina for 3 s, and falls with none left; this.world:letGo(player) |
+| `shakeClimbers` |  |
+| `letGo` |  |
+| `setClimbable` | this.world:setClimbable(entity, false) - its holds (Climbable) can't be grabbed until turned on again; one climbing it when it is turned off lets go |
 | `burst` |  |
 | `effect` | Plays an effect of the scene (an entity with Effect Shapes and Particle Emitters, its children too) at a point, facing a direction along the ground (optional), its emitters throwing 'count' specks (optional): this.world:effect("Heavy Impact", target.transform.position, this.transform.forward) |
 | `impactFrame` | An impact frame: the picture blurred out from its middle, colors split, contrast punched for a blink this.world:impactFrame(0.8)   (strength 0..1, optional seconds of real time, 0.3 by default) |
@@ -352,6 +427,8 @@ this.model.isVisible = false, this.model.emissiveStrength = 2 (its glowing parts
 | `darkness` | this.model.darkness = 1 (a black silhouette), this.model.glow = vec3(1.2, 0.6, 0.1) (an aura of light all over) |
 | `glow` |  |
 | `rimGlow` | this.model.rimGlow = vec3(1.0, 0.7, 0.2): light along its outline; this.model.expression = 1: its smile on |
+| `fillLight` | this.model.fillLight = vec3(0.2): light from the camera's side on its colors (a figure against the sun) |
+| `stain` | this.model.stain = vec4(r, g, b, amount): blood on the body |
 | `aura` | this.model.aura = vec3(1.4, 0.8, 0.2): a soft glow around the figure, beyond its outline; .auraSize = 0.12 (m) |
 | `auraSize` |  |
 | `expression` |  |
@@ -412,6 +489,8 @@ eye.glowSprite.isVisible = true, eye.glowSprite.intensity = 8 (glowing eyes turn
 | `color` |  |
 | `size` |  |
 | `intensity` |  |
+| `height` |  |
+| `fogAmount` |  |
 
 ## LiquidOrb
 
@@ -473,6 +552,16 @@ Usage in Lua (on the entity with the Environment): this.environment.fogDensity =
 | `exposure` |  |
 | `bloomIntensity` |  |
 | `bloomThreshold` |  |
+
+## Animator
+
+| Name | Note |
+|---|---|
+| `animation` |  |
+| `springStiffness` |  |
+| `springDamping` |  |
+| `springHang` |  |
+| `play` |  |
 
 ## ParticleEmitter
 

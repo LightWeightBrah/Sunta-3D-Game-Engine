@@ -40,7 +40,7 @@ loading screen with the progress.
 - **Hierarchy** (left): the entities of the scene; click one to select it. Drag one onto another to make it its child
   (a sword on the hand bone of a character: see [Parent](components.md#parent)). **Delete** removes the selected one.
 - **Inspector** (right): the components of the selected entity. Drag a number left or right to change it, or double
-  click it and type. **Add Component** (at the bottom) adds more: type a part of the name and press Enter.
+  click it and type. Use **Add Component** below **Transform**, type part of a name and press Enter.
 - **File Browser** (bottom): the engine's and the game's files (`[ENGINE]`, `[GAME]`); right click for a new folder,
   scene, material or Lua script; drag a model into the scene, a script onto an entity's Script component.
 - **Console** (a tab next to the File Browser): the log of the engine and of the scripts' `print()`, by level,
@@ -48,19 +48,21 @@ loading screen with the progress.
 - **The toolbar**: shapes (cube, pyramid, cone, sphere, capsule), lights (directional, point, spot), *Create Model*,
   and ready characters (Souls Player, Bonfire, Rusted Knight); **Play** / **Stop** in the middle.
 - **Entity** menu: *Create Camera From View*, *Align Selected With View*, *Create Souls Player*, *Create Bonfire*,
-  *Create Rusted Knight (enemy)*.
+  *Create Rusted Knight (enemy)* and *Enemy Prototypes*.
 - **Project** menu: *Project Settings...* (the game's name, start scene, window, icon, **Save and Build Game**),
-  *Collision Layers & Matrix...*, *Build Game*, *Switch Project...* (back to the launcher).
+  *Input Bindings...*, *Collision Layers & Matrix...*, *Build Game*, *Switch Project...* (back to the launcher).
 - **View** menu: camera speed, gizmos of colliders and weapon hitboxes, lock-on sight rays.
 - **Ctrl+S** saves the scene.
 
 While playing, **Tab** switches between the editor (pointer, panels) and the game (its camera and controls);
 **Escape** opens the game's pause menu (its *Quit* stops Play mode).
 
-Select an entity and use **Add Component** at the top of the Inspector. The search field filters
-components already attached to the selection. Clear it to see them all again.
+Select an entity and use **Add Component** below **Tag** and **Transform**. The search field filters
+the remaining components while Tag and Transform stay visible. Clear it to see them all again.
 
 ## Configure controls
+
+![Choosing a default button in the editor](media/controls.webp)
 
 In **Project > Input Bindings**, choose the actions for your game and their default keys or mouse buttons.
 The logical key is the input your scripts read. For example, keep W as the logical key and assign P
@@ -70,6 +72,8 @@ Players open **Esc > Controls** and press **Enter** to edit bindings if a guide 
 Select a row, press Enter and press the new button. Choosing an occupied button swaps the two actions.
 Changes persist per game. Press **R** and confirm with **Enter** to restore the project's defaults.
 Escape cancels capture or confirmation.
+
+![The player bindings and reset button in Grave Crown](media/editor/player-controls.png)
 
 ## Default player controls
 

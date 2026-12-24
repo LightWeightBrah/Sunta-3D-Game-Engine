@@ -18,10 +18,12 @@
 3. In the launcher click **Open Sample Project**, or create a project of your own.
 4. Press the play button in the toolbar to run the scene, or choose `Project > Project Settings > Save and Build Game` to make a game you can send to players.
 
-**Just want to play?** The same Releases page has the sample games ready to run: `ScrapSouls-*` (Windows, Linux,
-macOS) and `GraveCrown-Windows.zip`. Unpack the whole folder and start the game's executable.
+**Just want to play?** [Version 1.0.0](https://github.com/LightWeightBrah/Sunta-3D-Game-Engine/releases/tag/v1.0.0)
+includes Scrap Souls, Grave Crown and Strongest in History Vs Today for Windows, Linux and macOS.
+Unpack the whole archive and start the game's executable.
 
-Do you want to compile the engine yourself? See [Building the Engine](#building-the-engine).
+**What's newer in main?** [Build from source](#building-the-engine) for the searchable Inspector, enemy
+prototypes, remappable controls and the new scenery shown below. The v1.0.0 downloads predate these changes.
 
 **Documentation** (in [`docs/`](docs/index.md), ready for GitHub Pages): [Getting started](docs/getting-started.md),
 a step-by-step [tutorial for a small souls-like](docs/tutorial-soulslike.md) with every step recorded in the editor,
@@ -36,14 +38,26 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 <div align="center">
   <h3>Editor</h3>
   <img src="docs/media/editor.webp" width="800" alt="The Sunta editor: hierarchy, inspector, gizmos and docking windows" />
-  <p><i>A dockable workspace made with ImGui: a hierarchy of entities, an inspector generated from the C++ components, a file browser and transform gizmos for moving, rotating and scaling objects.</i></p>
+  <p><i>Select an entity and type part of a component name to filter the Inspector. Tag and Transform stay above Add Component and the search field as you scroll.</i></p>
+</div>
+
+<div align="center">
+  <h3>Enemy Prototypes</h3>
+  <img src="docs/media/editor/guards.png" width="720" alt="The Hollow Guard and Court Guard attacking in the tutorial courtyard" />
+  <p><i>Choose Entity &gt; Enemy Prototypes to try a fast Hollow Guard or a tougher Court Guard. Each comes with a sword, animations and combat behavior.</i></p>
+</div>
+
+<div align="center">
+  <h3>Project and Player Controls</h3>
+  <img src="docs/media/controls.webp" width="800" alt="Opening Project > Input Bindings in the editor" />
+  <p><i>Set the defaults in Project &gt; Input Bindings. Players can change them under Esc &gt; Controls or press R in the bindings list and confirm to restore the project's layout.</i></p>
 </div>
 
 <br />
 
 <div align="center">
   <h3>Play Mode and Lua Scripting</h3>
-  <img src="docs/media/play-mode.webp" width="800" alt="Play mode with a Lua script that reloads after a change" />
+  <img src="docs/media/play-mode.webp" width="800" alt="Playing Scrap Souls and returning to the editor" />
   <p><i>Press play to run the scene in the editor. Gameplay is written in Lua, and a script reloads as soon as you save it, so you can change the game while it runs.</i></p>
 </div>
 
@@ -51,7 +65,7 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 
 <div align="center">
   <h3>Lighting and Materials</h3>
-  <img src="docs/media/lighting.webp" width="800" alt="Directional, point and spot lights and a specular map" />
+  <img src="docs/media/lighting.webp" width="800" alt="Filtering Moonlight's components to inspect the directional light" />
   <p><i>Phong lighting with directional, point and spot lights. Specular maps decide how shiny each pixel of a surface is, so metal and matte parts can share one material.</i></p>
 </div>
 
@@ -91,6 +105,9 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 
 <div align="center">
   <h3>Sample Game: Grave Crown</h3>
+  <img src="docs/media/gc-passage.png" width="356" alt="A glowing gate between stone pillars on the plains" />
+  <img src="docs/media/gc-organ.png" width="356" alt="The pipe organ in the sunken monastery" />
+  <br />
   <img src="docs/media/gc-crypt.webp" width="720" alt="The king fights hollow knights in a candle-lit crypt, in the game's pixel-art look" />
   <p><i>The third sample game and the biggest one: a dark gothic souls-like in the spirit of Sekiro with a bit of Elden
   Ring, in a pixel-art look made by the engine's post-processing (a low-resolution picture, a palette with color ramps,
@@ -117,6 +134,8 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 
 <div align="center">
   <h3>Sample Game: Scrap Souls</h3>
+  <img src="docs/media/scrapsouls-smithy.png" width="720" alt="The anvil and furnace in the castle smithy" />
+  <br />
   <img src="docs/media/scrapsouls-boss.webp" width="720" alt="A boss fight in a castle in the style of the first Dark Souls" />
   <p><i>The first sample game, in the style of the first Dark Souls: slow, heavy combat, a castle of corridors and a boss
   behind a fog gate. It uses the engine's plain defaults: none of Grave Crown's newer rules (stealth, a camera that
@@ -127,6 +146,8 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
 
 <div align="center">
   <h3>Sample Game: Strongest in History Vs Today</h3>
+  <img src="docs/media/sih-tram.png" width="720" alt="An abandoned tram in the ruined city" />
+  <br />
   <img src="docs/media/sih-fight.webp" width="720" alt="A fist fight with a boss: arcs of light on every swing, rings on every hit" />
   <p><i>A parody boss fight made only from the engine's general components, data of the scene and Lua: a fist fight with
   combos, blocks, parries and rolls, effects on every swing and hit, and a boss in four phases.</i></p>
@@ -151,13 +172,14 @@ engine's code by `Tools/Docs/`), and [Testing a game automatically](docs/testing
   open hand, bursts as he makes the sign, the oil crystallizes into armor on him and a sword of frozen oil comes out of
   a burst - rendered with the engine's see-through crystal material: what is behind it shows through, bent by its
   surface (the scene is copied after the solid parts and the crystal ones sample it).</i></p>
+  <img src="docs/media/sih-tide.png" width="720" alt="The armored player's four ability slots, including Tide" />
+  <p><i>This HUD demonstration starts with crystal armor equipped to show Tide. Its fourth slot follows the player's key binding and shows the 14-second cooldown.</i></p>
   <img src="docs/media/sih-armored.jpg" width="356" alt="The armored boss with his burning sword and the seal behind his back" />
   <img src="docs/media/sih-jump-plunge.webp" width="356" alt="A jump and a plunge into the ground with a shockwave" />
   <p><i>A hexagonal seal burns behind the boss from the summoning on. The player can jump, kick from the air or plunge
   both fists into the ground with a shockwave (general Jump and Jump Attack actions of the engine).</i></p>
-  <p><i>Its film and music are somebody else's work, so they are not in the repository and the game is not part of the
-  releases: when the project is opened in the editor, it offers to download them (or double click
-  <code>Projects/StrongestInHistoryVsToday/Tools/get_film_media.bat</code>; Python 3.10+ is needed).</i></p>
+  <p><i>The game ships without the film and music. Opening the project in the editor offers to download them.
+  On Windows you can also run <code>Projects/StrongestInHistoryVsToday/Tools/get_film_media.bat</code> with Python 3.10 or later.</i></p>
 </div>
 
 ---

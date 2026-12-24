@@ -21,12 +21,13 @@ and circle, bosses behind fog gates, bonfires, healing flasks, souls lost on dea
 | [Scripting reference](scripting-reference.md) | Everything a script can reach (generated from the engine's bindings) |
 | [Testing a game automatically](testing.md) | Input scripts, screenshots, the test bot, combat logs, background runs |
 
-## Two sample games
+## Three sample games
 
+- **Grave Crown** (`Projects/GraveCrown`) combines mounted combat, stealth and climbing on a moving colossus.
 - **Scrap Souls** (`Projects/ScrapSouls`) - a classic dark fantasy souls-like: a knight, ghouls, cultists, a boss arena.
 - **Strongest in History Vs Today** (`Projects/StrongestInHistoryVsToday`) - a four-phase boss fight with domains,
   summons, transformations and cutscenes, built entirely from the engine's general parts and Lua scripts.
 
 ![A boss fight](media/sih-fight.webp)
 
-Both open in the editor from the project launcher; both are made the same way as the tutorial's game, only bigger.
+Open any of the three projects in the launcher to inspect its scenes, input bindings and scripts.
