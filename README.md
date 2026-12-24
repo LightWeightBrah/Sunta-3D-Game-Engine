@@ -256,19 +256,19 @@ How big the engine and each game made with it are, counted automatically:
 
 | Part | Lines of code | Files | Languages |
 |---|---:|---:|---|
-| Engine core (`Sunta/src`, without the editor) | 49,871 | 369 | C++ 49,871 |
-| Editor (`Sunta/src/Sunta/Editor`, `Apps/Editor`) | 6,893 | 65 | C++ 6,893 |
+| Engine core (`Sunta/src`, without the editor) | 50,466 | 371 | C++ 50,466 |
+| Editor (`Sunta/src/Sunta/Editor`, `Apps/Editor`) | 7,154 | 67 | C++ 7,154 |
 | Game runtime (`Apps/Runtime`) | 35 | 1 | C++ 35 |
 | Shaders and engine scripts (`Sunta/res`) | 2,545 | 23 | GLSL 2,501, Lua 44 |
 | Build (CMake, `cmake/`) | 252 | 5 | CMake 252 |
 | Tools (`Tools/`: asset generators, tests, docs) | 15,275 | 68 | Python 15,080, Shell 164, JavaScript 31 |
-| **Engine in all** | **74,871** | **531** | |
+| **Engine in all** | **75,727** | **535** | |
 | Game: [`GraveCrown`](Projects/GraveCrown) | 14,655 | 59 | Python 12,915, Lua 1,740 |
-| Game: [`StrongestInHistoryVsToday`](Projects/StrongestInHistoryVsToday) | 8,598 | 16 | Lua 4,519, Python 4,063, Shell 16 |
+| Game: [`StrongestInHistoryVsToday`](Projects/StrongestInHistoryVsToday) | 8,599 | 16 | Lua 4,520, Python 4,063, Shell 16 |
 | Game: [`Showcase`](Projects/Showcase) | 98 | 2 | Python 88, Lua 10 |
 | Game: [`ScrapSouls`](Projects/ScrapSouls) | 60 | 3 | Lua 45, GLSL 15 |
-| **Games in all** | **23,411** | **80** | |
-| **Everything** | **98,282** | **611** | |
+| **Games in all** | **23,412** | **80** | |
+| **Everything** | **99,139** | **615** | |
 
 Non-empty lines of the files tracked by git, without third-party code (`Dependencies/`) and generated files (scenes, models). Counted by [`Tools/count_lines.py`](Tools/count_lines.py) on every push to main.
 
