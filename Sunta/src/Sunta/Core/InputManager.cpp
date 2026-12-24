@@ -12,6 +12,8 @@ bool		InputManager::keysChanged[1024]		= { false };
 bool		InputManager::mouseButtonsPressed[MouseButtonCount] = { false };
 bool		InputManager::mouseButtonsChanged[MouseButtonCount] = { false };
 	
+bool		InputManager::newPress[1024] = {};
+
 glm::vec2	InputManager::mousePosition			= { 0.0f, 0.0f };
 glm::vec2	InputManager::lastMousePosition		= { 0.0f, 0.0f };
 glm::vec2	InputManager::mouseDelta			= { 0.0f, 0.0f };
@@ -33,6 +35,7 @@ void InputManager::OnKeyPressed(const KeyPressedEvent& event)
 {
 	if (event.keyCode >= 0 && event.keyCode < 1024)
 	{
+		if (!keysPressed[event.keyCode]) newPress[event.keyCode] = true;
 		keysPressed[event.keyCode] = true;
 		keysChanged[event.keyCode] = true;
 	}
@@ -124,6 +127,7 @@ bool InputManager::IsMouseButtonDown(int button)
 	
 void InputManager::Clear()
 {
+	std::memset(newPress, 0, sizeof(newPress));
 	std::memset(keysChanged, 0, sizeof(keysChanged));
 	std::memset(mouseButtonsChanged, 0, sizeof(mouseButtonsChanged));
 	

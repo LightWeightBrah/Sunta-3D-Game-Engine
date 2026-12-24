@@ -19,6 +19,7 @@
 #include "SightBlockers.h"
 #include "Audio/AudioSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
@@ -484,7 +485,7 @@ void CastSpellsOfPressedKeys(EntityManager& entityManager)
 
 	for (SpellCasterComponent& spell : entityManager.GetAllComponents<SpellCasterComponent>())
 	{
-		if (spell.castKey.empty() || !InputManager::IsKeyDown(GetKeyCode(spell.castKey)))
+		if (spell.castKey.empty() || !InputBindings::IsKeyDown(GetKeyCode(spell.castKey)))
 			continue;
 
 		const unsigned int spellID = entityManager.GetEntityIDForComponent(spell);

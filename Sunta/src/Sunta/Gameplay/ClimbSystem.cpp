@@ -19,6 +19,7 @@
 #include "HealthComponent.h"
 #include "StaminaSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -160,7 +161,7 @@ glm::quat FacingInto(const glm::vec3& out, const glm::quat& otherwise)
 
 float KeyAxis(int positiveKey, int negativeKey)
 {
-	return (InputManager::IsKeyPressed(positiveKey) ? 1.0f : 0.0f) - (InputManager::IsKeyPressed(negativeKey) ? 1.0f : 0.0f);
+	return (InputBindings::IsKeyPressed(positiveKey) ? 1.0f : 0.0f) - (InputBindings::IsKeyPressed(negativeKey) ? 1.0f : 0.0f);
 }
 
 // ========== Carrying the weapon on the back ==========
@@ -349,7 +350,7 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 		return;
 	if (!state.isStowed)
 		Stow(entityManager, climberID, climber, state);
-	if (canUseMouse && InputManager::IsMouseButtonDown(AttackButton) && !climber.attackAnimation.empty())
+	if (canUseMouse && InputBindings::IsMouseButtonDown(AttackButton) && !climber.attackAnimation.empty())
 	{
 		Unstow(entityManager, state);
 		if (!CharacterActionsSystem::Attack(entityManager, climberID, climber.attackAnimation))
@@ -357,7 +358,7 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 		return;
 	}
 
-	if (InputManager::IsKeyDown(LetGoKey))
+	if (InputBindings::IsKeyDown(LetGoKey))
 	{
 		// (the same key crouches when tapped on the ground: this press is used up here)
 		if (CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(climberID))
@@ -371,7 +372,7 @@ void UpdateHanging(EntityManager& entityManager, unsigned int climberID, const C
 
 	const float up   = KeyAxis(SUNTA_KEY_W, SUNTA_KEY_S);
 	const float side = climbable->isRope ? 0.0f : KeyAxis(SUNTA_KEY_D, SUNTA_KEY_A);
-	if (InputManager::IsKeyDown(HopKey))
+	if (InputBindings::IsKeyDown(HopKey))
 	{
 		const bool hasDirection = std::abs(up) > SmallestIntent || std::abs(side) > SmallestIntent;
 		if (!hasDirection || (up < 0.0f && std::abs(side) < SmallestIntent))
@@ -574,7 +575,7 @@ void ClimbSystem::Update(EntityManager& entityManager, float deltaTime, bool can
 		if (bestID == 0)
 			continue;
 		HUDSystem::ShowPrompt(entityManager, entityManager.GetComponent<ClimbableComponent>(bestID)->grabPrompt);
-		if (InputManager::IsKeyDown(GrabKey))
+		if (InputBindings::IsKeyDown(GrabKey))
 			Attach(entityManager, climberID, bestID, bestU, bestV);
 	}
 }

@@ -23,6 +23,7 @@ class HUDSystem
 public:
 	// Call when the game starts: the bars start full, nothing was hit yet
 	static void PrepareForPlay(EntityManager& entityManager);
+	static void SetAbility(EntityManager& entityManager, int key, const std::string& name, float remaining, float duration);
 
 	// Call once per frame while the game plays: the slowly shrinking part of the bars, the timers
 	static void Update(EntityManager& entityManager, float deltaTime);

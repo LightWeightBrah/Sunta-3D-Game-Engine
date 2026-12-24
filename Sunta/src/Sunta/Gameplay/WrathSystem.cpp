@@ -6,6 +6,7 @@
 #include "HUDSystem.h"
 #include "FollowCameraSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -60,7 +61,7 @@ void SetBurning(EntityManager& entityManager, unsigned int entityID, WrathCompon
 bool WantsToRelease(EntityManager& entityManager, unsigned int entityID)
 {
 	const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(entityID);
-	return controller && controller->isPlayerControlled && !controller->isHeldByCutscene && InputManager::IsKeyDown(ReleaseKey);
+	return controller && controller->isPlayerControlled && !controller->isHeldByCutscene && InputBindings::IsKeyDown(ReleaseKey);
 }
 
 void Release(EntityManager& entityManager, unsigned int entityID, WrathComponent& wrath)

@@ -1,4 +1,5 @@
 #include "Core/SuntaPreCompiled.h"
+#include "InputBindings.h"
 #include "HUDSystem.h"
 #include "Core/EngineTime.h"
 #include "BossComponent.h"
@@ -710,7 +711,7 @@ bool BelongsTo(EntityManager& entityManager, unsigned int spellEntityID, unsigne
 }
 
 // The spells the player casts with keys, in the order of their keys: "[1] Orb", dim with a filling bar while it comes back
-void DrawSpells(EntityManager& entityManager, unsigned int playerID, const HUDArea& area, float barsBottom)
+void DrawSpells(EntityManager& entityManager, unsigned int playerID, const PlayerHUDComponent& hud, const HUDArea& area, float barsBottom)
 {
 	std::vector<const SpellCasterComponent*> spells;
 	for (SpellCasterComponent& spell : entityManager.GetAllComponents<SpellCasterComponent>())
@@ -723,37 +724,48 @@ void DrawSpells(EntityManager& entityManager, unsigned int playerID, const HUDAr
 		{ return left->castKey < right->castKey; });
 
 	float x = area.topLeft.x + CornerMargin.x;
-	const float top = barsBottom + SpellRowBelowBars;
+	float top = barsBottom + SpellRowBelowBars;
 
-	for (const SpellCasterComponent* spell : spells)
+	auto drawSlot = [&](const std::string& key, const std::string& name, float remaining, float duration)
 	{
-		const std::string key  = spell->castKey.substr(0, 1);
-		const std::string name = spell->displayName.empty()
-			? GetEntityName(entityManager, entityManager.GetEntityIDForComponent(*spell)) : spell->displayName;
-
-		const bool  isReady   = spell->cooldownLeft <= 0.0f;
+		const float keyWidth = glm::max(SpellKeyBoxWidth, UIRenderer::MeasureText(key, SpellTextHeight) + 12.0f);
+		const bool  isReady   = remaining <= 0.0f;
 		const float nameWidth = UIRenderer::MeasureText(name, SpellTextHeight);
-		const glm::vec2 size  = glm::vec2(SpellKeyBoxWidth + nameWidth + CornerPadding * 2.0f, SpellSlotHeight);
+		const glm::vec2 size  = glm::vec2(keyWidth + nameWidth + CornerPadding * 2.0f, SpellSlotHeight);
+		if (x > area.topLeft.x + CornerMargin.x && x + size.x > area.topLeft.x + area.size.x - CornerMargin.x)
+		{
+			x = area.topLeft.x + CornerMargin.x;
+			top += SpellSlotHeight + SpellSlotGap;
+		}
 		const glm::vec2 slot  = glm::vec2(x, top);
 		const float textTop   = top + (SpellSlotHeight - SpellCooldownHeight - SpellTextHeight) * 0.5f;
 
 		// A dark slot with a thin frame; the key in a small square framed in gold when the spell is ready
-		const glm::vec2 keySize = glm::vec2(SpellKeyBoxWidth, SpellSlotHeight - SpellCooldownHeight);
+		const glm::vec2 keySize = glm::vec2(keyWidth, SpellSlotHeight - SpellCooldownHeight);
 		UIRenderer::DrawRectangle(slot, size, SpellSlotBackground);
 		UIRenderer::DrawRectangleOutline(slot, size, 1.0f, SpellSlotFrame);
 		UIRenderer::DrawRectangle(slot + glm::vec2(3.0f), keySize - glm::vec2(6.0f), SpellKeyBackground);
 		UIRenderer::DrawRectangleOutline(slot + glm::vec2(3.0f), keySize - glm::vec2(6.0f), 1.5f, isReady ? SpellReadyColor : SpellWaitingColor);
 		UIRenderer::DrawTextCentered(key, slot + keySize * 0.5f, SpellTextHeight, isReady ? SpellReadyColor : SpellWaitingColor);
-		UIRenderer::DrawTextAt(name, glm::vec2(x + SpellKeyBoxWidth + CornerPadding * 0.6f, textTop), SpellTextHeight, isReady ? CornerTextColor : SpellWaitingColor);
+		UIRenderer::DrawTextAt(name, glm::vec2(x + keyWidth + CornerPadding * 0.6f, textTop), SpellTextHeight, isReady ? CornerTextColor : SpellWaitingColor);
 
 		// While it comes back: a thin line filling along its bottom
-		const float ready = 1.0f - GetFraction(spell->cooldownLeft, spell->cooldownSeconds);
+		const float ready = 1.0f - GetFraction(remaining, duration);
 		if (!isReady)
 			UIRenderer::DrawRectangle(glm::vec2(x, top + SpellSlotHeight - SpellCooldownHeight * 0.5f),
 				glm::vec2(size.x * ready, SpellCooldownHeight * 0.5f), SpellWaitingColor);
 
 		x += size.x + SpellSlotGap;
+	};
+
+	for (const SpellCasterComponent* spell : spells)
+	{
+		const std::string name = spell->displayName.empty()
+			? GetEntityName(entityManager, entityManager.GetEntityIDForComponent(*spell)) : spell->displayName;
+		drawSlot(InputBindings::Describe(spell->castKey.substr(0, 1)), name, spell->cooldownLeft, spell->cooldownSeconds);
 	}
+	for (const auto& [key, ability] : hud.abilities)
+		drawSlot(InputBindings::Describe(InputBindings::Name(key)), ability.name, ability.remaining, ability.duration);
 }
 
 void DrawPostureBar(EntityManager& entityManager, unsigned int entityID, const glm::vec2& center, float width);
@@ -774,7 +786,7 @@ float DrawWrathBar(const WrathComponent& wrath, float left, float top)
 	UIRenderer::DrawRectangle(topLeft, glm::vec2(WrathBarWidth * glm::clamp(wrath.GetFraction(), 0.0f, 1.0f), WrathBarHeight),
 		glm::vec4(wrath.glowColor * pulse, 1.0f));
 	if (wrath.IsFull() && !wrath.IsActive())
-		UIRenderer::DrawTextAt("V", glm::vec2(topLeft.x + WrathBarWidth + 8.0f, topLeft.y - 5.0f), 14.0f, glm::vec4(wrath.glowColor, pulse));
+		UIRenderer::DrawTextAt(InputBindings::Describe("V"), glm::vec2(topLeft.x + WrathBarWidth + 8.0f, topLeft.y - 5.0f), 14.0f, glm::vec4(wrath.glowColor, pulse));
 	return topLeft.y + WrathBarHeight;
 }
 
@@ -843,7 +855,7 @@ void DrawSlot(const HUDStyle& style, const glm::vec2& topLeft, const Texture* ic
 	const std::string number = std::to_string(count);
 	UIRenderer::DrawTextAt(number, glm::vec2(topLeft.x + size.x - UIRenderer::MeasureText(number, SlotCountHeight) - size.x * 0.12f,
 		topLeft.y + size.y - SlotCountHeight - size.y * 0.06f), SlotCountHeight, count > 0 ? CornerTextColor : EmptyFlaskColor);
-	UIRenderer::DrawTextCentered(key, glm::vec2(topLeft.x + size.x * 0.5f, topLeft.y + size.y + SlotKeyHeight * 0.75f), SlotKeyHeight, SlotKeyColor);
+	UIRenderer::DrawTextCentered(InputBindings::Describe(key), glm::vec2(topLeft.x + size.x * 0.5f, topLeft.y + size.y + SlotKeyHeight * 0.75f), SlotKeyHeight, SlotKeyColor);
 }
 
 // The quick slots in the bottom left: the flask, then the summon
@@ -958,7 +970,7 @@ void DrawPlayer(EntityManager& entityManager, const glm::mat4& viewProjection, c
 			DrawCurrency(area, shown);
 	}
 
-	DrawSpells(entityManager, playerID, area, barsBottom);
+	DrawSpells(entityManager, playerID, *hud, area, barsBottom);
 
 	LevelUpSystem::DrawMenu(entityManager, area);
 	// (not over a boss's fall: "Pick up" waits until the victory banner shows)
@@ -1243,6 +1255,7 @@ void HUDSystem::PrepareForPlay(EntityManager& entityManager)
 	{
 		const HealthComponent* health = entityManager.GetComponent<HealthComponent>(entityManager.GetEntityIDForComponent(hud));
 
+		hud.abilities.clear();
 		hud.trailingHealth    = health ? health->maxHealth : 0.0f;
 		hud.secondsSinceDeath = 0.0f;
 		hud.victoryText.clear();
@@ -1357,7 +1370,7 @@ void HUDSystem::ShowPrompt(EntityManager& entityManager, const std::string& text
 
 	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
 	{
-		hud->promptText = text;
+		hud->promptText = InputBindings::Describe(text);
 		hud->secondsSincePrompt = 0.0f;
 	}
 }
@@ -1385,6 +1398,17 @@ void HUDSystem::ShowReading(EntityManager& entityManager, const std::string& tit
 		hud->readingTitle       = title;
 		hud->readingText        = text;
 		hud->readingSecondsLeft = seconds;
+	}
+}
+
+void HUDSystem::SetAbility(EntityManager& entityManager, int key, const std::string& name, float remaining, float duration)
+{
+	if (PlayerHUDComponent* hud = TryGetPlayerHUD(entityManager))
+	{
+		if (name.empty())
+			hud->abilities.erase(key);
+		else
+			hud->abilities[key] = { name, remaining, duration };
 	}
 }
 

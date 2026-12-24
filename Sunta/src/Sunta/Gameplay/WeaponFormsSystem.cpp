@@ -7,6 +7,7 @@
 #include "MountSystem.h"
 #include "PickupSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -371,9 +372,9 @@ void WeaponFormsSystem::Update(EntityManager& entityManager, float deltaTime)
 
 		if (CanUseKeys(entityManager, entityID))
 		{
-			if (InputManager::IsKeyDown(TransformKey))
+			if (InputBindings::IsKeyDown(TransformKey))
 				weapon.transformPending = PendingSeconds;
-			if (InputManager::IsKeyDown(SkillKey))
+			if (InputBindings::IsKeyDown(SkillKey))
 			{
 				// (said at once, not after the wait: a press with too little wrath is never kept)
 				if (TryStartSkill(entityManager, entityID, weapon, -1, true))

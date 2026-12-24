@@ -10,6 +10,7 @@
 #include "LockOnSystem.h"
 #include "StaminaSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -73,8 +74,8 @@ float GetKeyAxis(int positiveKey, int negativeKey)
 {
 	float axis = 0.0f;
 
-	if (InputManager::IsKeyPressed(positiveKey)) axis += 1.0f;
-	if (InputManager::IsKeyPressed(negativeKey)) axis -= 1.0f;
+	if (InputBindings::IsKeyPressed(positiveKey)) axis += 1.0f;
+	if (InputBindings::IsKeyPressed(negativeKey)) axis -= 1.0f;
 
 	return axis;
 }
@@ -95,7 +96,7 @@ glm::vec3 ReadPlayerMoveDirection(const glm::vec3& cameraForward)
 // The dodge happens when a short press is let go, so a press that turns out long becomes running instead
 void ReadRunAndDodgeKey(CharacterControllerComponent& controller, float deltaTime)
 {
-	const bool isHeld        = InputManager::IsKeyPressed(RunAndDodgeKey);
+	const bool isHeld        = InputBindings::IsKeyPressed(RunAndDodgeKey);
 	const bool wasHeldBefore = controller.runKeyHeldSeconds > 0.0f;
 
 	controller.wasDodgeTapped    = !isHeld && wasHeldBefore && controller.runKeyHeldSeconds < RunAfterHoldingSeconds;
@@ -109,10 +110,10 @@ void ReadPlayerInput(CharacterControllerComponent& controller, const glm::vec3& 
 	ReadRunAndDodgeKey(controller, deltaTime);
 	// Crouching: on and off with a tap of its key (let go without an attack: held with the attack button it is the
 	// heavy attack's key); running, a roll or an attack stands up
-	const bool isCrouchKeyHeld = InputManager::IsKeyPressed(CrouchKey);
+	const bool isCrouchKeyHeld = InputBindings::IsKeyPressed(CrouchKey);
 	if (isCrouchKeyHeld && !controller.isCrouchKeyHeld)
 		controller.wasCrouchKeyCombined = false;
-	if (isCrouchKeyHeld && InputManager::IsMouseButtonPressed(SUNTA_MOUSE_BUTTON_LEFT))
+	if (isCrouchKeyHeld && InputBindings::IsMouseButtonPressed(SUNTA_MOUSE_BUTTON_LEFT))
 		controller.wasCrouchKeyCombined = true;
 	if (!isCrouchKeyHeld && controller.isCrouchKeyHeld && !controller.wasCrouchKeyCombined && controller.crouchSpeed > 0.0f)
 		controller.isCrouching = !controller.isCrouching;

@@ -1,0 +1,69 @@
+{
+  "bindings": [
+    {
+      "logical": 87,
+      "physical": 87,
+      "label": "Move forward"
+    },
+    {
+      "logical": 83,
+      "physical": 83,
+      "label": "Move backward"
+    },
+    {
+      "logical": 65,
+      "physical": 65,
+      "label": "Move left"
+    },
+    {
+      "logical": 68,
+      "physical": 68,
+      "label": "Move right"
+    },
+    {
+      "logical": 340,
+      "physical": 340,
+      "label": "Run / dodge"
+    },
+    {
+      "logical": 32,
+      "physical": 32,
+      "label": "Jump / confirm"
+    },
+    {
+      "logical": 69,
+      "physical": 69,
+      "label": "Interact / skip"
+    },
+    {
+      "logical": 81,
+      "physical": 81,
+      "label": "Lock on"
+    },
+    {
+      "logical": 1024,
+      "physical": 1024,
+      "label": "Attack"
+    },
+    {
+      "logical": 1025,
+      "physical": 1025,
+      "label": "Guard"
+    },
+    {
+      "logical": 341,
+      "physical": 341,
+      "label": "Heavy modifier"
+    },
+    {
+      "logical": 70,
+      "physical": 70,
+      "label": "Parry"
+    },
+    {
+      "logical": 82,
+      "physical": 82,
+      "label": "Heal"
+    }
+  ]
+}

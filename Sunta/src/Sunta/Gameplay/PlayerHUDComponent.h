@@ -1,6 +1,7 @@
 #pragma once
 
 #include <deque>
+#include <map>
 #include <string>
 
 #include "ECS/ComponentLayout.h"
@@ -16,6 +17,15 @@ namespace Sunta
 // of the same entity. The bars grow with the maximum health and stamina, as in Dark Souls
 struct PlayerHUDComponent
 {
+	// Runtime-only cooldowns for abilities implemented by game scripts, keyed by logical input.
+	struct Ability
+	{
+		std::string name;
+		float remaining;
+		float duration;
+	};
+	std::map<int, Ability> abilities;
+
 	// Limit of the sliders in the Inspector
 	static constexpr float MaxPixelsPerPoint = 20.0f;
 

@@ -10,6 +10,7 @@
 #include "GameplayMath.h"
 #include "LineOfSight.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -301,7 +302,7 @@ void SwitchTargetWithMouse(Locker& locker, const glm::vec3& cameraForward, const
 
 void ReadPlayerInput(Locker& locker, const glm::vec3& cameraForward, const glm::vec2& lookDelta, float deltaTime)
 {
-	if (InputManager::IsKeyDown(LockOnKey))
+	if (InputBindings::IsKeyDown(LockOnKey))
 	{
 		if (locker.lockOn.hasTarget)
 			LockOnSystem::ClearTarget(locker.lockOn);

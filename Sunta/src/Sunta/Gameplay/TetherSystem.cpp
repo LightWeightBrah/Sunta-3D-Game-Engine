@@ -15,6 +15,7 @@
 #include "StaminaSystem.h"
 #include "TetherComponent.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -169,7 +170,7 @@ bool CanThrow(EntityManager& entityManager, unsigned int throwerID, const Tether
 bool WantsToThrow(EntityManager& entityManager, unsigned int throwerID)
 {
 	const CharacterControllerComponent* controller = entityManager.GetComponent<CharacterControllerComponent>(throwerID);
-	return controller && controller->isPlayerControlled && !controller->isHeldByCutscene && InputManager::IsKeyDown(ThrowKey);
+	return controller && controller->isPlayerControlled && !controller->isHeldByCutscene && InputBindings::IsKeyDown(ThrowKey);
 }
 
 float GetStopDistance(const TetherComponent& tether)

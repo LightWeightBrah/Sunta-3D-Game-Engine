@@ -13,6 +13,7 @@
 #include "GameplayMath.h"
 #include "HUDSystem.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "ECS/Component.h"
 #include "ECS/EntityManager.h"
@@ -449,7 +450,7 @@ void OfferCrossing(EntityManager& entityManager, unsigned int fogID, FogGateComp
 		return;
 
 	HUDSystem::ShowPrompt(entityManager, fog.crossPrompt);
-	if (!InputManager::IsKeyDown(CrossKey))
+	if (!InputBindings::IsKeyDown(CrossKey))
 		return;
 
 	// Straight through the doorway towards the arena, coming out a little behind the fog

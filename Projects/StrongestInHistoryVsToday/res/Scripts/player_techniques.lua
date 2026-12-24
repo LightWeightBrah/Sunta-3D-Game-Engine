@@ -557,6 +557,7 @@ local function updateTide(deltaTime)
         eyesLeft = EyesStaySeconds * 2
         if this.characterActions then this.characterActions:play("Cast_Orb") end
     end
+    this.world:setAbility(Tide.Key, isArmored and "Tide" or "", tideLeft, Tide.Cooldown)
     if not tide then return end
 
     tide.t = tide.t + deltaTime

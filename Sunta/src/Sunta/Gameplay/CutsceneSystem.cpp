@@ -13,6 +13,7 @@
 #include "GameplayMath.h"
 #include "Audio/Audio.h"
 #include "Core/InputManager.h"
+#include "Gameplay/InputBindings.h"
 #include "Core/KeyCodes.h"
 #include "Core/Log.h"
 #include "ECS/Component.h"
@@ -734,7 +735,7 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 		if (!cutscene.isVideo && !cutscene.waitForKey.empty())
 		{
 			const int key = std::toupper(static_cast<unsigned char>(cutscene.waitForKey.front()));
-			const bool isPressed = InputManager::IsKeyDown(key);
+			const bool isPressed = InputBindings::IsKeyDown(key);
 
 			// Many presses: each one adds, the tempo of 'pressWindowSeconds' is what keeps the progress from draining
 			if (cutscene.waitPresses > 1)
@@ -770,7 +771,7 @@ void CutsceneSystem::Update(EntityManager& entityManager, float deltaTime)
 
 		// The skip key held (see CutsceneComponent::skipHoldSeconds): let go, the hold starts again
 		skipHold.holdSeconds = cutscene.skipHoldSeconds;
-		const bool isKeyDown = InputManager::IsKeyPressed(SkipKey);
+		const bool isKeyDown = InputBindings::IsKeyPressed(SkipKey);
 		if (!isKeyDown)
 		{
 			skipHold.isArmed     = true;
@@ -850,17 +851,19 @@ namespace
 // The skip hint at the right of the lower bar (its top right here), a ring beside it filling while the key is held
 void DrawSkipHint(const glm::vec2& topRight)
 {
+	const auto pressText = InputBindings::Describe(SkipPressHint);
+	const auto holdText = InputBindings::Describe(SkipHint);
 	const SkipHold& hold = GetSkipHold();
 	if (hold.holdSeconds <= 0.0f)
 	{
-		UIRenderer::DrawTextAt(SkipPressHint, topRight - glm::vec2(UIRenderer::MeasureText(SkipPressHint, HintHeight), 0.0f), HintHeight, HintColor);
+		UIRenderer::DrawTextAt(pressText, topRight - glm::vec2(UIRenderer::MeasureText(pressText, HintHeight), 0.0f), HintHeight, HintColor);
 		return;
 	}
-	const float     width    = UIRenderer::MeasureText(SkipHint, HintHeight);
+	const float     width    = UIRenderer::MeasureText(holdText, HintHeight);
 	const glm::vec2 textLeft = topRight - glm::vec2(width, 0.0f);
 	const float     held     = glm::clamp(hold.heldSeconds / hold.holdSeconds, 0.0f, 1.0f);
 
-	UIRenderer::DrawTextAt(SkipHint, textLeft, HintHeight, glm::mix(HintColor, TitleColor, held));
+	UIRenderer::DrawTextAt(holdText, textLeft, HintHeight, glm::mix(HintColor, TitleColor, held));
 	const glm::vec2 center = textLeft + glm::vec2(-SkipRingRadius - 8.0f, HintHeight * 0.5f);
 	UIRenderer::DrawRing(center, SkipRingRadius, 2.0f, 1.0f, glm::vec4(glm::vec3(HintColor), 0.35f));
 	if (held > 0.0f)
@@ -941,7 +944,7 @@ void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& 
 			const float shownFor = cutscene.seconds - glm::max(cutscene.durationSeconds - 1.0f, 0.0f);
 			const float pulse    = 0.75f + 0.25f * std::sin(cutscene.seconds * 5.0f);
 			const float fadeIn   = glm::clamp(shownFor / 0.5f, 0.0f, 1.0f);
-			UIRenderer::DrawTextCentered(cutscene.waitPrompt, areaTopLeft + glm::vec2(areaSize.x * 0.5f, areaSize.y * 0.86f),
+			UIRenderer::DrawTextCentered(InputBindings::Describe(cutscene.waitPrompt), areaTopLeft + glm::vec2(areaSize.x * 0.5f, areaSize.y * 0.86f),
 				PromptHeight, glm::vec4(glm::vec3(TitleColor), fadeIn * pulse));
 
 			// How far the presses got: a big round button with the key on it below the middle of the screen (in the
@@ -960,6 +963,7 @@ void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& 
 				UIRenderer::DrawRing(center, radius * 1.18f, radius * 0.08f, part, glm::vec4(glm::vec3(TitleColor), 0.85f * fadeIn));
 				UIRenderer::DrawDisc(center, radius, glm::vec4(glm::vec3(0.08f, 0.07f, 0.06f) + glm::vec3(0.08f) * pop, 0.6f * fadeIn));
 				std::string key = cutscene.waitForKey == " " ? std::string("SPACE") : cutscene.waitForKey;
+				key = InputBindings::Describe(key);
 				for (char& letter : key)
 					letter = static_cast<char>(std::toupper(static_cast<unsigned char>(letter)));
 				const float keyHeight = key.size() > 1 ? radius * 0.45f : radius * 0.9f;
