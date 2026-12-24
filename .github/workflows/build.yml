@@ -9,7 +9,7 @@ on:
     workflow_dispatch:
         inputs:
             check_mac_download:
-                description: Test the published v1.0.0 games on macOS only
+                description: Test the published v1.0.0 editor and games on macOS only
                 type: boolean
                 default: false
 
@@ -17,21 +17,31 @@ jobs:
     check-mac-download:
         if: inputs.check_mac_download
         runs-on: macos-latest
-        strategy:
-            fail-fast: false
-            matrix:
-                game: [ScrapSouls, GraveCrown, StrongestInHistoryVsToday]
         steps:
             - uses: actions/checkout@v4
               with:
                   sparse-checkout: Tools/Release
-            - name: Check the published macOS game
+            - name: Check the published macOS editor and games
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  gh release download v1.0.0 -p '${{ matrix.game }}-macOS.tar.gz'
-                  tar xzf "${{ matrix.game }}-macOS.tar.gz"
-                  bash Tools/Release/mac_test.sh *_Release
+                  gh release download v1.0.0 -p '*-macOS.tar.gz'
+                  for archive in *-macOS.tar.gz; do tar xzf "$archive"; done
+                  packages=(SuntaEngine *_Release)
+                  test "${#packages[@]}" -eq 4
+                  result=0
+                  for package in "${packages[@]}"; do
+                      bash Tools/Release/mac_test.sh "$package" || result=1
+                  done
+                  exit "$result"
+            - name: Save frames from published downloads
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: published-macOS-frames
+                  path: ${{ runner.temp }}/sunta-frames/
+                  if-no-files-found: error
+                  retention-days: 5
 
     build:
         if: ${{ !inputs.check_mac_download }}

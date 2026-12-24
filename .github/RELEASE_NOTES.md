@@ -7,7 +7,11 @@
 
 ## 📦 Downloads
 
-**December 22 update:** Fullscreen games now open directly on the monitor. If you had audio without a window, download the updated archive and extract it into a fresh folder. Linux builds now target Ubuntu 24.04 (x86-64) and support both Wayland and X11.
+**December 24 update** — Extract the new archive into a fresh folder. All three games include new scenery and customizable controls. In **Esc > Controls**, press **Enter** to edit bindings. Press **R** and confirm to restore the game's defaults. The armored player in Strongest in History Vs Today now has a fourth ability indicator for Tide.
+
+In the editor, **Tag** and **Transform** stay above **Add Component** and the component filter. Use **Project > Input Bindings** to set defaults or **Entity > Enemy Prototypes** to add a Hollow Guard or Court Guard.
+
+Fullscreen games now open directly on the monitor. If you had audio without a window, download the updated archive and extract it into a fresh folder. Linux builds now target Ubuntu 24.04 (x86-64) and support both Wayland and X11.
 
 Unpack the whole folder and start the executable inside. Press **Esc**, choose **Controls** and use **A/D**, the arrow keys or the mouse wheel to browse your game's controls. Every file below is built for **Windows**, **Linux** and **macOS**.
 

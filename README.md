@@ -22,8 +22,8 @@
 includes Scrap Souls, Grave Crown and Strongest in History Vs Today for Windows, Linux and macOS.
 Unpack the whole archive and start the game's executable.
 
-**What's newer in main?** [Build from source](#building-the-engine) for the searchable Inspector, enemy
-prototypes, remappable controls and the new scenery shown below. The v1.0.0 downloads predate these changes.
+The updated v1.0.0 downloads include the searchable Inspector, enemy prototypes, remappable
+controls and new scenery shown below. You can also [build from source](#building-the-engine).
 
 **Documentation** (in [`docs/`](docs/index.md), ready for GitHub Pages): [Getting started](docs/getting-started.md),
 a step-by-step [tutorial for a small souls-like](docs/tutorial-soulslike.md) with every step recorded in the editor,
