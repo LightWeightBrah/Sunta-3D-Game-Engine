@@ -1,9 +1,21 @@
 #!/bin/bash
 # Test the app as shipped on a Mac with a running WindowServer.
 set -eu
-game=$1
+game=$(cd "$1" && pwd)
 name=$(basename "$game" _Release)
 exe="$game/$name.app/Contents/MacOS/$name"
+set --
+if [[ $name == SuntaEngine ]]; then
+    name=SuntaEditor
+    exe="$game/$name"
+    set -- "$game/Projects/ScrapSouls"
+    test -x "$game/SuntaRuntime"
+    test -f "$1/res/InputBindings.json"
+    test -f "$game/res/Sunta/Samples/sunta_court_guard/sunta_court_guard.gltf"
+    test -f "$game/res/Sunta/Samples/sunta_hollow_guard/sunta_hollow_guard.gltf"
+else
+    test -f "$(dirname "$exe")/res/Game/InputBindings.json"
+fi
 out=$(mktemp -d)
 # Software OpenGL can take over a minute per frame. Capture the first frame
 # after the three loading frames, then let the next update present it and quit.
@@ -23,7 +35,7 @@ exit(shown ? 0 : 1)
 SWIFT
 swiftc "$out/visible.swift" -o "$out/visible"
 unset SUNTA_BACKGROUND
-SUNTA_MUTE=1 SUNTA_FIXED_DT=0.0333 SUNTA_INPUT_SCRIPT="$out/input.txt" SUNTA_TEST_OUT="$out" "$exe" &
+SUNTA_MUTE=1 SUNTA_FIXED_DT=0.0333 SUNTA_INPUT_SCRIPT="$out/input.txt" SUNTA_TEST_OUT="$out" "$exe" "$@" &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; tail -10 "$exe.log" || true; rm -rf "$out"' EXIT
 visible=0
