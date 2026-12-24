@@ -42,6 +42,8 @@
 #include "Gameplay/CharacterAnimationSystem.h"
 #include "Gameplay/EnemySystem.h"
 #include "Gameplay/RustedKnightSetup.h"
+#include "Gameplay/CharacterSetup.h"
+#include "Gameplay/GameplayMath.h"
 #include "Gameplay/MeleeEnemy.h"
 #include "Gameplay/CharacterControllerSystem.h"
 #include "Gameplay/FollowCameraSystem.h"
@@ -117,6 +119,38 @@ constexpr float HierarchyDropZoneMinHeight = 30.0f;
 
 // A new Souls player (or enemy) stands on the ground (height 0) this far in front of the free camera
 constexpr float CharacterDistanceFromView = 5.0f;
+
+struct EnemySample
+{
+	const char* name;
+	const char* model;
+	float health;
+	float speed;
+};
+
+constexpr EnemySample EnemySamples[] = {
+	{ "Hollow Guard", "sunta_hollow_guard", 80.0f, 4.8f },
+	{ "Court Guard", "sunta_court_guard", 180.0f, 3.6f }
+};
+
+// Only the selected sample becomes a project asset. Never overwrite a customized copy.
+bool ImportEnemySample(const std::string& model)
+{
+	namespace fs = std::filesystem;
+	const fs::path source = VirtualFileSystem::Resolve("@engine/Samples/" + model);
+	const fs::path target = VirtualFileSystem::Resolve("@game/Models/Enemies/" + model);
+	const fs::path file = target / (model + ".gltf");
+	if (ResourceManager::HasModel(model))
+		return fs::is_regular_file(file) && ResourceManager::GetModelData(model)->model != nullptr;
+
+	fs::create_directories(target);
+	// Install the entry point last so an interrupted copy is not discovered as a model.
+	for (const char* suffix : { ".bin", "_diffuse.png", "_specular.png", ".gltf" })
+		fs::copy_file(source / (model + suffix), target / (model + suffix), fs::copy_options::skip_existing);
+
+	ResourceManager::LoadModel(model, file.string());
+	return ResourceManager::HasModel(model) && ResourceManager::GetModelData(model)->model != nullptr;
+}
 
 glm::vec3 GetGroundPointInFrontOfView(const Camera& camera, float distance)
 {
@@ -361,6 +395,46 @@ void EditorGUI::DrawMainMenuBar(Scene& scene)
 			{
 				CreateRustedKnightInFrontOfView(scene);
 				SceneDocument::NotifyChanged();
+			}
+
+			if (ImGui::BeginMenu("Enemy Prototypes", canEditScene))
+			{
+				ImGui::TextDisabled("Copies the model into this project");
+				for (const auto& sample : EnemySamples)
+				{
+					if (!ImGui::MenuItem(sample.name))
+						continue;
+
+					try
+					{
+						if (!ImportEnemySample(sample.model))
+						{
+							SUNTA_ENGINE_LOG_ERROR("Could not import '{}'. Check the model name and project files.", sample.model);
+							continue;
+						}
+					}
+					catch (const std::filesystem::filesystem_error& error)
+					{
+						SUNTA_ENGINE_LOG_ERROR("Could not import '{}': {}", sample.model, error.what());
+						continue;
+					}
+
+					auto& entities = scene.GetEntityManager();
+					const auto position = GetGroundPointInFrontOfView(scene.GetCamera(), CharacterDistanceFromView);
+					const auto enemy = EntityFactory::CreateEmpty(scene, position, sample.name);
+					// Face the designer so the new guard sees a player approaching from the camera.
+					auto& transform = *entities.GetComponent<TransformComponent>(enemy);
+					transform.rotation.y = GameplayMath::GetYawToFace(scene.GetCamera().GetPosition() - position);
+					transform.SyncQuaternionFromEuler();
+					CharacterSetup::AddModelIfMissing(entities, enemy, sample.model);
+					RustedKnightSetup::SetUp(entities, enemy);
+					auto& health = *entities.GetComponent<HealthComponent>(enemy);
+					health.maxHealth = health.currentHealth = sample.health;
+					entities.GetComponent<CharacterControllerComponent>(enemy)->runSpeed = sample.speed;
+					SetSelectedEntity(static_cast<int>(enemy));
+					SceneDocument::NotifyChanged();
+				}
+				ImGui::EndMenu();
 			}
 
 			ImGui::EndMenu();

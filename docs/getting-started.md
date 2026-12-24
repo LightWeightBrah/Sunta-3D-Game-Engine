@@ -40,7 +40,7 @@ loading screen with the progress.
 - **Hierarchy** (left): the entities of the scene; click one to select it. Drag one onto another to make it its child
   (a sword on the hand bone of a character: see [Parent](components.md#parent)). **Delete** removes the selected one.
 - **Inspector** (right): the components of the selected entity. Drag a number left or right to change it, or double
-  click it and type. **Add Component** (at the bottom) adds more: type a part of the name and press Enter.
+  click it and type. Use **Add Component** at the top, type part of a name and press Enter.
 - **File Browser** (bottom): the engine's and the game's files (`[ENGINE]`, `[GAME]`); right click for a new folder,
   scene, material or Lua script; drag a model into the scene, a script onto an entity's Script component.
 - **Console** (a tab next to the File Browser): the log of the engine and of the scripts' `print()`, by level,
@@ -48,9 +48,9 @@ loading screen with the progress.
 - **The toolbar**: shapes (cube, pyramid, cone, sphere, capsule), lights (directional, point, spot), *Create Model*,
   and ready characters (Souls Player, Bonfire, Rusted Knight); **Play** / **Stop** in the middle.
 - **Entity** menu: *Create Camera From View*, *Align Selected With View*, *Create Souls Player*, *Create Bonfire*,
-  *Create Rusted Knight (enemy)*.
+  *Create Rusted Knight (enemy)* and *Enemy Prototypes*.
 - **Project** menu: *Project Settings...* (the game's name, start scene, window, icon, **Save and Build Game**),
-  *Collision Layers & Matrix...*, *Build Game*, *Switch Project...* (back to the launcher).
+  *Input Bindings...*, *Collision Layers & Matrix...*, *Build Game*, *Switch Project...* (back to the launcher).
 - **View** menu: camera speed, gizmos of colliders and weapon hitboxes, lock-on sight rays.
 - **Ctrl+S** saves the scene.
 

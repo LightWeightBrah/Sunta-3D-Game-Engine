@@ -43,7 +43,7 @@ can follow along. Every component named here is described in [Components](compon
 2. Put it at `0, 0, 10`.
 3. The scene's **Camera** got a **Follow Camera**: it follows the player by itself.
 4. Select the player again and add **Healing Flask** (R drinks from it) and **Currency** (the souls it carries; lost
-   where it dies, picked up again on the way back): **Add Component** at the bottom of the Inspector.
+   where it dies, picked up again on the way back): **Add Component** at the top of the Inspector.
 
 Press **Play**, then **Tab** to give the mouse and keys to the game: walk (W A S D), run (hold Shift), roll (tap
 Shift), attack (left mouse, again during a blow for the next of the combo; Ctrl + left mouse for a heavy one), block
@@ -65,6 +65,18 @@ back to the editor; Stop ends the game.
 
 Play: lock on with **Q** (the camera keeps both in view), fight it. When the player dies: "YOU DIED", the souls stay on
 the ground where he fell, the player comes back at the start.
+
+### Try a different opponent
+
+Use **Entity > Enemy Prototypes** to add a **Hollow Guard** (80 health, 4.8 m/s) or a
+**Court Guard** (180 health, 3.6 m/s). Each faces the editor camera when placed. Both come
+with a sword, a melee AI, a health bar and a lock-on target. Place one on clear ground in
+front of the player and press **Play**. Filter the Inspector by `Health` to adjust its health
+or `Character Controller` to change its run speed.
+
+The editor copies the selected model and textures to `res/Models/Enemies` in your project.
+Adding another guard reuses that copy. Unused samples stay out of the game build.
+The two models come from Grave Crown and use the engine's standard sword.
 
 ## 5. A bonfire
 
