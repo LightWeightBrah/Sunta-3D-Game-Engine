@@ -283,14 +283,14 @@ How big the engine and each game made with it are, counted automatically:
 | Game runtime (`Apps/Runtime`) | 35 | 1 | C++ 35 |
 | Shaders and engine scripts (`Sunta/res`) | 2,545 | 23 | GLSL 2,501, Lua 44 |
 | Build (CMake, `cmake/`) | 252 | 5 | CMake 252 |
-| Tools (`Tools/`: asset generators, tests, docs) | 15,276 | 68 | Python 15,081, Shell 164, JavaScript 31 |
-| **Engine in all** | **75,797** | **535** | |
+| Tools (`Tools/`: asset generators, tests, docs) | 15,288 | 68 | Python 15,081, Shell 176, JavaScript 31 |
+| **Engine in all** | **75,809** | **535** | |
 | Game: [`GraveCrown`](Projects/GraveCrown) | 14,655 | 59 | Python 12,915, Lua 1,740 |
 | Game: [`StrongestInHistoryVsToday`](Projects/StrongestInHistoryVsToday) | 8,599 | 16 | Lua 4,520, Python 4,063, Shell 16 |
 | Game: [`Showcase`](Projects/Showcase) | 98 | 2 | Python 88, Lua 10 |
 | Game: [`ScrapSouls`](Projects/ScrapSouls) | 60 | 3 | Lua 45, GLSL 15 |
 | **Games in all** | **23,412** | **80** | |
-| **Everything** | **99,209** | **615** | |
+| **Everything** | **99,221** | **615** | |
 
 Non-empty lines of the files tracked by git, without third-party code (`Dependencies/`) and generated files (scenes, models). Counted by [`Tools/count_lines.py`](Tools/count_lines.py) on every push to main.
 
