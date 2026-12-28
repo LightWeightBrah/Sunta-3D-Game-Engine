@@ -32,7 +32,7 @@ TARGET_SCENE = PROJECT / "res" / "Scenes" / "Main.scene"
 # Shared assets of Scrap Souls this game uses as they are (all made for the project or CC0, see their CREDITS)
 SHARED_FOLDERS = ["Models/Kit", "Models/Arena", "Models/Level", "Skyboxes/AshenNight", "UI/HUD",
                   "Sounds/Ambience", "Sounds/Boss", "Sounds/Combat", "Sounds/Movement", "Sounds/Music"]
-SHARED_FILES = ["Sounds/CREDITS.md", "App/window_icon.png"]
+SHARED_FILES = ["Sounds/CREDITS.md"]
 
 PLAYER_HITBOX_LAYER = 8
 ENEMY_HITBOX_LAYER = 16
