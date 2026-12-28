@@ -16,6 +16,7 @@ and circle, bosses behind fog gates, bonfires, healing flasks, souls lost on dea
 |---|---|
 | [Getting started](getting-started.md) | Building the engine, the project launcher, the editor and its keys |
 | [Tutorial: a small souls-like](tutorial-soulslike.md) | Step by step, each step recorded in the editor: an arena, a player, an enemy, a bonfire, a boss behind a fog gate, a Lua script, a built game |
+| [Gallery](gallery.md) | Pictures of the editor and the three sample games |
 | [Components](components.md) | Every component of the engine (generated from the engine's code) |
 | [Scripting](scripting.md) | Lua scripts: how they are written, when they run, examples |
 | [Scripting reference](scripting-reference.md) | Everything a script can reach (generated from the engine's bindings) |
