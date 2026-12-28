@@ -11,8 +11,8 @@
 </div>
 
 <div align="center">
-  <a href="docs/media/trailer.mp4"><img src="docs/media/trailer.webp" width="800" alt="Sunta Engine trailer" /></a>
-  <p><a href="docs/media/trailer.mp4"><b>Watch the trailer with sound</b></a> (50 seconds)<br /><sub>Music: "Heroic Demise" by <a href="http://www.matthewpablo.com">Matthew Pablo</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened</sub></p>
+  <a href="docs/media/trailer.mp4?raw=true"><img src="docs/media/trailer.webp" width="800" alt="Sunta Engine trailer" /></a>
+  <p><a href="docs/media/trailer.mp4?raw=true"><b>Download the trailer with sound</b></a> (50 seconds, 7 MB)<br /><sub>Music: "Heroic Demise" by <a href="http://www.matthewpablo.com">Matthew Pablo</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened</sub></p>
 </div>
 
 ---
