@@ -10,7 +10,7 @@
   <p><i>A custom 3D game engine in C++ and OpenGL with a built-in editor, Lua scripting and one-click game builds.</i></p>
 </div>
 
-https://github.com/user-attachments/assets/9009c4ab-ddb2-469a-bab6-276916d4f46d
+https://github.com/user-attachments/assets/c5230be0-ed74-48a7-91bf-d28b5c648214
 
 <p align="center"><sub>Music: "Heroic Demise" by <a href="http://www.matthewpablo.com">Matthew Pablo</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edited</sub></p>
 
