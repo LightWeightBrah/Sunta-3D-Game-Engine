@@ -10,10 +10,9 @@
   <p><i>A custom 3D game engine in C++ and OpenGL with a built-in editor, Lua scripting and one-click game builds.</i></p>
 </div>
 
-<div align="center">
-  <a href="docs/media/trailer.mp4?raw=true"><img src="docs/media/trailer.webp" width="800" alt="Sunta Engine trailer" /></a>
-  <p><a href="docs/media/trailer.mp4?raw=true"><b>Download the trailer with sound</b></a> (50 seconds, 7 MB)<br /><sub>Music: "Heroic Demise" by <a href="http://www.matthewpablo.com">Matthew Pablo</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened</sub></p>
-</div>
+https://github.com/user-attachments/assets/c5230be0-ed74-48a7-91bf-d28b5c648214
+
+<p align="center"><sub>Music: "Heroic Demise" by <a href="http://www.matthewpablo.com">Matthew Pablo</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edited</sub></p>
 
 ---
 

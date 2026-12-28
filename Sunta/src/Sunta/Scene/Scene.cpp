@@ -378,7 +378,7 @@ void Scene::Update()
 		}
 	}
 
-	const glm::vec3 cameraForward = GetViewForward(activeCameraData.viewMatrix);
+	const glm::vec3 cameraForward = TestBot::GetControlForward(GetViewForward(activeCameraData.viewMatrix));
 	const glm::vec2 lookDelta     = isPlaying ? GetGameLookDelta() : glm::vec2(0.0f);
 
 	// While a cutscene plays nobody fights: the enemies don't think (the player's keys are off, see CutsceneSystem)
@@ -477,7 +477,7 @@ void Scene::Update()
 		FollowCameraSystem::Update(entityManager, EngineTime::deltaTime, lookDelta);
 
 		// After the follow camera: a test's review camera replaces it, and the test's per-frame record sees the final pose
-		TestBot::AfterFrame(entityManager, isCutscene);
+		TestBot::AfterFrame(entityManager, gameDeltaTime, isCutscene);
 
 		// After the follow camera: during a cutscene its camera wins
 		CutsceneSystem::Update(entityManager, EngineTime::deltaTime);
@@ -965,7 +965,7 @@ void Scene::Render(Renderer& renderer)
 		const HUDArea hudArea = hasHUDArea ? HUDArea{ hudAreaTopLeft, hudAreaSize } : HUDArea{ glm::vec2(0.0f), screenSize };
 		// (the bars of a cutscene are drawn as long as they are shown: they ease out over the game, which comes back
 		// with its HUD only once no next shot followed)
-		if (!CutsceneSystem::IsPlaying(entityManager) && !CutsceneSystem::IsBetweenShots())
+		if (!CutsceneSystem::IsPlaying(entityManager) && !CutsceneSystem::IsBetweenShots() && !DeveloperCheats::isHUDHidden)
 			HUDSystem::Draw(entityManager, sceneData.projectionMatrix * sceneData.viewMatrix, screenSize, hudArea);
 
 		// Over the game and its HUD, also over a cutscene's picture: a flash of the whole screen asked for by a script -
@@ -975,7 +975,7 @@ void Scene::Render(Renderer& renderer)
 		CutsceneSystem::DrawOverlay(entityManager, screenSize, hudArea.topLeft, hudArea.size);
 
 		UIRenderer::Begin(screenSize);
-		if (!CutsceneSystem::IsPlaying(entityManager) && !InventoryScreen::IsOpen())
+		if (!CutsceneSystem::IsPlaying(entityManager) && !InventoryScreen::IsOpen() && !DeveloperCheats::isHUDHidden)
 			Narration::Draw(hudArea.topLeft, hudArea.size);
 		InventoryScreen::Draw(entityManager, hudArea.topLeft, hudArea.size);
 		PauseMenu::Draw(hudArea.topLeft, hudArea.size);

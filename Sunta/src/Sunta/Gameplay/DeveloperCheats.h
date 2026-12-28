@@ -16,6 +16,9 @@ public:
 
 	static inline bool isPlayerImmortal = false;
 
+	// Set by a test script ("hud off"): no HUD, no titles and no skip hint on the screen, for filming
+	static inline bool isHUDHidden = false;
+
 	// Call once per frame while the game plays
 	static void Update(EntityManager& entityManager);
 

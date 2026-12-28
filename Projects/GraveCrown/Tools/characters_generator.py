@@ -531,6 +531,7 @@ KING = {
     "Parried":        king("GS_Head_Impact", speed=0.6),
     "Death":          king("Death_Forward"),
     "Rest":           king("Campfire", 50, 110, speed=1.2),
+    # (run rise_arms.py after this generator: it keys the arms of this clip again)
     "Stand_Up":       king("Campfire", 188, 238, speed=1.3),
     "Drink":          king("Drinking", 60, 180, speed=1.6),
     "Taunt":          king("GS_Power_Up"),

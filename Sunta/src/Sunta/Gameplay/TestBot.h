@@ -1,5 +1,7 @@
 #pragma once
 
+#include <glm/glm.hpp>
+
 namespace Sunta
 {
 	class EntityManager;
@@ -23,8 +25,12 @@ namespace Sunta
 		// Every frame of play while an input script plays, before the character controller
 		static void Update(EntityManager& entityManager, float deltaTime);
 
+		// The direction the player's keys go by: the picture's camera, but under "camera fly" and "camera orbit" the
+		// game's own one (the player walks its way, not the film's)
+		static glm::vec3 GetControlForward(const glm::vec3& cameraForward);
+
 		// Every frame of play after the follow camera (before a cutscene's camera): the review camera ("camera") takes
 		// the camera's place, and "state on" writes every character's frame to the combat log (the pose is final now)
-		static void AfterFrame(EntityManager& entityManager, bool isCutscene);
+		static void AfterFrame(EntityManager& entityManager, float deltaTime, bool isCutscene);
 	};
 }

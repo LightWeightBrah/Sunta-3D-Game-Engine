@@ -1,5 +1,6 @@
 #include "Core/SuntaPreCompiled.h"
 #include "CutsceneSystem.h"
+#include "DeveloperCheats.h"
 #include "HUDSystem.h"
 
 #include <cctype>
@@ -851,6 +852,9 @@ namespace
 // The skip hint at the right of the lower bar (its top right here), a ring beside it filling while the key is held
 void DrawSkipHint(const glm::vec2& topRight)
 {
+	if (DeveloperCheats::isHUDHidden)
+		return;
+
 	const auto pressText = InputBindings::Describe(SkipPressHint);
 	const auto holdText = InputBindings::Describe(SkipHint);
 	const SkipHold& hold = GetSkipHold();
@@ -928,7 +932,7 @@ void CutsceneSystem::DrawOverlay(EntityManager& entityManager, const glm::vec2& 
 		UIRenderer::Begin(screenSize);
 
 		const float titleStart = cutscene.durationSeconds - cutscene.titleSeconds;
-		if (!cutscene.title.empty() && cutscene.seconds >= titleStart)
+		if (!cutscene.title.empty() && cutscene.seconds >= titleStart && !DeveloperCheats::isHUDHidden)
 		{
 			const float fade = glm::clamp((cutscene.seconds - titleStart) / TitleFadeInSeconds, 0.0f, 1.0f) * out;
 			UIRenderer::DrawTextCentered(cutscene.title, areaTopLeft + glm::vec2(areaSize.x * 0.5f, areaSize.y * 0.78f), TitleHeight,
