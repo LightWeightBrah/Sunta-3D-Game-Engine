@@ -81,7 +81,7 @@ constexpr float LookAtBodyHeight	 = 1.0f;  // the review camera looks at this he
 constexpr float CalmCooldownSeconds	 = 5.0f;  // a calm enemy's attack cooldown never drops below this
 constexpr float ForcedAttackSeconds	 = 0.5f;  // "enemyattack" asks this long at most for the action to start
 
-enum class ReviewCamera { Off, Side, Fixed };
+enum class ReviewCamera { Off, Side, Fixed, Fly, Orbit };
 
 ReviewCamera reviewCamera = ReviewCamera::Off;
 bool		 hasCameraCommand = false;
@@ -92,6 +92,24 @@ float		 sideHeight	  = 1.2f;
 unsigned int sideTargetID = 0; // 0: the camera frames the player alone
 glm::vec3	 fixedEye{ 0.0f };
 glm::vec3	 fixedLook{ 0.0f };
+
+// "camera fly" and "camera orbit": the moving shots of a trailer
+constexpr float FilmFocusFollowRate = 14.0f;	  // how fast the orbit's middle catches up with a moving player (per second)
+constexpr float FilmSwayMeters		= 0.018f; // the slow sway of a held camera
+float	  filmSeconds  = 0.0f; // since the shot began
+float	  filmDuration = 1.0f;
+glm::vec3 flyFromEye{ 0.0f };
+glm::vec3 flyFromLook{ 0.0f };
+glm::vec3 gameForward{ 0.0f, 0.0f, -1.0f }; // where the game's own camera looks while a film camera has its place
+bool	  hasGameForward = false;
+glm::vec3 lastEye{ 0.0f }; // where the review camera stood last: a flight starts there
+glm::vec3 lastLook{ 0.0f };
+glm::vec3 orbitFocus{ 0.0f };
+float	  orbitBaseYaw = 0.0f; // the direction behind the player when the shot began (radians)
+glm::vec2 orbitDegrees{ 0.0f }; // from, to
+glm::vec2 orbitDistance{ 4.0f };
+glm::vec2 orbitHeight{ 1.2f };
+float	  orbitLookHeight = LookAtBodyHeight; // higher for a tall enemy
 
 bool writesStates = false;
 // 'state on METERS': the characters within that many meters are written (default StateWithinMeters)
@@ -235,6 +253,8 @@ bool Handle(const std::string& command, const std::string& a, const std::string&
 		writesStates = a != "off";
 		stateMeters  = ToFloat(b, 0.0f);
 	}
+	else if (command == "hud")
+		DeveloperCheats::isHUDHidden = a == "off";
 	else if (command == "camera")
 	{
 		hasCameraCommand = true;
@@ -576,6 +596,16 @@ void KeepCalm(EntityManager& entityManager)
 	}
 }
 
+// What "camera orbit" turns around: the player, or the middle between it and its locked target
+glm::vec3 GetOrbitFocus(EntityManager& entityManager, unsigned int playerID)
+{
+	const glm::vec3 player = PositionOf(entityManager, playerID);
+	const LockOnComponent* lockOn = entityManager.GetComponent<LockOnComponent>(playerID);
+	if (lockOn && lockOn->hasTarget && IsAlive(entityManager, lockOn->targetEntityID))
+		return 0.5f * (player + PositionOf(entityManager, lockOn->targetEntityID));
+	return player;
+}
+
 // "camera ...": read once the entities are known. The side of "camera side" is chosen now and kept
 void StartReviewCamera(EntityManager& entityManager)
 {
@@ -631,16 +661,49 @@ void StartReviewCamera(EntityManager& entityManager)
 		return;
 	}
 
+	// "camera orbit SECONDS DEGREES0 DEGREES1 DIST0 DIST1 HEIGHT0 HEIGHT1 LOOKHEIGHT"
+	if (first == "orbit")
+	{
+		std::string values[8];
+		for (std::string& value : values)
+			words >> value;
+		filmDuration  = glm::max(ToFloat(values[0], 4.0f), 0.01f);
+		orbitDegrees  = { ToFloat(values[1], 0.0f), ToFloat(values[2], 0.0f) };
+		orbitDistance = { ToFloat(values[3], 4.0f), ToFloat(values[4], ToFloat(values[3], 4.0f)) };
+		orbitHeight	  = { ToFloat(values[5], 1.2f), ToFloat(values[6], ToFloat(values[5], 1.2f)) };
+
+		orbitLookHeight = ToFloat(values[7], LookAtBodyHeight);
+
+		const glm::vec3 behind = -ForwardOf(entityManager, playerID);
+		orbitBaseYaw = std::atan2(behind.x, behind.z);
+		orbitFocus	 = GetOrbitFocus(entityManager, playerID);
+		filmSeconds	 = 0.0f;
+		reviewCamera = ReviewCamera::Orbit;
+		return;
+	}
+
+	// "camera fly SECONDS X Y Z TX TY TZ"
+	const bool isFlight = first == "fly";
+	if (isFlight)
+	{
+		std::string seconds;
+		words >> seconds >> first;
+		filmDuration = glm::max(ToFloat(seconds, 4.0f), 0.01f);
+		filmSeconds	 = 0.0f;
+		flyFromEye	 = lastEye;
+		flyFromLook	 = lastLook;
+	}
+
 	// "camera X Y Z TX TY TZ"
 	std::string rest[5];
 	words >> rest[0] >> rest[1] >> rest[2] >> rest[3] >> rest[4];
 	fixedEye	 = { ToFloat(first, 0.0f), ToFloat(rest[0], 0.0f), ToFloat(rest[1], 0.0f) };
 	fixedLook	 = { ToFloat(rest[2], 0.0f), ToFloat(rest[3], 0.0f), ToFloat(rest[4], 0.0f) };
-	reviewCamera = ReviewCamera::Fixed;
+	reviewCamera = isFlight ? ReviewCamera::Fly : ReviewCamera::Fixed;
 }
 
 // The camera the follow camera moves (the scene's camera) put where the review camera wants it
-void PlaceReviewCamera(EntityManager& entityManager)
+void PlaceReviewCamera(EntityManager& entityManager, float deltaTime)
 {
 	unsigned int playerID = 0;
 	if (!CharacterControllerSystem::TryFindPlayer(entityManager, playerID))
@@ -655,6 +718,33 @@ void PlaceReviewCamera(EntityManager& entityManager)
 			focus = 0.5f * (focus + PositionOf(entityManager, sideTargetID));
 		eye	 = focus + sideDirection * sideDistance + glm::vec3(0.0f, sideHeight, 0.0f);
 		look = focus + glm::vec3(0.0f, LookAtBodyHeight, 0.0f);
+	}
+	else if (reviewCamera == ReviewCamera::Fly || reviewCamera == ReviewCamera::Orbit)
+	{
+		filmSeconds += deltaTime;
+		const float part = glm::clamp(filmSeconds / filmDuration, 0.0f, 1.0f);
+		if (reviewCamera == ReviewCamera::Fly)
+		{
+			const float eased = glm::smoothstep(0.0f, 1.0f, part);
+			eye	 = glm::mix(flyFromEye, fixedEye, eased);
+			look = glm::mix(flyFromLook, fixedLook, eased);
+		}
+		else
+		{
+			orbitFocus = glm::mix(orbitFocus, GetOrbitFocus(entityManager, playerID), 1.0f - std::exp(-FilmFocusFollowRate * deltaTime));
+			const float yaw = orbitBaseYaw + glm::radians(glm::mix(orbitDegrees.x, orbitDegrees.y, part));
+			eye	 = orbitFocus + glm::vec3(std::sin(yaw), 0.0f, std::cos(yaw)) * glm::mix(orbitDistance.x, orbitDistance.y, part)
+				+ glm::vec3(0.0f, glm::mix(orbitHeight.x, orbitHeight.y, part), 0.0f);
+			look = orbitFocus + glm::vec3(0.0f, orbitLookHeight, 0.0f);
+		}
+	}
+	lastEye	 = eye;
+	lastLook = look;
+
+	if (reviewCamera == ReviewCamera::Fly || reviewCamera == ReviewCamera::Orbit)
+	{
+		const float t = filmSeconds;
+		eye += FilmSwayMeters * glm::vec3(std::sin(t * 1.3f) + 0.5f * std::sin(t * 2.9f), std::sin(t * 1.7f + 1.0f), std::sin(t * 1.1f + 2.0f));
 	}
 
 	const glm::vec3 view = look - eye;
@@ -671,6 +761,8 @@ void PlaceReviewCamera(EntityManager& entityManager)
 		TransformComponent* transform = entityManager.GetComponent<TransformComponent>(entityManager.GetEntityIDForComponent(follow));
 		if (!transform)
 			continue;
+		gameForward	   = transform->rotationQuaternion * glm::vec3(0.0f, 0.0f, -1.0f);
+		hasGameForward = reviewCamera == ReviewCamera::Fly || reviewCamera == ReviewCamera::Orbit;
 		transform->position			  = eye;
 		transform->rotationQuaternion = glm::quat_cast(glm::mat3(right, up, -forward)); // a camera looks along -Z
 		transform->SyncEulerFromQuaternion();
@@ -680,7 +772,12 @@ void PlaceReviewCamera(EntityManager& entityManager)
 
 }
 
-void TestBot::AfterFrame(EntityManager& entityManager, bool isCutscene)
+glm::vec3 TestBot::GetControlForward(const glm::vec3& cameraForward)
+{
+	return hasGameForward ? gameForward : cameraForward;
+}
+
+void TestBot::AfterFrame(EntityManager& entityManager, float deltaTime, bool isCutscene)
 {
 	if (!InputPlayback::IsActive())
 		return;
@@ -690,8 +787,9 @@ void TestBot::AfterFrame(EntityManager& entityManager, bool isCutscene)
 		hasCameraCommand = false;
 		StartReviewCamera(entityManager);
 	}
+	hasGameForward = false;
 	if (reviewCamera != ReviewCamera::Off && !isCutscene)
-		PlaceReviewCamera(entityManager);
+		PlaceReviewCamera(entityManager, deltaTime);
 
 	if (writesStates)
 		CombatLog::WriteFrameStates(entityManager, stateMeters > 0.0f ? stateMeters : StateWithinMeters);

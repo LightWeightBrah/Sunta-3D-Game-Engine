@@ -50,6 +50,12 @@
 //                                    one, or the nearest enemy within 6 m), at HEIGHT (1.2) m; the side is chosen
 //                                    when the command runs, the camera follows the middle of the two
 //   camera X Y Z TX TY TZ            a camera standing at X Y Z looking at TX TY TZ
+//   camera fly SECONDS X Y Z TX TY TZ  glides from where the review camera stands to X Y Z, looking at TX TY TZ
+//   camera orbit SECONDS DEG0 DEG1 DIST0 [DIST1] [H0] [H1] [LOOK]  goes around the player (the middle between it and its
+//                                    locked target) from DEG0 to DEG1 (0: behind it, 180: its face), its distance and
+//                                    height changing on the way; it follows a moving player
+//                                    and looks LOOK (1) m above its feet
+//   hud off / hud on                 the HUD hidden (for a film) / shown again
 //   camera off                       the follow camera again (a cutscene's camera always wins)
 //   walkto X Z [run]                 the camera turns to the world point X Z and the player walks (runs) there,
 //                                    unlocked; stops 1.2 m from it (or at "walkstop"); asked while still walking,

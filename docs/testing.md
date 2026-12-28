@@ -69,6 +69,10 @@ Commands that play the player for you:
 | `fight <seconds> <distance> [free]` | fights it: approaches, attacks, keeps the distance (`free`: without the lock) |
 | `freeze` / `unfreeze` | every enemy stands still (to film an attack from aside) |
 | `teleport <x> <y> <z>` | puts the player there |
+| `camera <x> <y> <z> <tx> <ty> <tz>` | a camera standing at one point and looking at another; `camera off` gives the game's camera back |
+| `camera fly <seconds> <x> <y> <z> <tx> <ty> <tz>` | the camera glides there from where it stood |
+| `camera orbit <seconds> <from°> <to°> <distance> [<distance>] [<height>] [<height>] [<look height>]` | the camera goes around the player (0° is behind it) and follows it |
+| `hud off` / `hud on` | hides the HUD, for filming |
 | `where` | writes where the player, its target and the camera are to `combat_log.csv` |
 
 ## The combat log

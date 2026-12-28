@@ -18,6 +18,7 @@
 #include "Renderer/UIRenderer.h"
 #include "Scene/EntityHierarchy.h"
 #include "CutsceneSystem.h"
+#include "DeveloperCheats.h"
 
 namespace Sunta
 {
@@ -1314,7 +1315,7 @@ bool HUDSystem::DrawMenuPanel(const glm::vec2& topLeft, const glm::vec2& size, f
 
 void HUDSystem::ShowPerilousSign()
 {
-	perilousSignLeft = PerilousSignSeconds;
+	perilousSignLeft = DeveloperCheats::isHUDHidden ? 0.0f : PerilousSignSeconds;
 }
 
 void HUDSystem::DrawScreenFlash(const glm::vec2& screenSize)
